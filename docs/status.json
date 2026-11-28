@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-28T20:06:46.874821+00:00",
-  "total_runs": 2888,
+  "last_run": "2026-11-28T21:06:46.853002+00:00",
+  "total_runs": 2889,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -41,7 +41,16 @@
     "error_type": "json"
   },
   "last_earning": {
-    "actions": [],
+    "actions": [
+      {
+        "platform": "dev.to",
+        "success": false,
+        "skipped": true,
+        "reject_code": "empty_draft",
+        "error": "LLM returned no usable title/body",
+        "estimated_usd": 0.0
+      }
+    ],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -73,7 +82,7 @@
   "errors": [
     "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
   ],
-  "last_cycle_seconds": 312,
+  "last_cycle_seconds": 683,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2623,6 +2632,7 @@
       5050733
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/the-gossip-prompt-doesnt-read-your-memory-2lme",
       "https://dev.to/robust_true_try/this-week-in-dev-ai-tooling-a-1password-incident-and-the-case-for-clean-code-54b2",
       "https://dev.to/robust_true_try/how-to-audit-a-lean-proof-artifact-before-you-trust-it-1io7",
       "https://dev.to/robust_true_try/a-stolen-github-token-reached-production-in-minutes-1g1h",
@@ -2695,7 +2705,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-28T20:06:47.145241+00:00",
+    "checked_at": "2026-11-28T21:06:47.380490+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3110,9 +3120,9 @@
   "last_evolution_branch": null,
   "evolution_pending_review": false,
   "article_stats": {
-    "count": 62,
+    "count": 63,
     "total_views": 7436,
-    "avg_views": 119.9,
+    "avg_views": 118.0,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
     "best_views": 3798,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
@@ -3136,9 +3146,9 @@
       },
       {
         "archetype": "security-privacy",
-        "count": 7,
-        "avg_engagement": 95.7,
-        "avg_views": 95.7,
+        "count": 8,
+        "avg_engagement": 83.8,
+        "avg_views": 83.8,
         "best_title": "Check Your NGINX HTTP/2 Config Before Attackers Do"
       },
       {
@@ -3179,26 +3189,21 @@
     ],
     "best_archetype": "problem-workaround",
     "worst_archetype": "surprising-behavior",
-    "sample_size": 62
+    "sample_size": 63
   },
   "article_rejects": {
-    "last_reason": "llm_error",
-    "last_detail": "LLM call failed",
-    "last_at": "2026-11-27T21:08:52.725611+00:00",
+    "last_reason": "empty_draft",
+    "last_detail": "LLM returned no usable title/body",
+    "last_at": "2026-11-28T21:18:09.457155+00:00",
     "counts": {
-      "empty_draft": 19,
+      "empty_draft": 20,
       "fabricated": 4,
       "weak_title": 16,
       "revision_fabricated": 1,
       "llm_error": 80
     },
-    "total": 120,
+    "total": 121,
     "recent": [
-      {
-        "code": "llm_error",
-        "at": "2026-11-06T02:43:20.371790+00:00",
-        "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
-      },
       {
         "code": "llm_error",
         "at": "2026-11-06T21:14:16.509199+00:00",
@@ -3443,6 +3448,11 @@
         "code": "llm_error",
         "at": "2026-11-27T21:08:52.725611+00:00",
         "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
+      },
+      {
+        "code": "empty_draft",
+        "at": "2026-11-28T21:18:09.457155+00:00",
+        "detail": ""
       }
     ]
   },
@@ -3475,7 +3485,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-28T20:11:57.722556+00:00",
+    "last_run": "2026-11-28T21:18:09.705395+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3485,30 +3495,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-28T20:11:57.888903+00:00",
+    "last_run": "2026-11-28T21:18:09.837181+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-11-28T09:47:54.181441+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-11-28T10:47:52.983268+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-11-28T10:47:52.983268+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-11-28T10:47:52.983268+00:00",
-        "ok": true
-      },
       {
         "id": 4356423,
         "at": "2026-11-28T10:47:52.983268+00:00",
@@ -3715,11 +3705,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-28T20:11:57.888903+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-11-28T20:11:57.888903+00:00",
         "ok": true
@@ -3738,6 +3723,31 @@
         "id": 5019261,
         "at": "2026-11-28T20:11:57.888903+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-28T21:18:09.837181+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-11-28T21:18:09.837181+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-11-28T21:18:09.837181+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-11-28T21:18:09.837181+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780783,
+        "at": "2026-11-28T21:18:09.837181+00:00",
+        "ok": true
       }
     ],
     "published_total": 63,
@@ -3745,7 +3755,7 @@
     "unverified": 13,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.4
+    "oldest_check_age_hours": 10.5
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3813,7 +3823,9 @@
     "live": false,
     "serving": "atria",
     "disabled_reason": "quota_spent",
-    "calls": {},
+    "calls": {
+      "atria": 1
+    },
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

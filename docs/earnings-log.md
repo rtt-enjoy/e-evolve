@@ -4201,3 +4201,7 @@ Autonomous earnings generated every hourly cycle.
 - [ok] **research-feed** action recorded
 - [ok] **code_techs**: [Code-tech queue refreshed (62 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)
 - [fail] **dev.to**: LLM returned no usable title/body
+
+### 2026-11-28 23:16 UTC
+
+- [fail] **dev.to**: LLM returned no usable title/body

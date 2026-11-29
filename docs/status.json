@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-29T01:07:01.199343+00:00",
-  "total_runs": 2893,
+  "last_run": "2026-11-29T01:27:58.625853+00:00",
+  "total_runs": 2894,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,78 +34,101 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "summary": "No change: the only gate losing drafts in the last 14 days is weak_title (1 draft, 'title has ALL-CAPS word' x1), and 13 open review branches already propose exactly that fix in bot/earning/articles.py \u2014 a 14th variation repeats an unmerged branch; the larger reject causes (llm_error=21, empty_draft=12 in the window) are LLM-engine failures inside protected bot/llm.py that no prompt edit can touch, so nothing new clears the bar this cycle.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
-  },
-  "last_earning": {
-    "actions": [
+    "suggestions": [
       {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
+        "title": "Replace the deprecated Gemini model ID and re-key the fallback",
+        "description": "llm_error=80 lifetime and 21 in the last 14 days is the single largest draft killer \u2014 bigger than every gate combined. The 404 names the cause verbatim: models/gemini-2.5-flash-lite is withdrawn, and the fallback (atria) is failing on auth. Fixing this unblocks more articles than any prompt edit could.",
+        "owner_action": "Edit protected bot/llm.py: swap the withdrawn model id for models/gemini-3.5-flash-lite as the 404 message instructs, and refresh the failing fallback provider's key.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: In bot/llm.py, find the gemini provider's model string 'models/gemini-2.5-flash-lite' and replace it with 'models/gemini-3.5-flash-lite'.",
+          "Step 2: Check the atria fallback's credential (disabled_reason=auth_failed) and rotate or repair it, since a dead primary plus a dead fallback is what turns one 404 into a lost article.",
+          "Step 3: Run 'force articles 1' and confirm article_rejects.counts.llm_error stops climbing and an article actually publishes."
+        ]
       },
       {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 122
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "The doctrine's own channel table flags this as the one cheap deferred row: no account, no processor, no policy change \u2014 one manual edit carries the ask on every profile visit permanently. It is reach the bot cannot reach.",
+        "owner_action": "One settings edit at dev.to/settings: add the published TRC-20 address and a one-line ask to the Bio field.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Sign in at dev.to/settings.",
+          "Step 2: Paste the already-published address [redacted] (TRC-20) plus a short 'Support this work' line into Bio.",
+          "Step 3: Save \u2014 every future profile visitor sees the ask with no further action."
+        ]
       },
       {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "The Silent Model Swap That Broke Your Prompts",
-        "url": "https://dev.to/robust_true_try/the-silent-model-swap-that-broke-your-prompts-43ip",
-        "estimated_usd": 0.0,
-        "source_url": "https://twitter.com/TimSweeneyEpic/status/2126682647862862063",
-        "source_title": "Silently degrading the model's capabilities is sabotage"
+        "title": "Adjudicate the 13 open ALL-CAPS branches so the signal unblocks",
+        "description": "The prompt focus has been proposed 13 times and never merged, so the weak_title signal is stuck: this cycle cannot propose a 14th variant, and the reviewer cannot tell which fix (if any) was wanted. One decision clears it.",
+        "owner_action": "Review the 13 open evolve/* branches on the ALL-CAPS title rule and merge one or close all \u2014 the gate-data fix is the better candidate, since the prompt already says 'no ALL-CAPS' and the x1 finding smells like a false positive on an unlisted acronym.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List the open branches; each is a small diff in bot/earning/articles.py.",
+          "Step 2: Prefer the branch that extends _KNOWN_ACRONYMS / _shouted_words over the twelve that reword the prompt \u2014 the prompt already names the rule.",
+          "Step 3: Merge or close them all so next cycle's prompt focus is not the same blocked topic."
+        ]
       }
     ],
+    "direction": "Checklist step 4 \u2014 reach into the live receive path via the prompt the ledger names; evaluated and honestly declined, because the named edit is already proposed 13 times and the bigger draft killers are not prompt-shaped",
+    "evidence": [
+      "PROMPT LEDGER: 'Drafts lost to a prompt (last 14 days): weak_title=1' with 'Gate findings behind it: title has ALL-CAPS word x1' \u2014 a single lost draft in the whole window",
+      "PRIOR PROPOSALS: 13 distinct open branches, every one in bot/earning/articles.py, every one targeting the ALL-CAPS title rule or the gate that reads it \u2014 the dead-end list forbids repeating an open branch",
+      "PROMPT LEDGER: 'Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=21, empty_draft=12' \u2014 these outweigh weak_title 33 to 1",
+      "errors this cycle: 'LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users' and llm_engine serving=atria, live=False, disabled_reason=auth_failed \u2014 both live in protected bot/llm.py, which this role cannot write",
+      "article_interest: problem-workaround n=12 avg=423.4, preferred_archetypes()=['problem-workaround'] with n>=3, and _prefer_proven_archetypes + _audience_guidance already steer sourcing and the draft prompt on it \u2014 the reach lever the brief names is built and running"
+    ],
+    "money_path": "none (maintenance) \u2014 no code changes this cycle, so nothing enters or widens the receive path; the wallet stays a real $0.00 and the work stays reach",
+    "verify": "Nothing to verify in code because nothing changed. Next cycle the reviewer can confirm the decision was right by watching: article_rejects.recent should keep weak_title at its 1-per-14-day level (so no new prompt defect appeared), llm_error should fall only if the owner applies the model fix in suggestion 1, and receipt_check.covered / published_total should keep climbing toward coverage_complete without this cycle touching it.",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.0"
+  },
+  "last_earning": {
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Replace the deprecated Gemini model in the LLM provider chain",
-      "description": "llm_error is 80 lifetime and 21 in the last 14 days \u2014 the single biggest source of articles that never ship, and therefore of tip asks that never ship. The error names the cause: gemini-2.5-flash-lite is withdrawn and the atri fallback reports quota_spent. Until a working model serves the post role, no article publishes at all, so no prompt or reach improvement can be measured.",
-      "owner_action": "Point the post, upgrade and research roles at a current model (the provider's own message suggests gemini-3.5-flash-lite), or refresh the atri quota so the fallback can serve.",
+      "title": "Replace the deprecated Gemini model ID and re-key the fallback",
+      "description": "llm_error=80 lifetime and 21 in the last 14 days is the single largest draft killer \u2014 bigger than every gate combined. The 404 names the cause verbatim: models/gemini-2.5-flash-lite is withdrawn, and the fallback (atria) is failing on auth. Fixing this unblocks more articles than any prompt edit could.",
+      "owner_action": "Edit protected bot/llm.py: swap the withdrawn model id for models/gemini-3.5-flash-lite as the 404 message instructs, and refresh the failing fallback provider's key.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Read status.errors, which quotes the provider: models/gemini-2.5-flash-lite is no longer available to new users, and it names models/gemini-3.5-flash-lite as the replacement.",
-        "Step 2: Update the model id behind llm_workflows (provider config in bot/llm.py, which only the owner may edit), and confirm the atri fallback either has quota or is replaced by a live key.",
-        "Step 3: Run one cycle and check article_rejects.recent and article_daily.published \u2014 llm_error should drop to near zero and the daily article should resume."
+        "Step 1: In bot/llm.py, find the gemini provider's model string 'models/gemini-2.5-flash-lite' and replace it with 'models/gemini-3.5-flash-lite'.",
+        "Step 2: Check the atria fallback's credential (disabled_reason=auth_failed) and rotate or repair it, since a dead primary plus a dead fallback is what turns one 404 into a lost article.",
+        "Step 3: Run 'force articles 1' and confirm article_rejects.counts.llm_error stops climbing and an article actually publishes."
       ],
-      "discovered_at": "2026-11-28T19:54:04.016660+00:00"
+      "discovered_at": "2026-11-29T01:31:25.454574+00:00"
     },
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one deferred channel that needs no account, no processor and no policy change, already recorded in the doctrine table. It carries the ask on every profile visit permanently, and the bot cannot do it because Forem's users API is read-only for this key.",
-      "owner_action": "One manual edit to the Bio field at dev.to/settings, pasting the same TRC-20 address the footer already publishes.",
+      "description": "The doctrine's own channel table flags this as the one cheap deferred row: no account, no processor, no policy change \u2014 one manual edit carries the ask on every profile visit permanently. It is reach the bot cannot reach.",
+      "owner_action": "One settings edit at dev.to/settings: add the published TRC-20 address and a one-line ask to the Bio field.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings while logged in as the account that owns the posts.",
-        "Step 2: Paste the address from status.payout_public.address ([redacted]) into the Bio field with the same one-line note the footer uses.",
-        "Step 3: Save; every future profile visitor sees the ask with no further action from the bot."
+        "Step 1: Sign in at dev.to/settings.",
+        "Step 2: Paste the already-published address [redacted] (TRC-20) plus a short 'Support this work' line into Bio.",
+        "Step 3: Save \u2014 every future profile visitor sees the ask with no further action."
       ],
       "discovered_at": "2026-11-28T02:46:00.110207+00:00"
+    },
+    {
+      "title": "Adjudicate the 13 open ALL-CAPS branches so the signal unblocks",
+      "description": "The prompt focus has been proposed 13 times and never merged, so the weak_title signal is stuck: this cycle cannot propose a 14th variant, and the reviewer cannot tell which fix (if any) was wanted. One decision clears it.",
+      "owner_action": "Review the 13 open evolve/* branches on the ALL-CAPS title rule and merge one or close all \u2014 the gate-data fix is the better candidate, since the prompt already says 'no ALL-CAPS' and the x1 finding smells like a false positive on an unlisted acronym.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List the open branches; each is a small diff in bot/earning/articles.py.",
+        "Step 2: Prefer the branch that extends _KNOWN_ACRONYMS / _shouted_words over the twelve that reword the prompt \u2014 the prompt already names the rule.",
+        "Step 3: Merge or close them all so next cycle's prompt focus is not the same blocked topic."
+      ],
+      "discovered_at": "2026-11-29T01:31:25.454574+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 1236,
+  "errors": [],
+  "last_cycle_seconds": 207,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2781,7 +2804,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-29T01:07:01.378154+00:00",
+    "checked_at": "2026-11-29T01:27:59.113765+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3561,7 +3584,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-29T01:27:36.572721+00:00",
+    "last_run": "2026-11-29T01:31:25.651702+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3571,30 +3594,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-29T01:27:36.797808+00:00",
+    "last_run": "2026-11-29T01:31:25.760722+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5079541,
-        "at": "2026-11-28T13:54:46.816522+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-11-28T14:54:41.738163+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-11-28T14:54:41.738163+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-11-28T14:54:41.738163+00:00",
-        "ok": true
-      },
       {
         "id": 4748037,
         "at": "2026-11-28T14:54:41.738163+00:00",
@@ -3801,11 +3804,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-29T01:27:36.797808+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-11-29T01:27:36.797808+00:00",
         "ok": true
@@ -3824,6 +3822,31 @@
         "id": 4965279,
         "at": "2026-11-29T01:27:36.797808+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-29T01:31:25.760722+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-11-29T01:31:25.760722+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-11-29T01:31:25.760722+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-11-29T01:31:25.760722+00:00",
+        "ok": true
+      },
+      {
+        "id": 4765372,
+        "at": "2026-11-29T01:31:25.760722+00:00",
+        "ok": true
       }
     ],
     "published_total": 64,
@@ -3831,7 +3854,7 @@
     "unverified": 14,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.5
+    "oldest_check_age_hours": 10.6
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3874,33 +3897,15 @@
         "endpoint": "https://api.z.ai/api/coding/paas/v4",
         "code": "1310",
         "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
-      },
-      {
-        "model": "glm-5.3-flash",
-        "endpoint": "https://api.z.ai/api/paas/v4",
-        "code": "1310",
-        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
-      },
-      {
-        "model": "glm-5.2",
-        "endpoint": "https://api.z.ai/api/paas/v4",
-        "code": "1310",
-        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
-      },
-      {
-        "model": "glm-5.1",
-        "endpoint": "https://api.z.ai/api/paas/v4",
-        "code": "1310",
-        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
       }
     ],
-    "endpoint": "https://api.z.ai/api/paas/v4",
+    "endpoint": "https://api.z.ai/api/coding/paas/v4",
     "key_set": true,
     "live": false,
     "serving": "atria",
     "disabled_reason": "auth_failed",
     "calls": {
-      "atria": 4
+      "atria": 1
     },
     "fallback": {
       "provider": "atria",

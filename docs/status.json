@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-29T20:15:32.755458+00:00",
-  "total_runs": 2914,
+  "last_run": "2026-11-29T21:15:33.632103+00:00",
+  "total_runs": 2915,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -41,7 +41,28 @@
     "error_type": "json"
   },
   "last_earning": {
-    "actions": [],
+    "actions": [
+      {
+        "platform": "ctf-bounty",
+        "success": true,
+        "estimated_usd": 0.0,
+        "listed": 12
+      },
+      {
+        "platform": "research-feed",
+        "success": true,
+        "estimated_usd": 0.0,
+        "listed": 122
+      },
+      {
+        "platform": "dev.to",
+        "success": false,
+        "skipped": true,
+        "reject_code": "llm_error",
+        "error": "LLM call failed",
+        "estimated_usd": 0.0
+      }
+    ],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -73,7 +94,7 @@
   "errors": [
     "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
   ],
-  "last_cycle_seconds": 306,
+  "last_cycle_seconds": 625,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2632,6 +2653,7 @@
       5050733
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/the-silent-model-swap-that-broke-your-prompts-43ip",
       "https://dev.to/robust_true_try/the-gossip-prompt-doesnt-read-your-memory-2lme",
       "https://dev.to/robust_true_try/this-week-in-dev-ai-tooling-a-1password-incident-and-the-case-for-clean-code-54b2",
       "https://dev.to/robust_true_try/how-to-audit-a-lean-proof-artifact-before-you-trust-it-1io7",
@@ -2705,7 +2727,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-29T20:15:33.105569+00:00",
+    "checked_at": "2026-11-29T21:15:34.059740+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3112,11 +3134,11 @@
   "last_evolution_branch": null,
   "evolution_pending_review": false,
   "article_stats": {
-    "count": 63,
-    "total_views": 7446,
-    "avg_views": 118.2,
+    "count": 64,
+    "total_views": 7529,
+    "avg_views": 117.6,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
-    "best_views": 3808,
+    "best_views": 3838,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
     "winning_tags": [
       "twitter",
@@ -3131,9 +3153,9 @@
     "archetypes": [
       {
         "archetype": "problem-workaround",
-        "count": 12,
-        "avg_engagement": 423.4,
-        "avg_views": 406.8,
+        "count": 13,
+        "avg_engagement": 398.8,
+        "avg_views": 379.5,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
       },
       {
@@ -3158,49 +3180,44 @@
         "best_title": "Build a Fast, Local LLM Inference Pipeline with DeepSeek Harness"
       },
       {
+        "archetype": "surprising-behavior",
+        "count": 10,
+        "avg_engagement": 61.9,
+        "avg_views": 44.4,
+        "best_title": "Your Kimi K3.1 Pro Responses Truncate Silently"
+      },
+      {
+        "archetype": "other",
+        "count": 23,
+        "avg_engagement": 61.8,
+        "avg_views": 36.8,
+        "best_title": "Your AI Agent Can't See What It Clicks"
+      },
+      {
         "archetype": "engineering-culture",
         "count": 2,
         "avg_engagement": 61.5,
         "avg_views": 36.5,
         "best_title": "AI Code Feels Done Until You Refactor It"
-      },
-      {
-        "archetype": "other",
-        "count": 23,
-        "avg_engagement": 61.4,
-        "avg_views": 36.4,
-        "best_title": "Your AI Agent Can't See What It Clicks"
-      },
-      {
-        "archetype": "surprising-behavior",
-        "count": 10,
-        "avg_engagement": 59.9,
-        "avg_views": 42.4,
-        "best_title": "Your Kimi K3.1 Pro Responses Truncate Silently"
       }
     ],
     "best_archetype": "problem-workaround",
-    "worst_archetype": "surprising-behavior",
-    "sample_size": 63
+    "worst_archetype": "engineering-culture",
+    "sample_size": 64
   },
   "article_rejects": {
-    "last_reason": "empty_draft",
-    "last_detail": "LLM returned no usable title/body",
-    "last_at": "2026-11-29T00:15:43.247667+00:00",
+    "last_reason": "llm_error",
+    "last_detail": "LLM call failed",
+    "last_at": "2026-11-29T21:25:57.150072+00:00",
     "counts": {
       "empty_draft": 23,
       "fabricated": 4,
       "weak_title": 16,
       "revision_fabricated": 1,
-      "llm_error": 80
+      "llm_error": 81
     },
-    "total": 124,
+    "total": 125,
     "recent": [
-      {
-        "code": "llm_error",
-        "at": "2026-11-07T00:27:14.619476+00:00",
-        "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
-      },
       {
         "code": "llm_error",
         "at": "2026-11-07T01:30:48.251555+00:00",
@@ -3445,6 +3462,11 @@
         "code": "empty_draft",
         "at": "2026-11-29T00:15:43.247667+00:00",
         "detail": ""
+      },
+      {
+        "code": "llm_error",
+        "at": "2026-11-29T21:25:57.150072+00:00",
+        "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
       }
     ]
   },
@@ -3477,7 +3499,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-29T20:20:38.434120+00:00",
+    "last_run": "2026-11-29T21:25:57.367877+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3487,30 +3509,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-29T20:20:38.646145+00:00",
+    "last_run": "2026-11-29T21:25:57.558243+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5019261,
-        "at": "2026-11-29T09:23:25.167833+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-11-29T10:23:19.755129+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-11-29T10:23:19.755129+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-11-29T10:23:19.755129+00:00",
-        "ok": true
-      },
       {
         "id": 4780783,
         "at": "2026-11-29T10:23:19.755129+00:00",
@@ -3717,11 +3719,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-29T20:20:38.646145+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-11-29T20:20:38.646145+00:00",
         "ok": true
@@ -3739,6 +3736,31 @@
       {
         "id": 4765372,
         "at": "2026-11-29T20:20:38.646145+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-29T21:25:57.558243+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-11-29T21:25:57.558243+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-11-29T21:25:57.558243+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-11-29T21:25:57.558243+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-11-29T21:25:57.558243+00:00",
         "ok": true
       }
     ],
@@ -3790,9 +3812,27 @@
         "endpoint": "https://api.z.ai/api/coding/paas/v4",
         "code": "1310",
         "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
+      },
+      {
+        "model": "glm-5.3-flash",
+        "endpoint": "https://api.z.ai/api/paas/v4",
+        "code": "1310",
+        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
+      },
+      {
+        "model": "glm-5.2",
+        "endpoint": "https://api.z.ai/api/paas/v4",
+        "code": "1310",
+        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
+      },
+      {
+        "model": "glm-5.1",
+        "endpoint": "https://api.z.ai/api/paas/v4",
+        "code": "1310",
+        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
       }
     ],
-    "endpoint": "https://api.z.ai/api/coding/paas/v4",
+    "endpoint": "https://api.z.ai/api/paas/v4",
     "key_set": true,
     "live": true,
     "serving": "glm",
@@ -3802,13 +3842,13 @@
       "provider": "atria",
       "model": "Atria-Dawn",
       "key_set": true,
-      "live": true,
-      "disabled_reason": null
+      "live": false,
+      "disabled_reason": "timeout"
     }
   },
   "ctf_bounty": {
     "source": "ctftime",
-    "last_refresh_at": "2026-11-29T17:32:02.855283+00:00",
+    "last_refresh_at": "2026-11-29T21:20:41.743012+00:00",
     "last_reason": "ok",
     "fetched": 23,
     "enterable": 12,
@@ -3824,7 +3864,7 @@
         "start": "2026-12-19T12:00:00+00:00",
         "finish": "2026-12-20T12:00:00+00:00",
         "live": false,
-        "days_until_start": 19.8,
+        "days_until_start": 19.6,
         "format": "Jeopardy",
         "weight": 77.38,
         "participants": 61,
@@ -3844,7 +3884,7 @@
         "start": "2026-12-26T01:00:00+00:00",
         "finish": "2026-12-28T04:59:59+00:00",
         "live": false,
-        "days_until_start": 26.3,
+        "days_until_start": 26.2,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 6,
@@ -3864,7 +3904,7 @@
         "start": "2026-12-04T10:00:00+00:00",
         "finish": "2026-12-06T18:00:00+00:00",
         "live": false,
-        "days_until_start": 4.7,
+        "days_until_start": 4.5,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 38,
@@ -3884,10 +3924,10 @@
         "start": "2026-12-04T18:00:00+00:00",
         "finish": "2026-12-06T18:00:00+00:00",
         "live": false,
-        "days_until_start": 5.0,
+        "days_until_start": 4.9,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 47,
+        "participants": 48,
         "prizes": "TBA but they will be cute",
         "pays": false,
         "crypto": false,
@@ -3904,10 +3944,10 @@
         "start": "2026-12-05T05:00:00+00:00",
         "finish": "2026-12-06T17:00:00+00:00",
         "live": false,
-        "days_until_start": 5.5,
+        "days_until_start": 5.3,
         "format": "Jeopardy",
         "weight": 79.51,
-        "participants": 84,
+        "participants": 85,
         "prizes": "TBA",
         "pays": false,
         "crypto": false,
@@ -3924,7 +3964,7 @@
         "start": "2026-12-11T12:00:00+00:00",
         "finish": "2026-12-13T12:00:00+00:00",
         "live": false,
-        "days_until_start": 11.8,
+        "days_until_start": 11.6,
         "format": "Jeopardy",
         "weight": 59.0,
         "participants": 121,
@@ -3944,7 +3984,7 @@
         "start": "2026-12-17T19:00:00+00:00",
         "finish": "2026-12-19T07:00:00+00:00",
         "live": false,
-        "days_until_start": 18.1,
+        "days_until_start": 17.9,
         "format": "Jeopardy",
         "weight": 22.9,
         "participants": 23,
@@ -3964,7 +4004,7 @@
         "start": "2026-12-27T14:00:00+00:00",
         "finish": "2026-12-28T14:00:00+00:00",
         "live": false,
-        "days_until_start": 27.9,
+        "days_until_start": 27.7,
         "format": "Jeopardy",
         "weight": 99.38,
         "participants": 0,
@@ -3984,7 +4024,7 @@
         "start": "2026-12-27T20:00:00+00:00",
         "finish": "2026-12-29T20:00:00+00:00",
         "live": false,
-        "days_until_start": 28.1,
+        "days_until_start": 27.9,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 1,
@@ -4004,7 +4044,7 @@
         "start": "2026-12-29T12:00:00+00:00",
         "finish": "2026-12-31T12:00:00+00:00",
         "live": false,
-        "days_until_start": 29.8,
+        "days_until_start": 29.6,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 16,
@@ -4024,7 +4064,7 @@
         "start": "2027-01-02T18:00:00+00:00",
         "finish": "2027-01-03T18:00:00+00:00",
         "live": false,
-        "days_until_start": 34.0,
+        "days_until_start": 33.9,
         "format": "Jeopardy",
         "weight": 25.0,
         "participants": 2,
@@ -4044,7 +4084,7 @@
         "start": "2027-01-09T00:00:00+00:00",
         "finish": "2027-01-11T00:00:00+00:00",
         "live": false,
-        "days_until_start": 40.3,
+        "days_until_start": 40.1,
         "format": "Jeopardy",
         "weight": 50.0,
         "participants": 0,
@@ -4090,7 +4130,7 @@
     }
   },
   "research_feed": {
-    "last_refresh_at": "2026-11-29T17:32:03.299523+00:00",
+    "last_refresh_at": "2026-11-29T21:20:42.240650+00:00",
     "last_reason": "partial",
     "failed_sources": [
       "freellm-dir"
@@ -4205,42 +4245,42 @@
       "devpost:32246": "2026-11-26T04:39:01+00:00",
       "devpost:32236": "2026-11-24T23:13:31+00:00",
       "devpost:32218": "2026-11-22T20:25:04+00:00",
-      "devpost:32208": "2026-11-21T21:04:00+00:00",
       "devpost:32215": "2026-11-22T03:24:21+00:00",
+      "devpost:32208": "2026-11-21T21:04:00+00:00",
       "devpost:32133": "2026-11-19T09:31:47+00:00",
       "devpost:31886": "2026-11-18T06:23:51+00:00",
       "devpost:31571": "2026-11-17T20:27:43+00:00",
       "devpost:32141": "2026-11-15T23:50:44+00:00",
       "devpost:31905": "2026-11-15T06:41:56+00:00",
+      "devpost:32026": "2026-11-12T07:01:42+00:00",
       "devpost:32024": "2026-11-11T18:15:33+00:00",
       "devpost:31644": "2026-11-11T18:15:33+00:00",
-      "devpost:32026": "2026-11-12T07:01:42+00:00",
+      "devpost:32072": "2026-11-10T10:58:07+00:00",
       "devpost:31973": "2026-11-10T14:53:33+00:00",
       "devpost:32079": "2026-11-10T18:52:33+00:00",
-      "devpost:32072": "2026-11-10T10:58:07+00:00",
       "devpost:32061": "2026-11-09T02:49:29+00:00",
       "devpost:32060": "2026-11-09T02:49:29+00:00",
       "devpost:32017": "2026-11-05T09:50:29+00:00",
       "devpost:31974": "2026-11-05T03:42:02+00:00",
-      "devpost:31794": "2026-11-05T03:42:02+00:00",
-      "devpost:31994": "2026-11-05T03:42:02+00:00",
       "devpost:32009": "2026-11-05T03:42:02+00:00",
-      "devpost:31993": "2026-11-05T03:42:02+00:00",
       "devpost:31972": "2026-11-05T03:42:02+00:00",
-      "devpost:31083": "2026-11-05T03:42:02+00:00",
+      "devpost:31994": "2026-11-05T03:42:02+00:00",
+      "devpost:31794": "2026-11-05T03:42:02+00:00",
+      "devpost:31993": "2026-11-05T03:42:02+00:00",
       "devpost:31642": "2026-11-05T03:42:02+00:00",
+      "devpost:31083": "2026-11-05T03:42:02+00:00",
       "devpost:31960": "2026-11-05T03:42:02+00:00",
       "devpost:31787": "2026-11-05T03:42:02+00:00",
       "devpost:31924": "2026-11-05T03:42:02+00:00",
       "devpost:31873": "2026-11-05T03:42:02+00:00",
-      "devpost:31572": "2026-11-05T03:42:02+00:00",
       "devpost:31907": "2026-11-05T03:42:02+00:00",
+      "devpost:31572": "2026-11-05T03:42:02+00:00",
       "devpost:31808": "2026-11-05T03:42:02+00:00",
       "devpost:31775": "2026-11-05T03:42:02+00:00",
       "devpost:31797": "2026-11-05T03:42:02+00:00",
+      "devpost:31796": "2026-11-05T03:42:02+00:00",
       "devpost:31798": "2026-11-05T03:42:02+00:00",
       "devpost:31795": "2026-11-05T03:42:02+00:00",
-      "devpost:31796": "2026-11-05T03:42:02+00:00",
       "devpost:31789": "2026-11-05T03:42:02+00:00",
       "devpost:31773": "2026-11-05T03:42:02+00:00",
       "devpost:31733": "2026-11-05T03:42:02+00:00",
@@ -4253,8 +4293,8 @@
       "devpost:30764": "2026-11-05T03:42:02+00:00",
       "devpost:30740": "2026-11-05T03:42:02+00:00",
       "devpost:29914": "2026-11-28T15:54:54+00:00",
-      "devpost:32261": "2026-11-28T05:47:46+00:00",
       "devpost:32225": "2026-11-27T19:59:23+00:00",
+      "devpost:32261": "2026-11-28T05:47:46+00:00",
       "devpost:32251": "2026-11-26T15:22:34+00:00",
       "devpost:30359": "2026-11-25T18:30:52+00:00",
       "devpost:32230": "2026-11-24T10:54:10+00:00",
@@ -4956,7 +4996,7 @@
         "title": "The Raenest Global Bounty - Writing, Video & Animation Bounty",
         "url": "https://superteam.fun/earn/listing/the-raenest-global-bounty-writing-video-and-animation",
         "prize": "13,000 USDC",
-        "detail": "Raenest \u00b7 331 entries",
+        "detail": "Raenest \u00b7 336 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5010,7 +5050,7 @@
         "title": "Create & Earn: Explore TokenPocket\u2019s Transfer Features",
         "url": "https://superteam.fun/earn/listing/create-and-earn-explore-tokenpockets-transfer-features",
         "prize": "500 USDC",
-        "detail": "TokenPocket_TP \u00b7 242 entries",
+        "detail": "TokenPocket_TP \u00b7 249 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5028,7 +5068,7 @@
         "title": "Create Content About KriptoK \u00b7 200 USDC Creator Challenge",
         "url": "https://superteam.fun/earn/listing/kriptok-creator-challenge-01",
         "prize": "200 USDC",
-        "detail": "KriptoK \u00b7 397 entries",
+        "detail": "KriptoK \u00b7 399 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5046,7 +5086,7 @@
         "title": "Publish CapsGame Review for Solana Audience (Video or X Thread)",
         "url": "https://superteam.fun/earn/listing/publish-capsgame-review-for-solana-audience-video-or-x-thread",
         "prize": "500 USDC",
-        "detail": "CapsGame \u00b7 114 entries",
+        "detail": "CapsGame \u00b7 115 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5064,7 +5104,7 @@
         "title": "Create an Engaging X Thread Introducing Anna AI Messenger",
         "url": "https://superteam.fun/earn/listing/create-an-engaging-x-thread-introducing-anna-ai-messenger-1",
         "prize": "250 USDC",
-        "detail": "Anna \u00b7 773 entries",
+        "detail": "Anna \u00b7 779 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5118,7 +5158,7 @@
         "title": "Provide Feedback on our new Support Assistant Nosa",
         "url": "https://superteam.fun/earn/listing/provide-feedback-on-our-new-support-assistant-nosa",
         "prize": "300 NOS",
-        "detail": "Nosana_AI \u00b7 327 entries",
+        "detail": "Nosana_AI \u00b7 333 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-29T04:18:04.316168+00:00",
-  "total_runs": 2897,
+  "last_run": "2026-11-29T05:18:07.009290+00:00",
+  "total_runs": 2898,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,71 +34,14 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No code change: the prompt focus (weak_title, 1 draft lost in 14 days, one ALL-CAPS finding) is already covered by the rule appearing three times in articles.py and by 13 open proposals on that exact rule, and the funnel's real losses (llm_error=21, empty_draft=12 in 14 days) are engine-side failures no prompt edit can fix.",
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
     "changes_applied": [],
-    "suggestions": [
-      {
-        "title": "Put the TRC-20 receive address in the dev.to profile bio",
-        "description": "The doctrine names this as the one cheap exception among deferred channels: no account, no processor, no policy change \u2014 one settings edit carries the ask on every profile visit for good, on a surface no automated channel reaches.",
-        "owner_action": "Edit the Bio field at dev.to/settings and save (the bot cannot: Forem's users API is read-only for non-admins)",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Sign in at dev.to/settings",
-          "Step 2: Paste into the Bio field: TRC-20 (Tron) USDT/USDC/USDD \u2014 [redacted]",
-          "Step 3: Save; every future profile visitor sees the ask permanently"
-        ]
-      },
-      {
-        "title": "Update the deprecated Gemini model ID behind this cycle's only error",
-        "description": "The evolution LLM call failed on all providers with a 404 on models/gemini-2.5-flash-lite; engine-side failures (llm_error=21, empty_draft=12 in 14 days) are the funnel's real constraint, and this is the one of them with a named, fixable cause. No new key is needed \u2014 only the model ID is stale.",
-        "owner_action": "Replace gemini-2.5-flash-lite with a current model wherever the LLM provider chain is configured (bot/llm.py, which is protected, or config/strategy.json)",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Locate every reference to gemini-2.5-flash-lite in the LLM provider configuration",
-          "Step 2: Replace it with a current model (the error message itself suggests gemini-3.5-flash-lite)",
-          "Step 3: Confirm llm_engine.serving stays live and the next cycle's errors list is empty"
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 / Principle 5 \u2014 reach into the live receive path; assessed this cycle, and no prompt edit cleared the bar",
-    "evidence": [
-      "Drafts lost to a prompt in the last 14 days: weak_title=1 \u2014 no prompt gate is costing meaningful drafts, so the prompt focus names the least-constrained stage of the funnel",
-      "Gate findings behind weak_title: 'title has ALL-CAPS word' x1 \u2014 a single draft, and the ALL-CAPS rule already appears in _SYSTEM TITLE ('and any ALL-CAPS word'), the casing line ('Keep acronyms and product names in their real casing'), and _revise_title ('no ALL-CAPS')",
-      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=21, empty_draft=12 \u2014 33 drafts to the engine's 1 to every prompt gate combined",
-      "PRIOR PROPOSALS: 13 distinct open branches, 2026-11-15 through 2026-11-27, every one targeting the ALL-CAPS title rule in bot/earning/articles.py \u2014 a 14th sharpening would repeat an unmerged proposal and stack a rule beside one that is already working",
-      "errors this cycle: '[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available' \u2014 the one error with a named, fixable cause lives in the protected LLM layer, not in any prompt"
-    ],
-    "money_path": "none (maintenance) \u2014 no change proposed; the two owner actions below are the ones that touch the receive path or the funnel's real constraint",
-    "verify": "Nothing to verify in code. Next cycle, read the same window: if weak_title in the 14-day window stays at or below 1 the prompt focus remains a no-op, and the constraint stays on llm_error/empty_draft, which only the owner's model-config update can move. If weak_title rises above 1 with a new gate finding, the focus becomes actionable and a single rule replacement (not a stack) would be the edit.",
-    "error": null,
-    "branch": null,
-    "proposed_version": "1.41.1"
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 122
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -127,8 +70,10 @@
       "discovered_at": "2026-11-29T04:22:58.748927+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 714,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+  ],
+  "last_cycle_seconds": 352,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2822,7 +2767,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-29T04:18:04.783963+00:00",
+    "checked_at": "2026-11-29T05:18:07.366951+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3603,7 +3548,7 @@
     },
     "updated_total": 11,
     "last_run": "2026-11-29T04:29:57.632907+00:00",
-    "last_reason": "nothing_to_do",
+    "last_reason": "no_posts",
     "remaining": 0
   },
   "receipt_check": {
@@ -3612,30 +3557,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-29T04:29:57.846677+00:00",
+    "last_run": "2026-11-29T05:23:43.140398+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820198,
-        "at": "2026-11-28T17:54:58.214641+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-11-28T18:58:25.400328+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-11-28T18:58:25.400328+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-11-28T18:58:25.400328+00:00",
-        "ok": true
-      },
       {
         "id": 4977763,
         "at": "2026-11-28T18:58:25.400328+00:00",
@@ -3842,11 +3767,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-29T04:29:57.846677+00:00",
-        "ok": true
-      },
-      {
         "id": 4937139,
         "at": "2026-11-29T04:29:57.846677+00:00",
         "ok": true
@@ -3865,6 +3785,31 @@
         "id": 4925166,
         "at": "2026-11-29T04:29:57.846677+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-29T05:23:43.140398+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-11-29T05:23:43.140398+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-11-29T05:23:43.140398+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-11-29T05:23:43.140398+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-11-29T05:23:43.140398+00:00",
+        "ok": true
       }
     ],
     "published_total": 64,
@@ -3872,7 +3817,7 @@
     "unverified": 14,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.6
+    "oldest_check_age_hours": 10.4
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3883,7 +3828,7 @@
   },
   "llm_engine": {
     "main_provider": "glm",
-    "main_model": "glm-5.3-flash",
+    "main_model": "glm-4.7-flash",
     "preferred_model": "glm-5.3-flash",
     "refused": [
       {
@@ -3915,34 +3860,14 @@
         "endpoint": "https://api.z.ai/api/coding/paas/v4",
         "code": "1310",
         "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
-      },
-      {
-        "model": "glm-5.3-flash",
-        "endpoint": "https://api.z.ai/api/paas/v4",
-        "code": "1310",
-        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
-      },
-      {
-        "model": "glm-5.2",
-        "endpoint": "https://api.z.ai/api/paas/v4",
-        "code": "1310",
-        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
-      },
-      {
-        "model": "glm-5.1",
-        "endpoint": "https://api.z.ai/api/paas/v4",
-        "code": "1310",
-        "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
       }
     ],
-    "endpoint": null,
+    "endpoint": "https://api.z.ai/api/coding/paas/v4",
     "key_set": true,
-    "live": false,
-    "serving": "atria",
-    "disabled_reason": "quota_spent",
-    "calls": {
-      "atria": 2
-    },
+    "live": true,
+    "serving": "glm",
+    "disabled_reason": null,
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

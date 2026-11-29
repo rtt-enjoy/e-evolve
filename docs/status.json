@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-29T22:15:40.084729+00:00",
-  "total_runs": 2916,
+  "last_run": "2026-11-29T23:15:40.149432+00:00",
+  "total_runs": 2917,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -43,16 +43,6 @@
   "last_earning": {
     "actions": [
       {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 59,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (59 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
         "platform": "dev.to",
         "success": false,
         "skipped": true,
@@ -92,7 +82,7 @@
   "errors": [
     "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
   ],
-  "last_cycle_seconds": 804,
+  "last_cycle_seconds": 620,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2635,7 +2625,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-29T22:15:40.400849+00:00",
+    "checked_at": "2026-11-29T23:15:40.737360+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3116,21 +3106,16 @@
   "article_rejects": {
     "last_reason": "llm_error",
     "last_detail": "LLM call failed",
-    "last_at": "2026-11-29T22:29:03.282052+00:00",
+    "last_at": "2026-11-29T23:25:59.791187+00:00",
     "counts": {
       "empty_draft": 23,
       "fabricated": 4,
       "weak_title": 16,
       "revision_fabricated": 1,
-      "llm_error": 82
+      "llm_error": 83
     },
-    "total": 126,
+    "total": 127,
     "recent": [
-      {
-        "code": "llm_error",
-        "at": "2026-11-07T02:21:04.897498+00:00",
-        "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
-      },
       {
         "code": "llm_error",
         "at": "2026-11-07T02:59:44.547533+00:00",
@@ -3375,6 +3360,11 @@
         "code": "llm_error",
         "at": "2026-11-29T22:29:03.282052+00:00",
         "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
+      },
+      {
+        "code": "llm_error",
+        "at": "2026-11-29T23:25:59.791187+00:00",
+        "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
       }
     ]
   },
@@ -3407,7 +3397,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-29T22:29:03.453493+00:00",
+    "last_run": "2026-11-29T23:25:59.943681+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3417,30 +3407,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-29T22:29:03.660892+00:00",
+    "last_run": "2026-11-29T23:26:00.025420+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-11-29T10:37:02.635626+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-11-29T11:31:58.097486+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-11-29T11:31:58.097486+00:00",
-        "ok": true
-      },
-      {
-        "id": 4740283,
-        "at": "2026-11-29T11:31:58.097486+00:00",
-        "ok": true
-      },
       {
         "id": 4356423,
         "at": "2026-11-29T11:31:58.097486+00:00",
@@ -3647,11 +3617,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-29T22:29:03.660892+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-11-29T22:29:03.660892+00:00",
         "ok": true
@@ -3669,6 +3634,31 @@
       {
         "id": 5019261,
         "at": "2026-11-29T22:29:03.660892+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-29T23:26:00.025420+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-11-29T23:26:00.025420+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-11-29T23:26:00.025420+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-11-29T23:26:00.025420+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780783,
+        "at": "2026-11-29T23:26:00.025420+00:00",
         "ok": true
       }
     ],
@@ -3745,9 +3735,7 @@
     "live": false,
     "serving": "gemini",
     "disabled_reason": "quota_spent",
-    "calls": {
-      "atria": 1
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

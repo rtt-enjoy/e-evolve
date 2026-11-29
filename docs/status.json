@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-29T10:26:42.534669+00:00",
-  "total_runs": 2904,
+  "last_run": "2026-11-29T11:26:48.678734+00:00",
+  "total_runs": 2905,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -41,30 +41,7 @@
     "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 122
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 59,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (59 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -96,7 +73,7 @@
   "errors": [
     "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
   ],
-  "last_cycle_seconds": 620,
+  "last_cycle_seconds": 310,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2654,7 +2631,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-29T10:26:42.998522+00:00",
+    "checked_at": "2026-11-29T11:26:49.240948+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3434,7 +3411,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-29T10:37:02.498186+00:00",
+    "last_run": "2026-11-29T11:31:57.982745+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3444,30 +3421,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-29T10:37:02.635626+00:00",
+    "last_run": "2026-11-29T11:31:58.097486+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4641536,
-        "at": "2026-11-29T00:15:43.726685+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-11-29T01:27:36.797808+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-11-29T01:27:36.797808+00:00",
-        "ok": true
-      },
-      {
-        "id": 4931682,
-        "at": "2026-11-29T01:27:36.797808+00:00",
-        "ok": true
-      },
       {
         "id": 4965279,
         "at": "2026-11-29T01:27:36.797808+00:00",
@@ -3674,11 +3631,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-29T10:37:02.635626+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-11-29T10:37:02.635626+00:00",
         "ok": true
@@ -3697,6 +3649,31 @@
         "id": 4568987,
         "at": "2026-11-29T10:37:02.635626+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-29T11:31:58.097486+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-11-29T11:31:58.097486+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-11-29T11:31:58.097486+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-11-29T11:31:58.097486+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-11-29T11:31:58.097486+00:00",
+        "ok": true
       }
     ],
     "published_total": 64,
@@ -3704,7 +3681,7 @@
     "unverified": 14,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.4
+    "oldest_check_age_hours": 10.1
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3767,14 +3744,12 @@
         "message": "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-30 17:56:33"
       }
     ],
-    "endpoint": "https://open.bigmodel.cn/api/coding/paas/v4",
+    "endpoint": "https://api.z.ai/api/paas/v4",
     "key_set": true,
     "live": false,
     "serving": "atria",
     "disabled_reason": "auth_failed",
-    "calls": {
-      "atria": 1
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

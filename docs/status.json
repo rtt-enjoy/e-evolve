@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-30T22:38:52.734870+00:00",
-  "total_runs": 2942,
+  "last_run": "2026-11-30T23:39:06.060995+00:00",
+  "total_runs": 2943,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,109 +32,54 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title, 1 draft lost in 14 days, finding 'title has ALL-CAPS word' x1) is noise against 84 llm_error and 25 empty_draft losses the engine causes, and every angle on the ALL-CAPS title rule has already been proposed on 13 open branches that were never merged \u2014 a fourteenth rewording of the same line would be a repeat, not a fix.",
+    "summary": "No change proposed: the only prompt-focus loss is one weak_title reject from an ALL-CAPS title, and that exact fix has been proposed twelve times on open branches without merge; the dominant losses (llm_error=84, empty_draft=25) are engine-side and not prompt-fixable, so nothing clears the bar this cycle.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 13 stalled title-prompt branches",
-        "description": "The ALL-CAPS title rule has 13 unmerged, near-identical proposals. Reviewing them as a batch either ships the best one or records a decision that the current wording stands, which stops every future cycle re-deriving the same edit.",
-        "owner_action": "Review the open evolve/* branches touching _revise_title and _SYSTEM TITLE, merge at most one, and close the rest.",
+        "title": "Merge one of the twelve open title-prompt branches instead of accruing another",
+        "description": "Every branch since 2026-11-18 sharpens the same ALL-CAPS line in articles.py; merging one and observing the 14-day weak_title count gives real evidence about whether prompt edits move this gate at all",
+        "owner_action": "Review and merge (or close) the oldest open title-prompt branch so the next cycle grades one change, not thirteen",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the 13 branches listed in PRIOR PROPOSALS (all bot/earning/articles.py title edits).",
-          "Step 2: Pick the one that adds a concrete acronym-vs-shouting example, run bot/tests.py, merge it.",
-          "Step 3: Close the other 12 so the ledger stops naming the same prompt every cycle."
-        ]
-      },
-      {
-        "title": "Investigate the llm_error/empty_draft rate on the post role",
-        "description": "84 llm_error and 25 empty_draft rejects (131 lifetime) are drafts lost to the engine, not to any prompt \u2014 roughly 80% of everything lost. One post and one tip ask are lost each time this fires, which dwarfs every gate combined.",
-        "owner_action": "Check GLM_API_KEY quota/stability for the glm-5.3-flash post role; the fallback (atria/Atria-Dawn) is configured but the last cycle logged calls={'glm': 5} only.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Read article_rejects.recent details for llm_error entries to see whether failures are 429, timeout, or JSON parse.",
-          "Step 2: If the provider is throttling, confirm in bot/llm.py whether the atria fallback actually engages on the post role."
-        ]
-      },
-      {
-        "title": "One settings edit: put the receive address in the dev.to profile bio",
-        "description": "The doctrine table marks this as the only cheap deferred row: one manual edit carries the ask on every profile visit permanently, and the API research is already recorded proving the bot cannot do it.",
-        "owner_action": "Paste the TRC-20 address from payout_public into the Bio field at dev.to/settings.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings.",
-          "Step 2: Add 'Tips: [redacted] (TRC-20 USDT)' to the bio and save."
+          "Step 1: Open the 2026-11-18 branch 'One-line sharpening of the article draft TITLE rule'",
+          "Step 2: Merge or reject it, and record the decision in the ledger so future cycles stop re-proposing it"
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path) via the prompt ledger; declined this cycle because the ledger's own numbers say the focus is not where drafts are being lost.",
+    "direction": "Step 4 \u2014 reach via prompt upgrades, one step per cycle; stepped down because the named prompt focus is already covered by twelve unmerged proposals",
     "evidence": [
-      "article_rejects.counts total 131: llm_error=84, empty_draft=25, weak_title=16 (lifetime), but last-14-day window shows weak_title=1 vs llm_error=25, empty_draft=14",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 in the last 14 days",
-      "PRIOR PROPOSALS: 13 open branches, 11 of them edits to _revise_title / _SYSTEM TITLE ALL-CAPS wording, none merged",
-      "article_interest: problem-workaround n=13 avg=401.8 \u2014 the audience-preference steering (_ARCHETYPE_ANGLES, _prefer_proven_archetypes) is already live and pointed at the winning shape"
+      "article_rejects.counts (14d window): weak_title=1, fabricated=1 vs llm_error=25, empty_draft=14 (engine, not prompt)",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single lost draft in 14 days",
+      "articles._SYSTEM TITLE section already contains: 'BANNED in titles: ... and any ALL-CAPS word'",
+      "_revise_title prompt already names 'no ALL-CAPS' verbatim in its rules sentence",
+      "PRIOR PROPOSALS: twelve distinct open branches (2026-11-18 through 2026-11-30) all editing the same ALL-CAPS rule in articles.py, none merged",
+      "article_interest: problem-workaround n=13 avg=401.8; preferred_archetypes() = ['problem-workaround'] \u2014 already steering sources and drafts via _prefer_proven_archetypes and _audience_guidance"
     ],
-    "money_path": "none this cycle \u2014 the one measurable title loss per fortnight does not justify a fourteenth unmerged attempt at the same prompt line; a new edit would be a repeat dead end rather than reach work",
-    "verify": "No change to verify. If the owner wants the ALL-CAPS line resolved, the lever is merging one of the existing 13 branches rather than adding another; next cycle, re-read article_rejects recent window \u2014 while weak_title stays at 0-1 and llm_error dominates, no prompt edit clears the bar.",
+    "money_path": "none (maintenance/no-op) \u2014 reach-only work is deferred until a non-duplicated prompt edit is evidenced",
+    "verify": "Next cycle's 14-day prompt-loss window: weak_title should stay at or near 0 with no new 'ALL-CAPS' gate finding; if it recurs, the fix must differ from the twelve existing open branches rather than restate them",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the 13 stalled title-prompt branches",
-      "description": "The ALL-CAPS title rule has 13 unmerged, near-identical proposals. Reviewing them as a batch either ships the best one or records a decision that the current wording stands, which stops every future cycle re-deriving the same edit.",
-      "owner_action": "Review the open evolve/* branches touching _revise_title and _SYSTEM TITLE, merge at most one, and close the rest.",
+      "title": "Merge one of the twelve open title-prompt branches instead of accruing another",
+      "description": "Every branch since 2026-11-18 sharpens the same ALL-CAPS line in articles.py; merging one and observing the 14-day weak_title count gives real evidence about whether prompt edits move this gate at all",
+      "owner_action": "Review and merge (or close) the oldest open title-prompt branch so the next cycle grades one change, not thirteen",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the 13 branches listed in PRIOR PROPOSALS (all bot/earning/articles.py title edits).",
-        "Step 2: Pick the one that adds a concrete acronym-vs-shouting example, run bot/tests.py, merge it.",
-        "Step 3: Close the other 12 so the ledger stops naming the same prompt every cycle."
+        "Step 1: Open the 2026-11-18 branch 'One-line sharpening of the article draft TITLE rule'",
+        "Step 2: Merge or reject it, and record the decision in the ledger so future cycles stop re-proposing it"
       ],
-      "discovered_at": "2026-11-30T22:39:12.262125+00:00"
-    },
-    {
-      "title": "Investigate the llm_error/empty_draft rate on the post role",
-      "description": "84 llm_error and 25 empty_draft rejects (131 lifetime) are drafts lost to the engine, not to any prompt \u2014 roughly 80% of everything lost. One post and one tip ask are lost each time this fires, which dwarfs every gate combined.",
-      "owner_action": "Check GLM_API_KEY quota/stability for the glm-5.3-flash post role; the fallback (atria/Atria-Dawn) is configured but the last cycle logged calls={'glm': 5} only.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Read article_rejects.recent details for llm_error entries to see whether failures are 429, timeout, or JSON parse.",
-        "Step 2: If the provider is throttling, confirm in bot/llm.py whether the atria fallback actually engages on the post role."
-      ],
-      "discovered_at": "2026-11-30T22:39:12.262125+00:00"
-    },
-    {
-      "title": "One settings edit: put the receive address in the dev.to profile bio",
-      "description": "The doctrine table marks this as the only cheap deferred row: one manual edit carries the ask on every profile visit permanently, and the API research is already recorded proving the bot cannot do it.",
-      "owner_action": "Paste the TRC-20 address from payout_public into the Bio field at dev.to/settings.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings.",
-        "Step 2: Add 'Tips: [redacted] (TRC-20 USDT)' to the bio and save."
-      ],
-      "discovered_at": "2026-11-30T22:39:12.262125+00:00"
+      "discovered_at": "2026-11-30T23:39:19.356303+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 26,
+  "last_cycle_seconds": 14,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2893,7 +2838,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-30T22:38:53.260349+00:00",
+    "checked_at": "2026-11-30T23:39:06.345748+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3665,7 +3610,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-30T22:39:18.219598+00:00",
+    "last_run": "2026-11-30T23:39:19.618702+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3675,30 +3620,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-30T22:39:18.371192+00:00",
+    "last_run": "2026-11-30T23:39:19.807798+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-11-30T11:26:05.052858+00:00",
-        "ok": true
-      },
-      {
-        "id": 5019261,
-        "at": "2026-11-30T11:26:05.052858+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-11-30T11:40:32.829077+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-11-30T11:40:32.829077+00:00",
-        "ok": true
-      },
       {
         "id": 4780783,
         "at": "2026-11-30T11:40:32.829077+00:00",
@@ -3905,11 +3830,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-30T22:39:18.371192+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-11-30T22:39:18.371192+00:00",
         "ok": true
@@ -3928,6 +3848,31 @@
         "id": 5130466,
         "at": "2026-11-30T22:39:18.371192+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-30T23:39:19.807798+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-11-30T23:39:19.807798+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-11-30T23:39:19.807798+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-11-30T23:39:19.807798+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-11-30T23:39:19.807798+00:00",
+        "ok": true
       }
     ],
     "published_total": 65,
@@ -3935,7 +3880,7 @@
     "unverified": 15,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.2
+    "oldest_check_age_hours": 12.0
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

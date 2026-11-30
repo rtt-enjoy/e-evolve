@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-30T06:25:33.247554+00:00",
-  "total_runs": 2925,
+  "last_run": "2026-11-30T07:25:38.908930+00:00",
+  "total_runs": 2926,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,59 +31,78 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "summary": "No change proposed: the prompt focus names weak_title, which costs one draft per fortnight and already has twelve open review branches proposing that exact ALL-CAPS fix, while the drafts actually being lost (llm_error=25, empty_draft=14 in 14 days) are engine failures no prompt edit can touch.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
-  },
-  "last_earning": {
-    "actions": [
+    "suggestions": [
       {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
+        "title": "Put the receive address in your dev.to profile bio",
+        "description": "The one deferred channel that needs no account, no processor and no policy change: a single edit to the Bio field carries the ask on every profile visit permanently, reaching readers who arrive via the author page rather than a post.",
+        "owner_action": "Edit the Bio field at dev.to/settings to include the TRC-20 USDT address already published in the article footers.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Sign in at dev.to/settings",
+          "Step 2: Paste the address ([redacted], TRC-20) into the Bio field with one line on what tips fund",
+          "Step 3: Save; every future profile visitor sees the ask with no further work"
+        ]
       },
       {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
+        "title": "Fix the dead model ID blocking the evolution role",
+        "description": "The upgrade LLM role is failing on all providers because gemini-2.5-flash-lite returns 404 (no longer available to new users) while the glm-5.x family is quota-exhausted; until one provider resolves, no evolution proposal can be generated at all, so this loop stays frozen.",
+        "owner_action": "Update the model list or provider configuration in bot/llm.py (a protected file only the owner may edit) to a currently served model.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Confirm which models the GLM key can currently serve (the quota resets at the timestamp in llm_engine.refused)",
+          "Step 2: Edit bot/llm.py to remove or replace the dead gemini-2.5-flash-lite entry",
+          "Step 3: Run one cycle and check last_evolution.error is None"
+        ]
       }
     ],
+    "direction": "Checklist step 4 (reach) \u2014 read honestly, its named lever is exhausted for this cycle",
+    "evidence": [
+      "article_rejects last-14-day window: weak_title=1 \u2014 the focus-named gate costs roughly one draft per fortnight, one post and one tip ask",
+      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=25, empty_draft=14 \u2014 39 drafts lost to the provider chain for every 1 lost to a weak title",
+      "PRIOR PROPOSALS: 12 distinct open branches, all in bot/earning/articles.py, all targeting the ALL-CAPS title rule in _SYSTEM/_revise_title (2026-11-16 to 2026-11-27) \u2014 a thirteenth variation repeats a dead end",
+      "Gate findings behind the focus: 'title has ALL-CAPS word' x1 \u2014 a single occurrence, not a pattern the prompt is systematically failing",
+      "llm_engine.refused lists five glm-5.x models exhausted by quota (code 1310) and last_evolution.error shows the upgrade role failing on all providers over a dead gemini-2.5-flash-lite model ID \u2014 the constraint on evolution itself is provider-side"
+    ],
+    "money_path": "none \u2014 no change proposed; this cycle is a maintenance read of the funnel, and no receive-path or reach code is altered",
+    "verify": "No new code to test. Next cycle, read article_rejects.recent over the trailing 14 days: weak_title should stay at ~1 (confirming the gate is not the constraint) while llm_error and empty_draft remain the dominant losses; those move only when the owner resolves the provider/model configuration, not from a prompt edit.",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.1"
+  },
+  "last_earning": {
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the TRC-20 receive address in the dev.to profile bio",
-      "description": "The doctrine names this as the one cheap exception among deferred channels: no account, no processor, no policy change \u2014 one settings edit carries the ask on every profile visit for good, on a surface no automated channel reaches.",
-      "owner_action": "Edit the Bio field at dev.to/settings and save (the bot cannot: Forem's users API is read-only for non-admins)",
+      "title": "Put the receive address in your dev.to profile bio",
+      "description": "The one deferred channel that needs no account, no processor and no policy change: a single edit to the Bio field carries the ask on every profile visit permanently, reaching readers who arrive via the author page rather than a post.",
+      "owner_action": "Edit the Bio field at dev.to/settings to include the TRC-20 USDT address already published in the article footers.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Sign in at dev.to/settings",
-        "Step 2: Paste into the Bio field: TRC-20 (Tron) USDT/USDC/USDD \u2014 [redacted]",
-        "Step 3: Save; every future profile visitor sees the ask permanently"
+        "Step 2: Paste the address ([redacted], TRC-20) into the Bio field with one line on what tips fund",
+        "Step 3: Save; every future profile visitor sees the ask with no further work"
       ],
-      "discovered_at": "2026-11-29T04:22:58.748927+00:00"
+      "discovered_at": "2026-11-30T07:27:51.983677+00:00"
     },
     {
-      "title": "Update the deprecated Gemini model ID behind this cycle's only error",
-      "description": "The evolution LLM call failed on all providers with a 404 on models/gemini-2.5-flash-lite; engine-side failures (llm_error=21, empty_draft=12 in 14 days) are the funnel's real constraint, and this is the one of them with a named, fixable cause. No new key is needed \u2014 only the model ID is stale.",
-      "owner_action": "Replace gemini-2.5-flash-lite with a current model wherever the LLM provider chain is configured (bot/llm.py, which is protected, or config/strategy.json)",
+      "title": "Fix the dead model ID blocking the evolution role",
+      "description": "The upgrade LLM role is failing on all providers because gemini-2.5-flash-lite returns 404 (no longer available to new users) while the glm-5.x family is quota-exhausted; until one provider resolves, no evolution proposal can be generated at all, so this loop stays frozen.",
+      "owner_action": "Update the model list or provider configuration in bot/llm.py (a protected file only the owner may edit) to a currently served model.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Locate every reference to gemini-2.5-flash-lite in the LLM provider configuration",
-        "Step 2: Replace it with a current model (the error message itself suggests gemini-3.5-flash-lite)",
-        "Step 3: Confirm llm_engine.serving stays live and the next cycle's errors list is empty"
+        "Step 1: Confirm which models the GLM key can currently serve (the quota resets at the timestamp in llm_engine.refused)",
+        "Step 2: Edit bot/llm.py to remove or replace the dead gemini-2.5-flash-lite entry",
+        "Step 3: Run one cycle and check last_evolution.error is None"
       ],
-      "discovered_at": "2026-11-29T04:22:58.748927+00:00"
+      "discovered_at": "2026-11-30T07:27:51.983677+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 808,
+  "errors": [],
+  "last_cycle_seconds": 134,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2778,7 +2797,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-30T06:25:33.756703+00:00",
+    "checked_at": "2026-11-30T07:25:39.216491+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3550,7 +3569,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-30T06:39:00.074922+00:00",
+    "last_run": "2026-11-30T07:27:52.198391+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3560,30 +3579,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-30T06:39:00.288341+00:00",
+    "last_run": "2026-11-30T07:27:52.475651+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820198,
-        "at": "2026-11-29T19:20:41.093028+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-11-29T20:20:38.646145+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-11-29T20:20:38.646145+00:00",
-        "ok": true
-      },
-      {
-        "id": 4996282,
-        "at": "2026-11-29T20:20:38.646145+00:00",
-        "ok": true
-      },
       {
         "id": 4765372,
         "at": "2026-11-29T20:20:38.646145+00:00",
@@ -3790,11 +3789,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-30T06:39:00.288341+00:00",
-        "ok": true
-      },
-      {
         "id": 4908316,
         "at": "2026-11-30T06:39:00.288341+00:00",
         "ok": true
@@ -3813,6 +3807,31 @@
         "id": 4925166,
         "at": "2026-11-30T06:39:00.288341+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-30T07:27:52.475651+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-11-30T07:27:52.475651+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-11-30T07:27:52.475651+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-11-30T07:27:52.475651+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-11-30T07:27:52.475651+00:00",
+        "ok": true
       }
     ],
     "published_total": 64,
@@ -3820,7 +3839,7 @@
     "unverified": 14,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.1
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3867,10 +3886,12 @@
     ],
     "endpoint": "https://api.z.ai/api/coding/paas/v4",
     "key_set": true,
-    "live": true,
-    "serving": "glm",
-    "disabled_reason": null,
-    "calls": {},
+    "live": false,
+    "serving": "atria",
+    "disabled_reason": "auth_failed",
+    "calls": {
+      "atria": 1
+    },
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

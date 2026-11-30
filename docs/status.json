@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-30T19:38:55.535126+00:00",
-  "total_runs": 2939,
+  "last_run": "2026-11-30T20:39:00.375060+00:00",
+  "total_runs": 2940,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,91 +31,53 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt gate losing drafts (weak_title, 1 draft/14d) is the subject of thirteen already-open unmerged review branches, and the dominant real loss is engine-side llm_error=25/empty_draft=14, which no prompt edit can fix.",
+    "summary": "No change proposed: the only prompt-fixable rejects this window are the ALL-CAPS weak_title line and the fabrication rule, and every angle on both is already an open, unmerged review branch (13 prior proposals, including 2026-11-30 and the 2026-11-27 ALL-CAPS pair), so another edit would repeat a dead end; the dominant losses (llm_error=25, empty_draft=14 in 14 days) live in the engine, not the prompts.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the thirteen open title-prompt review branches, close the rest",
-        "description": "Unblocks the one-prompt-edit-per-cycle cadence. Until one lands, every new title-prompt edit conflicts with all thirteen open branches, so the cycle correctly proposes nothing; the underlying loss is only one draft per fortnight.",
-        "owner_action": "Review the evolve/* branches from 2026-11-16 onward, merge the smallest diff matching the gate's actual finding ('title has ALL-CAPS word'), and close the remainder as superseded.",
+        "title": "Merge one of the open title-rule branches",
+        "description": "Thirteen near-identical proposals on the ALL-CAPS/title-rewrite prompt are stacked on open branches; merging the best one (the 2026-11-27 replacement line, which edits rather than stacks) would resolve the prompt focus and let later cycles move on to the engine-side llm_error/empty_draft losses, which are 25x larger.",
+        "owner_action": "Review and merge exactly one of the title-rule branches on bot/earning/articles.py; close the other twelve.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the evolve/* branches from 2026-11-16 onward that touch the TITLE rule in articles.py _SYSTEM and the prompt text in _revise_title.",
-          "Step 2: Merge the smallest diff that only edits those two prompt strings \u2014 never the _title_problems gate.",
-          "Step 3: Confirm the prompt ledger shows weak_title=0 over the next 14 days."
-        ]
-      },
-      {
-        "title": "Investigate the glm post-role llm_error and empty_draft failures, not the prompt",
-        "description": "llm_error (25) and empty_draft (14) in 14 days are ~39 lost posts and tip asks versus 1 lost to weak_title; no prompt edit can recover them. If these are provider-side truncation or JSON failures, only an engine-level fix recovers that throughput.",
-        "owner_action": "Review the workflow logs for the glm post-role calls behind the 25 llm_error rejects (timeout vs malformed JSON vs rate limit) and decide whether a model or max_tokens change is wanted \u2014 an engine decision, not a cycle edit.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Filter workflow logs for '[articles] rejected (llm_error)' over the last 14 days and note the exception text.",
-          "Step 2: If the errors are timeouts or 5xx, consider raising max_tokens or switching the post role's primary model; if malformed JSON, the parser in bot/llm.py is the target.",
-          "Step 3: Confirm article_rejects.counts.llm_error additions drop over the next 14 days."
+          "Step 1: open the 2026-11-27 branch that replaces the ALL-CAPS line in _revise_title rather than adding a rule beside it.",
+          "Step 2: verify it contains one search/replace edit and that bot/tests.py still passes, then merge and close the remaining title branches as superseded."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompts one step per cycle, but only when a merged fix can actually land and the evidence names the prompt as the cause.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path, via the prompt ledger, but only where no prior proposal already covers the same edit",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but only weak_title=1 in the last 14 days, vs llm_error=25 and empty_draft=14 in the same window",
-      "article_rejects.last gate finding: 'title has ALL-CAPS word' x1 \u2014 one lost draft per fortnight",
-      "PROMPT LEDGER prior proposals: 13 open branches since 2026-11-16 all edit the same TITLE rule / _revise_title lines in articles.py, none merged",
-      "status.suggestions already carries the owner action to merge one title-prompt branch and close the rest as superseded",
-      "operations.llm_engine.calls={'glm': 2} with llm_error the largest reject class \u2014 the loss sits in the engine, not the prompt"
+      "article_rejects.counts (lifetime): llm_error=84, empty_draft=25, weak_title=16, fabricated=5",
+      "Drafts lost to prompts (last 14 days): weak_title=1, fabricated=1; lost to the engine: llm_error=25, empty_draft=14",
+      "Gate finding behind weak_title: 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS: 13 open branches already target _revise_title / the TITLE rule (ALL-CAPS, nine times) and the fabrication rule (2026-11-30)",
+      "receipt_check.coverage_complete = False, coverage 50/64 \u2014 still incomplete, no action available this cycle beyond letting the rotation finish"
     ],
-    "money_path": "none \u2014 no change proposed; the blocked fix (title prompts) is reach-only, and the dominant losses are engine failures outside prompt reach",
-    "verify": "If the owner merges one of the thirteen branches: article_rejects.counts.weak_title should add 0 over the next 14 days. If instead the llm_error rate stays the binding loss, the next lever is engine-side and is not a prompt edit.",
+    "money_path": "none (no change proposed); reach-only work was the goal, but every actionable prompt edit is already parked on an open review branch",
+    "verify": "If no branch merges, weak_title and fabricated should stay at or near their 14-day totals next cycle; if the 2026-11-30 or 2026-11-27 branches merge, the prompt-focus count they name should fall in the following window.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 122
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one of the thirteen open title-prompt review branches, close the rest",
-      "description": "Unblocks the one-prompt-edit-per-cycle cadence. Until one lands, every new title-prompt edit conflicts with all thirteen open branches, so the cycle correctly proposes nothing; the underlying loss is only one draft per fortnight.",
-      "owner_action": "Review the evolve/* branches from 2026-11-16 onward, merge the smallest diff matching the gate's actual finding ('title has ALL-CAPS word'), and close the remainder as superseded.",
+      "title": "Merge one of the open title-rule branches",
+      "description": "Thirteen near-identical proposals on the ALL-CAPS/title-rewrite prompt are stacked on open branches; merging the best one (the 2026-11-27 replacement line, which edits rather than stacks) would resolve the prompt focus and let later cycles move on to the engine-side llm_error/empty_draft losses, which are 25x larger.",
+      "owner_action": "Review and merge exactly one of the title-rule branches on bot/earning/articles.py; close the other twelve.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the evolve/* branches from 2026-11-16 onward that touch the TITLE rule in articles.py _SYSTEM and the prompt text in _revise_title.",
-        "Step 2: Merge the smallest diff that only edits those two prompt strings \u2014 never the _title_problems gate.",
-        "Step 3: Confirm the prompt ledger shows weak_title=0 over the next 14 days."
+        "Step 1: open the 2026-11-27 branch that replaces the ALL-CAPS line in _revise_title rather than adding a rule beside it.",
+        "Step 2: verify it contains one search/replace edit and that bot/tests.py still passes, then merge and close the remaining title branches as superseded."
       ],
-      "discovered_at": "2026-11-30T17:39:00.444425+00:00"
-    },
-    {
-      "title": "Investigate the glm post-role llm_error and empty_draft failures, not the prompt",
-      "description": "llm_error (25) and empty_draft (14) in 14 days are ~39 lost posts and tip asks versus 1 lost to weak_title; no prompt edit can recover them. If these are provider-side truncation or JSON failures, only an engine-level fix recovers that throughput.",
-      "owner_action": "Review the workflow logs for the glm post-role calls behind the 25 llm_error rejects (timeout vs malformed JSON vs rate limit) and decide whether a model or max_tokens change is wanted \u2014 an engine decision, not a cycle edit.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Filter workflow logs for '[articles] rejected (llm_error)' over the last 14 days and note the exception text.",
-        "Step 2: If the errors are timeouts or 5xx, consider raising max_tokens or switching the post role's primary model; if malformed JSON, the parser in bot/llm.py is the target.",
-        "Step 3: Confirm article_rejects.counts.llm_error additions drop over the next 14 days."
-      ],
-      "discovered_at": "2026-11-30T19:39:10.651372+00:00"
+      "discovered_at": "2026-11-30T20:39:14.805385+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 24,
+  "last_cycle_seconds": 15,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2863,7 +2825,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-30T19:38:55.862820+00:00",
+    "checked_at": "2026-11-30T20:39:00.907624+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3635,7 +3597,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-30T19:39:18.721203+00:00",
+    "last_run": "2026-11-30T20:39:15.065453+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3645,30 +3607,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-30T19:39:18.891514+00:00",
+    "last_run": "2026-11-30T20:39:15.240585+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-11-30T08:34:25.675155+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-11-30T08:34:25.675155+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-11-30T09:30:45.389136+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-11-30T09:30:45.389136+00:00",
-        "ok": true
-      },
       {
         "id": 4636715,
         "at": "2026-11-30T09:30:45.389136+00:00",
@@ -3875,11 +3817,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-30T19:39:18.891514+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-11-30T19:39:18.891514+00:00",
         "ok": true
@@ -3897,6 +3834,31 @@
       {
         "id": 4925166,
         "at": "2026-11-30T19:39:18.891514+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-30T20:39:15.240585+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-11-30T20:39:15.240585+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-11-30T20:39:15.240585+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-11-30T20:39:15.240585+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-11-30T20:39:15.240585+00:00",
         "ok": true
       }
     ],

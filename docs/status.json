@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-11-30T12:38:42.880015+00:00",
-  "total_runs": 2932,
+  "last_run": "2026-11-30T13:38:38.777958+00:00",
+  "total_runs": 2933,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,53 +31,66 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt-fixable reject (weak_title, 1 draft in 14 days, ALL-CAPS word) is the subject of 12 open unmerged branches on the same _revise_title/_SYSTEM lines, so a thirteenth would repeat them, and the remaining losses are engine-side (llm_error=25, empty_draft=14), which no prompt edit can fix.",
+    "summary": "No change proposed: the only prompt-focus issue (weak_title from ALL-CAPS titles, 1 draft in 14 days) is already addressed by twelve unmerged open branches touching the same two prompts, and the dominant losses (llm_error=25, empty_draft=14) are engine-side and not fixable by any prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge one of the 12 open title-prompt branches",
-        "description": "Resolves the weak_title ALL-CAPS failure mode that twelve unmerged proposals have already addressed; keeping all twelve open risks losing the fix entirely",
-        "owner_action": "Review and merge (or close) the stacked title-prompt branches from 2026-11-16 to 2026-11-27, keeping only the newest",
+        "description": "The ALL-CAPS fix already exists on a review branch; keeping twelve open means the prompt focus never resolves and each new cycle re-derives the same edit.",
+        "owner_action": "Review the evolve/* branches from 2026-11-16 to 2026-11-27 touching bot/earning/articles.py, merge the newest, close the other eleven.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the evolve/* branches dated 2026-11-16..2026-11-27 touching bot/earning/articles.py",
-          "Step 2: Merge the most recent one and close the rest so the ledger reflects a single decision"
+          "Step 1: git branch --list 'evolve/*' and open the branches dated 2026-11-16..2026-11-27 that edit bot/earning/articles.py",
+          "Step 2: merge the most recent one and close the rest so the prompt ledger reflects a single decision; next cycle's weak_title count confirms the fix"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path via prompt upgrades, one step per cycle",
+    "direction": "Checklist step 4 \u2014 upgrade prompts one step per cycle \u2014 read against the dead-end rule: do not repeat PRIOR PROPOSALS that are still open.",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but only 1 in the last-14-day window ('Drafts lost to a prompt: weak_title=1, fabricated=1')",
-      "gate finding behind PROMPT FOCUS: 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS: 12 distinct open branches 2026-11-16 through 2026-11-27 all targeting the ALL-CAPS/title prompt lines in articles.py",
-      "Drafts lost to the engine last 14 days: llm_error=25, empty_draft=14 \u2014 larger than prompt losses and explicitly 'not fixable by a prompt edit'",
-      "preferred_archetypes = ['problem-workaround'] (n=13, avg 398.8) already steered by _ARCHETYPE_BONUS in articles._prefer_proven_archetypes; reach steering is already wired"
+      "article_rejects.counts: weak_title=1 in the last 14 days vs llm_error=25, empty_draft=14 (engine-side)",
+      "gate finding 'title has ALL-CAPS word' x1 \u2014 the exact failure twelve open branches (2026-11-16..2026-11-27) already propose fixes for in articles.py _revise_title and _SYSTEM",
+      "prior proposals list: 12 distinct open branches on the ALL-CAPS title prompt, none merged",
+      "prompt ledger: drafts lost to prompts last 14 days = weak_title 1, fabricated 1 \u2014 ~2 drafts/cycle vs 39 lost to the engine",
+      "reach is otherwise healthy: article_daily published=1, preferred_archetypes=problem-workaround (n=13, avg 398.8) already steered via _ARCHETYPE_ANGLES"
     ],
-    "money_path": "none \u2014 no change proposed; reach-only losses this cycle are dominated by LLM-engine failures, not gate refusals a prompt could rescue",
-    "verify": "If a different cycle shows a new dominant prompt-attributed reject that is not already covered by an open branch, the next evolution should target it; in the meantime, watch whether the 12 open title-prompt branches get merged (weak_title window count should fall) and whether llm_error's 25 draft losses decline in status.article_rejects.counts",
+    "money_path": "none this cycle \u2014 a thirteenth title-prompt edit would duplicate open work and risk the very drift the unmerged branches exist to resolve; the actual reach losses (llm_error=25) are engine throttling, not prompt quality.",
+    "verify": "No change to verify. If the owner merges one of the twelve title branches, weak_title rejects in the 14-day window should fall to 0 (track article_rejects.recent with detail containing 'ALL-CAPS').",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [],
+    "actions": [
+      {
+        "platform": "ctf-bounty",
+        "success": true,
+        "estimated_usd": 0.0,
+        "listed": 12
+      },
+      {
+        "platform": "research-feed",
+        "success": true,
+        "estimated_usd": 0.0,
+        "listed": 121
+      }
+    ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Merge one of the 12 open title-prompt branches",
-      "description": "Resolves the weak_title ALL-CAPS failure mode that twelve unmerged proposals have already addressed; keeping all twelve open risks losing the fix entirely",
-      "owner_action": "Review and merge (or close) the stacked title-prompt branches from 2026-11-16 to 2026-11-27, keeping only the newest",
+      "description": "The ALL-CAPS fix already exists on a review branch; keeping twelve open means the prompt focus never resolves and each new cycle re-derives the same edit.",
+      "owner_action": "Review the evolve/* branches from 2026-11-16 to 2026-11-27 touching bot/earning/articles.py, merge the newest, close the other eleven.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the evolve/* branches dated 2026-11-16..2026-11-27 touching bot/earning/articles.py",
-        "Step 2: Merge the most recent one and close the rest so the ledger reflects a single decision"
+        "Step 1: git branch --list 'evolve/*' and open the branches dated 2026-11-16..2026-11-27 that edit bot/earning/articles.py",
+        "Step 2: merge the most recent one and close the rest so the prompt ledger reflects a single decision; next cycle's weak_title count confirms the fix"
       ],
       "discovered_at": "2026-11-30T12:38:56.671031+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 14,
+  "last_cycle_seconds": 22,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2825,7 +2838,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-11-30T12:38:43.339390+00:00",
+    "checked_at": "2026-11-30T13:38:39.193157+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3597,7 +3610,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-11-30T12:38:56.815606+00:00",
+    "last_run": "2026-11-30T13:39:00.405055+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3607,30 +3620,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-11-30T12:38:56.974432+00:00",
+    "last_run": "2026-11-30T13:39:00.614888+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4641536,
-        "at": "2026-11-30T01:39:30.297624+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-11-30T02:33:31.058700+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-11-30T02:33:31.058700+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-11-30T02:33:31.058700+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-11-30T02:33:31.058700+00:00",
@@ -3837,11 +3830,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-11-30T12:38:56.974432+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-11-30T12:38:56.974432+00:00",
         "ok": true
@@ -3860,6 +3848,31 @@
         "id": 4568987,
         "at": "2026-11-30T12:38:56.974432+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-11-30T13:39:00.614888+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-11-30T13:39:00.614888+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-11-30T13:39:00.614888+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-11-30T13:39:00.614888+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-11-30T13:39:00.614888+00:00",
+        "ok": true
       }
     ],
     "published_total": 64,
@@ -3867,7 +3880,7 @@
     "unverified": 14,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.0
+    "oldest_check_age_hours": 11.1
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3899,9 +3912,9 @@
   },
   "ctf_bounty": {
     "source": "ctftime",
-    "last_refresh_at": "2026-11-30T10:26:03.305060+00:00",
+    "last_refresh_at": "2026-11-30T13:38:53.135441+00:00",
     "last_reason": "ok",
-    "fetched": 23,
+    "fetched": 22,
     "enterable": 12,
     "paying": 2,
     "crypto": 0,
@@ -3915,7 +3928,7 @@
         "start": "2026-12-19T12:00:00+00:00",
         "finish": "2026-12-20T12:00:00+00:00",
         "live": false,
-        "days_until_start": 19.1,
+        "days_until_start": 18.9,
         "format": "Jeopardy",
         "weight": 77.38,
         "participants": 65,
@@ -3935,7 +3948,7 @@
         "start": "2026-12-26T01:00:00+00:00",
         "finish": "2026-12-28T04:59:59+00:00",
         "live": false,
-        "days_until_start": 25.6,
+        "days_until_start": 25.5,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 7,
@@ -3955,10 +3968,10 @@
         "start": "2026-12-04T10:00:00+00:00",
         "finish": "2026-12-06T18:00:00+00:00",
         "live": false,
-        "days_until_start": 4.0,
+        "days_until_start": 3.8,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 49,
+        "participants": 50,
         "prizes": "",
         "pays": false,
         "crypto": false,
@@ -3975,10 +3988,10 @@
         "start": "2026-12-04T18:00:00+00:00",
         "finish": "2026-12-06T18:00:00+00:00",
         "live": false,
-        "days_until_start": 4.3,
+        "days_until_start": 4.2,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 55,
+        "participants": 56,
         "prizes": "TBA but they will be cute",
         "pays": false,
         "crypto": false,
@@ -3995,10 +4008,10 @@
         "start": "2026-12-05T05:00:00+00:00",
         "finish": "2026-12-06T17:00:00+00:00",
         "live": false,
-        "days_until_start": 4.8,
+        "days_until_start": 4.6,
         "format": "Jeopardy",
         "weight": 79.51,
-        "participants": 97,
+        "participants": 101,
         "prizes": "TBA",
         "pays": false,
         "crypto": false,
@@ -4015,10 +4028,10 @@
         "start": "2026-12-11T12:00:00+00:00",
         "finish": "2026-12-13T12:00:00+00:00",
         "live": false,
-        "days_until_start": 11.1,
+        "days_until_start": 10.9,
         "format": "Jeopardy",
         "weight": 59.0,
-        "participants": 127,
+        "participants": 129,
         "prizes": "TBA",
         "pays": false,
         "crypto": false,
@@ -4035,7 +4048,7 @@
         "start": "2026-12-17T19:00:00+00:00",
         "finish": "2026-12-19T07:00:00+00:00",
         "live": false,
-        "days_until_start": 17.4,
+        "days_until_start": 17.2,
         "format": "Jeopardy",
         "weight": 22.9,
         "participants": 27,
@@ -4055,7 +4068,7 @@
         "start": "2026-12-27T14:00:00+00:00",
         "finish": "2026-12-28T14:00:00+00:00",
         "live": false,
-        "days_until_start": 27.1,
+        "days_until_start": 27.0,
         "format": "Jeopardy",
         "weight": 99.38,
         "participants": 0,
@@ -4075,7 +4088,7 @@
         "start": "2026-12-27T20:00:00+00:00",
         "finish": "2026-12-29T20:00:00+00:00",
         "live": false,
-        "days_until_start": 27.4,
+        "days_until_start": 27.3,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 1,
@@ -4095,7 +4108,7 @@
         "start": "2026-12-29T12:00:00+00:00",
         "finish": "2026-12-31T12:00:00+00:00",
         "live": false,
-        "days_until_start": 29.1,
+        "days_until_start": 28.9,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 16,
@@ -4115,7 +4128,7 @@
         "start": "2027-01-02T18:00:00+00:00",
         "finish": "2027-01-03T18:00:00+00:00",
         "live": false,
-        "days_until_start": 33.3,
+        "days_until_start": 33.2,
         "format": "Jeopardy",
         "weight": 25.0,
         "participants": 2,
@@ -4135,7 +4148,7 @@
         "start": "2027-01-09T00:00:00+00:00",
         "finish": "2027-01-11T00:00:00+00:00",
         "live": false,
-        "days_until_start": 39.6,
+        "days_until_start": 39.4,
         "format": "Jeopardy",
         "weight": 50.0,
         "participants": 0,
@@ -4181,7 +4194,7 @@
     }
   },
   "research_feed": {
-    "last_refresh_at": "2026-11-30T10:26:03.595028+00:00",
+    "last_refresh_at": "2026-11-30T13:38:53.585127+00:00",
     "last_reason": "partial",
     "failed_sources": [
       "freellm-dir"
@@ -4191,7 +4204,7 @@
       {
         "source": "devpost",
         "label": "Devpost",
-        "fetched": 95,
+        "fetched": 96,
         "kept": 80,
         "screened": 0,
         "duplicates": 0,
@@ -4304,23 +4317,23 @@
       "devpost:31571": "2026-11-17T20:27:43+00:00",
       "devpost:32141": "2026-11-15T23:50:44+00:00",
       "devpost:31905": "2026-11-15T06:41:56+00:00",
-      "devpost:32024": "2026-11-11T18:15:33+00:00",
       "devpost:32026": "2026-11-12T07:01:42+00:00",
+      "devpost:32024": "2026-11-11T18:15:33+00:00",
       "devpost:31644": "2026-11-11T18:15:33+00:00",
+      "devpost:32072": "2026-11-10T10:58:07+00:00",
       "devpost:32079": "2026-11-10T18:52:33+00:00",
       "devpost:31973": "2026-11-10T14:53:33+00:00",
-      "devpost:32072": "2026-11-10T10:58:07+00:00",
       "devpost:32061": "2026-11-09T02:49:29+00:00",
       "devpost:32060": "2026-11-09T02:49:29+00:00",
       "devpost:32017": "2026-11-05T09:50:29+00:00",
       "devpost:31974": "2026-11-05T03:42:02+00:00",
-      "devpost:31993": "2026-11-05T03:42:02+00:00",
-      "devpost:31794": "2026-11-05T03:42:02+00:00",
-      "devpost:31994": "2026-11-05T03:42:02+00:00",
       "devpost:31972": "2026-11-05T03:42:02+00:00",
       "devpost:32009": "2026-11-05T03:42:02+00:00",
-      "devpost:31083": "2026-11-05T03:42:02+00:00",
+      "devpost:31993": "2026-11-05T03:42:02+00:00",
+      "devpost:31994": "2026-11-05T03:42:02+00:00",
+      "devpost:31794": "2026-11-05T03:42:02+00:00",
       "devpost:31642": "2026-11-05T03:42:02+00:00",
+      "devpost:31083": "2026-11-05T03:42:02+00:00",
       "devpost:31960": "2026-11-05T03:42:02+00:00",
       "devpost:31787": "2026-11-05T03:42:02+00:00",
       "devpost:31924": "2026-11-05T03:42:02+00:00",
@@ -4351,8 +4364,8 @@
       "devpost:32231": "2026-11-24T16:57:41+00:00",
       "devpost:32220": "2026-11-23T05:52:07+00:00",
       "devpost:32031": "2026-11-24T03:54:14+00:00",
-      "devpost:31134": "2026-11-22T23:51:43+00:00",
       "devpost:32209": "2026-11-22T20:25:04+00:00",
+      "devpost:31134": "2026-11-22T23:51:43+00:00",
       "devpost:32213": "2026-11-26T01:38:49+00:00",
       "devpost:32161": "2026-11-21T05:22:50+00:00",
       "devpost:32062": "2026-11-19T16:12:33+00:00",
@@ -4378,12 +4391,12 @@
       "superteam:publish-capsgame-review-for-solana-audience-video-or-x-thread": "2026-11-23T05:52:07+00:00",
       "superteam:create-an-engaging-x-thread-introducing-anna-ai-messenger-1": "2026-11-09T21:31:50+00:00",
       "superteam:build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards": "2026-11-10T21:52:47+00:00",
+      "immunefi:aster": "2026-11-05T03:42:02+00:00",
       "immunefi:hydration": "2026-11-05T03:42:02+00:00",
       "immunefi:raydium": "2026-11-05T03:42:02+00:00",
       "immunefi:alchemix-1": "2026-11-05T03:42:02+00:00",
       "immunefi:gmx": "2026-11-05T03:42:02+00:00",
       "immunefi:obyte": "2026-11-05T03:42:02+00:00",
-      "immunefi:aster": "2026-11-05T03:42:02+00:00",
       "immunefi:olympus": "2026-11-05T03:42:02+00:00",
       "immunefi:ipor": "2026-11-05T03:42:02+00:00",
       "immunefi:synthetix": "2026-11-05T03:42:02+00:00",
@@ -5051,7 +5064,7 @@
         "title": "The Raenest Global Bounty - Writing, Video & Animation Bounty",
         "url": "https://superteam.fun/earn/listing/the-raenest-global-bounty-writing-video-and-animation",
         "prize": "13,000 USDC",
-        "detail": "Raenest \u00b7 341 entries",
+        "detail": "Raenest \u00b7 343 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5105,7 +5118,7 @@
         "title": "Create & Earn: Explore TokenPocket\u2019s Transfer Features",
         "url": "https://superteam.fun/earn/listing/create-and-earn-explore-tokenpockets-transfer-features",
         "prize": "500 USDC",
-        "detail": "TokenPocket_TP \u00b7 264 entries",
+        "detail": "TokenPocket_TP \u00b7 268 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5123,7 +5136,7 @@
         "title": "Create Content About KriptoK \u00b7 200 USDC Creator Challenge",
         "url": "https://superteam.fun/earn/listing/kriptok-creator-challenge-01",
         "prize": "200 USDC",
-        "detail": "KriptoK \u00b7 403 entries",
+        "detail": "KriptoK \u00b7 405 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5141,7 +5154,7 @@
         "title": "Create an Engaging X Thread Introducing Anna AI Messenger",
         "url": "https://superteam.fun/earn/listing/create-an-engaging-x-thread-introducing-anna-ai-messenger-1",
         "prize": "250 USDC",
-        "detail": "Anna \u00b7 795 entries",
+        "detail": "Anna \u00b7 800 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5159,7 +5172,7 @@
         "title": "Publish CapsGame Review for Solana Audience (Video or X Thread)",
         "url": "https://superteam.fun/earn/listing/publish-capsgame-review-for-solana-audience-video-or-x-thread",
         "prize": "500 USDC",
-        "detail": "CapsGame \u00b7 123 entries",
+        "detail": "CapsGame \u00b7 125 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",

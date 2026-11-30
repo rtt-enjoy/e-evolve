@@ -198,8 +198,11 @@ CONTENT RULES:
   such as `https://api.example.com`.
 - This is the rule most often broken: do NOT state latency figures, model
   parameter counts, token prices, throughput, or rate limits as fact. If a
-  number matters, describe it qualitatively ("noticeably slower", "cheaper per
-  token") or tell the reader to check the provider's current docs.
+  number matters, describe it qualitatively or point at the docs. Rewrite, not
+  delete: "Processes about 2,000 tokens per second" becomes "fast enough that
+  the request is no longer the bottleneck -- check the provider's current
+  throughput figures before capacity planning". A number you cannot cite a
+  source for has no place in the prose, inside or outside a table.
 - A table with a "Latency" or "Model Size" column will be deleted before
   publishing. Compare on approach and tradeoffs instead.
 - No promotional fluff, no income guarantees, no "revolutionary"/"game-changing".

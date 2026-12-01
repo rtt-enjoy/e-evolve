@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-01T02:09:18.593756+00:00",
-  "total_runs": 2946,
+  "last_run": "2026-12-01T03:09:27.147683+00:00",
+  "total_runs": 2947,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,31 +32,31 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt-side loss this window (weak_title, 1 draft, 'title has ALL-CAPS word') is already covered by twelve open, unmerged review branches all editing the same ALL-CAPS line in articles.py; a thirteenth edit would add another unverifiable variant to the pile instead of restoring the feedback loop, and the larger losses (llm_error=84, empty_draft=25) are engine-side and explicitly not fixable by prompt edits.",
+    "summary": "No change proposed: the only prompt-side loss (weak_title, 1 draft in 14 days) is already targeted by twelve unmerged review branches on the exact same ALL-CAPS line, so a thirteenth would add noise, not signal; all other reject volume (llm_error=84, empty_draft=25) is engine-side and not fixable by a prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the twelve open title-prompt branches instead of a thirteenth",
-        "description": "Restores the feedback loop on the only measurable prompt-side loss: with twelve near-identical unmerged edits to the same ALL-CAPS line, no cycle can tell whether any title change moved the weak_title count. One merged branch, one 14-day window, one readable number.",
-        "owner_action": "Review and merge (or close with a ledger note) the oldest open title-prompt branch so exactly one title edit is live for the next window.",
+        "title": "Merge one of the twelve open title-prompt branches before any new title edit",
+        "description": "Restores the feedback loop on the only measurable prompt-side loss: with twelve near-identical unmerged edits, no cycle can tell whether any title change moved the weak_title count.",
+        "owner_action": "Review and merge (or close with a ledger note) the oldest open title-prompt branch so exactly one title edit is live for the next 14-day window.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open the 2026-11-18 branch 'One-line sharpening of the article draft TITLE rule' \u2014 all twelve target the same ALL-CAPS line in articles.py _revise_title/_SYSTEM.",
-          "Step 2: Merge one, close the rest with a note, and compare the next two evolution briefs' 14-day weak_title counts against that single live change."
+          "Step 2: Merge one, close the rest with a note, and read weak_title in the next two evolution briefs against the baseline of 1 draft lost in 14 days."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS (weak_title, 1 draft lost, gate finding 'title has ALL-CAPS word' x1), resolved as 'no' at the first honest check: the fix is already drafted a dozen times and none of it is live.",
+    "direction": "Checklist step 4 (reach) via the prompt ledger \u2014 declined this cycle because the ledger's own focus is saturated with open, unmerged work",
     "evidence": [
-      "article_rejects.counts (last 14 days prompt-side): weak_title=1, fabricated=1 \u2014 one draft each",
-      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS: 12 open branches, all targeting the same ALL-CAPS rule in articles.py _SYSTEM / _revise_title",
-      "Drafts lost to the engine in the same window: llm_error=25, empty_draft=14 \u2014 not prompt-addressable",
-      "article_interest problem-workaround n=13 avg=401.8 \u2014 steering signal is healthy and already live in the draft prompt",
-      "receipt_check.known_without_footer = 0, payout.live = true \u2014 receive path clean, so reach is the only work"
+      "article_rejects.counts total 131: llm_error=84, empty_draft=25 \u2014 engine failures, not prompt failures",
+      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1 \u2014 one draft per gate in the whole window",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
+      "PRIOR PROPOSALS: 12 distinct open branches, all editing the ALL-CAPS rule in articles.py (_revise_title / _SYSTEM TITLE)",
+      "status.suggestions itself recommends merging one existing title branch instead of a thirteenth edit",
+      "llm_engine calls={'glm': 1} with live=true \u2014 the engine works; the 84 llm_errors are upstream throttling/failures, out of scope for a prompt change"
     ],
-    "money_path": "none this cycle: the receive path is verified and the only measurable prompt loss is one draft, already addressed by twelve unmerged branches; merging one is what unblocks future reach work.",
-    "verify": "Next window after the owner merges exactly one title branch: the 14-day weak_title count in the evolution brief should move from 1 against a single known live change, making the number readable for the first time.",
+    "money_path": "none (no change proposed)",
+    "verify": "Owner action instead: merge exactly one of the twelve open title-prompt branches (per status.suggestions), then compare weak_title in the next 14-day window against the 1-draft baseline. This cycle changes nothing so that window starts clean.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -67,15 +67,15 @@
   },
   "suggestions": [
     {
-      "title": "Merge one of the twelve open title-prompt branches instead of a thirteenth",
-      "description": "Restores the feedback loop on the only measurable prompt-side loss: with twelve near-identical unmerged edits to the same ALL-CAPS line, no cycle can tell whether any title change moved the weak_title count. One merged branch, one 14-day window, one readable number.",
-      "owner_action": "Review and merge (or close with a ledger note) the oldest open title-prompt branch so exactly one title edit is live for the next window.",
+      "title": "Merge one of the twelve open title-prompt branches before any new title edit",
+      "description": "Restores the feedback loop on the only measurable prompt-side loss: with twelve near-identical unmerged edits, no cycle can tell whether any title change moved the weak_title count.",
+      "owner_action": "Review and merge (or close with a ledger note) the oldest open title-prompt branch so exactly one title edit is live for the next 14-day window.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open the 2026-11-18 branch 'One-line sharpening of the article draft TITLE rule' \u2014 all twelve target the same ALL-CAPS line in articles.py _revise_title/_SYSTEM.",
-        "Step 2: Merge one, close the rest with a note, and compare the next two evolution briefs' 14-day weak_title counts against that single live change."
+        "Step 2: Merge one, close the rest with a note, and read weak_title in the next two evolution briefs against the baseline of 1 draft lost in 14 days."
       ],
-      "discovered_at": "2026-12-01T01:39:23.238376+00:00"
+      "discovered_at": "2026-12-01T03:09:43.545084+00:00"
     }
   ],
   "errors": [],
@@ -2838,7 +2838,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-01T02:09:19.061545+00:00",
+    "checked_at": "2026-12-01T03:09:27.508928+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3610,7 +3610,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-01T02:09:35.646347+00:00",
+    "last_run": "2026-12-01T03:09:43.854681+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3620,30 +3620,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-01T02:09:36.162031+00:00",
+    "last_run": "2026-12-01T03:09:44.137512+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4619528,
-        "at": "2026-11-30T14:40:43.890189+00:00",
-        "ok": true
-      },
-      {
-        "id": 4641536,
-        "at": "2026-11-30T14:40:43.890189+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-11-30T15:39:12.252223+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-11-30T15:39:12.252223+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2026-11-30T15:39:12.252223+00:00",
@@ -3850,11 +3830,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-01T02:09:36.162031+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-01T02:09:36.162031+00:00",
         "ok": true
@@ -3872,6 +3847,31 @@
       {
         "id": 4568987,
         "at": "2026-12-01T02:09:36.162031+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-01T03:09:44.137512+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-01T03:09:44.137512+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-01T03:09:44.137512+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-01T03:09:44.137512+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-01T03:09:44.137512+00:00",
         "ok": true
       }
     ],

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-01T11:09:46.229923+00:00",
-  "total_runs": 2955,
+  "last_run": "2026-12-01T12:09:54.182194+00:00",
+  "total_runs": 2956,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,66 +32,53 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt the focus names is already covered by thirteen unmerged branches proposing near-identical edits, and the drafts actually being lost are lost to the LLM engine, which no prompt edit can fix.",
+    "summary": "No change proposed: every prompt-side draft loss in the window already has an open review branch on the exact edit, and the dominant losses (llm_error, empty_draft) are engine-side and not fixable by a prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the thirteen title-prompt branches, then check whether the atria fallback actually fires",
-        "description": "The prompt-side draft loss is 1 weak_title per 14 days; 25 drafts went to llm_error and 14 to empty_draft on glm. Clearing the branch pile and confirming the fallback unblocks ~39 drafts per fortnight, i.e. roughly 39 posts and 39 tip asks that currently never ship.",
-        "owner_action": "Review the 2026-11-18 through 2026-12-01 title-prompt evolution/* branches as a batch: merge the clearest one (the ALL-CAPS wording in _SYSTEM's TITLE rule), close the rest, then read workflow logs for whether complete_json_for_role('post') retries glm before returning empty.",
+        "title": "Merge one title-prompt branch and close the other twelve, then check the atria fallback",
+        "description": "Unblocks the real bottleneck: 39 drafts per fortnight die at the engine (llm_error=25, empty_draft=14) versus 2 at the gates. Each saved draft is one post and one tip ask that currently never ships. The branch pile also keeps regenerating: every cycle sees the same weak_title=1 and re-proposes the same edit because no branch ever merges.",
+        "owner_action": "Merge the clearest of the thirteen title-prompt branches (the ALL-CAPS wording in _SYSTEM's TITLE rule / _revise_title), close the rest with a one-line note, then inspect one workflow log with an llm_error to confirm whether complete_json_for_role('post') actually retries the atria fallback or only lists it in config.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the thirteen branches named in prior proposals; they all edit the same two strings. Merge one, close the rest with a one-line note so future cycles stop re-proposing.",
-          "Step 2: In workflow logs for a cycle with llm_error, check whether llm_workflows.post's atria fallback fired or only exists in config. If it never fires, that fix belongs in an editable module, not llm.py."
+          "Step 1: Open the 2026-11-18 through 2026-12-01 evolution/* branches, pick the smallest edit to the ALL-CAPS line, merge it, close the other twelve as duplicates.",
+          "Step 2: In a workflow log where article_rejects.last_reason was llm_error or empty_draft, grep for the atria fallback path in llm_workflows.post; if it never fired, the fix belongs in an editable module (not the protected bot/llm.py), and the next evolution cycle can propose it there."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach, via the PROMPT LEDGER's strongest prompt-side loss \u2014 evaluated and honestly declined.",
+    "direction": "Step 4 \u2014 reach into a live receive path; PROMPT FOCUS weak_title",
     "evidence": [
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=16, fabricated=5 (lifetime)",
-      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1",
-      "Drafts lost to the engine (last 14 days): llm_error=25, empty_draft=14",
-      "Gate finding behind weak_title: 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS: 13 open branches, every one an ALL-CAPS/title-rule edit to articles.py _SYSTEM or _revise_title, none merged"
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=16, fabricated=5, revision_fabricated=1",
+      "Drafts lost to prompts last 14 days: weak_title=1, fabricated=1 \u2014 one draft each",
+      "Drafts lost to the engine last 14 days: llm_error=25, empty_draft=14 \u2014 39x the prompt-side loss",
+      "weak_title's single gate finding: 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS: 13 open branches, of which at least 8 edit exactly the _SYSTEM TITLE rule or _revise_title ALL-CAPS wording (2026-11-18 x3, 2026-11-23 x2, 2026-11-24/25/26/27, 2026-12-01), and one (2026-11-30) edits the fabrication rule for the fabricated=1 finding"
     ],
-    "money_path": "none (no change proposed; reach-only work anyway)",
-    "verify": "N/A \u2014 no change. Next cycle should show llm_error/empty_draft falling only after the owner's suggested glm fallback check (already in suggestions), not from prompt edits.",
+    "money_path": "none \u2014 the only prompt-side losses in the window are already covered by open branches; duplicating one would add a fourteenth unmerged branch editing the same strings, which is the recorded failure mode of this loop",
+    "verify": "No change. If an owner instead merges one title branch, weak_title in article_rejects.counts should not grow in the next 14-day window; if the atria fallback fires, llm_error and empty_draft in that window should fall from 25/14.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the thirteen title-prompt branches, then check whether the atria fallback actually fires",
-      "description": "The prompt-side draft loss is 1 weak_title per 14 days; 25 drafts went to llm_error and 14 to empty_draft on glm. Clearing the branch pile and confirming the fallback unblocks ~39 drafts per fortnight, i.e. roughly 39 posts and 39 tip asks that currently never ship.",
-      "owner_action": "Review the 2026-11-18 through 2026-12-01 title-prompt evolution/* branches as a batch: merge the clearest one (the ALL-CAPS wording in _SYSTEM's TITLE rule), close the rest, then read workflow logs for whether complete_json_for_role('post') retries glm before returning empty.",
+      "title": "Merge one title-prompt branch and close the other twelve, then check the atria fallback",
+      "description": "Unblocks the real bottleneck: 39 drafts per fortnight die at the engine (llm_error=25, empty_draft=14) versus 2 at the gates. Each saved draft is one post and one tip ask that currently never ships. The branch pile also keeps regenerating: every cycle sees the same weak_title=1 and re-proposes the same edit because no branch ever merges.",
+      "owner_action": "Merge the clearest of the thirteen title-prompt branches (the ALL-CAPS wording in _SYSTEM's TITLE rule / _revise_title), close the rest with a one-line note, then inspect one workflow log with an llm_error to confirm whether complete_json_for_role('post') actually retries the atria fallback or only lists it in config.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the thirteen branches named in prior proposals; they all edit the same two strings. Merge one, close the rest with a one-line note so future cycles stop re-proposing.",
-        "Step 2: In workflow logs for a cycle with llm_error, check whether llm_workflows.post's atria fallback fired or only exists in config. If it never fires, that fix belongs in an editable module, not llm.py."
+        "Step 1: Open the 2026-11-18 through 2026-12-01 evolution/* branches, pick the smallest edit to the ALL-CAPS line, merge it, close the other twelve as duplicates.",
+        "Step 2: In a workflow log where article_rejects.last_reason was llm_error or empty_draft, grep for the atria fallback path in llm_workflows.post; if it never fired, the fix belongs in an editable module (not the protected bot/llm.py), and the next evolution cycle can propose it there."
       ],
-      "discovered_at": "2026-12-01T11:10:02.766050+00:00"
+      "discovered_at": "2026-12-01T12:10:11.439661+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 25,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2850,7 +2837,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-01T11:09:46.665110+00:00",
+    "checked_at": "2026-12-01T12:09:54.437094+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3622,7 +3609,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-01T11:10:10.041700+00:00",
+    "last_run": "2026-12-01T12:10:11.720135+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3632,30 +3619,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-01T11:10:10.304673+00:00",
+    "last_run": "2026-12-01T12:10:11.914878+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5012890,
-        "at": "2026-11-30T23:39:19.807798+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-01T00:41:03.996060+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-01T00:41:03.996060+00:00",
-        "ok": true
-      },
-      {
-        "id": 5060054,
-        "at": "2026-12-01T00:41:03.996060+00:00",
-        "ok": true
-      },
       {
         "id": 5019261,
         "at": "2026-12-01T00:41:03.996060+00:00",
@@ -3862,11 +3829,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-01T11:10:10.304673+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-01T11:10:10.304673+00:00",
         "ok": true
@@ -3884,6 +3846,31 @@
       {
         "id": 4996282,
         "at": "2026-12-01T11:10:10.304673+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-01T12:10:11.914878+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-01T12:10:11.914878+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-01T12:10:11.914878+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-01T12:10:11.914878+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-01T12:10:11.914878+00:00",
         "ok": true
       }
     ],

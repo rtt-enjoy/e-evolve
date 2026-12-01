@@ -4413,3 +4413,7 @@ Autonomous earnings generated every hourly cycle.
 
 - [ok] **ctf-bounty** action recorded
 - [ok] **research-feed** action recorded
+
+### 2026-12-01 21:21 UTC
+
+- [ok] **dev.to**: [Serving Amazon's Ergo Model Locally Without Burning Money](https://dev.to/robust_true_try/serving-amazons-ergo-model-locally-without-burning-money-50o1) (est. $0.00)

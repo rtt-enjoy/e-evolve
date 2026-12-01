@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-01T19:10:02.486530+00:00",
-  "total_runs": 2963,
+  "last_run": "2026-12-01T19:20:30.627583+00:00",
+  "total_runs": 2964,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,35 +33,38 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt-attributable loss is 1 draft in 14 days to the ALL-CAPS title rule, and thirteen prior proposals targeting exactly that prompt and gate sit unmerged \u2014 repeating one cannot clear the bar, and the losses that dominate (llm_error=25, empty_draft=14 in the window) are engine-side, not prompt-fixable.",
+    "summary": "No change proposed: the only prompt-attributable loss is 1 draft in 14 days (weak_title, ALL-CAPS x1), thirteen prior proposals targeting exactly that prompt sit unmerged, and the dominant losses (llm_error=25, empty_draft=14 in the window) are engine-side, not prompt-fixable.",
     "changes_applied": [],
-    "suggestions": [],
+    "suggestions": [
+      {
+        "title": "Two-minute bio edit that carries the ask on every profile visit",
+        "description": "The channel table's one cheap exception: the wallet ask on the dev.to profile bio, permanently covering every profile visitor, needs no account, processor or policy change",
+        "owner_action": "Paste the payout note and TRC-20 address (docs/status.json payout_public.address) into the Bio field at dev.to/settings",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open https://dev.to/settings and edit the profile Bio",
+          "Step 2: paste a one-line ask naming USDT on TRC-20 plus the address from payout_public.address",
+          "Step 3: save; receipt_check-style verification can be added later, the edit itself is immediate"
+        ]
+      }
+    ],
     "direction": "Step 4 of the checklist / PROMPT FOCUS (weak_title, gate finding 'title has ALL-CAPS word' x1)",
     "evidence": [
-      "article_rejects.counts total 131: llm_error=84, empty_draft=25, weak_title=16 \u2014 weak_title is a small share and only 1 draft lost to it in the last 14 days",
-      "prompt ledger gate finding: 'title has ALL-CAPS word' x1",
+      "article_rejects.counts total 131: llm_error=84, empty_draft=25, weak_title=16 \u2014 weak_title is a small lifetime share",
+      "prompt ledger window: weak_title=1, fabricated=1 in the last 14 days; llm_error=25 and empty_draft=14 are engine-side",
+      "gate finding behind the focus: 'title has ALL-CAPS word' x1",
       "_SYSTEM already bans 'any ALL-CAPS word' and _revise_title already says 'no ALL-CAPS' \u2014 the instruction names the offense explicitly",
-      "PRIOR PROPOSALS lists 13 open branches on this exact prompt/gate pair, none merged"
+      "PRIOR PROPOSALS lists 13 open branches on this exact prompt/gate pair, none merged",
+      "last_evolution (2026-12-01) already declined the same edit for the same reason"
     ],
-    "money_path": "none (maintenance) \u2014 a fifth ALL-CAPS rule variant would not add a post, since the rule already fires once per fortnight",
-    "verify": "No change merged; nothing to verify. If a future cycle shows weak_title climbing in the 14-day window above ~3, the right move is reading _title_problems and the model's actual output, not a fifteenth prompt variant.",
+    "money_path": "none (maintenance) \u2014 no change merged; a fifteenth ALL-CAPS rule variant would not add a post or an ask",
+    "verify": "Nothing to verify. If weak_title rises above ~3 drafts in the 14-day window, the right move is reading _title_problems and the model's actual rejected output, not another prompt variant.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -72,14 +75,14 @@
       "secret_needed": null,
       "how_to": [
         "Step 1: open https://dev.to/settings and edit the profile Bio",
-        "Step 2: paste a one-line ask naming USDT on TRC-20 plus the address [redacted]",
+        "Step 2: paste a one-line ask naming USDT on TRC-20 plus the address from payout_public.address",
         "Step 3: save; receipt_check-style verification can be added later, the edit itself is immediate"
       ],
       "discovered_at": "2026-12-01T17:10:15.801059+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 113,
+  "last_cycle_seconds": 10,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2830,7 +2833,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-01T19:10:02.989790+00:00",
+    "checked_at": "2026-12-01T19:20:30.914614+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3611,7 +3614,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-01T19:11:55.367503+00:00",
+    "last_run": "2026-12-01T19:20:40.340422+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3621,30 +3624,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-01T19:11:55.451647+00:00",
+    "last_run": "2026-12-01T19:20:40.541728+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4943931,
-        "at": "2026-12-01T07:11:32.413366+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-01T08:10:07.783779+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-01T08:10:07.783779+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-01T08:10:07.783779+00:00",
-        "ok": true
-      },
       {
         "id": 4748037,
         "at": "2026-12-01T08:10:07.783779+00:00",
@@ -3851,11 +3834,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-01T19:11:55.451647+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-01T19:11:55.451647+00:00",
         "ok": true
@@ -3874,6 +3852,31 @@
         "id": 5119395,
         "at": "2026-12-01T19:11:55.451647+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-01T19:20:40.541728+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-01T19:20:40.541728+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-01T19:20:40.541728+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-01T19:20:40.541728+00:00",
+        "ok": true
+      },
+      {
+        "id": 4965279,
+        "at": "2026-12-01T19:20:40.541728+00:00",
+        "ok": true
       }
     ],
     "published_total": 65,
@@ -3881,7 +3884,7 @@
     "unverified": 15,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.0
+    "oldest_check_age_hours": 11.2
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3901,7 +3904,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

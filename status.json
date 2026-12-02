@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-02T09:21:07.286656+00:00",
-  "total_runs": 2978,
+  "last_run": "2026-12-02T10:21:06.244275+00:00",
+  "total_runs": 2979,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,46 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "summary": "No change proposed: the prompt-attributable reject cost is negligible (weak_title=1, fabricated=1 in 14 days) and the real cost is engine failures (llm_error=25, empty_draft=14) that live in protected bot/llm.py \u2014 while all 13 open proposals already cover the ALL-CAPS title angle.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
+    "suggestions": [
+      {
+        "title": "Fix the evolution upgrade role's dead Gemini model",
+        "description": "The evolution loop itself is failing every cycle on a retired model ID, so proposals are being lost at the engine, not at the gates \u2014 this blocked last cycle's upgrade entirely.",
+        "owner_action": "Update the fallback/upgrade model configuration in bot/llm.py to a currently served Gemini model (or remove Gemini from the upgrade role's chain, leaving glm + atria).",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open bot/llm.py and find the model ID 'gemini-2.5-flash-lite' referenced for the upgrade role.",
+          "Step 2: Replace it with a served model or drop that provider from the fallback chain; glm and atria are both live per llm_engine status.",
+          "Step 3: Confirm the next cycle's last_evolution.error is null and last_evolution.changes_applied is non-empty when a proposal is generated."
+        ]
+      },
+      {
+        "title": "Review and merge (or close) the 13 open prompt branches",
+        "description": "Thirteen near-identical weak_title/ALL-CAPS prompt edits are parked unmerged; the ledger keeps steering new cycles at the same one-draft-per-fortnight problem while the branches accumulate.",
+        "owner_action": "Merge one of the open title-prompt branches (any of them addresses the ALL-CAPS rule) and close the rest, so the evolution engine stops re-proposing the same change.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Pick the most recent branch (2026-12-02) and read its diff \u2014 it is a few-line edit to _revise_title or the _SYSTEM TITLE rule.",
+          "Step 2: Merge if acceptable, then close the other 12 as superseded.",
+          "Step 3: Confirm next cycle that article_rejects.counts.weak_title stops climbing and the evolution engine proposes something else."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 (reach via better prompts), read honestly against the evidence",
+    "evidence": [
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=16, fabricated=5",
+      "Drafts lost to prompts last 14 days: weak_title=1, fabricated=1",
+      "Drafts lost to the engine last 14 days: llm_error=25, empty_draft=14",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
+      "errors this cycle: gemini-2.5-flash-lite 404 during role=upgrade",
+      "PRIOR PROPOSALS: 13 open branches, every one an edit to the article/title prompt's ALL-CAPS or fabrication rules"
+    ],
+    "money_path": "none (maintenance/no-op): no change clears the bar this cycle",
+    "verify": "Next cycle's article_rejects 14-day window: weak_title should stay at 0-1 (nothing to fix) and llm_error should fall if the engine issue resolves; if it does not, the bottleneck is confirmed as bot/llm.py, which only the owner can change",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -45,22 +80,32 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Carries the tip ask on every profile visit permanently \u2014 the one deferred channel row needing no account, no processor, and no policy change (doctrine records the API research showing it is not automatable).",
-      "owner_action": "Paste the TRC-20 address (TFTNsf\u20269KbY) into the Bio field at dev.to/settings once.",
+      "title": "Fix the evolution upgrade role's dead Gemini model",
+      "description": "The evolution loop itself is failing every cycle on a retired model ID, so proposals are being lost at the engine, not at the gates \u2014 this blocked last cycle's upgrade entirely.",
+      "owner_action": "Update the fallback/upgrade model configuration in bot/llm.py to a currently served Gemini model (or remove Gemini from the upgrade role's chain, leaving glm + atria).",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings and edit the profile bio.",
-        "Step 2: Paste the address already published in status['payout_public']['address'] with the network named, e.g. 'Tips: USDT (TRC-20) [redacted]'.",
-        "Step 3: Save \u2014 no other action ever needed; every future profile visit sees the ask."
+        "Step 1: Open bot/llm.py and find the model ID 'gemini-2.5-flash-lite' referenced for the upgrade role.",
+        "Step 2: Replace it with a served model or drop that provider from the fallback chain; glm and atria are both live per llm_engine status.",
+        "Step 3: Confirm the next cycle's last_evolution.error is null and last_evolution.changes_applied is non-empty when a proposal is generated."
       ],
-      "discovered_at": "2026-12-02T06:21:24.327793+00:00"
+      "discovered_at": "2026-12-02T10:21:22.155324+00:00"
+    },
+    {
+      "title": "Review and merge (or close) the 13 open prompt branches",
+      "description": "Thirteen near-identical weak_title/ALL-CAPS prompt edits are parked unmerged; the ledger keeps steering new cycles at the same one-draft-per-fortnight problem while the branches accumulate.",
+      "owner_action": "Merge one of the open title-prompt branches (any of them addresses the ALL-CAPS rule) and close the rest, so the evolution engine stops re-proposing the same change.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Pick the most recent branch (2026-12-02) and read its diff \u2014 it is a few-line edit to _revise_title or the _SYSTEM TITLE rule.",
+        "Step 2: Merge if acceptable, then close the other 12 as superseded.",
+        "Step 3: Confirm next cycle that article_rejects.counts.weak_title stops climbing and the evolution engine proposes something else."
+      ],
+      "discovered_at": "2026-12-02T10:21:22.155324+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 305,
+  "errors": [],
+  "last_cycle_seconds": 17,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2823,7 +2868,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-02T09:21:07.636216+00:00",
+    "checked_at": "2026-12-02T10:21:06.727308+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3604,7 +3649,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-02T09:26:11.430844+00:00",
+    "last_run": "2026-12-02T10:21:22.338687+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3614,30 +3659,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-02T09:26:11.669754+00:00",
+    "last_run": "2026-12-02T10:21:22.474135+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4633220,
-        "at": "2026-12-01T21:21:29.235809+00:00",
-        "ok": true
-      },
-      {
-        "id": 4748037,
-        "at": "2026-12-01T21:21:29.235809+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-01T22:22:31.116033+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-01T22:22:31.116033+00:00",
-        "ok": true
-      },
       {
         "id": 4820198,
         "at": "2026-12-01T22:22:31.116033+00:00",
@@ -3844,11 +3869,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-02T09:26:11.669754+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-02T09:26:11.669754+00:00",
         "ok": true
@@ -3867,6 +3887,31 @@
         "id": 5119395,
         "at": "2026-12-02T09:26:11.669754+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-02T10:21:22.474135+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-02T10:21:22.474135+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-02T10:21:22.474135+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-02T10:21:22.474135+00:00",
+        "ok": true
+      },
+      {
+        "id": 4943931,
+        "at": "2026-12-02T10:21:22.474135+00:00",
+        "ok": true
       }
     ],
     "published_total": 66,
@@ -3874,7 +3919,7 @@
     "unverified": 16,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.1
+    "oldest_check_age_hours": 12.0
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3893,7 +3938,9 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {},
+    "calls": {
+      "glm": 1
+    },
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

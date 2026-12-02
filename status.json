@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-02T14:21:21.752898+00:00",
-  "total_runs": 2983,
+  "last_run": "2026-12-02T15:21:28.873650+00:00",
+  "total_runs": 2984,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,77 +33,56 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the PROMPT FOCUS (weak_title/ALL-CAPS, 1 draft in 14 days) already has twelve unmerged branches proposing exactly this edit against a baseline that never moved, so a thirteenth duplicate proposal wastes the cycle; the binding evidence instead points at the owner's branch review.",
+    "summary": "No change this cycle: the only prompt-fixable draft loss is 1 weak_title reject in 14 days (gate finding 'title has ALL-CAPS word' x1), twelve near-identical title-prompt edits already sit unmerged on review branches, and the account is already publishing daily into its best archetype, so another speculative prompt edit cannot clear the bar until the owner merges or closes the open branches.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge or close the twelve open title-prompt branches",
-        "description": "Unblocks the one lever the PROMPT FOCUS keeps naming. weak_title is 16 lifetime rejects but only 1 in the last 14 days; the account is already publishing daily into its best archetype (problem-workaround, avg 376 vs account avg 118.6). The binding constraint on prompt work is process, not content.",
-        "owner_action": "Review the twelve evolve/* branches under PRIOR PROPOSALS: merge the most recent _revise_title edit (2026-12-02) or close all twelve with a recorded reason, so future cycles edit a merged baseline instead of re-proposing the same ALL-CAPS fix.",
+        "description": "Unblocks the one lever the PROMPT FOCUS keeps naming. weak_title is 16 lifetime rejects but only 1 in the last 14 days; the account is already publishing daily into its best archetype (problem-workaround, avg 376 vs account avg 118.6). Until a baseline is merged, every cycle re-proposes the same ALL-CAPS fix against an unchanged file and the branch count grows.",
+        "owner_action": "Review the twelve evolve/* branches: merge the most recent _revise_title edit (2026-12-02) or close all twelve with a recorded reason, so future cycles edit a merged baseline.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List the open branches named in PRIOR PROPOSALS (all dated 2026-11-18 through 2026-12-02, all touching articles.py title prompts).",
-          "Step 2: Merge the 2026-12-02 branch, or close all twelve citing a reason in the doctrine or evolution log so the decision is visible to the next cycle."
+          "Step 1: List the open branches named in PRIOR PROPOSALS (2026-11-18 through 2026-12-02, all touching articles.py title prompts).",
+          "Step 2: Merge the 2026-12-02 branch, or close all twelve citing the decision in docs/evolution.md so the next cycle sees it."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade prompts one step per cycle \u2014 served here by refusing to re-edit an unmerged baseline and asking for the merge that makes future edits actionable.",
+    "direction": "Checklist step 4 (reach into a live receive path) and the PROMPT FOCUS discipline \u2014 upgrade prompts one step per cycle, but not the same step twelve times",
     "evidence": [
-      "article_rejects.counts.weak_title = 16 lifetime but 1 in the last 14 days (PROMPT FOCUS)",
-      "Gate finding behind it: 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS: 12 distinct open branches, every one an edit to articles.py title prompts (_revise_title / _SYSTEM TITLE rule), none merged",
-      "suggestions[0] already names the same blocker: 'weak_title cost 16 drafts lifetime but 1 in the last 14 days; every fix is sitting on an unmerged branch'",
-      "Drafts lost to the engine, not fixable by a prompt (14d): llm_error=25, empty_draft=14 \u2014 the dominant loss is not prompt-shaped at all",
-      "reach is otherwise healthy: article_daily.published = 1, preferred_archetypes = ['problem-workaround'] with n=14, avg=376.0"
+      "article_rejects.counts total = 131, of which llm_error = 84 and empty_draft = 25 (engine failures, not prompt-fixable)",
+      "Drafts lost to a prompt, last 14 days: weak_title = 1, fabricated = 1",
+      "article_rejects.last = 'fabricated': 'unverifiable figures in prose' \u2014 already covered by a prior open proposal (2026-11-30)",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 one occurrence in the window",
+      "PRIOR PROPOSALS: 12 open branches, dated 2026-11-18 through 2026-12-02, all editing articles.py title prompts, none merged",
+      "article_daily = {'date': '2026-12-02', 'published': 1} \u2014 daily publishing is running",
+      "article_interest: problem-workaround n=14 avg=376.0 vs account avg 118.6 \u2014 steering is already aimed at the winning shape",
+      "payout.live = true, receipt_check.known_without_footer = 0, backfill.remaining = 0 \u2014 receive path verified"
     ],
-    "money_path": "none this cycle (maintenance of the proposal process); the underlying title prompts are reach-only into the live receive path.",
-    "verify": "After the owner merges or closes the twelve evolve/* title branches, next cycle's PROMPT FOCUS rotates off weak_title onto an actionable prompt or the engine-side llm_error/empty_draft counts; article_rejects.counts.weak_title should stop growing.",
+    "money_path": "none (maintenance): no change proposed; the receive path is live and verified, so the binding constraint on prompt work is review throughput, not content",
+    "verify": "No change to verify. After the owner merges or closes the twelve open title-prompt branches, the next cycle can edit the merged baseline and confirm via article_rejects.recent: the 'title has ALL-CAPS word' detail should not recur in the following 14-day window.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Merge or close the twelve open title-prompt branches",
-      "description": "Unblocks the one lever the PROMPT FOCUS keeps naming. weak_title is 16 lifetime rejects but only 1 in the last 14 days; the account is already publishing daily into its best archetype (problem-workaround, avg 376 vs account avg 118.6). The binding constraint on prompt work is process, not content.",
-      "owner_action": "Review the twelve evolve/* branches under PRIOR PROPOSALS: merge the most recent _revise_title edit (2026-12-02) or close all twelve with a recorded reason, so future cycles edit a merged baseline instead of re-proposing the same ALL-CAPS fix.",
+      "description": "Unblocks the one lever the PROMPT FOCUS keeps naming. weak_title is 16 lifetime rejects but only 1 in the last 14 days; the account is already publishing daily into its best archetype (problem-workaround, avg 376 vs account avg 118.6). Until a baseline is merged, every cycle re-proposes the same ALL-CAPS fix against an unchanged file and the branch count grows.",
+      "owner_action": "Review the twelve evolve/* branches: merge the most recent _revise_title edit (2026-12-02) or close all twelve with a recorded reason, so future cycles edit a merged baseline.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List the open branches named in PRIOR PROPOSALS (all dated 2026-11-18 through 2026-12-02, all touching articles.py title prompts).",
-        "Step 2: Merge the 2026-12-02 branch, or close all twelve citing a reason in the doctrine or evolution log so the decision is visible to the next cycle."
+        "Step 1: List the open branches named in PRIOR PROPOSALS (2026-11-18 through 2026-12-02, all touching articles.py title prompts).",
+        "Step 2: Merge the 2026-12-02 branch, or close all twelve citing the decision in docs/evolution.md so the next cycle sees it."
       ],
       "discovered_at": "2026-12-02T14:21:35.811055+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 116,
+  "last_cycle_seconds": 19,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2858,7 +2837,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-02T14:21:22.407978+00:00",
+    "checked_at": "2026-12-02T15:21:29.327408+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3639,7 +3618,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-02T14:23:17.433031+00:00",
+    "last_run": "2026-12-02T15:21:47.278996+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3649,30 +3628,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-02T14:23:17.566907+00:00",
+    "last_run": "2026-12-02T15:21:47.534332+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780783,
-        "at": "2026-12-02T02:21:09.674233+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-02T03:21:14.047892+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-02T03:21:14.047892+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-02T03:21:14.047892+00:00",
-        "ok": true
-      },
       {
         "id": 5019261,
         "at": "2026-12-02T03:21:14.047892+00:00",
@@ -3879,11 +3838,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-02T14:23:17.566907+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-02T14:23:17.566907+00:00",
         "ok": true
@@ -3901,6 +3855,31 @@
       {
         "id": 4996282,
         "at": "2026-12-02T14:23:17.566907+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-02T15:21:47.534332+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-02T15:21:47.534332+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-02T15:21:47.534332+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-02T15:21:47.534332+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-02T15:21:47.534332+00:00",
         "ok": true
       }
     ],
@@ -3929,7 +3908,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

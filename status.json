@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-02T19:08:58.535981+00:00",
-  "total_runs": 2988,
+  "last_run": "2026-12-02T20:08:55.738755+00:00",
+  "total_runs": 2989,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,29 +33,31 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the PROMPT FOCUS target (weak_title via ALL-CAPS titles) lost exactly 1 draft in the last 14 days and is already covered by eleven open, unmerged proposals plus an existing prompt rule, while the real losses (llm_error=25, empty_draft=14) are engine-side and explicitly not fixable by a prompt edit.",
+    "summary": "No change proposed: the PROMPT FOCUS region has eleven unmerged proposals already editing the same _revise_title lines, so a twelfth variant would make the next weak_title signal unattributable, and the actual reject mass is engine-side, not prompt-side.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the eleven open title-rewrite proposals instead of accumulating more",
-        "description": "Eleven open branches all edit the same prompt region (articles._revise_title / the ALL-CAPS title rule); each cycle proposes a new variant on top of unmerged ones, so none of the evidence can accumulate. Merging the oldest one lets future weak_title counts measure a real change.",
-        "owner_action": "Review and merge or close the eleven open evolve/* branches touching the title-rewrite prompt, oldest first.",
+        "title": "Merge or close the eleven open title-rewrite branches, oldest first",
+        "description": "Unblocks prompt-ledger evidence for the weak_title gate: until the branches resolve, no future weak_title count can be attributed to any specific prompt text, and each new proposal piles onto the same region.",
+        "owner_action": "Review the eleven open evolve/* branches touching articles._revise_title, merge the earliest (2026-11-23) and close the rest as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches matching evolve/* and group by touched file/region.",
-          "Step 2: Merge the earliest (2026-11-23) or close all as superseded, so the next weak_title signal is attributable to exactly one prompt state."
+          "Step 1: git branch --list 'evolve/*' and group by touched file/region (all touch bot/earning/articles.py, _revise_title or the _SYSTEM TITLE rule).",
+          "Step 2: Merge the 2026-11-23 branch (or pick the one whose diff matches the current gate wording) and close the other ten as superseded so the next window has exactly one prompt state."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS discipline \u2014 but the focus target fails its own evidence bar this cycle.",
+    "direction": "Checklist step 4 (reach) and step 3j discipline: a prompt change only earns its evidence if exactly one prompt state differs per window",
     "evidence": [
-      "article_rejects: weak_title = 1 draft in last 14 days (gate finding: 'title has ALL-CAPS word' x1)",
-      "article_rejects.counts (lifetime 131): llm_error=84, empty_draft=25 \u2014 the brief labels 25 llm_error and 14 empty_draft as 'lost to the engine, not fixable by a prompt edit'",
-      "_SYSTEM TITLE rule already contains: 'BANNED in titles: ... and any ALL-CAPS word' \u2014 the instruction the lost draft violated is already present",
-      "PRIOR PROPOSALS: 11 open branches, all eleven targeting the title-rewrite prompt or the ALL-CAPS title rule (2026-11-23 through 2026-12-02), none merged"
+      "article_rejects.counts (lifetime, total 131) = llm_error 84, empty_draft 25, weak_title 16, fabricated 5, revision_fabricated 1",
+      "Drafts lost to prompts in the last 14 days: weak_title=1, fabricated=1; lost to the engine: llm_error=25, empty_draft=14 \u2014 the prompt-gated losses are marginal",
+      "PROMPT FOCUS gate finding = 'title has ALL-CAPS word' x1 \u2014 a single occurrence in the window",
+      "PRIOR PROPOSALS: 11 open branches, all 2026-11-23..2026-12-02, all editing the same articles._revise_title / ALL-CAPS region, none merged",
+      "status.suggestions[0] = 'Merge one of the eleven open title-rewrite proposals instead of accumulating more'",
+      "receipt_check.covered / published_total = 50 / 66, coverage_complete = False \u2014 receive-path coverage is the other live gap, but it is measured in receipt_check.py (an omitted/protected region), and the next observation cycles will close it without a prompt edit"
     ],
-    "money_path": "none (no change)",
-    "verify": "Nothing to verify; next cycle's weak_title count in the 14-day window is the signal, and it should be treated as actionable only if it rises well above 1 per fortnight with a distinct gate finding none of the eleven open proposals already answer.",
+    "money_path": "none (maintenance/no-op): weak_title cost exactly one draft in the 14-day window, and the fix is a merge decision, not another edit",
+    "verify": "After the owner merges or closes the eleven open evolve/* branches oldest-first, the next 14-day weak_title count measures one prompt state. If it stays at 1 or falls to 0, the region is fine; if it climbs, a fresh one-line edit against the merged baseline becomes attributable and this cycle proposes it.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -66,19 +68,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge one of the eleven open title-rewrite proposals instead of accumulating more",
-      "description": "Eleven open branches all edit the same prompt region (articles._revise_title / the ALL-CAPS title rule); each cycle proposes a new variant on top of unmerged ones, so none of the evidence can accumulate. Merging the oldest one lets future weak_title counts measure a real change.",
-      "owner_action": "Review and merge or close the eleven open evolve/* branches touching the title-rewrite prompt, oldest first.",
+      "title": "Merge or close the eleven open title-rewrite branches, oldest first",
+      "description": "Unblocks prompt-ledger evidence for the weak_title gate: until the branches resolve, no future weak_title count can be attributed to any specific prompt text, and each new proposal piles onto the same region.",
+      "owner_action": "Review the eleven open evolve/* branches touching articles._revise_title, merge the earliest (2026-11-23) and close the rest as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches matching evolve/* and group by touched file/region.",
-        "Step 2: Merge the earliest (2026-11-23) or close all as superseded, so the next weak_title signal is attributable to exactly one prompt state."
+        "Step 1: git branch --list 'evolve/*' and group by touched file/region (all touch bot/earning/articles.py, _revise_title or the _SYSTEM TITLE rule).",
+        "Step 2: Merge the 2026-11-23 branch (or pick the one whose diff matches the current gate wording) and close the other ten as superseded so the next window has exactly one prompt state."
       ],
-      "discovered_at": "2026-12-02T19:09:11.915167+00:00"
+      "discovered_at": "2026-12-02T20:09:10.956266+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 14,
+  "last_cycle_seconds": 16,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2827,7 +2829,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-02T19:08:59.018824+00:00",
+    "checked_at": "2026-12-02T20:08:56.277472+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3608,35 +3610,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-02T19:09:12.125740+00:00",
+    "last_run": "2026-12-02T20:09:11.234891+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-02T19:09:12.262077+00:00",
+    "last_run": "2026-12-02T20:09:11.520809+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2026-12-02T07:27:49.902920+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-02T08:21:23.249969+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-02T08:21:23.249969+00:00",
-        "ok": true
-      },
       {
         "id": 5043579,
         "at": "2026-12-02T08:21:23.249969+00:00",
@@ -3848,11 +3835,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-02T19:09:12.262077+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-02T19:09:12.262077+00:00",
         "ok": true
@@ -3871,6 +3853,26 @@
         "id": 4568987,
         "at": "2026-12-02T19:09:12.262077+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-02T20:09:11.520809+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-02T20:09:11.520809+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-02T20:09:11.520809+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-02T20:09:11.520809+00:00",
+        "ok": true
       }
     ],
     "published_total": 66,
@@ -3878,7 +3880,7 @@
     "unverified": 16,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.7
+    "oldest_check_age_hours": 11.8
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

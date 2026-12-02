@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-02T21:08:55.879388+00:00",
-  "total_runs": 2990,
+  "last_run": "2026-12-02T22:09:12.869482+00:00",
+  "total_runs": 2991,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,89 +33,57 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt-focus item (weak_title, 'title has ALL-CAPS word' x1 in 14 days) is already the subject of eleven unmerged open branches touching the exact same lines in articles._revise_title and the _SYSTEM TITLE rule; a twelfth edit would stack onto an unresolved prompt state and cannot be attributed, and the remaining reject volume (llm_error=84, empty_draft=25) is engine-side and explicitly not prompt-fixable.",
+    "summary": "No change proposed: the prompt fix the PROMPT FOCUS names has already been proposed eleven times on the same lines of bot/earning/articles.py, all still unmerged, so a twelfth competing edit cannot be credited to any prompt text and only adds review load; the lost-draft numbers themselves are tiny (weak_title=1, fabricated=1 in 14 days) against llm_error=25 and empty_draft=14, which no prompt edit fixes.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the eleven open title-rewrite branches, oldest first",
-        "description": "Unblocks all future weak_title prompt work: with eleven competing edits parked on the same lines, no gate tally can be credited to a prompt, and each new proposal adds review load without changing what the model sees.",
+        "title": "Merge or close the eleven open title-rewrite branches, oldest first (re-stated: it is still the binding blocker)",
+        "description": "Unblocks all future weak_title prompt work: with eleven competing edits parked on the same lines of bot/earning/articles.py, no gate tally can be credited to a prompt, and each new proposal adds review load without changing what the model sees.",
         "owner_action": "Review the eleven open evolve/* branches touching bot/earning/articles.py (_revise_title and the _SYSTEM TITLE rule); merge the earliest (2026-11-23) if its diff matches current gate wording, close the other ten as superseded, so the next weak_title window measures exactly one prompt text.",
         "secret_needed": null,
         "how_to": [
           "Step 1: git branch --list 'evolve/*' and group the branches by the region of bot/earning/articles.py they edit (all touch _revise_title or the _SYSTEM TITLE rule).",
-          "Step 2: Merge the 2026-11-23 branch (or whichever diff best matches the ALL-CAPS gate wording in _shouted_words/_title_problems), then close the remaining ten as superseded.",
-          "Step 3: After merge, watch article_rejects.counts.weak_title over the next 14-day window; only then propose one further gradual edit to the surviving prompt text if the count does not fall."
+          "Step 2: Merge the 2026-11-23 branch (or whichever diff best matches the ALL-CAPS wording in _shouted_words/_title_problems), then close the remaining ten as superseded.",
+          "Step 3: Watch article_rejects.counts.weak_title over the next 14-day window; only then consider one further gradual edit to the surviving prompt text if the count does not fall."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompts that write reach, one step per cycle; Principle 3j discipline applied to the evolution loop itself: one prompt, one state, one attributable window",
+    "direction": "Checklist step 4 (reach into a live receive path) via the PROMPT FOCUS \u2014 but the ledger's own evidence says the blocker is unmerged review state, not prompt wording.",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1",
-      "Gate findings behind PROMPT FOCUS: 'title has ALL-CAPS word' x1 \u2014 a single draft in the window",
-      "PRIOR PROPOSALS: 11 distinct open branches, every one touching articles._revise_title or the _SYSTEM TITLE rule (2026-11-23 through 2026-12-02)",
-      "suggestions in status.json: 'Merge or close the eleven open title-rewrite branches, oldest first' \u2014 until resolved, no future weak_title count can be attributed to any specific prompt text",
-      "Drafts lost to the engine (last 14 days): llm_error=25, empty_draft=14 \u2014 not addressable by a prompt edit, and retry loops are a known dead end",
-      "payout.live = true, wallet.received_total_usd = 0.0, receipt_check coverage incomplete \u2014 reach is the work, but no prompt change clears the attribution bar this cycle"
+      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=16, fabricated=5 (weak_title is the third-smallest gate)",
+      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1 \u2014 one draft per window is not a trend worth a twelfth edit",
+      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=25, empty_draft=14",
+      "PRIOR PROPOSALS: 11 distinct open branches, every one touching articles.py _revise_title or the _SYSTEM TITLE rule, oldest 2026-11-23, none merged",
+      "status.suggestions already carries the owner action to merge-or-close these branches",
+      "receipt_check.covered / published_total = 50 / 67; coverage_complete = False \u2014 coverage still building, no receive-path fault",
+      "wallet.received_total_usd = 0.0, other_assets = {} \u2014 the work is reach, and reach is currently gated on review throughput, not prompt quality"
     ],
-    "money_path": "none (maintenance of proposal quality); the reach gain a title edit would buy is blocked behind eleven unmerged branches editing the same prompt region, so any new edit now would be the twelfth overlapping diff a reviewer must reconcile with no way to attribute the next window's weak_title count to one prompt state",
-    "verify": "Owner action, not code: resolve the eleven open evolve/* branches touching articles._revise_title / the _SYSTEM TITLE rule (merge the earliest, 2026-11-23, and close the rest as superseded). Once exactly one prompt state exists, the next 14-day weak_title window becomes attributable and a single targeted edit to the surviving prompt text can be verified by the weak_title count falling in that window.",
+    "money_path": "none (maintenance): no change this cycle. The receive path is live and verified; the marginal reach lost to weak_title is one draft in 14 days, while eleven unmerged branches on the same prompt lines block any measurable, attributable prompt improvement.",
+    "verify": "After the owner merges or closes the eleven open evolve/* branches touching _revise_title and the _SYSTEM TITLE rule, watch article_rejects.counts.weak_title over the next clean 14-day window; if it does not fall, propose exactly one gradual edit to the single surviving prompt text so the tally can be credited.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "Ergo Fallback Routing Breaks in Production First",
-        "url": "https://dev.to/robust_true_try/ergo-fallback-routing-breaks-in-production-first-53ck",
-        "estimated_usd": 0.0,
-        "source_url": "https://dev.to/robust_true_try/serving-amazons-ergo-model-locally-without-burning-money-50o1",
-        "source_title": "Serving Amazon's Ergo Model Locally Without Burning Money",
-        "followup_of": "Serving Amazon's Ergo Model Locally Without Burning Money"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the eleven open title-rewrite branches, oldest first",
-      "description": "Unblocks all future weak_title prompt work: with eleven competing edits parked on the same lines, no gate tally can be credited to a prompt, and each new proposal adds review load without changing what the model sees.",
+      "title": "Merge or close the eleven open title-rewrite branches, oldest first (re-stated: it is still the binding blocker)",
+      "description": "Unblocks all future weak_title prompt work: with eleven competing edits parked on the same lines of bot/earning/articles.py, no gate tally can be credited to a prompt, and each new proposal adds review load without changing what the model sees.",
       "owner_action": "Review the eleven open evolve/* branches touching bot/earning/articles.py (_revise_title and the _SYSTEM TITLE rule); merge the earliest (2026-11-23) if its diff matches current gate wording, close the other ten as superseded, so the next weak_title window measures exactly one prompt text.",
       "secret_needed": null,
       "how_to": [
         "Step 1: git branch --list 'evolve/*' and group the branches by the region of bot/earning/articles.py they edit (all touch _revise_title or the _SYSTEM TITLE rule).",
-        "Step 2: Merge the 2026-11-23 branch (or whichever diff best matches the ALL-CAPS gate wording in _shouted_words/_title_problems), then close the remaining ten as superseded.",
-        "Step 3: After merge, watch article_rejects.counts.weak_title over the next 14-day window; only then propose one further gradual edit to the surviving prompt text if the count does not fall."
+        "Step 2: Merge the 2026-11-23 branch (or whichever diff best matches the ALL-CAPS wording in _shouted_words/_title_problems), then close the remaining ten as superseded.",
+        "Step 3: Watch article_rejects.counts.weak_title over the next 14-day window; only then consider one further gradual edit to the surviving prompt text if the count does not fall."
       ],
-      "discovered_at": "2026-12-02T20:09:10.956266+00:00"
+      "discovered_at": "2026-12-02T22:09:26.858042+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 144,
+  "last_cycle_seconds": 15,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2869,7 +2837,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-02T21:08:56.403798+00:00",
+    "checked_at": "2026-12-02T22:09:13.101878+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3650,7 +3618,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-02T21:11:19.412644+00:00",
+    "last_run": "2026-12-02T22:09:27.066317+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3660,30 +3628,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-02T21:11:19.800837+00:00",
+    "last_run": "2026-12-02T22:09:27.293506+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4985893,
-        "at": "2026-12-02T09:26:11.669754+00:00",
-        "ok": true
-      },
-      {
-        "id": 5119395,
-        "at": "2026-12-02T09:26:11.669754+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-02T10:21:22.474135+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-02T10:21:22.474135+00:00",
-        "ok": true
-      },
       {
         "id": 4671278,
         "at": "2026-12-02T10:21:22.474135+00:00",
@@ -3890,11 +3838,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-02T21:11:19.800837+00:00",
-        "ok": true
-      },
-      {
         "id": 4908316,
         "at": "2026-12-02T21:11:19.800837+00:00",
         "ok": true
@@ -3912,6 +3855,31 @@
       {
         "id": 4356423,
         "at": "2026-12-02T21:11:19.800837+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-02T22:09:27.293506+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-02T22:09:27.293506+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-02T22:09:27.293506+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-02T22:09:27.293506+00:00",
+        "ok": true
+      },
+      {
+        "id": 4641536,
+        "at": "2026-12-02T22:09:27.293506+00:00",
         "ok": true
       }
     ],
@@ -3940,7 +3908,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

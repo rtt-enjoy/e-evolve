@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-03T07:09:23.719961+00:00",
-  "total_runs": 3000,
+  "last_run": "2026-12-03T08:09:25.090699+00:00",
+  "total_runs": 3001,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,77 +33,78 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt focus names a lane that has consumed twelve unmerged proposals for a loss of one draft in fourteen days, while the draft losses that actually matter are explicitly engine-side, not prompt-fixable.",
+    "summary": "No change clears the bar: the PROMPT FOCUS (weak_title, ALL-CAPS) has already been addressed by nine distinct open review branches \u2014 every remaining angle on that prompt is in PRIOR PROPOSALS, and the loss is one draft in 14 days, so a tenth proposal adds review noise rather than reach.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Diagnose the LLM failures behind 84 llm_error rejects before further prompt work",
-        "description": "llm_error and empty_draft are 109 of 131 lifetime lost drafts and 25+14 in the last 14 days \u2014 over 90% of everything the funnel loses. No prompt edit can recover them; the draft-generating calls to glm-5.3-flash are failing or returning unusable output. Logging the provider error text per reject would show whether it is rate limits, truncation at max_tokens=6000, or JSON parsing \u2014 and only the owner can widen the provider budget or model choice if so.",
-        "owner_action": "Review the workflow logs around the llm_error timestamps and confirm whether glm-5.3-flash free-tier rate limits (not prompts) are the real bottleneck; if so, decide whether a paid or alternate post-role model is acceptable.",
+        "title": "Merge one of the nine open ALL-CAPS title-prompt branches instead of drafting a tenth",
+        "description": "Nine near-identical proposals (2026-11-23 through 2026-12-03) each sharpen the same rule in articles._SYSTEM or _revise_title. Any one of them covers the single 'title has ALL-CAPS word' finding; opening another costs a cycle and adds review load. Pick the clearest diff, merge it, and judge it by the next 14-day weak_title count.",
+        "owner_action": "Review and merge one existing evolve/* branch touching the title prompt, then close the other eight as superseded.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the branches dated 2026-11-23 to 2026-12-03 and pick the one whose edit is smallest and quotes the gate finding verbatim.",
+          "Step 2: Merge it; leave the other eight open branches unmerged and mark them superseded so future cycles stop re-deriving them.",
+          "Step 3: After one week, read article_rejects.counts.weak_title and article_rejects.recent \u2014 if 'ALL-CAPS' still appears, the gate/prompt pair needs redesign, not another wording pass."
+        ]
+      },
+      {
+        "title": "Diagnose the LLM failures behind 84 lifetime llm_error rejects",
+        "description": "llm_error (84) plus empty_draft (25) are 109 of 131 lifetime lost drafts and 25+14 in the last 14 days \u2014 over 90% of what the funnel loses. No prompt edit can recover them; only the owner can widen the provider budget or change the post-role model.",
+        "owner_action": "Review the workflow logs around the llm_error timestamps and decide whether glm-5.3-flash free-tier rate limits or max_tokens=6000 truncation is the bottleneck, and whether a paid or alternate post-role model is acceptable.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open the latest failing workflow run and read the '[articles] rejected (llm_error): ...' log lines \u2014 the detail string already carries the provider error.",
-          "Step 2: If the errors are 429/quota, note that the next hourly cycle is the intended retry per the standing rules, and decide whether one article per day is the honest ceiling of the free tier.",
-          "Step 3: If the errors are truncation/JSON failures at max_tokens=6000, that is an owner decision about model choice for the 'post' role, not a change a review branch may make."
+          "Step 2: If the errors are 429/quota, note the next hourly cycle is the intended retry, and decide whether one article per day is the honest ceiling of the free tier.",
+          "Step 3: If the errors are truncation/JSON failures at max_tokens=6000, that is an owner decision about the 'post' role model, not a review-branch change."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS discipline \u2014 one gradual prompt edit per cycle, but only when the evidence actually points there.",
+    "direction": "Step 4 \u2014 reach into a live receive path, via the prompt ledger; refused here because the ledger's named focus is exhausted",
     "evidence": [
-      "article_rejects.last_14d window: weak_title=1, fabricated=1 \u2014 one draft, one gate finding ('title has ALL-CAPS word' x1)",
-      "Drafts lost to the engine in the same window: llm_error=25, empty_draft=14 (lifetime llm_error=84, empty_draft=25) \u2014 the ledger itself marks these 'not fixable by a prompt edit'",
-      "PRIOR PROPOSALS contains twelve open branches (2026-11-23 through 2026-12-03), all editing the same ALL-CAPS title rule in _SYSTEM / _revise_title; none merged",
-      "reach state is otherwise healthy for the binding step: article_daily published=1 today, preferred_archetypes=['problem-workaround'] (n=15, avg 393.5) is already steered by _audience_guidance, and llm_engine serving=glm live=True"
+      "article_rejects.counts weak_title=16 lifetime but only weak_title=1 in the last 14 days",
+      "gate finding behind it: 'title has ALL-CAPS word' x1 \u2014 a single occurrence in the window",
+      "articles._SYSTEM already bans ALL-CAPS words explicitly, articles._revise_title restates 'no ALL-CAPS', and the gate (articles._shouted_words) already whitelists 80+ technical acronyms to avoid false positives",
+      "PRIOR PROPOSALS contain nine open branches from 2026-11-23 to 2026-12-03 targeting exactly this ALL-CAPS title rule (2026-11-23 x2, 2026-11-24, 2026-11-25 x2, 2026-11-26, 2026-11-27 x2, 2026-12-01) \u2014 none merged",
+      "the dominant real loss is not prompt-fixable: llm_error=25 and empty_draft=14 in the last 14 days vs weak_title=1 (engine, not prompt)"
     ],
-    "money_path": "none \u2014 proposing no change; the reach pipeline published today and the steering signal is intact",
-    "verify": "No diff to verify. Next cycle, confirm article_rejects' 14-day weak_title count stays at ~0-1 and that the 13th title-prompt proposal was not needed; the llm_error count, not the title prompt, is the number to watch.",
+    "money_path": "none (maintenance decision): a proposed tenth edit would risk duplicating an unmerged branch and no evidence shows a prompt rule still losing drafts after nine attempts at it",
+    "verify": "No branch opened. If the reviewer merges one of the nine open title-prompt branches, the check is article_rejects.counts.weak_title staying at 0-1 per 14-day window and no further 'title has ALL-CAPS word' findings in article_rejects.recent; if the llm_error investigation proceeds, calls/llm_error rejects per cycle in the workflow log is what should fall, not any prompt metric",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Diagnose the LLM failures behind 84 llm_error rejects before further prompt work",
-      "description": "llm_error and empty_draft are 109 of 131 lifetime lost drafts and 25+14 in the last 14 days \u2014 over 90% of everything the funnel loses. No prompt edit can recover them; the draft-generating calls to glm-5.3-flash are failing or returning unusable output. Logging the provider error text per reject would show whether it is rate limits, truncation at max_tokens=6000, or JSON parsing \u2014 and only the owner can widen the provider budget or model choice if so.",
-      "owner_action": "Review the workflow logs around the llm_error timestamps and confirm whether glm-5.3-flash free-tier rate limits (not prompts) are the real bottleneck; if so, decide whether a paid or alternate post-role model is acceptable.",
+      "title": "Merge one of the nine open ALL-CAPS title-prompt branches instead of drafting a tenth",
+      "description": "Nine near-identical proposals (2026-11-23 through 2026-12-03) each sharpen the same rule in articles._SYSTEM or _revise_title. Any one of them covers the single 'title has ALL-CAPS word' finding; opening another costs a cycle and adds review load. Pick the clearest diff, merge it, and judge it by the next 14-day weak_title count.",
+      "owner_action": "Review and merge one existing evolve/* branch touching the title prompt, then close the other eight as superseded.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the branches dated 2026-11-23 to 2026-12-03 and pick the one whose edit is smallest and quotes the gate finding verbatim.",
+        "Step 2: Merge it; leave the other eight open branches unmerged and mark them superseded so future cycles stop re-deriving them.",
+        "Step 3: After one week, read article_rejects.counts.weak_title and article_rejects.recent \u2014 if 'ALL-CAPS' still appears, the gate/prompt pair needs redesign, not another wording pass."
+      ],
+      "discovered_at": "2026-12-03T08:09:51.910547+00:00"
+    },
+    {
+      "title": "Diagnose the LLM failures behind 84 lifetime llm_error rejects",
+      "description": "llm_error (84) plus empty_draft (25) are 109 of 131 lifetime lost drafts and 25+14 in the last 14 days \u2014 over 90% of what the funnel loses. No prompt edit can recover them; only the owner can widen the provider budget or change the post-role model.",
+      "owner_action": "Review the workflow logs around the llm_error timestamps and decide whether glm-5.3-flash free-tier rate limits or max_tokens=6000 truncation is the bottleneck, and whether a paid or alternate post-role model is acceptable.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open the latest failing workflow run and read the '[articles] rejected (llm_error): ...' log lines \u2014 the detail string already carries the provider error.",
-        "Step 2: If the errors are 429/quota, note that the next hourly cycle is the intended retry per the standing rules, and decide whether one article per day is the honest ceiling of the free tier.",
-        "Step 3: If the errors are truncation/JSON failures at max_tokens=6000, that is an owner decision about model choice for the 'post' role, not a change a review branch may make."
+        "Step 2: If the errors are 429/quota, note the next hourly cycle is the intended retry, and decide whether one article per day is the honest ceiling of the free tier.",
+        "Step 3: If the errors are truncation/JSON failures at max_tokens=6000, that is an owner decision about the 'post' role model, not a review-branch change."
       ],
-      "discovered_at": "2026-12-03T07:09:40.865314+00:00"
+      "discovered_at": "2026-12-03T08:09:51.910547+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 120,
+  "last_cycle_seconds": 28,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2849,7 +2850,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-03T07:09:24.112103+00:00",
+    "checked_at": "2026-12-03T08:09:25.609242+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3630,7 +3631,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-03T07:11:22.811210+00:00",
+    "last_run": "2026-12-03T08:09:52.140939+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3640,30 +3641,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-03T07:11:23.062663+00:00",
+    "last_run": "2026-12-03T08:09:52.377167+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5162273,
-        "at": "2026-12-02T19:09:12.262077+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-02T19:09:12.262077+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-02T19:09:12.262077+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-02T19:09:12.262077+00:00",
-        "ok": true
-      },
       {
         "id": 4579420,
         "at": "2026-12-02T20:09:11.520809+00:00",
@@ -3870,11 +3851,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-03T07:11:23.062663+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-03T07:11:23.062663+00:00",
         "ok": true
@@ -3892,6 +3868,31 @@
       {
         "id": 5019261,
         "at": "2026-12-03T07:11:23.062663+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-03T08:09:52.377167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-03T08:09:52.377167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-03T08:09:52.377167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-03T08:09:52.377167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-03T08:09:52.377167+00:00",
         "ok": true
       }
     ],
@@ -3920,7 +3921,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

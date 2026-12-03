@@ -403,9 +403,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		f"SOURCE SUMMARY: {source.get('summary', '') or '(no summary provided; rely on the title)'}\n\n"
 		"Pick a specific practitioner angle on this subject. Add working code, "
 		"tradeoffs, and failure modes the source does not cover. Do not reword the "
-		"source. Your title must differ from the source title. Follow every "
-		"formatting and source-handling rule in the system prompt, including the "
-		"TITLE and TAGS rules. JSON only."
+		"source. Your title must differ from the source title. If the source "
+		"describes a real failure or problem, build your title on the 'specific "
+		"failure' shape from the TITLE rules: name the broken thing in the first "
+		"few words. Follow every formatting and source-handling rule in the "
+		"system prompt, including the TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
 	)
 

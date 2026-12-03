@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-03T15:09:53.795100+00:00",
-  "total_runs": 3008,
+  "last_run": "2026-12-03T16:09:48.336282+00:00",
+  "total_runs": 3009,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,32 +33,32 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt-side loss this cycle is one weak_title draft in 14 days, thirteen open branches already target exactly that prompt, and the dominant draft losses (84 llm_error, 25 empty_draft lifetime; 25 llm_error + 14 empty_draft in-window) are engine-side and live only in protected files.",
+    "summary": "No change this cycle: the prompt ledger shows weak_title cost 1 draft in 14 days while engine-side failures cost 39 (llm_error=25, empty_draft=14), and all 13 open unmerged proposals target the same ALL-CAPS title rule \u2014 a fourteenth would repeat a known dead end.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Fix the engine-side draft losses before any further prompt edits",
-        "description": "39 lost drafts and tip asks in 14 days from llm_error and empty_draft, versus 1 from weak_title. Every title-prompt variant proposed so far targets the smallest leak.",
-        "owner_action": "Read the '[articles] rejected (llm_error)' and 'empty_draft' exception strings in the Actions logs; if glm-5.3-flash is truncating at max_tokens=6000, raise it or switch llm_roles.post to atria; then close the 13 open title-prompt branches.",
+        "title": "Fix the engine-side draft losses before any further title prompt edits",
+        "description": "39 lost drafts and tip asks in 14 days from llm_error and empty_draft versus 1 from weak_title. Closing the leak that matters is worth more than a fourteenth variant of the ALL-CAPS rule.",
+        "owner_action": "Classify the '[articles] rejected (llm_error)' and 'empty_draft' exceptions in the Actions logs (timeout vs 5xx vs max_tokens truncation); if glm-5.3-flash truncates at max_tokens=6000, raise it or set llm_roles.post to the already-live atria fallback; then close the 13 open title-prompt branches without merging.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: In the workflow logs, find '[articles] rejected (llm_error)' and classify: timeout, 5xx, or max_tokens truncation.",
-          "Step 2: If truncation, raise max_tokens at the post-role call sites; if availability, set llm_roles.post to 'atria' (already configured, live, no new secret).",
-          "Step 3: Close the 13 open title-prompt branches without merging; the loss they target is one draft per fortnight."
+          "Step 1: In the workflow logs, find '[articles] rejected (llm_error)' and 'empty_draft' and classify each: timeout, 5xx, or truncation at max_tokens.",
+          "Step 2: If truncation, raise max_tokens at the post-role call sites in articles.py; if availability, set llm_roles.post to 'atria' (already configured, live, no new secret).",
+          "Step 3: Close the 13 open title-prompt review branches; their target loss is one draft per fortnight and they have sat unmerged for ten days."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path, via the PROMPT FOCUS; declined because the evidence does not support a fourteenth title-prompt variant",
+    "direction": "Checklist step 4 (reach into a live receive path), read against Principle 3j discipline: steer on the measured signal, and the measured signal is that prompt edits to the title rule are not where drafts are being lost.",
     "evidence": [
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=16 lifetime \u2014 but drafts lost to a prompt in the last 14 days: weak_title=1, fabricated=1",
-      "Drafts lost to the engine in the same window: llm_error=25, empty_draft=14 \u2014 roughly 39 lost posts and tip asks, 20-40x the prompt-side loss",
-      "PROMPT FOCUS gate finding is 'title has ALL-CAPS word' x1 \u2014 a single event in the window",
-      "PRIOR PROPOSALS: 13 open branches, all targeting the title-rewrite / ALL-CAPS space in articles.py, none merged",
-      "llm_roles.post = glm / glm-5.3-flash; the fix (max_tokens, fallback to atria) lives in bot/llm.py and bot/earning/articles.py call sites, and bot/llm.py is protected",
-      "backfill.skipped shows 5 posts lost to 429s \u2014 the known dead-end says the next hourly cycle is the retry"
+      "article_rejects.counts = llm_error 84, empty_draft 25, weak_title 16 of 131 total",
+      "Drafts lost to a prompt in the last 14 days: weak_title=1, fabricated=1",
+      "Drafts lost to the engine in the last 14 days: llm_error=25, empty_draft=14",
+      "Gate finding behind the prompt focus: 'title has ALL-CAPS word' x1",
+      "13 open review branches (2026-11-23 through 2026-12-03) all edit the same TITLE/ALL-CAPS rule; none merged",
+      "status.suggestions already carries the owner action naming this exact misallocation"
     ],
-    "money_path": "none \u2014 no change proposed; the receive path is verified live and the receive-side work is reach, which is currently throttled by the LLM engine, not by any prompt",
-    "verify": "No branch opened. If the owner acts on the existing open suggestion (diagnose llm_error/empty_draft in the workflow logs, then close the 13 title branches), verify by article_rejects.counts.llm_error and .empty_draft falling in the next 14-day window; weak_title should stay at ~1 per fortnight.",
+    "money_path": "none this cycle \u2014 refusing a low-value prompt edit protects the publish loop; the real leak (39 lost posts-and-asks per fortnight) is engine-side and outside prompt reach",
+    "verify": "No field moves from this proposal. The field to watch once the owner acts: article_rejects.counts.llm_error and .empty_draft rate in the next 14-day window should fall if max_tokens truncation or role routing is fixed; weak_title should stay near 1 per fortnight regardless of any title prompt edit.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -66,34 +66,36 @@
   "last_earning": {
     "actions": [
       {
-        "platform": "code_techs",
+        "platform": "ctf-bounty",
         "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
         "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "listed": 13
+      },
+      {
+        "platform": "research-feed",
+        "success": true,
+        "estimated_usd": 0.0,
+        "listed": 121
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Fix the engine-side draft losses before any further prompt edits",
-      "description": "39 lost drafts and tip asks in 14 days from llm_error and empty_draft, versus 1 from weak_title. Every title-prompt variant proposed so far targets the smallest leak.",
-      "owner_action": "Read the '[articles] rejected (llm_error)' and 'empty_draft' exception strings in the Actions logs; if glm-5.3-flash is truncating at max_tokens=6000, raise it or switch llm_roles.post to atria; then close the 13 open title-prompt branches.",
+      "title": "Fix the engine-side draft losses before any further title prompt edits",
+      "description": "39 lost drafts and tip asks in 14 days from llm_error and empty_draft versus 1 from weak_title. Closing the leak that matters is worth more than a fourteenth variant of the ALL-CAPS rule.",
+      "owner_action": "Classify the '[articles] rejected (llm_error)' and 'empty_draft' exceptions in the Actions logs (timeout vs 5xx vs max_tokens truncation); if glm-5.3-flash truncates at max_tokens=6000, raise it or set llm_roles.post to the already-live atria fallback; then close the 13 open title-prompt branches without merging.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: In the workflow logs, find '[articles] rejected (llm_error)' and classify: timeout, 5xx, or max_tokens truncation.",
-        "Step 2: If truncation, raise max_tokens at the post-role call sites; if availability, set llm_roles.post to 'atria' (already configured, live, no new secret).",
-        "Step 3: Close the 13 open title-prompt branches without merging; the loss they target is one draft per fortnight."
+        "Step 1: In the workflow logs, find '[articles] rejected (llm_error)' and 'empty_draft' and classify each: timeout, 5xx, or truncation at max_tokens.",
+        "Step 2: If truncation, raise max_tokens at the post-role call sites in articles.py; if availability, set llm_roles.post to 'atria' (already configured, live, no new secret).",
+        "Step 3: Close the 13 open title-prompt review branches; their target loss is one draft per fortnight and they have sat unmerged for ten days."
       ],
-      "discovered_at": "2026-12-03T14:09:50.421812+00:00"
+      "discovered_at": "2026-12-03T16:10:04.514768+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 118,
+  "last_cycle_seconds": 27,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2869,7 +2871,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-03T15:09:54.098091+00:00",
+    "checked_at": "2026-12-03T16:09:48.872090+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3650,35 +3652,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-03T15:11:51.068714+00:00",
+    "last_run": "2026-12-03T16:10:14.471940+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-03T15:11:51.274827+00:00",
+    "last_run": "2026-12-03T16:10:14.614961+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4748037,
-        "at": "2026-12-03T03:12:46.120131+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-03T04:14:19.244398+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-03T04:14:19.244398+00:00",
-        "ok": true
-      },
       {
         "id": 4552210,
         "at": "2026-12-03T04:14:19.244398+00:00",
@@ -3890,11 +3877,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-03T15:11:51.274827+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-03T15:11:51.274827+00:00",
         "ok": true
@@ -3913,6 +3895,26 @@
         "id": 4633220,
         "at": "2026-12-03T15:11:51.274827+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-03T16:10:14.614961+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-03T16:10:14.614961+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-03T16:10:14.614961+00:00",
+        "ok": true
+      },
+      {
+        "id": 4925166,
+        "at": "2026-12-03T16:10:14.614961+00:00",
+        "ok": true
       }
     ],
     "published_total": 67,
@@ -3920,7 +3922,7 @@
     "unverified": 17,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.0
+    "oldest_check_age_hours": 11.9
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3940,7 +3942,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",
@@ -3952,7 +3954,7 @@
   },
   "ctf_bounty": {
     "source": "ctftime",
-    "last_refresh_at": "2026-12-03T13:09:52.143879+00:00",
+    "last_refresh_at": "2026-12-03T16:10:04.517390+00:00",
     "last_reason": "ok",
     "fetched": 19,
     "enterable": 13,
@@ -3968,7 +3970,7 @@
         "start": "2026-12-19T12:00:00+00:00",
         "finish": "2026-12-20T12:00:00+00:00",
         "live": false,
-        "days_until_start": 16.0,
+        "days_until_start": 15.8,
         "format": "Jeopardy",
         "weight": 77.38,
         "participants": 76,
@@ -3988,10 +3990,10 @@
         "start": "2026-12-26T01:00:00+00:00",
         "finish": "2026-12-28T04:59:59+00:00",
         "live": false,
-        "days_until_start": 22.5,
+        "days_until_start": 22.4,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 11,
+        "participants": 12,
         "prizes": "CASH PRIZE POOL TBA 1st place - 5x .xyz domains 2nd place - 4x .xyz domains 3rd place - 3x .xyz domains 4th place - 2x .xyz domains 5th place - 1x .xyz domain M",
         "pays": true,
         "crypto": false,
@@ -4008,10 +4010,10 @@
         "start": "2026-12-04T10:00:00+00:00",
         "finish": "2026-12-06T18:00:00+00:00",
         "live": false,
-        "days_until_start": 0.9,
+        "days_until_start": 0.7,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 146,
+        "participants": 152,
         "prizes": "",
         "pays": false,
         "crypto": false,
@@ -4028,10 +4030,10 @@
         "start": "2026-12-04T18:00:00+00:00",
         "finish": "2026-12-06T18:00:00+00:00",
         "live": false,
-        "days_until_start": 1.2,
+        "days_until_start": 1.1,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 100,
+        "participants": 102,
         "prizes": "TBA but they will be cute",
         "pays": false,
         "crypto": false,
@@ -4048,10 +4050,10 @@
         "start": "2026-12-05T05:00:00+00:00",
         "finish": "2026-12-06T17:00:00+00:00",
         "live": false,
-        "days_until_start": 1.7,
+        "days_until_start": 1.5,
         "format": "Jeopardy",
         "weight": 79.51,
-        "participants": 165,
+        "participants": 168,
         "prizes": "TBA",
         "pays": false,
         "crypto": false,
@@ -4068,10 +4070,10 @@
         "start": "2026-12-05T18:00:00+00:00",
         "finish": "2026-12-07T06:00:00+00:00",
         "live": false,
-        "days_until_start": 2.2,
+        "days_until_start": 2.1,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 10,
+        "participants": 11,
         "prizes": "",
         "pays": false,
         "crypto": false,
@@ -4088,10 +4090,10 @@
         "start": "2026-12-11T12:00:00+00:00",
         "finish": "2026-12-13T12:00:00+00:00",
         "live": false,
-        "days_until_start": 8.0,
+        "days_until_start": 7.8,
         "format": "Jeopardy",
         "weight": 59.0,
-        "participants": 163,
+        "participants": 165,
         "prizes": "TBA",
         "pays": false,
         "crypto": false,
@@ -4108,7 +4110,7 @@
         "start": "2026-12-17T19:00:00+00:00",
         "finish": "2026-12-19T07:00:00+00:00",
         "live": false,
-        "days_until_start": 14.2,
+        "days_until_start": 14.1,
         "format": "Jeopardy",
         "weight": 22.9,
         "participants": 38,
@@ -4128,7 +4130,7 @@
         "start": "2026-12-27T14:00:00+00:00",
         "finish": "2026-12-28T14:00:00+00:00",
         "live": false,
-        "days_until_start": 24.0,
+        "days_until_start": 23.9,
         "format": "Jeopardy",
         "weight": 99.38,
         "participants": 0,
@@ -4148,7 +4150,7 @@
         "start": "2026-12-27T20:00:00+00:00",
         "finish": "2026-12-29T20:00:00+00:00",
         "live": false,
-        "days_until_start": 24.3,
+        "days_until_start": 24.2,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 5,
@@ -4168,7 +4170,7 @@
         "start": "2026-12-29T12:00:00+00:00",
         "finish": "2026-12-31T12:00:00+00:00",
         "live": false,
-        "days_until_start": 26.0,
+        "days_until_start": 25.8,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 24,
@@ -4188,7 +4190,7 @@
         "start": "2027-01-02T18:00:00+00:00",
         "finish": "2027-01-03T18:00:00+00:00",
         "live": false,
-        "days_until_start": 30.2,
+        "days_until_start": 30.1,
         "format": "Jeopardy",
         "weight": 25.0,
         "participants": 2,
@@ -4208,7 +4210,7 @@
         "start": "2027-01-09T00:00:00+00:00",
         "finish": "2027-01-11T00:00:00+00:00",
         "live": false,
-        "days_until_start": 36.5,
+        "days_until_start": 36.3,
         "format": "Jeopardy",
         "weight": 50.0,
         "participants": 0,
@@ -4255,7 +4257,7 @@
     }
   },
   "research_feed": {
-    "last_refresh_at": "2026-12-03T13:09:52.715961+00:00",
+    "last_refresh_at": "2026-12-03T16:10:05.824676+00:00",
     "last_reason": "partial",
     "failed_sources": [
       "freellm-dir"
@@ -4283,7 +4285,7 @@
       {
         "source": "immunefi",
         "label": "Immunefi",
-        "fetched": 216,
+        "fetched": 217,
         "kept": 62,
         "screened": 0,
         "duplicates": 0,
@@ -4381,15 +4383,15 @@
       "devpost:32026": "2026-11-12T07:01:42+00:00",
       "devpost:31644": "2026-11-11T18:15:33+00:00",
       "devpost:32072": "2026-11-10T10:58:07+00:00",
-      "devpost:32079": "2026-11-10T18:52:33+00:00",
       "devpost:31973": "2026-11-10T14:53:33+00:00",
+      "devpost:32079": "2026-11-10T18:52:33+00:00",
       "devpost:32061": "2026-11-09T02:49:29+00:00",
       "devpost:32060": "2026-11-09T02:49:29+00:00",
       "devpost:32017": "2026-11-05T09:50:29+00:00",
       "devpost:31974": "2026-11-05T03:42:02+00:00",
-      "devpost:32009": "2026-11-05T03:42:02+00:00",
-      "devpost:31972": "2026-11-05T03:42:02+00:00",
       "devpost:31994": "2026-11-05T03:42:02+00:00",
+      "devpost:31972": "2026-11-05T03:42:02+00:00",
+      "devpost:32009": "2026-11-05T03:42:02+00:00",
       "devpost:31642": "2026-11-05T03:42:02+00:00",
       "devpost:31083": "2026-11-05T03:42:02+00:00",
       "devpost:31960": "2026-11-05T03:42:02+00:00",
@@ -4399,9 +4401,9 @@
       "devpost:31907": "2026-11-05T03:42:02+00:00",
       "devpost:31572": "2026-11-05T03:42:02+00:00",
       "devpost:31797": "2026-11-05T03:42:02+00:00",
-      "devpost:31798": "2026-11-05T03:42:02+00:00",
-      "devpost:31795": "2026-11-05T03:42:02+00:00",
       "devpost:31796": "2026-11-05T03:42:02+00:00",
+      "devpost:31795": "2026-11-05T03:42:02+00:00",
+      "devpost:31798": "2026-11-05T03:42:02+00:00",
       "devpost:31773": "2026-11-05T03:42:02+00:00",
       "devpost:31734": "2026-11-05T03:42:02+00:00",
       "devpost:31667": "2026-11-05T03:42:02+00:00",
@@ -4410,8 +4412,8 @@
       "devpost:30789": "2026-11-05T03:42:02+00:00",
       "devpost:30764": "2026-11-05T03:42:02+00:00",
       "devpost:30740": "2026-11-05T03:42:02+00:00",
-      "devpost:32297": "2026-12-03T07:09:41+00:00",
       "devpost:32308": "2026-12-03T07:09:41+00:00",
+      "devpost:32297": "2026-12-03T07:09:41+00:00",
       "devpost:32277": "2026-12-01T14:10:07+00:00",
       "devpost:31767": "2026-12-01T01:39:23+00:00",
       "devpost:32285": "2026-12-01T01:39:23+00:00",
@@ -4430,8 +4432,8 @@
       "devpost:32166": "2026-11-28T02:46:00+00:00",
       "devpost:32132": "2026-11-16T17:23:51+00:00",
       "devpost:31882": "2026-11-12T10:02:06+00:00",
-      "devpost:32093": "2026-11-12T07:01:42+00:00",
       "devpost:32103": "2026-11-12T04:01:37+00:00",
+      "devpost:32093": "2026-11-12T07:01:42+00:00",
       "devpost:32066": "2026-11-09T17:31:49+00:00",
       "devpost:32057": "2026-11-09T09:42:30+00:00",
       "devpost:31297": "2026-11-05T03:42:02+00:00",
@@ -4448,6 +4450,7 @@
       "superteam:best-ukrainian-student-projects-dev3pack-hackathon": "2026-12-02T18:09:07+00:00",
       "superteam:create-an-engaging-x-thread-introducing-anna-ai-messenger-1": "2026-11-09T21:31:50+00:00",
       "superteam:build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards": "2026-11-10T21:52:47+00:00",
+      "immunefi:pancakeswap": "2026-11-05T03:42:02+00:00",
       "immunefi:yearnfinance": "2026-11-05T03:42:02+00:00",
       "immunefi:sparklend": "2026-11-05T03:42:02+00:00",
       "immunefi:aster": "2026-11-05T03:42:02+00:00",
@@ -4463,7 +4466,6 @@
       "immunefi:beefyfinance": "2026-11-05T03:42:02+00:00",
       "immunefi:orca": "2026-11-05T03:42:02+00:00",
       "immunefi:arkadiko": "2026-11-05T03:42:02+00:00",
-      "immunefi:pancakeswap": "2026-11-05T03:42:02+00:00",
       "immunefi:debridge": "2026-11-05T03:42:02+00:00",
       "immunefi:dhedge": "2026-11-05T03:42:02+00:00",
       "immunefi:gmtrade": "2026-11-05T03:42:02+00:00",
@@ -5136,7 +5138,7 @@
         "title": "The Raenest Global Bounty - Writing, Video & Animation Bounty",
         "url": "https://superteam.fun/earn/listing/the-raenest-global-bounty-writing-video-and-animation",
         "prize": "13,000 USDC",
-        "detail": "Raenest \u00b7 409 entries",
+        "detail": "Raenest \u00b7 413 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5190,7 +5192,7 @@
         "title": "Build an Autonomous Capital Agent on Solana & Compete for $500 in Rewards",
         "url": "https://superteam.fun/earn/listing/build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards",
         "prize": "500 USDC",
-        "detail": "OOBE Protocol \u00b7 33 entries",
+        "detail": "OOBE Protocol \u00b7 34 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5208,7 +5210,7 @@
         "title": "Create & Earn: Explore TokenPocket\u2019s Transfer Features",
         "url": "https://superteam.fun/earn/listing/create-and-earn-explore-tokenpockets-transfer-features",
         "prize": "500 USDC",
-        "detail": "TokenPocket_TP \u00b7 429 entries",
+        "detail": "TokenPocket_TP \u00b7 440 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5226,7 +5228,7 @@
         "title": "Create an Engaging X Thread Introducing Anna AI Messenger",
         "url": "https://superteam.fun/earn/listing/create-an-engaging-x-thread-introducing-anna-ai-messenger-1",
         "prize": "250 USDC",
-        "detail": "Anna \u00b7 887 entries",
+        "detail": "Anna \u00b7 891 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5244,7 +5246,7 @@
         "title": "Create an Engaging X Thread Introducing Aqevu",
         "url": "https://superteam.fun/earn/listing/create-an-engaging-x-thread-introducing-aqevu",
         "prize": "450 USDC",
-        "detail": "Aqevu \u00b7 214 entries",
+        "detail": "Aqevu \u00b7 227 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5262,7 +5264,7 @@
         "title": "Publish CapsGame Review for Solana Audience (Video or X Thread)",
         "url": "https://superteam.fun/earn/listing/publish-capsgame-review-for-solana-audience-video-or-x-thread",
         "prize": "500 USDC",
-        "detail": "CapsGame \u00b7 172 entries",
+        "detail": "CapsGame \u00b7 173 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5280,7 +5282,7 @@
         "title": "The PumpCat Ticket Hunt",
         "url": "https://superteam.fun/earn/listing/the-pumpcat-ticket-hunt",
         "prize": "80 USDC",
-        "detail": "Gamified Yield Protocol \u00b7 26 entries",
+        "detail": "Gamified Yield Protocol \u00b7 30 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",

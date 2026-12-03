@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-03T03:09:17.002327+00:00",
-  "total_runs": 2996,
+  "last_run": "2026-12-03T04:09:14.121103+00:00",
+  "total_runs": 2997,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,61 +33,14 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt-focus gate (weak_title) lost exactly 1 draft in 14 days, the ALL-CAPS rule it would sharpen already exists verbatim in both prompts that produce titles, and all 12 open review branches already propose edits to that exact rule \u2014 so no unmade edit clears the bar this cycle.",
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
     "changes_applied": [],
-    "suggestions": [
-      {
-        "title": "Add the wallet ask to the dev.to profile bio",
-        "description": "The one channel row that needs no account, no processor and no policy change. It carries the tip address on every profile visit permanently, covering readers who arrive via the author page rather than a post \u2014 the account's best post holds 3,878 of 8,367 total views, so profile traffic is a real surface the footer never touches.",
-        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings (about two minutes). The Forem users route is read-only and the admin writer is super-admin gated, so no bot cycle can do this.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and locate the profile bio field.",
-          "Step 2: Paste: Support this work \u2014 USDT/USDC/USDD (TRC-20): [redacted]",
-          "Step 3: Save. This is already recorded in status.json suggestions; it is restated only because it remains the highest-value owner action on the table."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 / Principle 5 step 2 (reach via prompt quality) \u2014 read, and answered 'no' honestly at the first step: there is no prompt upgrade left that is not a repeat of an open proposal.",
-    "evidence": [
-      "article_rejects recent window (last 14 days): weak_title=1, fabricated=1 \u2014 the focus gate cost one draft in two weeks",
-      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x1 \u2014 a single occurrence, not a pattern",
-      "_SYSTEM TITLE rule already states 'and any ALL-CAPS word' under BANNED, and _revise_title already instructs 'no ALL-CAPS' \u2014 the rule the focus would add is already written twice",
-      "PRIOR PROPOSALS: 12 distinct open branches, every one targeting the ALL-CAPS title rule in bot/earning/articles.py (2026-11-23 through 2026-12-03), none merged",
-      "article_rejects.counts (lifetime): llm_error=84, empty_draft=25 \u2014 and in the 14-day window llm_error=25, empty_draft=14, which the brief itself labels 'not fixable by a prompt edit'",
-      "article_interest: problem-workaround n=15 avg=393.5 (n>=3, so the steering signal is well-sampled) and preferred_archetypes()=['problem-workaround'] \u2014 the audience steering the prompts act on is already the measured winner"
-    ],
-    "money_path": "none \u2014 no change proposed, so nothing enters because of it. The receive path stays as verified (payout.live=true, receipt_check.covered=50/67, known_without_footer=0); reach work continues on the existing prompts unchanged.",
-    "verify": "The reviewer confirms this cycle created no review branch (no diff to read). Next cycle, weak_title in the 14-day window should still read 1 or 0 \u2014 the existing double-stated ALL-CAPS rule continuing to hold \u2014 and article_daily.published should keep its 1-per-day cadence. If weak_title rises to 2+ in the window, the focus becomes a real pattern and a prompt edit clears the bar then.",
-    "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -104,8 +57,10 @@
       "discovered_at": "2026-12-03T02:09:36.818401+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 210,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+  ],
+  "last_cycle_seconds": 305,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2865,7 +2820,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-03T03:09:17.562876+00:00",
+    "checked_at": "2026-12-03T04:09:14.732389+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3646,7 +3601,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-03T03:12:45.975410+00:00",
+    "last_run": "2026-12-03T04:14:19.102176+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3656,30 +3611,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-03T03:12:46.120131+00:00",
+    "last_run": "2026-12-03T04:14:19.244398+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4971614,
-        "at": "2026-12-02T15:21:47.534332+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-02T15:21:47.534332+00:00",
-        "ok": true
-      },
-      {
-        "id": 5060054,
-        "at": "2026-12-02T15:21:47.534332+00:00",
-        "ok": true
-      },
-      {
-        "id": 5130466,
-        "at": "2026-12-02T15:21:47.534332+00:00",
-        "ok": true
-      },
       {
         "id": 4840835,
         "at": "2026-12-02T16:09:13.552565+00:00",
@@ -3886,11 +3821,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-03T03:12:46.120131+00:00",
-        "ok": true
-      },
-      {
         "id": 4826008,
         "at": "2026-12-03T03:12:46.120131+00:00",
         "ok": true
@@ -3909,6 +3839,31 @@
         "id": 4748037,
         "at": "2026-12-03T03:12:46.120131+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-03T04:14:19.244398+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-03T04:14:19.244398+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-03T04:14:19.244398+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-03T04:14:19.244398+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-03T04:14:19.244398+00:00",
+        "ok": true
       }
     ],
     "published_total": 67,
@@ -3916,7 +3871,7 @@
     "unverified": 17,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.8
+    "oldest_check_age_hours": 12.1
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3935,10 +3890,7 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {
-      "atria": 1,
-      "glm": 1
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-03T11:09:35.074554+00:00",
-  "total_runs": 3004,
+  "last_run": "2026-12-03T12:09:30.594318+00:00",
+  "total_runs": 3005,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,44 +33,53 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "summary": "No change proposed: the only gate-draft loss in the prompt-focus window (weak_title=1, finding 'title has ALL-CAPS word') has 13 distinct unmerged proposals against the same two prompts, and every larger loss bucket is engine-side, not prompt-fixable.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
-  },
-  "last_earning": {
-    "actions": [
+    "suggestions": [
       {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "title": "Switch or harden llm_roles.post against provider failures",
+        "description": "25 llm_error + 14 empty_draft in 14 days are the largest article losses; each lost draft is a lost post and a lost tip ask. A prompt edit cannot touch either \u2014 they are engine availability and likely truncation.",
+        "owner_action": "Review the Actions logs for '[articles] rejected (llm_error)' and 'empty_draft'; if truncation at max_tokens=6000, raise it or switch llm_roles.post to the live atria fallback in config.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: grep the workflow logs for '[articles] rejected (llm_error)' and read the exception strings to separate timeouts, 5xx, and max_tokens truncation.",
+          "Step 2: if truncation, raise max_tokens for the post role in bot/earning/articles.py call sites or config; if availability, set llm_roles.post to 'atria' (Atria-Dawn is already configured, key_set=true, live=true \u2014 no new secret)."
+        ]
       }
     ],
+    "direction": "Checklist step 4 / PROMPT FOCUS, declined on evidence \u2014 no change clears the bar this cycle",
+    "evidence": [
+      "article_rejects.counts (14 days): weak_title=1, fabricated=1, llm_error=25, empty_draft=14",
+      "article_rejects.last = 'fabricated': 'unverifiable figures in prose' (1 draft, not the focus and already covered by the 2026-11-30 open proposal)",
+      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x1 \u2014 a single draft",
+      "PRIOR PROPOSALS: 13 distinct open branches, 10 of them edit _revise_title or the _SYSTEM TITLE rule; the 2026-12-03 pair already covers both prompts the focus names",
+      "llm_engine.calls = {'glm': 1} and llm_workflows.post serving glm-5.3-flash; errors show a provider 404 on the fallback chain (gemini-lite removed by owner), so the dominant loss is provider availability, not prompt wording"
+    ],
+    "money_path": "none (maintenance decision: no change)",
+    "verify": "No diff to verify. If the owner acts on the post-role failure rate (see suggestions), article_rejects.counts.llm_error and empty_draft in the 14-day window should fall next cycle.",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.0"
+  },
+  "last_earning": {
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Investigate the glm post-role failure rate",
-      "description": "84 lifetime llm_error and 25 in 14 days is the single largest source of lost articles and therefore lost tip asks; a prompt edit cannot touch it, but a model/endpoint change or a longer max_tokens budget might.",
-      "owner_action": "Review the glm-5.3-flash error logs for the post role (or test the same prompts on the atria fallback) and decide whether to switch llm_roles.post to the fallback.",
+      "title": "Switch or harden llm_roles.post against provider failures",
+      "description": "25 llm_error + 14 empty_draft in 14 days are the largest article losses; each lost draft is a lost post and a lost tip ask. A prompt edit cannot touch either \u2014 they are engine availability and likely truncation.",
+      "owner_action": "Review the Actions logs for '[articles] rejected (llm_error)' and 'empty_draft'; if truncation at max_tokens=6000, raise it or switch llm_roles.post to the live atria fallback in config.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: grep the Actions logs for '[articles] rejected (llm_error)' and read the exception strings \u2014 they will show whether it is truncation at max_tokens=6000, timeouts, or provider 5xx.",
-        "Step 2: if truncation, raise max_tokens for the post role or switch llm_roles.post to 'atria' in config; no new secret is needed (Atria-Dawn is already configured and live)."
+        "Step 1: grep the workflow logs for '[articles] rejected (llm_error)' and read the exception strings to separate timeouts, 5xx, and max_tokens truncation.",
+        "Step 2: if truncation, raise max_tokens for the post role in bot/earning/articles.py call sites or config; if availability, set llm_roles.post to 'atria' (Atria-Dawn is already configured, key_set=true, live=true \u2014 no new secret)."
       ],
-      "discovered_at": "2026-12-03T09:09:52.337047+00:00"
+      "discovered_at": "2026-12-03T12:09:49.877758+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 405,
+  "errors": [],
+  "last_cycle_seconds": 20,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2822,7 +2831,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-03T11:09:35.442364+00:00",
+    "checked_at": "2026-12-03T12:09:31.077075+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3603,7 +3612,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-03T11:16:19.312261+00:00",
+    "last_run": "2026-12-03T12:09:50.228915+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3613,30 +3622,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-03T11:16:19.520480+00:00",
+    "last_run": "2026-12-03T12:09:50.450202+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820684,
-        "at": "2026-12-02T23:09:22.915144+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-02T23:09:22.915144+00:00",
-        "ok": true
-      },
-      {
-        "id": 5119395,
-        "at": "2026-12-02T23:09:22.915144+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-03T00:11:10.527617+00:00",
-        "ok": true
-      },
       {
         "id": 5050733,
         "at": "2026-12-03T00:11:10.527617+00:00",
@@ -3843,11 +3832,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-03T11:16:19.520480+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-03T11:16:19.520480+00:00",
         "ok": true
@@ -3866,6 +3850,31 @@
         "id": 4356423,
         "at": "2026-12-03T11:16:19.520480+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-03T12:09:50.450202+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-03T12:09:50.450202+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-03T12:09:50.450202+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-03T12:09:50.450202+00:00",
+        "ok": true
+      },
+      {
+        "id": 4641536,
+        "at": "2026-12-03T12:09:50.450202+00:00",
+        "ok": true
       }
     ],
     "published_total": 67,
@@ -3873,7 +3882,7 @@
     "unverified": 17,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.1
+    "oldest_check_age_hours": 12.0
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

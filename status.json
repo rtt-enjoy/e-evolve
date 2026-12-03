@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-03T16:09:48.336282+00:00",
-  "total_runs": 3009,
+  "last_run": "2026-12-03T17:09:46.079717+00:00",
+  "total_runs": 3010,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,49 +33,23 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt ledger shows weak_title cost 1 draft in 14 days while engine-side failures cost 39 (llm_error=25, empty_draft=14), and all 13 open unmerged proposals target the same ALL-CAPS title rule \u2014 a fourteenth would repeat a known dead end.",
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
     "changes_applied": [],
-    "suggestions": [
-      {
-        "title": "Fix the engine-side draft losses before any further title prompt edits",
-        "description": "39 lost drafts and tip asks in 14 days from llm_error and empty_draft versus 1 from weak_title. Closing the leak that matters is worth more than a fourteenth variant of the ALL-CAPS rule.",
-        "owner_action": "Classify the '[articles] rejected (llm_error)' and 'empty_draft' exceptions in the Actions logs (timeout vs 5xx vs max_tokens truncation); if glm-5.3-flash truncates at max_tokens=6000, raise it or set llm_roles.post to the already-live atria fallback; then close the 13 open title-prompt branches without merging.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: In the workflow logs, find '[articles] rejected (llm_error)' and 'empty_draft' and classify each: timeout, 5xx, or truncation at max_tokens.",
-          "Step 2: If truncation, raise max_tokens at the post-role call sites in articles.py; if availability, set llm_roles.post to 'atria' (already configured, live, no new secret).",
-          "Step 3: Close the 13 open title-prompt review branches; their target loss is one draft per fortnight and they have sat unmerged for ten days."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 (reach into a live receive path), read against Principle 3j discipline: steer on the measured signal, and the measured signal is that prompt edits to the title rule are not where drafts are being lost.",
-    "evidence": [
-      "article_rejects.counts = llm_error 84, empty_draft 25, weak_title 16 of 131 total",
-      "Drafts lost to a prompt in the last 14 days: weak_title=1, fabricated=1",
-      "Drafts lost to the engine in the last 14 days: llm_error=25, empty_draft=14",
-      "Gate finding behind the prompt focus: 'title has ALL-CAPS word' x1",
-      "13 open review branches (2026-11-23 through 2026-12-03) all edit the same TITLE/ALL-CAPS rule; none merged",
-      "status.suggestions already carries the owner action naming this exact misallocation"
-    ],
-    "money_path": "none this cycle \u2014 refusing a low-value prompt edit protects the publish loop; the real leak (39 lost posts-and-asks per fortnight) is engine-side and outside prompt reach",
-    "verify": "No field moves from this proposal. The field to watch once the owner acts: article_rejects.counts.llm_error and .empty_draft rate in the next 14-day window should fall if max_tokens truncation or role routing is fixed; weak_title should stay near 1 per fortnight regardless of any title prompt edit.",
-    "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "error_type": "json"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "mrr-ideas",
         "success": true,
+        "idea_count": 2,
+        "refused_count": 18,
+        "llm": true,
         "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
+        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
+        "url": "status.json#mrr_ideas"
       }
     ],
     "total_usd": 0.0
@@ -94,8 +68,10 @@
       "discovered_at": "2026-12-03T16:10:04.514768+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 27,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+  ],
+  "last_cycle_seconds": 320,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2871,7 +2847,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-03T16:09:48.872090+00:00",
+    "checked_at": "2026-12-03T17:09:46.439228+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3091,7 +3067,7 @@
   },
   "mrr_ideas": {
     "enabled": true,
-    "last_refresh_at": "2026-12-01T16:11:59.248265+00:00",
+    "last_refresh_at": "2026-12-03T17:14:50.057810+00:00",
     "refresh_hours": 48,
     "constraints": [
       "Runs on GitHub Actions free tier: hourly, outbound-only, no always-on server.",
@@ -3100,44 +3076,44 @@
       "No outreach. Cold email, DMs, and social posting are refused in code.",
       "Can research, analyse, draft, and publish articles to dev.to. That is the whole surface."
     ],
-    "summary": "The single best fit is a paid newsletter distributed through dev.to articles, since publish-to-dev.to is the only capability this stack has. The owner should build a very narrow niche newsletter \u2014 e.g. 'weekly teardowns of GitHub Actions workflow failures and cost gotchas for solo maintainers' \u2014 researched and drafted by the automation, hand-edited and hand-published to dev.to, with a link to a storefront the owner opened by hand (or a bare wallet address for tips, which needs no account). The template store ranks second only because templates convert far better with an existing audience, which this stack builds slowly.",
+    "summary": "The best recurring-revenue angle for a stack that can only research, analyse, and publish articles to dev.to is a paid newsletter targeted at a narrow developer niche, because publishing is exactly the bot's whole surface: hourly GitHub Actions research runs produce a steady pipeline of draft-and-published issues, the dev.to byline is the only audience this stack can build, and monetisation can be gated entirely behind a storefront the owner opens and verifies by hand once (with optional no-account crypto tips on a published Tron address). The template store is viable second: the same research engine can draft templates as articles first, which doubles as free validation before the owner turns the best-received one into a paid product. Neither model can work without the owner doing the non-automatable parts by hand: identity-verified payment setup, storefront creation, and all inbound au",
     "ranked_ideas": [
       {
-        "name": "Paid niche newsletter (free articles on dev.to, paid archive/deep-dive edition)",
-        "why_this_stack_fits": "The stack's entire surface is research + draft + publish, which is exactly how a newsletter is produced.",
-        "narrow_niche": "GitHub Actions failures and cost gotchas for solo open-source maintainers (a sub-niche of DevOps, not 'DevOps tips')",
-        "first_proof_artifact": "Three published deep-dive teardowns on dev.to of real, documented Actions failure modes (e.g. cache-thrashing cost bugs), each ending in a question to readers",
-        "who_pays": "Solo maintainers and indie devs who burn hours debugging CI and want a tested, copy-paste fix archive",
-        "monthly_price_usd": "5-10",
+        "name": "Paid newsletter",
+        "why_this_stack_fits": "The bot's entire capability \u2014 hourly research, drafting, and publishing to dev.to \u2014 is exactly what a newsletter needs; nothing else in the stack is required.",
+        "narrow_niche": "A short, honest weekly briefing on one specific thing, e.g. 'breaking-change notes and migration gotchas for developers maintaining legacy .NET Framework 4.x apps' \u2014 pick the single niche the owner knows well enough to judge the bot's drafts.",
+        "first_proof_artifact": "Four free weekly issues published to dev.to under the owner's byline, each ending in a question, showing the format before any paywall exists.",
+        "who_pays": "Working developers who maintain the niche's legacy stack and want the weekly digest rather than hunting changelogs themselves.",
+        "monthly_price_usd": "10",
         "runway_to_first_dollar": "6-10 weeks",
-        "owner_must_do_by_hand": "Open and ID-verify a payment account (Gumroad/Substack/Polar/Stripe \u2014 all require government ID, none pays crypto; or publish a Tron wallet address for tips, which needs no account), create the product listing once via the verified account or Gumroad API, hand-edit each draft before publishing, and ",
-        "discovered_at": "2026-12-01T16:11:59.248265+00:00"
+        "owner_must_do_by_hand": "Open a payment account and pass its government-ID verification (Gumroad/Substack/Polar/Stripe \u2014 none pays out in crypto), open the storefront by hand, post the validation threads and questions in communities by hand (no social posting in code), and reply to every inbound reader personally; alternati",
+        "discovered_at": "2026-12-03T17:14:50.057810+00:00"
       },
       {
-        "name": "Template store (CI/workflow templates as paid downloads, evolving into a library subscription)",
-        "why_this_stack_fits": "The same research that powers articles can produce concrete, tested workflow templates to sell alongside them.",
-        "narrow_niche": "GitHub Actions workflow templates for Python and Node monorepos (cache, matrix builds, cost caps) \u2014 not 'Notion templates' generally",
-        "first_proof_artifact": "One free, genuinely good workflow template published in an article with its repo link, plus one paid-tier template with extra variants",
-        "who_pays": "Solo maintainers of small Python/Node monorepos who copy workflow YAML from tutorials and hit cost/failure walls",
-        "monthly_price_usd": "15-25 for the library subscription; 9-19 for single templates",
-        "runway_to_first_dollar": "8-12 weeks",
-        "owner_must_do_by_hand": "Open and ID-verify the payment account, open the storefront, keep templates actually working as Actions changes (retest each month by hand), and handle refund/support messages personally.",
-        "discovered_at": "2026-12-01T16:11:59.248265+00:00"
+        "name": "Notion / digital template store",
+        "why_this_stack_fits": "The bot can research and draft template content as dev.to articles first, so every template is validated in public for free before the owner pays for nothing and risks nothing on unproven products.",
+        "narrow_niche": "One specific recurring dev workflow, e.g. 'a Notion incident-review log template for solo backend developers running their own small services' \u2014 not templates in general.",
+        "first_proof_artifact": "Publish the template's full methodology as a dev.to article with the template shown in screenshots; the article's reception is the validation.",
+        "who_pays": "Solo developers and tiny teams who use Notion for that exact workflow and would rather buy a worked structure than build one.",
+        "monthly_price_usd": "5-15 (or one-off per template; recurring only as a small library subscription)",
+        "runway_to_first_dollar": "4-8 weeks",
+        "owner_must_do_by_hand": "Same ID-verified payment account and storefront setup as above (Gumroad products can then be updated via its API once the account exists), plus manually building the actual template files in Notion \u2014 the bot can draft but cannot operate Notion \u2014 and manually engaging with article commenters.",
+        "discovered_at": "2026-12-03T17:14:50.057810+00:00"
       }
     ],
     "validation_steps": [
-      "Pick the niche from your own dev.to analytics or comments \u2014 which past article got the most saves/questions? Verify interest exists; do not assume.",
-      "Write 2-3 deep teardown articles ending with a direct question ('Would a paid archive of these fixes be worth $5/mo to you? Reply below.') \u2014 inbound validation, no outreach.",
-      "Manually answer every comment; count how many ask for more, not just agree.",
-      "Verify independently that buyers in this niche currently pay for similar products (search Gumroad/creator storefronts yourself \u2014 check price points and review counts; do not trust any revenue screenshots).",
-      "Publish one free artifact (template or fix guide) and watch saves/forks/links; if nobody saves it, kill or narrow the niche before building more."
+      "Write and publish a dev.to article that solves one narrow sliver of the niche and ends with a direct question asking readers what their biggest pain with the topic is; inbound comments are the only signal channel.",
+      "The owner personally posts a question thread in one community they already belong to (a Discord, subreddit, or forum they're an established member of) \u2014 no cold outreach, no DMs; automation never posts.",
+      "Watch inbound dev.to reactions, follows, and comments across the first four free issues; if fewer than ~10 distinct people engage substantively, narrow the niche further before creating any paid product.",
+      "Track which specific article topics get saves/bookmarks versus likes \u2014 saves indicate buying intent for templates or a digest; pick the paid product from the topic with the strongest save ratio.",
+      "Verify independently any market-size or pricing claim before setting the price; do not trust generated figures."
     ],
     "owner_actions": [
-      "Audit your existing dev.to posts and comments for the narrowest topic that drew real engagement; pick the niche from evidence.",
-      "Draft and publish 3 deep teardown articles in that niche, each ending with a validation question, editing every draft by hand before publishing.",
-      "Decide the payout route and do it by hand: open + ID-verify Gumroad (or equivalent), or publish your own wallet address for tips if you want zero accounts.",
-      "Build the first free proof artifact (one excellent, tested workflow template) and publish it with the paid-tier teaser.",
-      "Set a kill criterion in writing: e.g. 'if 10+ commenters don't express willingness to pay within 8 weeks, narrow the niche further or drop the idea' \u2014 and honor it."
+      "Pick the one niche you can personally judge quality on, and confirm four weekly article topics for it.",
+      "Publish the first free issue to dev.to under your byline, ending in a question, and reply to every comment by hand.",
+      "Open a payment account by hand and complete its government-ID verification now, so identity checks don't delay the first dollar later (or publish a Tron tip address, which needs no account).",
+      "Post one validation question in a community you already belong to \u2014 personally, not via automation.",
+      "After four free issues or one validated template article, open the storefront by hand and launch the paid tier or first template at the tested price."
     ],
     "viable": [
       {
@@ -3652,40 +3628,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-03T16:10:14.471940+00:00",
+    "last_run": "2026-12-03T17:15:05.029358+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-03T16:10:14.614961+00:00",
+    "last_run": "2026-12-03T17:15:05.221128+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4552210,
-        "at": "2026-12-03T04:14:19.244398+00:00",
-        "ok": true
-      },
-      {
-        "id": 4996282,
-        "at": "2026-12-03T04:14:19.244398+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-03T05:09:44.472858+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-03T05:09:44.472858+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-03T05:09:44.472858+00:00",
@@ -3897,11 +3853,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-03T16:10:14.614961+00:00",
-        "ok": true
-      },
-      {
         "id": 4826008,
         "at": "2026-12-03T16:10:14.614961+00:00",
         "ok": true
@@ -3915,6 +3866,31 @@
         "id": 4925166,
         "at": "2026-12-03T16:10:14.614961+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-03T17:15:05.221128+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-03T17:15:05.221128+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-03T17:15:05.221128+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-03T17:15:05.221128+00:00",
+        "ok": true
+      },
+      {
+        "id": 4748037,
+        "at": "2026-12-03T17:15:05.221128+00:00",
+        "ok": true
       }
     ],
     "published_total": 67,
@@ -3922,7 +3898,7 @@
     "unverified": 17,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.9
+    "oldest_check_age_hours": 12.1
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

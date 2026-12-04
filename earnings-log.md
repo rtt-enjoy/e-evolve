@@ -4603,3 +4603,7 @@ Autonomous earnings generated every hourly cycle.
 - [ok] **ctf-bounty** action recorded
 - [ok] **research-feed** action recorded
 - [ok] **code_techs**: [Code-tech queue refreshed (64 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)
+
+### 2026-12-04 21:06 UTC
+
+- [ok] **dev.to**: [Getting Structured JSON Out of a Base Model](https://dev.to/robust_true_try/getting-structured-json-out-of-a-base-model-3lm4) (est. $0.00)

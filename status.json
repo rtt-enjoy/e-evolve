@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-04T04:12:09.875552+00:00",
-  "total_runs": 3022,
+  "last_run": "2026-12-04T05:12:16.981118+00:00",
+  "total_runs": 3023,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,108 +33,55 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the PROMPT FOCUS (weak_title / ALL-CAPS, 1 draft lost in 14 days) is already the target of 13 unmerged review branches repeating the same _revise_title edit, so a 14th identical edit violates the dead-end list and the buried-rules warning; the largest real leak (llm_error=84 lifetime, 18 in 14 days, plus empty_draft=14) is engine-side and not fixable by a prompt edit.",
+    "summary": "No change proposed: the only prompt-attributable loss is weak_title at 1 draft in 14 days, the exact line 13 open unmerged proposals already target, while the real losses (llm_error=18, empty_draft=14) are engine-side and unreachable by a prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 13 open title-prompt branches before any new title edit",
-        "description": "The weak_title leak is 1 draft per 14 days and 13 branches already propose variants of the same fix; another proposal buries working rules behind unmerged ones and risks the buried-rules failure the doctrine warns about.",
-        "owner_action": "Review the oldest _revise_title branch (2026-11-23), merge it or close all 13 as superseded so the prompt ledger reflects what is actually live.",
+        "title": "Put the wallet ask in the dev.to profile bio",
+        "description": "Carries the receive address on every profile visit permanently \u2014 the one channel-table row that needs no account, no processor and no policy change",
+        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open the evolve/* branches from 2026-11-23 through 2026-12-03 on the review queue.",
-          "Step 2: merge one (the narrowest _revise_title edit) and close the rest as superseded; future cycles will then re-read the ledger against the merged prompt instead of re-proposing the same edit."
-        ]
-      },
-      {
-        "title": "Investigate the llm_error and empty_draft engine losses",
-        "description": "The engine, not the prompts, loses 32 drafts per 14 days (llm_error=18, empty_draft=14) \u2014 every prompt gate combined loses 2. Fixing this recovers far more posts and tip asks than any prompt edit.",
-        "owner_action": "Check GLM API key quota, rate-limit headers and timeout behaviour for the 'post' role on a failing cycle, or raise the per-call timeout / model allocation for glm-5.3-flash.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: read article_rejects.recent detail strings for llm_error and empty_draft entries in status.json.",
-          "Step 2: reproduce one failing call against api.z.ai/api/coding/paas/v4 and check the rate-limit and credit headers in the response."
-        ]
-      },
-      {
-        "title": "Add the wallet address to the dev.to profile bio (two-minute owner edit)",
-        "description": "The channel table already records this as the one cheap exception: no account, no processor, no policy change \u2014 one Bio edit at dev.to/settings carries the ask to every profile visitor permanently, and the bot cannot do it (Forem's users API is show-only).",
-        "owner_action": "Paste the TRC-20 address from status['payout_public']['address'] into the Bio field at dev.to/settings, once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: log in to dev.to and open dev.to/settings.",
-          "Step 2: paste the address (TFTNsf\u20269KbY, full form in payout_public) into the Bio field and save."
+          "Step 1: open https://dev.to/settings and edit the profile Bio",
+          "Step 2: add the address [redacted] (TRC-20 USDT) with a short 'support this work' line",
+          "Step 3: save \u2014 no API route can do this (users is only:show in Forem's routes), so this is the recorded owner-only step"
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path) via the prompt-ledger discipline; Principle 6 \u2014 boundaries are constraints to design within",
+    "direction": "Checklist step 4 / PROMPT FOCUS (weak_title), examined and declined; doctrine Principle 5 reach work",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but only weak_title=1 in the last 14 days (PROMPT LEDGER), with gate finding 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS: 13 open branches, all targeting articles._revise_title / TITLE ALL-CAPS rule, none merged",
-      "Drafts lost to the engine last 14 days: llm_error=18, empty_draft=14, vs weak_title=1",
-      "preferred_archetypes() = ['problem-workaround'] with problem-workaround n=15 avg_engagement=438.4 (well above the n=3 noise floor) \u2014 audience guidance in _audience_guidance() already steers this correctly",
-      "receipt_check.coverage_complete = False and wallet.received_total_usd = 0.0: receive path verified, work is reach, not meter repair"
+      "article_rejects.counts lifetime: weak_title=16, but 'Drafts lost to a prompt (last 14 days)': weak_title=1 (gate finding 'title has ALL-CAPS word' x1)",
+      "'Drafts lost to the engine, not fixable by a prompt edit (last 14 days)': llm_error=18, empty_draft=14",
+      "article_rejects.last = 'fabricated': 'unverifiable figures in prose' (1 in window); the fabrication rule in _SYSTEM already carries an open sharpening proposal (2026-11-30)",
+      "PRIOR PROPOSALS: 13 distinct open branches, 11 of them edits to the same TITLE rule / _revise_title line, none merged",
+      "article_interest: problem-workaround n=15 avg=438.4 already feeds preferred_archetypes() and the steering prompts; no thin-row or steering defect is visible"
     ],
-    "money_path": "none (no change; reach continues through the existing live receive path)",
-    "verify": "Next cycle: confirm article_rejects 14-day window still shows weak_title at ~1, and that the evolution brief's PROMPT FOCUS moves off the title prompts once an owner merges or closes the 13 open branches. If the owner instead acts on the llm_error suggestion, expect the 14-day llm_error count to fall from 18.",
+    "money_path": "none this cycle \u2014 no edit clears the bar; reach work would have touched the footer-carrying publish path",
+    "verify": "No change to verify. If a prompt edit is wanted next cycle, the count to watch is 'Drafts lost to a prompt (last 14 days): weak_title', which is currently 1 and cannot meaningfully fall further.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the 13 open title-prompt branches before any new title edit",
-      "description": "The weak_title leak is 1 draft per 14 days and 13 branches already propose variants of the same fix; another proposal buries working rules behind unmerged ones and risks the buried-rules failure the doctrine warns about.",
-      "owner_action": "Review the oldest _revise_title branch (2026-11-23), merge it or close all 13 as superseded so the prompt ledger reflects what is actually live.",
+      "title": "Put the wallet ask in the dev.to profile bio",
+      "description": "Carries the receive address on every profile visit permanently \u2014 the one channel-table row that needs no account, no processor and no policy change",
+      "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open the evolve/* branches from 2026-11-23 through 2026-12-03 on the review queue.",
-        "Step 2: merge one (the narrowest _revise_title edit) and close the rest as superseded; future cycles will then re-read the ledger against the merged prompt instead of re-proposing the same edit."
+        "Step 1: open https://dev.to/settings and edit the profile Bio",
+        "Step 2: add the address [redacted] (TRC-20 USDT) with a short 'support this work' line",
+        "Step 3: save \u2014 no API route can do this (users is only:show in Forem's routes), so this is the recorded owner-only step"
       ],
-      "discovered_at": "2026-12-04T04:12:30.597024+00:00"
-    },
-    {
-      "title": "Investigate the llm_error and empty_draft engine losses",
-      "description": "The engine, not the prompts, loses 32 drafts per 14 days (llm_error=18, empty_draft=14) \u2014 every prompt gate combined loses 2. Fixing this recovers far more posts and tip asks than any prompt edit.",
-      "owner_action": "Check GLM API key quota, rate-limit headers and timeout behaviour for the 'post' role on a failing cycle, or raise the per-call timeout / model allocation for glm-5.3-flash.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: read article_rejects.recent detail strings for llm_error and empty_draft entries in status.json.",
-        "Step 2: reproduce one failing call against api.z.ai/api/coding/paas/v4 and check the rate-limit and credit headers in the response."
-      ],
-      "discovered_at": "2026-12-04T04:12:30.597024+00:00"
-    },
-    {
-      "title": "Add the wallet address to the dev.to profile bio (two-minute owner edit)",
-      "description": "The channel table already records this as the one cheap exception: no account, no processor, no policy change \u2014 one Bio edit at dev.to/settings carries the ask to every profile visitor permanently, and the bot cannot do it (Forem's users API is show-only).",
-      "owner_action": "Paste the TRC-20 address from status['payout_public']['address'] into the Bio field at dev.to/settings, once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: log in to dev.to and open dev.to/settings.",
-        "Step 2: paste the address (TFTNsf\u20269KbY, full form in payout_public) into the Bio field and save."
-      ],
-      "discovered_at": "2026-12-04T04:12:30.597024+00:00"
+      "discovered_at": "2026-12-04T05:12:36.521257+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 27,
+  "last_cycle_seconds": 20,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2906,7 +2853,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-04T04:12:10.548662+00:00",
+    "checked_at": "2026-12-04T05:12:17.535751+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3687,7 +3634,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-04T04:12:36.069681+00:00",
+    "last_run": "2026-12-04T05:12:36.760787+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3697,30 +3644,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-04T04:12:36.337754+00:00",
+    "last_run": "2026-12-04T05:12:36.930600+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4748037,
-        "at": "2026-12-03T17:15:05.221128+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-03T18:10:05.670079+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-03T18:10:05.670079+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-03T18:10:05.670079+00:00",
-        "ok": true
-      },
       {
         "id": 4996282,
         "at": "2026-12-03T18:10:05.670079+00:00",
@@ -3927,11 +3854,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-04T04:12:36.337754+00:00",
-        "ok": true
-      },
-      {
         "id": 4826008,
         "at": "2026-12-04T04:12:36.337754+00:00",
         "ok": true
@@ -3949,6 +3871,31 @@
       {
         "id": 4633220,
         "at": "2026-12-04T04:12:36.337754+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-04T05:12:36.930600+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-04T05:12:36.930600+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-04T05:12:36.930600+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-04T05:12:36.930600+00:00",
+        "ok": true
+      },
+      {
+        "id": 4925166,
+        "at": "2026-12-04T05:12:36.930600+00:00",
         "ok": true
       }
     ],

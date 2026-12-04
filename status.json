@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-04T16:42:24.211694+00:00",
-  "total_runs": 3035,
+  "last_run": "2026-12-04T17:42:28.114472+00:00",
+  "total_runs": 3036,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,7 +34,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the PROMPT FOCUS (weak_title, 1 draft in 14 days, finding 'title has ALL-CAPS word' x1) is already the target of 13 distinct open, unmerged proposals touching the same lines in bot/earning/articles.py (_SYSTEM TITLE rules and _revise_title). Adding a fourteenth variant of the same edit would deepen the backlog the ledger itself warns about.",
+    "summary": "No change proposed: the prompt-focus loss (weak_title, 1 draft in 14 days) is already targeted by 13 unmerged open branches touching the same lines in articles.py, and the dominant losses (llm_error=18, empty_draft=14) are engine-side and not prompt-fixable.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -48,44 +48,21 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompt losing the most drafts; served here by declining to duplicate 13 open branches",
+    "direction": "Checklist step 4 / PROMPT FOCUS discipline: upgrade prompts one step per cycle, and do not repeat open proposals.",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but only 1 in the last 14 days \u2014 the edit is at noise level",
-      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1; llm_error=18 and empty_draft=14 dominate and are not prompt-fixable",
-      "PRIOR PROPOSALS lists 13 open branches, all targeting the TITLE rules in _SYSTEM / _revise_title",
-      "status.suggestions already carries the owner action: merge or reject one title-prompt branch to unblock the loop"
+      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=16 total; weak_title=1 in the last 14 days",
+      "Drafts lost to engine, not prompts (14d): llm_error=18, empty_draft=14",
+      "PRIOR PROPOSALS: 13 open branches, all touching the TITLE rules in _SYSTEM or _revise_title",
+      "Gate findings behind focus: 'title has ALL-CAPS word' x1"
     ],
-    "money_path": "none (maintenance decision, not a change)",
-    "verify": "No change to verify. Once the owner merges one title branch, the weak_title 14-day count in article_rejects should stay at or near 0 and the open-branch backlog should clear.",
+    "money_path": "none this cycle \u2014 reach-only would be the category, but the only candidate edit is already parked on 13 open review branches, so a 14th duplicate proposal clears no bar.",
+    "verify": "If the owner merges one existing title-prompt branch instead, weak_title should stay at or near 0 in the 14-day window; the real movers to watch are llm_error and empty_draft, which no prompt edit addresses.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -102,7 +79,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 115,
+  "last_cycle_seconds": 13,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2874,7 +2851,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-04T16:42:24.904166+00:00",
+    "checked_at": "2026-12-04T17:42:28.451816+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3669,7 +3646,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-04T16:44:18.980451+00:00",
+    "last_run": "2026-12-04T17:42:40.480200+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3679,30 +3656,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-04T16:44:19.097415+00:00",
+    "last_run": "2026-12-04T17:42:40.731408+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4636715,
-        "at": "2026-12-04T05:12:36.930600+00:00",
-        "ok": true
-      },
-      {
-        "id": 4925166,
-        "at": "2026-12-04T05:12:36.930600+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-04T06:14:15.029705+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-04T06:14:15.029705+00:00",
-        "ok": true
-      },
       {
         "id": 4748037,
         "at": "2026-12-04T06:14:15.029705+00:00",
@@ -3909,11 +3866,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-04T16:44:19.097415+00:00",
-        "ok": true
-      },
-      {
         "id": 4826008,
         "at": "2026-12-04T16:44:19.097415+00:00",
         "ok": true
@@ -3931,6 +3883,31 @@
       {
         "id": 4943931,
         "at": "2026-12-04T16:44:19.097415+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-04T17:42:40.731408+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-04T17:42:40.731408+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-04T17:42:40.731408+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-04T17:42:40.731408+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-04T17:42:40.731408+00:00",
         "ok": true
       }
     ],
@@ -3959,7 +3936,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

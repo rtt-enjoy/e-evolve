@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-04T01:12:10.714954+00:00",
-  "total_runs": 3019,
+  "last_run": "2026-12-04T02:12:02.935306+00:00",
+  "total_runs": 3020,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,90 +33,73 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change clears the bar: the PROMPT FOCUS (weak_title, ALL-CAPS) cost exactly 1 draft in 14 days and all 13 open review branches already propose edits to the same two prompts \u2014 a 14th duplicate edit cannot be distinguished from noise, and the dominant losses are engine-level, not prompt-fixable.",
+    "summary": "No change proposed: the PROMPT FOCUS (weak_title, 1 draft in 14 days) is already the subject of 13 unmerged prior branches, and the larger reject volumes (llm_error=84 lifetime, empty_draft=25) are engine failures no prompt edit can fix \u2014 nothing clears the bar this cycle.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the 13 title-prompt branches and close the rest",
-        "description": "weak_title lost 1 draft in 14 days; 13 identical open branches cannot all be evaluated. Merging exactly one makes its effect measurable; keeping 13 open guarantees none of it is.",
-        "owner_action": "Pick the most recent title-prompt branch (2026-12-03), merge it, and close the other 12.",
+        "title": "Add the USDT address to the dev.to profile bio",
+        "description": "Carries the tip ask on every profile visit permanently; the only cheap channel left that needs no account, processor, or policy change",
+        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings (2 minutes)",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the 2026-12-03 'Add one concrete ALL-CAPS rewrite example' branch.",
-          "Step 2: Merge it; leave the gate untouched.",
-          "Step 3: Close the other 12 title branches so future cycles stop re-proposing the same edit.",
-          "Step 4: Read the 14-day weak_title count in the next two status snapshots to confirm it stays at 0-1."
+          "Step 1: Open https://dev.to/settings, edit the Bio field.",
+          "Step 2: Add the address [redacted] (TRC-20) with one short line like 'If a post saved you time: <address> (USDT/USDC/USDD, Tron)'.",
+          "Step 3: Save. Next cycle's receipt_check only watches posts, so verify by opening the profile once."
         ]
       },
       {
-        "title": "Classify the engine-level article losses (llm_error 84, empty_draft 25 lifetime) \u2014 the only lever that actually moves posts published",
-        "description": "34 drafts and tip asks were lost to the engine in 14 days versus 1 to weak_title. No prompt edit touches this; only raising max_tokens or rerouting the post-role fallback to atria (key already live, no new secret) does.",
-        "owner_action": "Grep the workflow logs for '[articles] rejected (llm_error)' and 'empty_draft', label each timeout / provider 5xx / max_tokens truncation, then apply the matching fix in articles.py call sites.",
+        "title": "Investigate the LLM engine's error rate, not the prompts",
+        "description": "84 llm_error and 25 empty_draft rejects are drafts and tip asks that never ship; they are engine failures prompt edits cannot reach, and they dwarf the 2 prompt-caused losses in the last 14 days",
+        "owner_action": "Review GLM_API_KEY quota/latency logs for the post role and confirm glm-5.3-flash's reliability, or explicitly enable the atria fallback for the 'post' role",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Grep Actions logs for the two reject strings and label each occurrence.",
-          "Step 2: If truncation dominates, raise max_tokens at the complete_json_for_role('post', ...) call sites in bot/earning/articles.py (6000 currently).",
-          "Step 3: If availability dominates, route the post role's fallback to atria \u2014 the key is already live and no new secret is needed."
+          "Step 1: In the GitHub Actions logs, grep the last week for '[articles] rejected (llm_error' and note the exception text.",
+          "Step 2: If it is quota or timeout on glm-5.3-flash, decide whether to switch llm_roles.post to the already-configured atria fallback (no new secret)."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade prompts one step per cycle, but only where a prompt is actually losing drafts; PROMPT FOCUS quoted with its sample size.",
+    "direction": "Checklist step 4 \u2014 reach via better prompts \u2014 evaluated and honestly declined",
     "evidence": [
-      "article_rejects last 14 days: weak_title=1 (the PROMPT FOCUS), fabricated=1",
-      "Drafts lost to the engine last 14 days: llm_error=20, empty_draft=14 \u2014 34x the weak_title loss, and no prompt edit can recover them",
-      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=16 \u2014 the engine losses dominate every window",
-      "PRIOR PROPOSALS: 13 open branches, every one of them edits articles._SYSTEM or _revise_title for this same ALL-CAPS/weak_title finding; none merged",
-      "Gate finding behind weak_title: 'title has ALL-CAPS word' x1 \u2014 a single occurrence in the window",
-      "suggestions (last cycle) already names the correct lever: classify llm_error/empty_draft in the Actions logs before any more prompt edits, and merge exactly one of the 13 title branches"
+      "article_rejects.counts: weak_title=16 lifetime but only weak_title=1 in the last 14 days",
+      "Gate finding behind PROMPT FOCUS: 'title has ALL-CAPS word' x1 \u2014 a single event",
+      "13 prior open proposals already target the exact ALL-CAPS/title-rewrite prompt lines; none merged, so another variant is repetition",
+      "Drafts lost to the engine last 14 days: llm_error=19, empty_draft=14 \u2014 vs 2 lost to prompts; the bottleneck is the LLM engine, not the instructions",
+      "llm_engine.calls = {'glm': 1} with llm_engine serving=glm, live=True \u2014 the engine itself is reporting thin call volume/failures the prompt cannot influence",
+      "prompt improvements target reach only; reach step 4 says one step per cycle, and there is no evidence-backed prompt edit left that is not already parked on a review branch"
     ],
-    "money_path": "none (maintenance/no-change). When a change is right it would be reach-only: articles reach readers and carry the tip footer, but no code here touches the receive path.",
-    "verify": "Nothing to verify this cycle. If the owner merges one title branch, the count that should fall is article_rejects' 14-day weak_title tally (currently 1); if the owner classifies llm_error/empty_draft in the Actions logs, the 14-day llm_error count (20) and empty_draft count (14) should fall next window. Either way, one merged fix per fortnight is the fastest signal this account can produce.",
+    "money_path": "none (maintenance observation) \u2014 no change proposed; the receive path (payout.live=true, footer on all 50 verified posts, known_without_footer=0) is untouched",
+    "verify": "No diff to verify. Next cycle, if the owner merges one of the 13 parked title-prompt branches, watch article_rejects.counts.weak_title stay flat and llm_error fall; if llm_error and empty_draft dominate again, the lever is engine stability, not prompts.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one of the 13 title-prompt branches and close the rest",
-      "description": "weak_title lost 1 draft in 14 days; 13 identical open branches cannot all be evaluated. Merging exactly one makes its effect measurable; keeping 13 open guarantees none of it is.",
-      "owner_action": "Pick the most recent title-prompt branch (2026-12-03), merge it, and close the other 12.",
+      "title": "Add the USDT address to the dev.to profile bio",
+      "description": "Carries the tip ask on every profile visit permanently; the only cheap channel left that needs no account, processor, or policy change",
+      "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings (2 minutes)",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the 2026-12-03 'Add one concrete ALL-CAPS rewrite example' branch.",
-        "Step 2: Merge it; leave the gate untouched.",
-        "Step 3: Close the other 12 title branches so future cycles stop re-proposing the same edit.",
-        "Step 4: Read the 14-day weak_title count in the next two status snapshots to confirm it stays at 0-1."
+        "Step 1: Open https://dev.to/settings, edit the Bio field.",
+        "Step 2: Add the address [redacted] (TRC-20) with one short line like 'If a post saved you time: <address> (USDT/USDC/USDD, Tron)'.",
+        "Step 3: Save. Next cycle's receipt_check only watches posts, so verify by opening the profile once."
       ],
-      "discovered_at": "2026-12-04T01:12:30.305390+00:00"
+      "discovered_at": "2026-12-04T02:12:29.407543+00:00"
     },
     {
-      "title": "Classify the engine-level article losses (llm_error 84, empty_draft 25 lifetime) \u2014 the only lever that actually moves posts published",
-      "description": "34 drafts and tip asks were lost to the engine in 14 days versus 1 to weak_title. No prompt edit touches this; only raising max_tokens or rerouting the post-role fallback to atria (key already live, no new secret) does.",
-      "owner_action": "Grep the workflow logs for '[articles] rejected (llm_error)' and 'empty_draft', label each timeout / provider 5xx / max_tokens truncation, then apply the matching fix in articles.py call sites.",
+      "title": "Investigate the LLM engine's error rate, not the prompts",
+      "description": "84 llm_error and 25 empty_draft rejects are drafts and tip asks that never ship; they are engine failures prompt edits cannot reach, and they dwarf the 2 prompt-caused losses in the last 14 days",
+      "owner_action": "Review GLM_API_KEY quota/latency logs for the post role and confirm glm-5.3-flash's reliability, or explicitly enable the atria fallback for the 'post' role",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Grep Actions logs for the two reject strings and label each occurrence.",
-        "Step 2: If truncation dominates, raise max_tokens at the complete_json_for_role('post', ...) call sites in bot/earning/articles.py (6000 currently).",
-        "Step 3: If availability dominates, route the post role's fallback to atria \u2014 the key is already live and no new secret is needed."
+        "Step 1: In the GitHub Actions logs, grep the last week for '[articles] rejected (llm_error' and note the exception text.",
+        "Step 2: If it is quota or timeout on glm-5.3-flash, decide whether to switch llm_roles.post to the already-configured atria fallback (no new secret)."
       ],
-      "discovered_at": "2026-12-04T01:12:30.305390+00:00"
+      "discovered_at": "2026-12-04T02:12:29.407543+00:00"
     }
   ],
   "errors": [],
@@ -2884,7 +2867,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-04T01:12:11.009060+00:00",
+    "checked_at": "2026-12-04T02:12:03.371521+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3665,7 +3648,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-04T01:12:36.863319+00:00",
+    "last_run": "2026-12-04T02:12:29.709525+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3675,30 +3658,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-04T01:12:37.051175+00:00",
+    "last_run": "2026-12-04T02:12:29.912017+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2026-12-03T14:09:50.788290+00:00",
-        "ok": true
-      },
-      {
-        "id": 4943931,
-        "at": "2026-12-03T14:09:50.788290+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-12-03T15:11:51.274827+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-03T15:11:51.274827+00:00",
-        "ok": true
-      },
       {
         "id": 4820198,
         "at": "2026-12-03T15:11:51.274827+00:00",
@@ -3905,11 +3868,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-04T01:12:37.051175+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-04T01:12:37.051175+00:00",
         "ok": true
@@ -3927,6 +3885,31 @@
       {
         "id": 4641536,
         "at": "2026-12-04T01:12:37.051175+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-04T02:12:29.912017+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-04T02:12:29.912017+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-04T02:12:29.912017+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-04T02:12:29.912017+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-04T02:12:29.912017+00:00",
         "ok": true
       }
     ],

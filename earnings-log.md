@@ -4573,3 +4573,7 @@ Autonomous earnings generated every hourly cycle.
 ### 2026-12-04 08:13 UTC
 
 - [ok] **dev.to-newsletter**: [Dev digest: open models close in, AI code review grows up](https://dev.to/robust_true_try/dev-digest-open-models-close-in-ai-code-review-grows-up-35f6) (est. $0.00)
+
+### 2026-12-04 09:14 UTC
+
+- [ok] **code_techs**: [Code-tech queue refreshed (65 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)

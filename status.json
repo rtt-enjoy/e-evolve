@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-04T07:12:19.866454+00:00",
-  "total_runs": 3025,
+  "last_run": "2026-12-04T08:12:18.051135+00:00",
+  "total_runs": 3026,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -23,7 +23,8 @@
       "research-feed": 0.0,
       "code_techs": 0.0,
       "dev.to": 0.0,
-      "mrr-ideas": 0.0
+      "mrr-ideas": 0.0,
+      "dev.to-newsletter": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -33,69 +34,64 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the only prompt-lost drafts in the 14-day window are weak_title=1 and fabricated=1, and every plausible edit to those two rules is already sitting on one of 13 unmerged evolve/* branches \u2014 a fourteenth duplicate edit wastes the owner's review time without moving reach.",
+    "summary": "No change this cycle: the prompt losing the most drafts costs exactly 1 draft in 14 days (weak_title=1, gate finding 'title has ALL-CAPS word' x1), while 13 open review branches already propose edits to that same ALL-CAPS rule and none is merged \u2014 a 14th duplicate proposal cannot ship and only adds review load.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 13 open evolve/* branches before any new prompt edit",
-        "description": "Eleven branches edit the same ALL-CAPS title rule that cost exactly 1 draft in 14 days. Each open branch blocks a clean successor and makes every future prompt-focused cycle a duplicate. Merging one smallest edit and closing the rest unblocks prompt iteration entirely.",
-        "owner_action": "Review the open evolve/* branches: merge the single smallest title-rule edit, close the rest as superseded",
+        "title": "Merge or close the 13 open evolve/* branches before any further prompt edit",
+        "description": "Every open branch edits the same ALL-CAPS title rule that cost 1 draft in 14 days. A merged smallest edit supersedes the rest and unblocks prompt iteration; without it, each cycle's proposal is a duplicate that can never merge.",
+        "owner_action": "Review open evolve/* branches: merge the one with the fewest changed lines in bot/earning/articles.py, close the remaining title-rule branches as superseded",
         "secret_needed": null,
         "how_to": [
           "Step 1: list open branches matching evolve/*",
-          "Step 2: pick the branch with the fewest changed lines in bot/earning/articles.py",
-          "Step 3: merge it, then close the remaining title-rule branches as superseded by that merge"
+          "Step 2: pick the branch with the fewest changed lines in bot/earning/articles.py and merge it",
+          "Step 3: close the other 12 title-rule branches as superseded by that merge"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach via prompt upgrades, one step per cycle; restrained by the dead-end rule against repeating PRIOR PROPOSALS",
+    "direction": "Step 4 \u2014 reach into a live receive path, via the PROMPT FOCUS; refused here on evidence",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but only weak_title=1, fabricated=1 in the last 14 days (PROMPT LEDGER window)",
-      "Gate findings behind weak_title: 'title has ALL-CAPS word' x1 \u2014 the rule the draft prompt already states ('BANNED ... any ALL-CAPS word') and _revise_title already restates ('no ALL-CAPS')",
-      "PRIOR PROPOSALS: 13 open branches, 11 of them editing the same ALL-CAPS title rule, none merged",
-      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=18, empty_draft=14 \u2014 two orders of magnitude larger than the prompt-fixable losses",
-      "article_interest: problem-workaround n=15 avg=438.4 already leads, and _audience_guidance/_prefer_proven_archetypes already steer toward it",
-      "wallet.received_total_usd = 0.0, receipt_check.coverage_complete = False \u2014 but no file touching receipt_check or the wallet is proposed"
+      "article_rejects.counts: weak_title=1 vs llm_error=84 and empty_draft=25 (prompt-fixable losses are 1 of 131)",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 in 14 days",
+      "status.suggestions[0]: 'Merge or close the 13 open evolve/* branches before any new prompt edit' \u2014 13 prior proposals (2026-11-23 through 2026-12-03) all edit that same TITLE rule and none is merged",
+      "article_daily.published = 1: the daily article is shipping; reach is not blocked by the title gate",
+      "backfill.skipped shows 5x 429 errors \u2014 per the known-dead-ends list, the next hourly cycle is the retry, no code change"
     ],
-    "money_path": "none (maintenance): no change proposed, so nothing enters or changes the receive path this cycle",
-    "verify": "If the owner instead merges one of the existing title-rule branches, weak_title in the 14-day reject window should stay at or near 0 next cycle; no new branch is created now",
+    "money_path": "none (maintenance observation): publishing continues; the receive path is live and coverage is the verifier's job",
+    "verify": "Next cycle: confirm article_rejects.counts.weak_title stays near 0 while the 13 open branches are resolved; the owner's merge of one smallest title-rule edit unblocks future prompt iteration, after which a fresh weak_title count can be acted on without duplicating open work.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "dev.to-newsletter",
         "success": true,
+        "title": "Dev digest: open models close in, AI code review grows up",
+        "url": "https://dev.to/robust_true_try/dev-digest-open-models-close-in-ai-code-review-grows-up-35f6",
         "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
+        "item_count": 7
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the 13 open evolve/* branches before any new prompt edit",
-      "description": "Eleven branches edit the same ALL-CAPS title rule that cost exactly 1 draft in 14 days. Each open branch blocks a clean successor and makes every future prompt-focused cycle a duplicate. Merging one smallest edit and closing the rest unblocks prompt iteration entirely.",
-      "owner_action": "Review the open evolve/* branches: merge the single smallest title-rule edit, close the rest as superseded",
+      "title": "Merge or close the 13 open evolve/* branches before any further prompt edit",
+      "description": "Every open branch edits the same ALL-CAPS title rule that cost 1 draft in 14 days. A merged smallest edit supersedes the rest and unblocks prompt iteration; without it, each cycle's proposal is a duplicate that can never merge.",
+      "owner_action": "Review open evolve/* branches: merge the one with the fewest changed lines in bot/earning/articles.py, close the remaining title-rule branches as superseded",
       "secret_needed": null,
       "how_to": [
         "Step 1: list open branches matching evolve/*",
-        "Step 2: pick the branch with the fewest changed lines in bot/earning/articles.py",
-        "Step 3: merge it, then close the remaining title-rule branches as superseded by that merge"
+        "Step 2: pick the branch with the fewest changed lines in bot/earning/articles.py and merge it",
+        "Step 3: close the other 12 title-rule branches as superseded by that merge"
       ],
-      "discovered_at": "2026-12-04T07:12:39.259404+00:00"
+      "discovered_at": "2026-12-04T08:12:32.489933+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 27,
+  "last_cycle_seconds": 47,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2867,7 +2863,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-04T07:12:20.454162+00:00",
+    "checked_at": "2026-12-04T08:12:18.390103+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -2876,12 +2872,12 @@
   },
   "newsletter_daily": {
     "enabled": true,
-    "date": "2026-11-27",
-    "published_at": "2026-11-27T07:12:59.069697+00:00",
-    "published": 14,
+    "date": "2026-12-04",
+    "published_at": "2026-12-04T08:13:04.265843+00:00",
+    "published": 15,
     "last_item_count": 7,
-    "last_title": "This week in dev: AI tooling, a 1Password incident, and the case for clean code",
-    "last_url": "https://dev.to/robust_true_try/this-week-in-dev-ai-tooling-a-1password-incident-and-the-case-for-clean-code-54b2"
+    "last_title": "Dev digest: open models close in, AI code review grows up",
+    "last_url": "https://dev.to/robust_true_try/dev-digest-open-models-close-in-ai-code-review-grows-up-35f6"
   },
   "newsletter_history": {
     "source_urls": [
@@ -2982,7 +2978,14 @@
       "github.blog/news-insights/company-news/art-of-play-in-the-age-of-ai",
       "github.blog/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization",
       "github.blog/news-insights/company-news/these-are-the-gifts-developers-will-actually-want",
-      "martinfowler.com/fragments/2026-11-20.html"
+      "martinfowler.com/fragments/2026-11-20.html",
+      "openeurollm.eu/blog/prelude-announcement",
+      "sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
+      "drawsolve.com/blog/building-with-ai",
+      "github.com/minimax-ai/minimax-m4",
+      "blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code",
+      "blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review",
+      "blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github"
     ],
     "source_titles": [
       "nitter xcancel receive cease desist notic",
@@ -3082,7 +3085,14 @@
       "art play age ai",
       "choose next safe step application modernization",
       "these gift developer actually want",
-      "fragment november 20"
+      "fragment november 20",
+      "prelude 9b open european model",
+      "far behind open weight model",
+      "quit big tech build ai",
+      "minimax m4 open weight natively multimodal mixture expert model",
+      "build securely ai writing more code",
+      "more agent fewer blind spot inside github copilot code review",
+      "private vulnerability reporting reshaping open source security github"
     ]
   },
   "mrr_ideas": {
@@ -3648,7 +3658,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-04T07:12:45.623702+00:00",
+    "last_run": "2026-12-04T08:13:04.445288+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3658,30 +3668,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-04T07:12:45.840883+00:00",
+    "last_run": "2026-12-04T08:13:04.612104+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780783,
-        "at": "2026-12-03T19:12:16.314843+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-03T19:12:16.314843+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-03T20:12:02.293403+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-03T20:12:02.293403+00:00",
-        "ok": true
-      },
       {
         "id": 4931682,
         "at": "2026-12-03T20:12:02.293403+00:00",
@@ -3888,11 +3878,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-04T07:12:45.840883+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-04T07:12:45.840883+00:00",
         "ok": true
@@ -3911,11 +3896,36 @@
         "id": 4996282,
         "at": "2026-12-04T07:12:45.840883+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-04T08:13:04.612104+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-04T08:13:04.612104+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-04T08:13:04.612104+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-04T08:13:04.612104+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-04T08:13:04.612104+00:00",
+        "ok": true
       }
     ],
-    "published_total": 68,
+    "published_total": 69,
     "covered": 50,
-    "unverified": 18,
+    "unverified": 19,
     "coverage_complete": false,
     "known_without_footer": 0,
     "oldest_check_age_hours": 12.0
@@ -3938,7 +3948,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T19:16:01.700720+00:00",
-  "total_runs": 3063,
+  "last_run": "2026-12-05T20:16:05.608618+00:00",
+  "total_runs": 3064,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,31 +34,31 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt the PROMPT FOCUS names lost 1 draft in 14 days (weak_title, ALL-CAPS x1), while the engine lost 24 (llm_error=13, empty_draft=11) \u2014 a prompt edit addresses under 5% of lost posts, and 14 prior proposals targeting this exact ALL-CAPS/weak_title prompt path sit unmerged on open branches.",
+    "summary": "No change proposed: the prompt-bound gate lost exactly 1 draft in 14 days (weak_title, 'title has ALL-CAPS word'), and all practical edits to the two prompts behind it already sit on 14 unmerged review branches; the dominant draft loss is llm_error=13 and empty_draft=11, which a prompt edit cannot fix.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Fix the post-role LLM engine before tuning any more prompts",
-        "description": "24 of 26 drafts lost in the last 14 days died before any gate ran (llm_error=13, empty_draft=11). Each is one unpublished post and one tip ask. Prompt upgrades cannot recover drafts the engine never returns; this is strictly larger than every gate combined.",
-        "owner_action": "Inspect one failing cycle's workflow logs for the GLM 'post' role, confirm the GLM key quota/status, and verify bot/llm.py's Atria fallback actually fires on complete_json_for_role('post', ...) failure. No new secret \u2014 both providers are already configured.",
+        "title": "Merge or close the 14 parked title-prompt branches, then fix the post-role engine",
+        "description": "The gate losing drafts is already covered by 14 unmerged proposals for the same two prompts; stacking a 15th adds no information. The real draft loss (24 of 26 in 14 days) is engine-side and only fixable in bot/llm.py or config, which I cannot edit.",
+        "owner_action": "Review the open articles.py title branches and merge one (they are mutually alternative framings of the same ALL-CAPS/shape rule); separately, inspect the post-role GLM failures per the already-pending suggestion.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open one cycle's Actions log with an article_rejects entry of llm_error or empty_draft and classify the failure (HTTP status, empty completion, or malformed JSON).",
-          "Step 2: Read bot/llm.py's fallback trigger for role 'post'; if Atria does not fire on failure, that is a one-line fix worth merging (bot/llm.py is owner-editable).",
-          "Step 3: If it is quota/rate-limit on glm-5.3-flash, either raise the quota or repoint the 'post' role at the live Atria fallback in config."
+          "Step 1: Diff the 14 open evolve/* branches against each other; pick the one that adds a concrete example (the 2026-12-03 and 2026-12-05 branches) and merge it, closing the rest.",
+          "Step 2: In one failing cycle's Actions log, classify the llm_error/empty_draft failures for the 'post' role and confirm the Atria fallback fires; bot/llm.py is owner-editable.",
+          "Step 3: Watch article_rejects.counts next cycle \u2014 prompt-fixable rejects should fall only after the engine loss is fixed, since most drafts never reach a gate."
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach via prompts), overridden by evidence and the dead-end rule against repeating refused proposals",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; PROMPT FOCUS (weak_title) evaluated and declined on sample size",
     "evidence": [
-      "article_rejects.counts (14d window): weak_title=1, fabricated=1",
-      "Drafts lost to the engine, last 14 days: llm_error=13, empty_draft=11",
-      "llm_engine.calls = {'glm': 2} on a cycle that should draft an article and follow-up work \u2014 the serving engine is barely completing calls",
-      "article_interest.preferred_archetypes = ['problem-workaround'] (n=15, avg=455.3) \u2014 the steering prompt already points at the winning archetype; no signal says the steering prompt is the bottleneck",
-      "PRIOR PROPOSALS: 14 open branches, all on articles.py TITLE rules / _revise_title ALL-CAPS handling, none merged"
+      "article_rejects.counts total 131, but last-14-day window: weak_title=1, fabricated=1",
+      "Drafts lost to the engine last 14 days: llm_error=13, empty_draft=11 \u2014 24 of 26, untouchable by prompt edits",
+      "llm_engine.calls = {glm: 1} with serving=glm and live=true, yet engine-side rejects dominate the window",
+      "Prior proposals: 14 open branches, all editing _SYSTEM TITLE rules or _revise_title for this same ALL-CAPS finding, none merged",
+      "prompt-ledger gate findings: 'title has ALL-CAPS word' x1 in the window"
     ],
-    "money_path": "none \u2014 no change proposed; each lost draft is one post and one tip ask that never ships, but 24 of 25 lost drafts in the window died in the LLM engine, not at a gate a prompt edit can reach",
-    "verify": "N/A (no change). If the engine reliability issue from the standing suggestion is fixed, the number to watch is article_rejects.counts.llm_error and empty_draft falling over the next 14-day window; weak_title is already at 1 and near noise.",
+    "money_path": "none (maintenance/no-op) \u2014 a one-draft-per-fortnight gate loss is ~one missed tip ask per fortnight, and every fix for it is already parked for human review",
+    "verify": "No change to verify. Next cycle, the last-14-day weak_title count should stay at or near 0\u20131; if the ALL-CAPS finding recurs above ~3 in the window after the parked branches are resolved, a new evidence-based prompt edit is warranted.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -69,20 +69,20 @@
   },
   "suggestions": [
     {
-      "title": "Fix the post-role LLM engine before tuning any more prompts",
-      "description": "24 of 26 drafts lost in the last 14 days died before any gate ran (llm_error=13, empty_draft=11). Each is one unpublished post and one tip ask. Prompt upgrades cannot recover drafts the engine never returns; this is strictly larger than every gate combined.",
-      "owner_action": "Inspect one failing cycle's workflow logs for the GLM 'post' role, confirm the GLM key quota/status, and verify bot/llm.py's Atria fallback actually fires on complete_json_for_role('post', ...) failure. No new secret \u2014 both providers are already configured.",
+      "title": "Merge or close the 14 parked title-prompt branches, then fix the post-role engine",
+      "description": "The gate losing drafts is already covered by 14 unmerged proposals for the same two prompts; stacking a 15th adds no information. The real draft loss (24 of 26 in 14 days) is engine-side and only fixable in bot/llm.py or config, which I cannot edit.",
+      "owner_action": "Review the open articles.py title branches and merge one (they are mutually alternative framings of the same ALL-CAPS/shape rule); separately, inspect the post-role GLM failures per the already-pending suggestion.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open one cycle's Actions log with an article_rejects entry of llm_error or empty_draft and classify the failure (HTTP status, empty completion, or malformed JSON).",
-        "Step 2: Read bot/llm.py's fallback trigger for role 'post'; if Atria does not fire on failure, that is a one-line fix worth merging (bot/llm.py is owner-editable).",
-        "Step 3: If it is quota/rate-limit on glm-5.3-flash, either raise the quota or repoint the 'post' role at the live Atria fallback in config."
+        "Step 1: Diff the 14 open evolve/* branches against each other; pick the one that adds a concrete example (the 2026-12-03 and 2026-12-05 branches) and merge it, closing the rest.",
+        "Step 2: In one failing cycle's Actions log, classify the llm_error/empty_draft failures for the 'post' role and confirm the Atria fallback fires; bot/llm.py is owner-editable.",
+        "Step 3: Watch article_rejects.counts next cycle \u2014 prompt-fixable rejects should fall only after the engine loss is fixed, since most drafts never reach a gate."
       ],
-      "discovered_at": "2026-12-05T19:16:17.381665+00:00"
+      "discovered_at": "2026-12-05T20:16:22.477245+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 17,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2792,7 +2792,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T19:16:02.190948+00:00",
+    "checked_at": "2026-12-05T20:16:06.074131+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3587,40 +3587,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T19:16:17.669084+00:00",
+    "last_run": "2026-12-05T20:16:22.716443+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-05T19:16:17.840478+00:00",
+    "last_run": "2026-12-05T20:16:22.866356+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2026-12-05T05:51:09.653434+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-05T06:49:30.807081+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-05T06:49:30.807081+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-05T06:49:30.807081+00:00",
-        "ok": true
-      },
       {
         "id": 4943931,
         "at": "2026-12-05T06:49:30.807081+00:00",
@@ -3832,11 +3812,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T19:16:17.840478+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-05T19:16:17.840478+00:00",
         "ok": true
@@ -3849,6 +3824,31 @@
       {
         "id": 4985893,
         "at": "2026-12-05T19:16:17.840478+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T20:16:22.866356+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-05T20:16:22.866356+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-05T20:16:22.866356+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-05T20:16:22.866356+00:00",
+        "ok": true
+      },
+      {
+        "id": 4641536,
+        "at": "2026-12-05T20:16:22.866356+00:00",
         "ok": true
       }
     ],

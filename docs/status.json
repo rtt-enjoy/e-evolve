@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T10:44:22.718448+00:00",
-  "total_runs": 3054,
+  "last_run": "2026-12-05T11:44:36.763172+00:00",
+  "total_runs": 3055,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,7 +34,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change clears the bar: the PROMPT FOCUS (weak_title, 'title has ALL-CAPS word' x1) is already covered by 13 open review branches targeting exactly that edit in articles.py, and the 14-day window shows prompt fixes are not where drafts are actually dying \u2014 llm_error=13 and empty_draft=11 dominate over weak_title=1.",
+    "summary": "No change proposed: the prompt the PROMPT FOCUS names has 13 open unmerged branches already attempting exactly this edit, and the 14-day evidence shows prompt-attributable draft loss (2) is dwarfed by engine-attributable loss (24), so another line edit to the same rule cannot clear the bar.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -43,23 +43,35 @@
         "owner_action": "Add the TRC-20 USDT address ([redacted]) to the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open dev.to/settings, paste the address into the Bio field with one short line such as 'Tips: USDT (TRC-20) [redacted]'.",
+          "Step 1: open dev.to/settings, paste the address into the Bio field with one short line such as 'Tips: USDT (TRC-20) TFTNsf\u2026KbY'.",
           "Step 2: save; every article byline and the profile page now show the ask with no further work."
+        ]
+      },
+      {
+        "title": "Merge or close the 13 parked title-prompt branches",
+        "description": "Every future cycle keeps re-deriving the same weak_title proposal because the existing 13 review branches were never decided; one merge lets the reject count confirm or refute the fix, and closing the rest stops the loop.",
+        "owner_action": "Review the 13 open evolve/* branches touching articles.py _revise_title / the TITLE rule and merge one (or close all).",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: diff each branch against main; they are small single-edit proposals to the same two prompt strings.",
+          "Step 2: merge the clearest one, then watch article_rejects.counts.weak_title over the next 14 days; close the remaining 12."
         ]
       }
     ],
-    "direction": "Checklist step 4 / Principle 5 \u2014 reach into a live receive path via prompt upgrades, one step per cycle",
+    "direction": "Checklist step 4 / PROMPT FOCUS \u2014 declined with reasons rather than a duplicate proposal",
     "evidence": [
-      "article_rejects.last 14 days: weak_title=1 (a single lost draft)",
-      "Drafts lost to the engine last 14 days: llm_error=13, empty_draft=11 \u2014 24 drafts die before any gate the prompt can influence",
-      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=16 \u2014 the engine losses are 6x the title losses",
-      "PRIOR PROPOSALS: 13 distinct open branches, every one an edit to the article TITLE rule or _revise_title prompt \u2014 a 14th is a repeat"
+      "article_rejects: weak_title lost 1 draft in the last 14 days; gate finding 'title has ALL-CAPS word' x1",
+      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=13, empty_draft=11 \u2014 24 vs 2",
+      "PRIOR PROPOSALS: 13 distinct open branches on articles.py _revise_title / the ALL-CAPS title rule (2026-11-23 through 2026-12-03), none merged \u2014 a 14th is a repeat",
+      "The draft _SYSTEM TITLE rule already states 'any ALL-CAPS word' is BANNED, and _revise_title already says 'no ALL-CAPS'; the rule text is not the gap",
+      "backfill.skipped: 5 posts, all '429 Client Error' \u2014 documented IP throttle, next hourly cycle is the retry; no code change permitted or useful",
+      "wallet.received_total_usd = 0.0, other_assets = {} \u2014 reach is the binding work, but the prompt lever is already saturated on this rule"
     ],
-    "money_path": "none (no change proposed)",
-    "verify": "No diff to review. If a title prompt fix is wanted after the open branches resolve, the count to watch is article_rejects.recent entries with code='weak_title' falling to 0 over the next window.",
+    "money_path": "none \u2014 no change proposed; reach work on this rule is already parked on 13 open review branches awaiting the human merge decision",
+    "verify": "If any of the 13 open title-prompt branches is merged, verify weak_title falls in article_rejects over the next 14-day window; otherwise nothing to verify this cycle.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -72,14 +84,25 @@
       "owner_action": "Add the TRC-20 USDT address ([redacted]) to the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open dev.to/settings, paste the address into the Bio field with one short line such as 'Tips: USDT (TRC-20) [redacted]'.",
+        "Step 1: open dev.to/settings, paste the address into the Bio field with one short line such as 'Tips: USDT (TRC-20) TFTNsf\u2026KbY'.",
         "Step 2: save; every article byline and the profile page now show the ask with no further work."
       ],
       "discovered_at": "2026-12-05T10:44:40.021174+00:00"
+    },
+    {
+      "title": "Merge or close the 13 parked title-prompt branches",
+      "description": "Every future cycle keeps re-deriving the same weak_title proposal because the existing 13 review branches were never decided; one merge lets the reject count confirm or refute the fix, and closing the rest stops the loop.",
+      "owner_action": "Review the 13 open evolve/* branches touching articles.py _revise_title / the TITLE rule and merge one (or close all).",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: diff each branch against main; they are small single-edit proposals to the same two prompt strings.",
+        "Step 2: merge the clearest one, then watch article_rejects.counts.weak_title over the next 14 days; close the remaining 12."
+      ],
+      "discovered_at": "2026-12-05T11:44:55.135373+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 18,
+  "last_cycle_seconds": 19,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2819,7 +2842,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T10:44:23.129534+00:00",
+    "checked_at": "2026-12-05T11:44:37.217089+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3614,7 +3637,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T10:44:40.408210+00:00",
+    "last_run": "2026-12-05T11:44:55.372050+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3624,30 +3647,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-05T10:44:40.553532+00:00",
+    "last_run": "2026-12-05T11:44:55.496695+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4931682,
-        "at": "2026-12-04T23:07:50.480882+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-04T23:07:50.480882+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-05T00:06:16.901989+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-05T00:06:16.901989+00:00",
-        "ok": true
-      },
       {
         "id": 4780785,
         "at": "2026-12-05T00:06:16.901989+00:00",
@@ -3854,11 +3857,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T10:44:40.553532+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-05T10:44:40.553532+00:00",
         "ok": true
@@ -3876,6 +3874,31 @@
       {
         "id": 4996282,
         "at": "2026-12-05T10:44:40.553532+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T11:44:55.496695+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-05T11:44:55.496695+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-05T11:44:55.496695+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-05T11:44:55.496695+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780783,
+        "at": "2026-12-05T11:44:55.496695+00:00",
         "ok": true
       }
     ],

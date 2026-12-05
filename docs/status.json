@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T12:44:31.526064+00:00",
-  "total_runs": 3056,
+  "last_run": "2026-12-05T13:44:39.338160+00:00",
+  "total_runs": 3057,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,97 +34,74 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed this cycle: the prompt the ledger names lost exactly 1 draft in 14 days and 13 near-identical proposals against it are already parked unmerged, while the losses that actually cost posts (llm_error=13, empty_draft=11) are engine-side and explicitly not fixable by a prompt edit.",
+    "summary": "No change proposed: the gate losses the PROMPT FOCUS names (weak_title=1, ALL-CAPS x1 in 14 days) are saturated by 13 already-open proposals on the exact same articles.py title prompts, and the dominant draft loss (llm_error=13, empty_draft=11 in the same window) is engine-side and explicitly not fixable by a prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 13 parked title-prompt branches before any new title edit",
-        "description": "Every future cycle keeps re-deriving the same weak_title proposal because the 13 existing review branches were never decided; merging one lets the reject count confirm or refute the fix, and closing the rest stops the loop.",
-        "owner_action": "Diff the 13 evolve/* branches touching articles.py _revise_title / the TITLE rule against main; merge the clearest one and close the other 12.",
+        "title": "Stabilise the GLM post-role endpoint so drafts stop dying before the gates",
+        "description": "24 of the last 26 lost drafts died at the LLM layer (llm_error 13, empty_draft 11), not at any gate. Every merged prompt fix multiplies by whatever this availability is; fixing it is the highest-leverage reach action available.",
+        "owner_action": "Check the GLM (z.ai) plan/quota and rate limits on the post role key, and either raise the limit or confirm the fallback path (atria) is being promoted on repeated failures.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: diff each branch against main; they are small single-edit proposals to the same two prompt strings.",
-          "Step 2: merge one, then watch article_rejects.counts.weak_title over the next 14 days; close the remaining 12."
+          "Step 1: In the Actions run logs for the last 7 days, count GLM 4xx/5xx responses on complete_json_for_role('post', ...).",
+          "Step 2: If quota-bound, raise the plan or move the post role's primary to the already-configured atria fallback in llm config \u2014 no new secret, both keys are already set."
         ]
       },
       {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel the doctrine still lists as owner-action only, cheapest way to widen the receive path's reach while $0.00 and 9414 views stand.",
-        "owner_action": "Add the TRC-20 USDT address to the Bio field at dev.to/settings once.",
+        "title": "Two-minute profile bio edit carrying the receive address",
+        "description": "Unchanged from the doctrine's own note: covers every profile visitor permanently, the only zero-account owner-action row left.",
+        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open dev.to/settings, paste the address into the Bio field with one short line such as 'Tips: USDT (TRC-20) TFTNsf\u2026KbY'.",
-          "Step 2: save; every article byline and the profile page now show the ask with no further work."
+          "Step 1: Open dev.to/settings, edit Bio, save.",
+          "Step 2: Optionally verify by loading the public profile page."
         ]
       }
     ],
     "direction": "Checklist step 4 / PROMPT FOCUS \u2014 but the evidence does not support a 14th title-prompt edit",
     "evidence": [
-      "article_rejects.counts: weak_title=1 in the last 14 days vs llm_error=13 and empty_draft=11 in the same window",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single event",
-      "PRIOR PROPOSALS: 13 open branches, every one already targeting articles.py TITLE/_revise_title; none merged",
-      "Prompt ledger states llm_error/empty_draft losses are 'the engine, not fixable by a prompt edit'",
-      "receipt_check.covered / published_total = 50 / 70, coverage_complete = False (unknown this cycle)"
+      "article_rejects.counts = llm_error 84, empty_draft 25, weak_title 16, fabricated 5 (lifetime)",
+      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1 \u2014 a trickle, not a leak",
+      "Drafts lost to the engine (last 14 days): llm_error=13, empty_draft=11 \u2014 24 of 26 losses",
+      "PRIOR PROPOSALS: 13 open branches, every one targeting the same ALL-CAPS/title path in bot/earning/articles.py (_SYSTEM TITLE rule and _revise_title), none merged",
+      "article_daily.published = 1 on 2026-12-05 \u2014 publishing is working; the daily post ships"
     ],
-    "money_path": "none (maintenance decision not to change code)",
-    "verify": "No diff to verify. The correct confirmation is the one already recorded in status.json's suggestions: when the owner merges or closes the 13 parked title branches, article_rejects.counts.weak_title over the next 14 days confirms or refutes whichever edit landed \u2014 one merged prompt is testable; a 14th parked branch is not.",
+    "money_path": "none (reach-only was the goal; no change proposed at all this cycle)",
+    "verify": "Next cycle: article_rejects 14-day window. If weak_title rises again while llm_error/empty_draft fall, the title-prompt angle reopens with fresh evidence; today it would duplicate an open branch.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 112
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the 13 parked title-prompt branches before any new title edit",
-      "description": "Every future cycle keeps re-deriving the same weak_title proposal because the 13 existing review branches were never decided; merging one lets the reject count confirm or refute the fix, and closing the rest stops the loop.",
-      "owner_action": "Diff the 13 evolve/* branches touching articles.py _revise_title / the TITLE rule against main; merge the clearest one and close the other 12.",
+      "title": "Stabilise the GLM post-role endpoint so drafts stop dying before the gates",
+      "description": "24 of the last 26 lost drafts died at the LLM layer (llm_error 13, empty_draft 11), not at any gate. Every merged prompt fix multiplies by whatever this availability is; fixing it is the highest-leverage reach action available.",
+      "owner_action": "Check the GLM (z.ai) plan/quota and rate limits on the post role key, and either raise the limit or confirm the fallback path (atria) is being promoted on repeated failures.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: diff each branch against main; they are small single-edit proposals to the same two prompt strings.",
-        "Step 2: merge one, then watch article_rejects.counts.weak_title over the next 14 days; close the remaining 12."
+        "Step 1: In the Actions run logs for the last 7 days, count GLM 4xx/5xx responses on complete_json_for_role('post', ...).",
+        "Step 2: If quota-bound, raise the plan or move the post role's primary to the already-configured atria fallback in llm config \u2014 no new secret, both keys are already set."
       ],
-      "discovered_at": "2026-12-05T12:44:47.186079+00:00"
+      "discovered_at": "2026-12-05T13:44:57.191077+00:00"
     },
     {
-      "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel the doctrine still lists as owner-action only, cheapest way to widen the receive path's reach while $0.00 and 9414 views stand.",
-      "owner_action": "Add the TRC-20 USDT address to the Bio field at dev.to/settings once.",
+      "title": "Two-minute profile bio edit carrying the receive address",
+      "description": "Unchanged from the doctrine's own note: covers every profile visitor permanently, the only zero-account owner-action row left.",
+      "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open dev.to/settings, paste the address into the Bio field with one short line such as 'Tips: USDT (TRC-20) TFTNsf\u2026KbY'.",
-        "Step 2: save; every article byline and the profile page now show the ask with no further work."
+        "Step 1: Open dev.to/settings, edit Bio, save.",
+        "Step 2: Optionally verify by loading the public profile page."
       ],
-      "discovered_at": "2026-12-05T10:44:40.021174+00:00"
+      "discovered_at": "2026-12-05T13:44:57.191077+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 116,
+  "last_cycle_seconds": 19,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2864,7 +2841,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T12:44:32.164690+00:00",
+    "checked_at": "2026-12-05T13:44:39.755308+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3659,7 +3636,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T12:46:26.613770+00:00",
+    "last_run": "2026-12-05T13:44:57.475284+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3669,30 +3646,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-05T12:46:26.770102+00:00",
+    "last_run": "2026-12-05T13:44:57.721758+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4368781,
-        "at": "2026-12-05T01:06:27.715767+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-05T01:06:27.715767+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-05T01:49:23.237484+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-05T01:49:23.237484+00:00",
-        "ok": true
-      },
       {
         "id": 4959304,
         "at": "2026-12-05T01:49:23.237484+00:00",
@@ -3899,11 +3856,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T12:46:26.770102+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-05T12:46:26.770102+00:00",
         "ok": true
@@ -3922,6 +3874,31 @@
         "id": 5012890,
         "at": "2026-12-05T12:46:26.770102+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T13:44:57.721758+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-05T13:44:57.721758+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-05T13:44:57.721758+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-05T13:44:57.721758+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-05T13:44:57.721758+00:00",
+        "ok": true
       }
     ],
     "published_total": 70,
@@ -3929,7 +3906,7 @@
     "unverified": 20,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.7
+    "oldest_check_age_hours": 11.9
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3949,7 +3926,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T03:49:13.266677+00:00",
-  "total_runs": 3047,
+  "last_run": "2026-12-05T04:49:09.735848+00:00",
+  "total_runs": 3048,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,29 +34,40 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt-fixable draft loss (weak_title, ALL-CAPS word, 1 draft in 14 days) is already covered by 13 distinct open proposals on bot/earning/articles.py, none merged \u2014 a 14th variant of the same edit duplicates prior work and is the documented failure mode, while the dominant reject causes (llm_error=84, empty_draft=25) are engine-side and retry loops are a refused dead end.",
+    "summary": "No change proposed: the only prompt-focus item (weak_title, ALL-CAPS, 1 draft lost in 14 days) is already covered by 13 open unmerged proposals editing the same lines, and every other reject bucket is the engine, not a prompt.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 13 open ALL-CAPS title-prompt branches",
-        "description": "Every future cycle will keep re-deriving a 14th, 15th\u2026 variant of the same weak_title edit until the queue is resolved; merging the strongest one (the concrete-rewrite-example branch) or closing them all resets the prompt-focus signal.",
-        "owner_action": "Review the 13 open evolve/* branches touching bot/earning/articles.py and either merge the one concrete-example proposal or reject them all with a note so the ledger stops targeting the same line.",
+        "title": "Merge or close the 13 open ALL-CAPS title-prompt branches (unchanged, still blocking)",
+        "description": "Until the queue is resolved, each cycle re-derives a 14th, 15th\u2026 variant of the same edit against a signal that only fired once in 14 days; resolving it resets prompt focus to the losses that actually matter (empty_draft=25).",
+        "owner_action": "Review the 13 open evolve/* branches touching bot/earning/articles.py: merge the strongest one (the concrete accepted-title example) and close the rest as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the 13 branches from 2026-11-23 to 2026-12-03 that edit the ALL-CAPS rule in articles.py.",
+          "Step 1: Open the 13 branches from 2026-11-23 to 2026-12-03 editing the ALL-CAPS rule in articles.py.",
           "Step 2: Merge at most one (prefer the version adding one concrete accepted-title example) and close the rest as superseded."
+        ]
+      },
+      {
+        "title": "Check GLM stability against the 84 llm_error rejects",
+        "description": "llm_error is 84 of 131 lifetime draft losses and 13 of the last 14 days \u2014 an order of magnitude above any gate. If the glm-5.3-flash endpoint is erroring or truncating, prompt work is irrelevant until it is fixed; the fallback provider (atria) is configured but no failover stats are visible in status.",
+        "owner_action": "Inspect one cycle's workflow logs for the actual llm_error messages (rate limit vs timeout vs malformed JSON) and either raise the model tier or confirm the atria fallback is firing.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the GitHub Actions log for the run where article_rejects.last was llm_error.",
+          "Step 2: Read the exception text recorded in the article_rejects.recent detail field to classify the failure mode."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach via prompt upgrades (PROMPT FOCUS: weak_title, 'title has ALL-CAPS word' x1)",
+    "direction": "Checklist step 4 / PROMPT FOCUS discipline \u2014 a 14th variant of a covered edit would not clear the bar",
     "evidence": [
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=16 (lifetime); last 14 days weak_title=1, fabricated=1",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS: 13 open branches, all distinct edits to the ALL-CAPS title rules in articles.py (_SYSTEM TITLE rule, _generate_article user prompt, _revise_title inline rule, one gate-data fix), none merged",
-      "drafts lost to the engine last 14 days: llm_error=13, empty_draft=11 \u2014 not addressable by a prompt edit, and backoff/retry for the throttled path is a listed dead end"
+      "article_rejects.counts total = 131: llm_error=84 and empty_draft=25 (105 drafts) are engine losses the brief itself classifies as 'not fixable by a prompt edit'",
+      "weak_title = 16 lifetime but only 1 in the last 14 days, gate finding 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS lists 13 open branches from 2026-11-23 to 2026-12-03, every one an ALL-CAPS/title-rewrite edit to bot/earning/articles.py (_SYSTEM TITLE rule or _revise_title)",
+      "status.suggestions[0] already asks the owner to merge or close those 13 branches so the prompt-focus signal resets",
+      "receive path clean: payout.live=true, backfill.remaining=0, receipt_check.known_without_footer=0, wallet.received_total_usd=0.0 -> the work is reach, but reach is served by articles already publishing (article_daily published=1)"
     ],
-    "money_path": "none (no change proposed)",
-    "verify": "If the owner merges one of the 13 existing title-prompt branches, article_rejects.counts.weak_title should stop growing and the ALL-CAPS gate finding should not reappear in the 14-day window; no new branch is needed for that.",
+    "money_path": "none (maintenance) \u2014 no change this cycle",
+    "verify": "Next cycle's PROMPT FOCUS: if the owner merges or closes the 13 open branches, weak_title should read 0 drafts lost in the 14-day window; if they stay open, the focus remains duplicated, which itself is the signal to stop re-deriving it.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -67,19 +78,30 @@
   },
   "suggestions": [
     {
-      "title": "Merge or close the 13 open ALL-CAPS title-prompt branches",
-      "description": "Every future cycle will keep re-deriving a 14th, 15th\u2026 variant of the same weak_title edit until the queue is resolved; merging the strongest one (the concrete-rewrite-example branch) or closing them all resets the prompt-focus signal.",
-      "owner_action": "Review the 13 open evolve/* branches touching bot/earning/articles.py and either merge the one concrete-example proposal or reject them all with a note so the ledger stops targeting the same line.",
+      "title": "Merge or close the 13 open ALL-CAPS title-prompt branches (unchanged, still blocking)",
+      "description": "Until the queue is resolved, each cycle re-derives a 14th, 15th\u2026 variant of the same edit against a signal that only fired once in 14 days; resolving it resets prompt focus to the losses that actually matter (empty_draft=25).",
+      "owner_action": "Review the 13 open evolve/* branches touching bot/earning/articles.py: merge the strongest one (the concrete accepted-title example) and close the rest as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the 13 branches from 2026-11-23 to 2026-12-03 that edit the ALL-CAPS rule in articles.py.",
+        "Step 1: Open the 13 branches from 2026-11-23 to 2026-12-03 editing the ALL-CAPS rule in articles.py.",
         "Step 2: Merge at most one (prefer the version adding one concrete accepted-title example) and close the rest as superseded."
       ],
-      "discovered_at": "2026-12-05T03:49:30.003289+00:00"
+      "discovered_at": "2026-12-05T04:49:28.065313+00:00"
+    },
+    {
+      "title": "Check GLM stability against the 84 llm_error rejects",
+      "description": "llm_error is 84 of 131 lifetime draft losses and 13 of the last 14 days \u2014 an order of magnitude above any gate. If the glm-5.3-flash endpoint is erroring or truncating, prompt work is irrelevant until it is fixed; the fallback provider (atria) is configured but no failover stats are visible in status.",
+      "owner_action": "Inspect one cycle's workflow logs for the actual llm_error messages (rate limit vs timeout vs malformed JSON) and either raise the model tier or confirm the atria fallback is firing.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the GitHub Actions log for the run where article_rejects.last was llm_error.",
+        "Step 2: Read the exception text recorded in the article_rejects.recent detail field to classify the failure mode."
+      ],
+      "discovered_at": "2026-12-05T04:49:28.065313+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 18,
+  "last_cycle_seconds": 19,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2849,7 +2871,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T03:49:13.567695+00:00",
+    "checked_at": "2026-12-05T04:49:10.184375+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3644,7 +3666,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T03:49:30.302568+00:00",
+    "last_run": "2026-12-05T04:49:28.279443+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3654,30 +3676,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-05T03:49:30.518498+00:00",
+    "last_run": "2026-12-05T04:49:28.498011+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820198,
-        "at": "2026-12-04T16:44:19.097415+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-04T16:44:19.097415+00:00",
-        "ok": true
-      },
-      {
-        "id": 4943931,
-        "at": "2026-12-04T16:44:19.097415+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-04T17:42:40.731408+00:00",
-        "ok": true
-      },
       {
         "id": 5027243,
         "at": "2026-12-04T17:42:40.731408+00:00",
@@ -3884,11 +3886,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T03:49:30.518498+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-05T03:49:30.518498+00:00",
         "ok": true
@@ -3906,6 +3903,31 @@
       {
         "id": 4641536,
         "at": "2026-12-05T03:49:30.518498+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T04:49:28.498011+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-05T04:49:28.498011+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-05T04:49:28.498011+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-05T04:49:28.498011+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-05T04:49:28.498011+00:00",
         "ok": true
       }
     ],

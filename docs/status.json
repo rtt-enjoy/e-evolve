@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T22:16:13.562516+00:00",
-  "total_runs": 3066,
+  "last_run": "2026-12-05T23:16:13.059236+00:00",
+  "total_runs": 3067,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,100 +34,53 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt-fixable draft loss is the ALL-CAPS weak_title case, already covered by 14 parked open branches, and the remaining rejects are engine failures no prompt edit can fix.",
+    "summary": "No change proposed: the one draft lost to weak_title in 14 days (ALL-CAPS x1) is the subject of 10+ prior proposals on _revise_title and the draft TITLE rule that were never merged, so a new variant of the same edit would be a repeat, and every larger loss is engine-side (llm_error=11, empty_draft=10), which no prompt edit can fix.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one parked title-prompt branch and close the other 13",
-        "description": "Unblocks the only prompt-fixable draft loss (1 weak_title draft in 14 days, 'title has ALL-CAPS word'). A 15th variant this cycle would bury the 14 already under review.",
-        "owner_action": "Review the 14 open evolve/* branches touching articles.py title rules, merge the single one with the clearest concrete ALL-CAPS rewrite example, and close the rest.",
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Covers every profile visit permanently \u2014 the one cheap channel row still open, already researched and confirmed non-automatable",
+        "owner_action": "One manual edit of the Bio field at dev.to/settings to include the published Tron address",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Diff the open evolve/* branches against each other \u2014 they are alternative framings of the same rule; keep the one that gives the model a concrete bad-title/good-title pair.",
-          "Step 2: Merge it, close the other 13 so future cycles stop re-deriving the same proposal.",
-          "Step 3: Next cycles, watch article_rejects recent entries \u2014 'title has ALL-CAPS word' should stop appearing."
-        ]
-      },
-      {
-        "title": "Inspect GLM post-role failures behind llm_error and empty_draft",
-        "description": "22 of 26 recent rejects are engine-side (llm_error=84, empty_draft=25 lifetime), not prompt-fixable; fixing the fallback recovers far more posts and tip asks than any prompt edit.",
-        "owner_action": "Check the Actions logs for post-role GLM failures and confirm the Atria fallback actually fires; bot/llm.py is owner-editable.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open one failing cycle's Actions log and classify the llm_error/empty_draft failures for the 'post' role.",
-          "Step 2: Confirm whether the Atria fallback in bot/llm.py is invoked; if not, fix the fallback wiring.",
-          "Step 3: Watch article_rejects.counts for llm_error/empty_draft next week \u2014 they should fall sharply."
+          "Step 1: Open https://dev.to/settings/profile",
+          "Step 2: Paste the receive address from status['payout_public'] into the Bio and save"
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS \u2014 evaluated and honestly declined.",
+    "direction": "Checklist step 4 \u2014 reach via prompt upgrades (PROMPT FOCUS: weak_title); declined after checking the evidence",
     "evidence": [
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=16, fabricated=5 (lifetime); last 14 days: weak_title=1, fabricated=1 vs llm_error=12, empty_draft=10",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single draft",
-      "PRIOR PROPOSALS: 14 distinct open branches on articles.py title/ALL-CAPS/rewrite prompts, none merged",
-      "article_interest: problem-workaround n=15 avg=460.6, preferred_archetypes=['problem-workaround'] \u2014 steering is already live and the audience signal is healthy"
+      "article_rejects: last-14-day prompt losses weak_title=1, fabricated=1 (vs 131 lifetime, dominated by engine faults)",
+      "article_rejects.last = 'fabricated': 'unverifiable figures in prose' \u2014 the fabrication rule already names this exact failure ('This is the rule most often broken...'), so there is no missing instruction to add",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1; the TITLE rule already bans ALL-CAPS and lists five proven shapes \u2014 ten prior proposals on this rule sit unmerged",
+      "Drafts lost to the engine, last 14 days: llm_error=11, empty_draft=10 \u2014 a prompt cannot prevent a failed or empty LLM call",
+      "article_daily = {'date': '2026-12-06', 'published': 1} \u2014 the publish path itself is working daily; reach loss is not at the prompt-gate stage"
     ],
-    "money_path": "none \u2014 a 15th overlapping title-prompt branch would not reach a reader; the real lever is merging the existing ones",
-    "verify": "N/A for this cycle; after the owner merges one parked title branch, article_rejects window weak_title and the 'title has ALL-CAPS word' finding should fall to 0",
+    "money_path": "none (no change proposed)",
+    "verify": "No change. If a future cycle shows a prompt-fixable reject pattern not already covered by an open branch (e.g. fabricated rising above noise with a detail the prose rule does not name), that is the cycle to edit.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 112
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 58,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (58 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one parked title-prompt branch and close the other 13",
-      "description": "Unblocks the only prompt-fixable draft loss (1 weak_title draft in 14 days, 'title has ALL-CAPS word'). A 15th variant this cycle would bury the 14 already under review.",
-      "owner_action": "Review the 14 open evolve/* branches touching articles.py title rules, merge the single one with the clearest concrete ALL-CAPS rewrite example, and close the rest.",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "Covers every profile visit permanently \u2014 the one cheap channel row still open, already researched and confirmed non-automatable",
+      "owner_action": "One manual edit of the Bio field at dev.to/settings to include the published Tron address",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Diff the open evolve/* branches against each other \u2014 they are alternative framings of the same rule; keep the one that gives the model a concrete bad-title/good-title pair.",
-        "Step 2: Merge it, close the other 13 so future cycles stop re-deriving the same proposal.",
-        "Step 3: Next cycles, watch article_rejects recent entries \u2014 'title has ALL-CAPS word' should stop appearing."
+        "Step 1: Open https://dev.to/settings/profile",
+        "Step 2: Paste the receive address from status['payout_public'] into the Bio and save"
       ],
-      "discovered_at": "2026-12-05T22:16:29.411909+00:00"
-    },
-    {
-      "title": "Inspect GLM post-role failures behind llm_error and empty_draft",
-      "description": "22 of 26 recent rejects are engine-side (llm_error=84, empty_draft=25 lifetime), not prompt-fixable; fixing the fallback recovers far more posts and tip asks than any prompt edit.",
-      "owner_action": "Check the Actions logs for post-role GLM failures and confirm the Atria fallback actually fires; bot/llm.py is owner-editable.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open one failing cycle's Actions log and classify the llm_error/empty_draft failures for the 'post' role.",
-        "Step 2: Confirm whether the Atria fallback in bot/llm.py is invoked; if not, fix the fallback wiring.",
-        "Step 3: Watch article_rejects.counts for llm_error/empty_draft next week \u2014 they should fall sharply."
-      ],
-      "discovered_at": "2026-12-05T22:16:29.411909+00:00"
+      "discovered_at": "2026-12-05T23:16:25.733929+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 119,
+  "last_cycle_seconds": 14,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2729,7 +2682,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T22:16:14.206064+00:00",
+    "checked_at": "2026-12-05T23:16:13.603876+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3524,35 +3477,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T22:18:11.789818+00:00",
+    "last_run": "2026-12-05T23:16:25.975409+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-05T22:18:11.896093+00:00",
+    "last_run": "2026-12-05T23:16:26.287415+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4748037,
-        "at": "2026-12-05T08:51:25.229088+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-05T09:49:49.118002+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-05T09:49:49.118002+00:00",
-        "ok": true
-      },
       {
         "id": 5178663,
         "at": "2026-12-05T09:49:49.118002+00:00",
@@ -3764,11 +3702,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T22:18:11.896093+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-05T22:18:11.896093+00:00",
         "ok": true
@@ -3786,6 +3719,26 @@
       {
         "id": 4943931,
         "at": "2026-12-05T22:18:11.896093+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T23:16:26.287415+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-05T23:16:26.287415+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-05T23:16:26.287415+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-05T23:16:26.287415+00:00",
         "ok": true
       }
     ],
@@ -3814,7 +3767,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

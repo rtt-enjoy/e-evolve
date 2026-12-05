@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T05:49:14.431904+00:00",
-  "total_runs": 3049,
+  "last_run": "2026-12-05T06:49:12.729755+00:00",
+  "total_runs": 3050,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,76 +34,53 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the named PROMPT FOCUS (weak_title/ALL-CAPS, 1 draft lost in 14 days) has been addressed by 13 unmerged prior proposals \u2014 repeating it is a dead end \u2014 and every other reject driver (llm_error=84, empty_draft=25) is an engine failure a prompt edit cannot fix.",
+    "summary": "No change proposed: the only prompt-focus reject is one ALL-CAPS weak_title draft in 14 days, and the draft prompt already contains the exact ALL-CAPS ban while thirteen open review branches already edit that same rule \u2014 a fourteenth would stack a duplicate rule with nothing to show for it.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Check whether the GLM free tier is rate-limiting or truncating the post role",
-        "description": "84 llm_error and 25 empty_draft rejects are 83% of all lost drafts; recovering even a fraction restores roughly one extra post per week, and each post carries the tip footer on a verified receive path.",
-        "owner_action": "Inspect GLM_API_KEY quota/latency for the glm-5.3-flash post-role calls (or confirm the hourly key rotation), since only the key holder can see the provider-side limits.",
+        "title": "Put the wallet address in the dev.to profile bio (the one cheap owner action the channel table already names)",
+        "description": "Covers every profile visitor permanently with the ask, on a verified receive path, with no new secret, no processor, and no policy change; the bot cannot edit the bio via the Forem API (users is show-only, writer is super-admin gated).",
+        "owner_action": "Paste the TRC-20 address [redacted] into the Bio field at dev.to/settings once and save.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the last failing Actions run log and look at [articles] rejected (llm_error/empty_draft) lines for HTTP status or truncation messages.",
-          "Step 2: If it is quota, the existing fallback (atria) already serves; if it is truncation at max_tokens=6000, raising it is a one-line change a future cycle can propose once the cause is confirmed."
+          "Step 1: Open https://dev.to/settings-profile and edit the Bio field to include the address and 'USDT / TRC-20'.",
+          "Step 2: Save; receipt_check and article_stats will keep reporting as usual \u2014 no code change is needed to benefit."
         ]
       }
     ],
-    "direction": "Checklist step 4 (prompt upgrades), declined honestly at the first 'no'",
+    "direction": "Checklist step 4 (reach via better prompts), evaluated and declined on the evidence",
     "evidence": [
-      "article_rejects.counts total 131: llm_error=84, empty_draft=25 \u2014 83% of lost drafts are engine failures, not prompt failures",
-      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1 \u2014 one draft each, both already covered by open prior proposals",
-      "Gate finding 'title has ALL-CAPS word' x1 is the subject of 13 open, unmerged review branches (2026-11-23 through 2026-12-03)",
-      "preferred_archetypes() = ['problem-workaround'] with n=15, avg=455.3 \u2014 the archetype steering is already operating on a sound sample; no thin-row correction needed",
-      "article_daily.published = 1 for 2026-12-05 \u2014 publishing is not blocked by a prompt gate"
+      "article_rejects.counts = weak_title 16 lifetime, but drafts lost to prompts in the last 14 days = weak_title 1, fabricated 1 (PROMPT FOCUS window)",
+      "gate finding behind it: 'title has ALL-CAPS word' x1 \u2014 and _SYSTEM's TITLE section already states 'and any ALL-CAPS word' as banned",
+      "PRIOR PROPOSALS: 13 open branches, all targeting the title/ALL-CAPS handling in articles.py (_SYSTEM and _revise_title), none merged",
+      "drafts lost to the engine (llm_error 13, empty_draft 11 in 14 days) are the dominant loss, and prompts cannot fix those",
+      "wallet.received_total_usd = 0.0, receipt_check.covered/published_total = 50/70 \u2014 receive path live, reach work is correct direction but this prompt edit does not move it measurably"
     ],
-    "money_path": "none \u2014 no change proposed; the receive path is live and verified (payout.live=true, known_without_footer=0) and the remaining bottleneck is LLM availability, not the prompts that write what readers see",
-    "verify": "Next cycle: if llm_error and empty_draft in article_rejects.counts keep growing while prompt-caused rejects stay near zero, the reviewer should confirm the conclusion \u2014 the bottleneck is the LLM engine serving the post role, not a prompt.",
+    "money_path": "none (maintenance) \u2014 declining the change costs one post-equivalent per ~2 weeks at most, the observed weak_title rate",
+    "verify": "No change to verify. Next cycle should show weak_title at or below 1 in the 14-day window either way; if ALL-CAPS weak_title rejects rise to a recurring rate, a fresh single-rule sharpening (replacing, not stacking) would then clear the bar.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Check whether the GLM free tier is rate-limiting or truncating the post role",
-      "description": "84 llm_error and 25 empty_draft rejects are 83% of all lost drafts; recovering even a fraction restores roughly one extra post per week, and each post carries the tip footer on a verified receive path.",
-      "owner_action": "Inspect GLM_API_KEY quota/latency for the glm-5.3-flash post-role calls (or confirm the hourly key rotation), since only the key holder can see the provider-side limits.",
+      "title": "Put the wallet address in the dev.to profile bio (the one cheap owner action the channel table already names)",
+      "description": "Covers every profile visitor permanently with the ask, on a verified receive path, with no new secret, no processor, and no policy change; the bot cannot edit the bio via the Forem API (users is show-only, writer is super-admin gated).",
+      "owner_action": "Paste the TRC-20 address [redacted] into the Bio field at dev.to/settings once and save.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the last failing Actions run log and look at [articles] rejected (llm_error/empty_draft) lines for HTTP status or truncation messages.",
-        "Step 2: If it is quota, the existing fallback (atria) already serves; if it is truncation at max_tokens=6000, raising it is a one-line change a future cycle can propose once the cause is confirmed."
+        "Step 1: Open https://dev.to/settings-profile and edit the Bio field to include the address and 'USDT / TRC-20'.",
+        "Step 2: Save; receipt_check and article_stats will keep reporting as usual \u2014 no code change is needed to benefit."
       ],
-      "discovered_at": "2026-12-05T05:49:29.119388+00:00"
+      "discovered_at": "2026-12-05T06:49:30.304545+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 116,
+  "last_cycle_seconds": 19,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2837,7 +2814,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T05:49:14.814169+00:00",
+    "checked_at": "2026-12-05T06:49:13.138901+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3632,40 +3609,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T05:51:09.493338+00:00",
+    "last_run": "2026-12-05T06:49:30.601045+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-05T05:51:09.653434+00:00",
+    "last_run": "2026-12-05T06:49:30.807081+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4971614,
-        "at": "2026-12-04T18:42:42.716064+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-04T18:42:42.716064+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-04T18:42:42.716064+00:00",
-        "ok": true
-      },
-      {
-        "id": 4925166,
-        "at": "2026-12-04T18:42:42.716064+00:00",
-        "ok": true
-      },
       {
         "id": 4840835,
         "at": "2026-12-04T19:06:03.335004+00:00",
@@ -3877,11 +3834,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T05:51:09.653434+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-05T05:51:09.653434+00:00",
         "ok": true
@@ -3895,6 +3847,31 @@
         "id": 4671278,
         "at": "2026-12-05T05:51:09.653434+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T06:49:30.807081+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-05T06:49:30.807081+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-05T06:49:30.807081+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-05T06:49:30.807081+00:00",
+        "ok": true
+      },
+      {
+        "id": 4943931,
+        "at": "2026-12-05T06:49:30.807081+00:00",
+        "ok": true
       }
     ],
     "published_total": 70,
@@ -3902,7 +3879,7 @@
     "unverified": 20,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.7
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3922,7 +3899,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

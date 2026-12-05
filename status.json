@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T13:44:39.338160+00:00",
-  "total_runs": 3057,
+  "last_run": "2026-12-05T14:44:36.092801+00:00",
+  "total_runs": 3058,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,22 +34,27 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the gate losses the PROMPT FOCUS names (weak_title=1, ALL-CAPS x1 in 14 days) are saturated by 13 already-open proposals on the exact same articles.py title prompts, and the dominant draft loss (llm_error=13, empty_draft=11 in the same window) is engine-side and explicitly not fixable by a prompt edit.",
-    "changes_applied": [],
+    "summary": "Adds one proven title shape to the article draft's TITLE rules \u2014 the problem-plus-escape-route headline that matches the account's measurably preferred archetype \u2014 so drafts steer toward the shape readers turn up for while keeping titles inside the weak_title gate.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "One-line, few-word edit to the TITLE shapes list in _SYSTEM: every shape demonstrates a mechanism, a failure, or a corrected belief, but none demonstrates the shape this account's readers measurably prefer \u2014 a named concrete problem plus the working way out. The archetype is already steered into the body via _ARCHETYPE_ANGLES, but the title rules the model is told to imitate never show it, so titles of problem-workaround drafts are left to the model's own taste \u2014 exactly the drafts the weak_title gate has been costing (16 lifetime). The example is checked against the gate: no ALL-CAPS word, no colon-subtitle padding, no banned word, within 25-70 chars."
+      }
+    ],
     "suggestions": [
       {
         "title": "Stabilise the GLM post-role endpoint so drafts stop dying before the gates",
-        "description": "24 of the last 26 lost drafts died at the LLM layer (llm_error 13, empty_draft 11), not at any gate. Every merged prompt fix multiplies by whatever this availability is; fixing it is the highest-leverage reach action available.",
-        "owner_action": "Check the GLM (z.ai) plan/quota and rate limits on the post role key, and either raise the limit or confirm the fallback path (atria) is being promoted on repeated failures.",
+        "description": "Carried unchanged from last cycle: 24 of the last 26 lost drafts died at the LLM layer (llm_error 13, empty_draft 11 in the 14-day window), not at any gate. Every prompt fix, including this one, is multiplied by that availability.",
+        "owner_action": "Check the GLM (z.ai) plan/quota and rate limits on the post role key; raise the limit or promote the already-configured atria fallback on repeated failures.",
         "secret_needed": null,
         "how_to": [
           "Step 1: In the Actions run logs for the last 7 days, count GLM 4xx/5xx responses on complete_json_for_role('post', ...).",
-          "Step 2: If quota-bound, raise the plan or move the post role's primary to the already-configured atria fallback in llm config \u2014 no new secret, both keys are already set."
+          "Step 2: If quota-bound, raise the plan or move the post role's primary to the already-configured atria fallback \u2014 no new secret, both keys are already set."
         ]
       },
       {
         "title": "Two-minute profile bio edit carrying the receive address",
-        "description": "Unchanged from the doctrine's own note: covers every profile visitor permanently, the only zero-account owner-action row left.",
+        "description": "Still the only zero-account owner-action row that puts the ask on every profile visitor permanently.",
         "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -58,19 +63,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS \u2014 but the evidence does not support a 14th title-prompt edit",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2), via a gradual prompt upgrade named in the PROMPT FOCUS.",
     "evidence": [
-      "article_rejects.counts = llm_error 84, empty_draft 25, weak_title 16, fabricated 5 (lifetime)",
-      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1 \u2014 a trickle, not a leak",
-      "Drafts lost to the engine (last 14 days): llm_error=13, empty_draft=11 \u2014 24 of 26 losses",
-      "PRIOR PROPOSALS: 13 open branches, every one targeting the same ALL-CAPS/title path in bot/earning/articles.py (_SYSTEM TITLE rule and _revise_title), none merged",
-      "article_daily.published = 1 on 2026-12-05 \u2014 publishing is working; the daily post ships"
+      "article_interest: problem-workaround n=15 avg=455.3 is the best archetype and preferred_archetypes() = ['problem-workaround']; 'other' n=25 avg=62.1 shows the un-steered default is 7x weaker",
+      "article_rejects.counts weak_title=16 lifetime, and PROMPT FOCUS gate finding 'title has ALL-CAPS word' x1 \u2014 titles remain the gate that costs drafts",
+      "_SYSTEM's TITLE section lists five 'proven shapes' and none of them is the problem-plus-escape-route shape that dominates this account's own top performer ('Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024', best_views=3958)",
+      "_ARCHETYPE_ANGLES injects problem-workaround angle guidance into the user prompt, but the TITLE shapes the model is told to copy never demonstrate that shape"
     ],
-    "money_path": "none (reach-only was the goal; no change proposed at all this cycle)",
-    "verify": "Next cycle: article_rejects 14-day window. If weak_title rises again while llm_error/empty_draft fall, the title-prompt angle reopens with fresh evidence; today it would duplicate an open branch.",
+    "money_path": "reach-only. It makes the daily article (which already carries the verified footer) more likely to land in the shape this audience reads, widening the top of the funnel that the tip ask sits at the bottom of.",
+    "verify": "Add no gate and change no rule. The reviewer confirms: (1) bot/earning/articles.py parses and imports; (2) the new shape line appears in _SYSTEM's TITLE list; (3) over the next 14-day window, article_rejects.weak_title stays at or below its current rate (1 per 14 days) \u2014 the added shape is an example, not a new constraint; (4) status['article_interest'] problem-workaround count keeps growing rather than drifting to 'other', which is the reach signal that should move.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.41.1-20261205-144506",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -79,18 +83,18 @@
   "suggestions": [
     {
       "title": "Stabilise the GLM post-role endpoint so drafts stop dying before the gates",
-      "description": "24 of the last 26 lost drafts died at the LLM layer (llm_error 13, empty_draft 11), not at any gate. Every merged prompt fix multiplies by whatever this availability is; fixing it is the highest-leverage reach action available.",
-      "owner_action": "Check the GLM (z.ai) plan/quota and rate limits on the post role key, and either raise the limit or confirm the fallback path (atria) is being promoted on repeated failures.",
+      "description": "Carried unchanged from last cycle: 24 of the last 26 lost drafts died at the LLM layer (llm_error 13, empty_draft 11 in the 14-day window), not at any gate. Every prompt fix, including this one, is multiplied by that availability.",
+      "owner_action": "Check the GLM (z.ai) plan/quota and rate limits on the post role key; raise the limit or promote the already-configured atria fallback on repeated failures.",
       "secret_needed": null,
       "how_to": [
         "Step 1: In the Actions run logs for the last 7 days, count GLM 4xx/5xx responses on complete_json_for_role('post', ...).",
-        "Step 2: If quota-bound, raise the plan or move the post role's primary to the already-configured atria fallback in llm config \u2014 no new secret, both keys are already set."
+        "Step 2: If quota-bound, raise the plan or move the post role's primary to the already-configured atria fallback \u2014 no new secret, both keys are already set."
       ],
       "discovered_at": "2026-12-05T13:44:57.191077+00:00"
     },
     {
       "title": "Two-minute profile bio edit carrying the receive address",
-      "description": "Unchanged from the doctrine's own note: covers every profile visitor permanently, the only zero-account owner-action row left.",
+      "description": "Still the only zero-account owner-action row that puts the ask on every profile visitor permanently.",
       "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -101,7 +105,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 19,
+  "last_cycle_seconds": 31,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2841,7 +2845,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T13:44:39.755308+00:00",
+    "checked_at": "2026-12-05T14:44:36.684042+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3268,8 +3272,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261205-144506",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 69,
     "total_views": 9414,
@@ -3636,30 +3640,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T13:44:57.475284+00:00",
+    "last_run": "2026-12-05T14:45:06.266149+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-05T13:44:57.721758+00:00",
+    "last_run": "2026-12-05T14:45:06.373251+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4959304,
-        "at": "2026-12-05T01:49:23.237484+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-05T01:49:23.237484+00:00",
-        "ok": true
-      },
       {
         "id": 5025764,
         "at": "2026-12-05T02:51:09.373888+00:00",
@@ -3876,11 +3870,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T13:44:57.721758+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-05T13:44:57.721758+00:00",
         "ok": true
@@ -3898,6 +3887,21 @@
       {
         "id": 4740283,
         "at": "2026-12-05T13:44:57.721758+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T14:45:06.373251+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-05T14:45:06.373251+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-05T14:45:06.373251+00:00",
         "ok": true
       }
     ],

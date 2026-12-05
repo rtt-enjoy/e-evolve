@@ -132,6 +132,7 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   * The concrete number: "Three Retry Bugs That Survive Code Review"
   * The direct question a reader is already asking: "Why Is Your Docker Build Slow?"
   * The mechanism revealed: "How Rate Limiters Actually Drop Your Requests"
+  * The problem and the way out: "Why Your Cron Job Runs Twice and How to Stop It"
 - Name a real technology, error, or mechanism. "Better Python Code" is invisible;
   "Your Python Retry Loop Is Lying To You" is not.
 - Create a curiosity gap and then PAY IT OFF in the body. Never promise something

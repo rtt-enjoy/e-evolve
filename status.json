@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T00:06:00.583734+00:00",
-  "total_runs": 3043,
+  "last_run": "2026-12-05T01:06:00.002620+00:00",
+  "total_runs": 3044,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,32 +34,40 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the named prompt focus (weak_title) lost exactly 1 draft in 14 days, and every fixable angle on it \u2014 the ALL-CAPS rewrite rule in _SYSTEM and in _revise_title \u2014 is already covered by 13 open, unmerged review branches; repeating one would be the same proposal again. The losses that actually cost posts (llm_error=84, empty_draft=25 lifetime; 15 and 13 in 14 days) are engine-side, outside any prompt's reach, and an owner suggestion for reading the raw llm_error details is already recorded.",
+    "summary": "No change proposed: the prompt focus (weak_title, ALL-CAPS, 1 draft in 14 days) is saturated by 13 unmerged proposals targeting the same prompt lines, and the losses that actually cost posts (llm_error=84, empty_draft=25 lifetime; 27 in the last 14 days) are engine-side and cannot be fixed by a prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Read one cycle's raw llm_error details to unstick the post engine",
-        "description": "Engine-side losses (llm_error 84 lifetime / 15 in 14 days, empty_draft 13 in 14 days) are ~29 lost drafts per fortnight \u2014 each one a post and a tip ask that never ships \u2014 and no prompt edit can touch them. This dwarfs the 1-draft weak_title issue the prompt focus names.",
-        "owner_action": "Open article_rejects.recent entries with code llm_error and empty_draft, read the detail strings for a common cause (quota vs 429 vs malformed JSON), then decide whether the post role should fail over to the already-live atria fallback or need a different max_tokens.",
+        "title": "Unblock one of the 13 open title-prompt branches by review, not by another proposal",
+        "description": "The ALL-CAPS title prompt has 13 distinct unmerged proposals; each new cycle re-derives a 14th variant of the same edit. Any one of them merged, or a decision that the gate's acronym allowlist is the real cause, retires this prompt focus permanently.",
+        "owner_action": "Review one of the open branches (e.g. 2026-12-03 'Add one concrete ALL-CAPS rewrite example'), merge or close it, and record whether the ALL-CAPS losses should instead be answered in _KNOWN_ACRONYMS data or not at all.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: In status.json, read article_rejects.recent for code 'llm_error' and 'empty_draft' and compare detail strings for a shared failure mode.",
-          "Step 2: If GLM is quota- or format-limited, set llm_workflows.post.fallback_provider='atria' (key_set=true, live=true already) or adjust the post role's model/max_tokens \u2014 a workflow config change only the owner can make."
+          "Step 1: Open the 2026-12-03 review branch and diff bot/earning/articles.py against main.",
+          "Step 2: Merge it, close it, or state a standing decision so no future cycle proposes the same edit again."
+        ]
+      },
+      {
+        "title": "Read one cycle's raw llm_error/empty_draft details (already suggested 2026-12-04 \u2014 still unactioned)",
+        "description": "27 drafts per fortnight, each a post and a tip ask that never ships, are lost to the engine before any gate sees them. This dwarfs every prompt-side issue and is untouched by this cycle's no-change decision.",
+        "owner_action": "In status.json, read article_rejects.recent entries with code llm_error and empty_draft, identify the shared failure mode (quota, 429, malformed JSON), and adjust llm_workflows.post (fallback_provider='atria' or max_tokens) if warranted.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Filter article_rejects.recent for codes 'llm_error' and 'empty_draft' and compare the detail strings.",
+          "Step 2: If GLM is quota- or format-limited, switch the post role to the already-live atria fallback in llm_workflows.post \u2014 a config change only the owner can make."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5",
+    "direction": "Binding step 4 \u2014 reach into a live receive path \u2014 served this cycle by refusing a repeat edit that has never cleared review, per the dead-end rule.",
     "evidence": [
-      "article_rejects.counts total 131: llm_error=84, empty_draft=25, weak_title=16, fabricated=5",
-      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1",
-      "Drafts lost to the engine (last 14 days): llm_error=15, empty_draft=13",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS: 13 open branches, all targeting the title/ALL-CAPS prompt rules in bot/earning/articles.py",
-      "article_interest: problem-workaround n=15 avg=455.3 \u2014 already the only preferred_archetypes() row and already steered by _audience_guidance and _prefer_proven_archetypes",
-      "payout.live=true, receipt_check known_without_footer=0 \u2014 receive path verified; work is reach"
+      "article_rejects.counts weak_title = 16 lifetime, but only 1 in the last 14 days (PROMPT FOCUS window)",
+      "gate finding behind it: 'title has ALL-CAPS word' x1 \u2014 the exact subject of all 13 open PRIOR PROPOSALS (2026-11-23 through 2026-12-03, every one editing _SYSTEM's TITLE rule or _revise_title)",
+      "article_rejects.counts: llm_error = 84 and empty_draft = 25 lifetime; 14 + 13 in the last 14 days \u2014 ~27x the prompt-focus losses, and named in PROMPT LEDGER as 'not fixable by a prompt edit'",
+      "prompt focus and archetype steering both live: preferred_archetypes = ['problem-workaround'] with n=15, avg 455.3, so the publish-shape machinery is already pointed at what readers prefer",
+      "receipt_check coverage 50/70 and coverage_complete unknown are observation backlogs, not prompt problems"
     ],
-    "money_path": "reach-only (and this cycle proposes nothing even in that lane)",
-    "verify": "Next cycle's prompt-ledger window: weak_title should stay at or near 1 in 14 days (it already is); the number to watch is engine-side llm_error/empty_draft, which only the recorded owner suggestion can move.",
+    "money_path": "none this cycle \u2014 no change merges, so nothing new enters the receive path; the existing footer path stays live (payout.live = true)",
+    "verify": "Nothing to verify from this proposal. If the owner acts on the existing suggestion in status.json (read llm_error/empty_draft details, adjust the post workflow's fallback or max_tokens), article_rejects.counts.llm_error and empty_draft should stop growing in the 14-day window \u2014 that is where the 27 lost posts per fortnight are.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -70,19 +78,30 @@
   },
   "suggestions": [
     {
-      "title": "Read one cycle's raw llm_error details to unstick the post engine",
-      "description": "Engine-side losses (llm_error 84 lifetime / 15 in 14 days, empty_draft 13 in 14 days) are ~29 lost drafts per fortnight \u2014 each one a post and a tip ask that never ships \u2014 and no prompt edit can touch them. This dwarfs the 1-draft weak_title issue the prompt focus names.",
-      "owner_action": "Open article_rejects.recent entries with code llm_error and empty_draft, read the detail strings for a common cause (quota vs 429 vs malformed JSON), then decide whether the post role should fail over to the already-live atria fallback or need a different max_tokens.",
+      "title": "Unblock one of the 13 open title-prompt branches by review, not by another proposal",
+      "description": "The ALL-CAPS title prompt has 13 distinct unmerged proposals; each new cycle re-derives a 14th variant of the same edit. Any one of them merged, or a decision that the gate's acronym allowlist is the real cause, retires this prompt focus permanently.",
+      "owner_action": "Review one of the open branches (e.g. 2026-12-03 'Add one concrete ALL-CAPS rewrite example'), merge or close it, and record whether the ALL-CAPS losses should instead be answered in _KNOWN_ACRONYMS data or not at all.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: In status.json, read article_rejects.recent for code 'llm_error' and 'empty_draft' and compare detail strings for a shared failure mode.",
-        "Step 2: If GLM is quota- or format-limited, set llm_workflows.post.fallback_provider='atria' (key_set=true, live=true already) or adjust the post role's model/max_tokens \u2014 a workflow config change only the owner can make."
+        "Step 1: Open the 2026-12-03 review branch and diff bot/earning/articles.py against main.",
+        "Step 2: Merge it, close it, or state a standing decision so no future cycle proposes the same edit again."
       ],
-      "discovered_at": "2026-12-04T22:06:15.895117+00:00"
+      "discovered_at": "2026-12-05T01:06:27.373401+00:00"
+    },
+    {
+      "title": "Read one cycle's raw llm_error/empty_draft details (already suggested 2026-12-04 \u2014 still unactioned)",
+      "description": "27 drafts per fortnight, each a post and a tip ask that never ships, are lost to the engine before any gate sees them. This dwarfs every prompt-side issue and is untouched by this cycle's no-change decision.",
+      "owner_action": "In status.json, read article_rejects.recent entries with code llm_error and empty_draft, identify the shared failure mode (quota, 429, malformed JSON), and adjust llm_workflows.post (fallback_provider='atria' or max_tokens) if warranted.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Filter article_rejects.recent for codes 'llm_error' and 'empty_draft' and compare the detail strings.",
+        "Step 2: If GLM is quota- or format-limited, switch the post role to the already-live atria fallback in llm_workflows.post \u2014 a config change only the owner can make."
+      ],
+      "discovered_at": "2026-12-05T01:06:27.373401+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 17,
+  "last_cycle_seconds": 28,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2808,7 +2827,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T00:06:01.157008+00:00",
+    "checked_at": "2026-12-05T01:06:00.496900+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3603,7 +3622,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T00:06:16.773186+00:00",
+    "last_run": "2026-12-05T01:06:27.569279+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3613,30 +3632,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-05T00:06:16.901989+00:00",
+    "last_run": "2026-12-05T01:06:27.715767+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4729472,
-        "at": "2026-12-04T12:48:53.321033+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-04T12:48:53.321033+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-04T12:48:53.321033+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-04T13:42:41.281065+00:00",
-        "ok": true
-      },
       {
         "id": 4820684,
         "at": "2026-12-04T13:42:41.281065+00:00",
@@ -3843,11 +3842,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T00:06:16.901989+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-05T00:06:16.901989+00:00",
         "ok": true
@@ -3866,6 +3860,31 @@
         "id": 4740283,
         "at": "2026-12-05T00:06:16.901989+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-05T01:06:27.715767+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-05T01:06:27.715767+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-05T01:06:27.715767+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-05T01:06:27.715767+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-05T01:06:27.715767+00:00",
+        "ok": true
       }
     ],
     "published_total": 70,
@@ -3873,7 +3892,7 @@
     "unverified": 20,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.4
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

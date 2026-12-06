@@ -1,6 +1,6 @@
 # Passive Product Income Queue
 
-Refreshed: 2026-12-06T18:54:43.231122+00:00
+Refreshed: 2026-12-06T22:54:43.370599+00:00
 
 Routes to passive income from a digital product on a zero budget: where it can
 be listed and paid for (channels) and what can build or market it (assets).
@@ -24,52 +24,53 @@ balance, and a listing is not a receipt.
 
 ## Current Best Angle
 
-The best current route is to build the product once as a static/client-side artifact, ship it free on GitHub (code + Releases hosting), and monetise via a paid upgrade or licence key sold through a zero-fee storefront that settles USDT on Tron directly to the wallet address the project already validates, with the same receive address also published in the README, FUNDING.yml, product page, --help output, and dev.to article footers so buyers can pay with no platform at all. The only stated cash cost anywhere is the one-time $5 Chrome Web Store developer registration if the product is a browser extension.
+The best route is a single static, client-side product (or extension/template) that costs nothing per user, shipped free from GitHub Releases and its own product page, monetised by the already-running TRC-20 receive address placed in the README, FUNDING.yml, --help output, and release notes, plus optional paid tiers sold through a storefront that settles USDT to the owner's own wallet (Getly fits; verify current terms before signing). Chrome Web Store adds real organic discovery for extensions but has a one-time $5 registration fee — the only non-zero cost on this plan.
 
 ## Sales Channels
 
 | Channel | What it lists | Cost | Crypto payout | Owner setup | Why passive |
 | --- | --- | --- | --- | --- | --- |
-| Getly (getly.store) | Digital-goods storefront with native stablecoin payouts to the seller's own wallet | No monthly fee; buyers pay by card (Stripe) or crypto. Stated minimum payout $15 on Tron ($5 on BNB Smart Chain), network fee ~$0.50-1 on Tron — verify current terms | USDT/USDC, including Tron TRC-20, direct to the seller's own wallet address, no KYC for crypto settlement (verify) | One-time account creation, list the product page, paste the existing Tron receive address | Storefront delivers the file/licence and settles to the wallet; owner does nothing per sale |
-| Published wallet address (already live) | Direct TRC-20 USDT payment with no platform at all | Zero | USDT on Tron, direct to the project's validated own-wallet address, no custodian, no KYC | None new — the address is already appended to every dev.to article; extend it to the product page, README, FUNDING.yml, release notes, and --help output (one-time edits) | Buyer sends USDT on-chain; owner takes no action; balance is verifiable on-chain |
-| GitHub Releases + README + FUNDING.yml | Free hosting and distribution of the product binary/archive plus a rendered sponsor/donate button | Zero | None native; but FUNDING.yml custom: field accepts the Tron address as an arbitrary URL, so payments land as ordinary wallet transfers | One-time: create the release, add README ask, add .github/FUNDING.yml with the custom: field | Downloads are self-serve forever; nothing can be seized, frozen, or geo-blocked |
-| Chrome Web Store | Organic discovery distribution for browser extensions | One-time $5 developer registration, covers up to 20 extensions, no renewal, no revenue cut — the only non-zero cost on this list | No payout (free listing); monetise via the wallet ask or a paid upgrade sold through Getly | One-time: pay $5, register the account, upload and review the extension | Store handles discovery and updates; revenue arrives via the wallet address, not the store |
-| itch.io | Free storefront for tools and asset packs, pay-what-you-want supported | Free to publish; open revenue share (default ~10%, seller adjustable). Payout requires a tax interview with a TIN and a one-time $3 identity-verification fee — verify current terms | None; fiat only and KYC-gated. Use as an extra reach surface only, or skip if the KYC fee is disqualifying | One-time upload and page design; payout setup only if fiat payout is wanted | Per-sale delivery is automatic regardless of payout rail |
+| Wallet ask (already live) | Direct USDT payment to the validated TRC-20 address on the product page, README, FUNDING.yml, and --help output | Zero. No listing fee, no revenue cut, no account | USDT on Tron (TRC-20), directly to the owner's own wallet; no custodian, no KYC | Paste the address into the README, product page, .github/FUNDING.yml custom field, and the tool's about/--help output — one-time edits | Payment happens entirely peer-to-peer; the owner only watches the on-chain balance |
+| Getly (getly.store) | Digital-goods storefront; buyers pay by card or crypto, seller is paid out in stablecoins | No monthly fee stated; minimum payout $15 on Tron (~$5 on BSC) and network fee ~$0.50–1 — verify current terms before listing | USDT on Tron (TRC-20) and BNB Smart Chain, to the seller's own wallet address; no KYC for crypto settlement per the lead — verify current terms | Manual one-time signup, product listing with the download attached, wallet payout address entered by hand | Storefront handles checkout, card payments, and file delivery automatically; no owner action per sale |
+| GitHub Releases + FUNDING.yml | Free hosting for binaries/archives and a rendered Sponsor button from a plain URL in FUNDING.yml | Zero — same free account that hosts the code; no listing or approval fee | Any asset, to any address the owner pastes in README/releases/FUNDING.yml custom field; GitHub takes nothing | One-time: create the release with the download, add FUNDING.yml, paste the receive address into README and release body | Files download themselves; the ask sits inside the artifact forever, including in forks |
+| Chrome Web Store | Official distribution with real organic search discovery for browser extensions | One-time $5 developer registration per account, covering up to 20 extensions; no renewal, no per-extension fee, no revenue cut on free extensions. This is the only non-zero cost on this plan. | None directly — the store hosts the free tier; monetisation is the wallet ask inside the extension or a paid upgrade sold via the storefront row above | One-time $5 payment (needs a card — flag if zero-budget is strict), listing assets, review wait | Users find the extension through store search with no marketing; the in-extension upgrade ask converts without the owner |
+| itch.io | Free-to-publish storefront for tools and asset packs with pay-what-you-want pricing | Free to upload, open revenue share (default ~10%, seller-adjustable); payout requires a tax interview with a TIN and a one-time $3.00 identity fee — verify current terms | Fiat only, custodial until payout; not stablecoin-to-own-wallet. Use only if the KYC/TIN requirement is acceptable. | Manual signup, tax interview, upload with pay-what-you-want pricing | Storefront delivers the file per purchase with no owner action; listed here with the identity caveat stated outright |
+| dev.to article (already running) | A problem-focused article where the product is the fix and the footer carries the receive address | Zero — uses publishing infrastructure already paid for and running daily | The same TRC-20 USDT address already appended to every article | None beyond the publishing pipeline that already exists; optionally draft the article once | The back catalogue keeps reading the article and the ask long after publish — the measured pattern is problem-workaround, ~25x engagement over build-tutorials on this account |
 
 ## Product Ideas
 
 1. **One-annoyance browser extension with a Pro unlock**
-   - Who buys: A power user of one specific site or workflow who hits one specific annoyance daily
-   - Deliverable: Free extension on the Chrome Web Store; Pro unlock (extra rules, sync, batch actions) delivered as a licence key purchased via Getly
-   - Pricing model: Free tier plus paid one-time Pro upgrade
-   - Cost per extra user: Zero per user — the extension runs client-side
-   - Free stack: Chrome Web Store for distribution; no server needed for the free tier
-2. **Client-side static web tool (converter, formatter, generator)**
-   - Who buys: Developers or office workers needing a one-shot conversion or cleanup repeatedly
-   - Deliverable: Free tool hosted on GitHub Pages; paid tier (bulk mode or offline binary) is a GitHub Releases download with the USDT ask in the README and release notes
+   - Who buys: Users who hit the specific annoyance daily (e.g. a broken layout on one popular site, an intrusive overlay, a missing keyboard shortcut)
+   - Deliverable: Free extension in the Chrome Web Store; Pro features unlocked by a licence code delivered by the storefront purchase
+   - Pricing model: Free tier plus paid one-time upgrade
+   - Cost per extra user: Zero — extensions run client-side on the user's own browser
+   - Free stack: Chrome Web Store for distribution; static product page on GitHub Pages; storefront for licence delivery
+2. **Single-purpose CLI utility sold as a GitHub Releases download**
+   - Who buys: Developers with a narrow repeated chore (log formatting, bulk file renaming, config conversion)
+   - Deliverable: Free open-source binary with the receive address in --help output and README; optional paid pack of presets/recipes
+   - Pricing model: Pay-what-you-want via the wallet ask; optionally a priced asset pack on a storefront
+   - Cost per extra user: Zero — the binary runs on the buyer's own machine
+   - Free stack: GitHub Releases hosting, GitHub Actions builds, FUNDING.yml ask
+3. **Client-side static web tool**
+   - Who buys: Anyone needing a one-off conversion/calculation (data format converter, colour/format utility, spreadsheet cleaner)
+   - Deliverable: Free tool on GitHub Pages; a paid downloadable batch/offline version or template pack
    - Pricing model: Free tier plus paid one-time download
-   - Cost per extra user: Zero — all computation client-side, Pages is free
-   - Free stack: GitHub Pages + GitHub Releases on the free tier already running
-3. **Template/preset/asset pack for a tool people already use**
-   - Who buys: Users of a popular editor, theme system, or CLI who want a polished ready-made setup
-   - Deliverable: A zip download delivered by the storefront (Getly) or GitHub Releases, with the TRC-20 address on the product page
-   - Pricing model: One-time licence / pay-what-you-want
+   - Cost per extra user: Zero — everything runs in the browser, no server exists
+   - Free stack: GitHub Pages hosting, GitHub Actions for builds, wallet ask in the page footer
+4. **Template/preset/asset pack for a tool people already use**
+   - Who buys: Users of an existing ecosystem (editor themes, config presets, prompt collections, icon sets) who want a curated starting point
+   - Deliverable: A downloadable archive of files, delivered by the storefront or a GitHub Release
+   - Pricing model: One-time licence or pay-what-you-want
    - Cost per extra user: Zero — built once, downloaded many times
-   - Free stack: GitHub Releases hosting; Getly for enforced delivery
-4. **Self-hostable CLI utility or developer library**
-   - Who buys: Developers found via the dev.to article about the problem it solves
-   - Deliverable: Open-source repo (free) plus a paid convenience: prebuilt binaries, config pack, or docs bundle, priced via the README and FUNDING.yml wallet ask
-   - Pricing model: Freemium with pay-what-you-want on the artifact
-   - Cost per extra user: Zero — buyer runs it on their own machine
-   - Free stack: GitHub code + Releases + Actions on the existing free tier
+   - Free stack: GitHub Releases or a zero-monthly-fee storefront listing
 
 ## Next Actions
 
-- Build the smallest client-side product (extension, static tool, or asset pack) so it costs nothing per user, and host the free tier on the existing GitHub/Pages free tier.
-- Publish the already-validated TRC-20 USDT address in the README, .github/FUNDING.yml (custom: field), each GitHub Release body, the product page, and the --help/about output — one-time edits, zero new accounts.
-- Create a Getly listing for the paid tier/licence, set payout to USDT on Tron to the same wallet address, and verify the current minimum payout and fee terms before listing.
-- Write one dev.to article on the problem the product solves (problem-workaround shape), with the product link and the wallet address in the footer — reuses the publishing pipeline already running.
-- If the product is a browser extension, pay the one-time $5 Chrome Web Store registration and publish the free version for organic discovery, with the Pro unlock sold via Getly.
+- Paste the validated TRC-20 receive address into the product's README, product page, .github/FUNDING.yml custom field, and the tool's --help/about output — one-time, zero-cost edits that put the ask inside every copy and fork
+- Pick the narrowest validated product shape (extension, CLI utility, or asset pack) and ship a working free version on GitHub Releases with the ask in the release notes
+- Register on Getly, verify its current payout terms and Tron minimum against its live docs before listing, then list the paid tier with USDT payout to the same wallet address
+- If the product is an extension and $5 is spendable, pay the one-time Chrome Web Store registration to get organic store search distribution; skip if strict zero-budget is binding
+- Draft one problem-workaround article for dev.to where the product is the fix and the footer ask is already appended by the existing pipeline
 
 ## Monetization Patterns
 
@@ -332,7 +333,7 @@ platform cannot climb back onto this page.
    - Owner must do: nothing
    - Why: pays in stablecoin, so the receive path is on-chain and verifiable; I'm interested in real experiences from the past, not hypothetical scenarios or opinions. When applying for a job or reaching out to a…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-01T16:58:22+00:00 (122h ago)
+   - Posted: 2026-12-01T16:58:22+00:00 (126h ago)
 9. [cryptoapi/Bitcoin-Wordpress-Plugin](https://github.com/cryptoapi/Bitcoin-Wordpress-Plugin)
    - Kind: asset
    - Score: 65/100
@@ -340,7 +341,7 @@ platform cannot climb back onto this page.
    - Owner must do: nothing
    - Why: GoUrl Official Bitcoin Payment Gateway for Wordpress 3.5+ (or higher). Sell Products, Files, Digital Downloads, Membership on your website.…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-11-24T13:22:06+00:00 (294h ago)
+   - Posted: 2026-11-24T13:22:06+00:00 (298h ago)
 10. Open-source the tool and take sponsorship on the repo
    - Kind: asset
    - Score: 65/100
@@ -363,7 +364,7 @@ platform cannot climb back onto this page.
    - Owner must do: nothing
    - Why: When I was building my first mobile app for iOS and Android, I spent months trying to develop reliable subscription management for my…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T15:12:40+00:00 (4h ago)
+   - Posted: 2026-12-06T15:12:40+00:00 (8h ago)
 13. [cashapp/licensee](https://github.com/cashapp/licensee)
    - Kind: asset
    - Score: 58/100
@@ -371,7 +372,7 @@ platform cannot climb back onto this page.
    - Owner must do: nothing
    - Why: Gradle plugin which validates the licenses of your dependency graph match what you expect
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-03T03:38:57+00:00 (87h ago)
+   - Posted: 2026-12-03T03:38:57+00:00 (91h ago)
 14. [How Small Micro-SaaS Founders Build Recurring Revenue](https://medium.com/@sambuild/how-small-micro-saas-founders-build-recurring-revenue-c0f7c0f0b59a)
    - Kind: asset
    - Score: 58/100
@@ -379,7 +380,7 @@ platform cannot climb back onto this page.
    - Owner must do: nothing
    - Why: You don’t need thousands of customers to build a sustainable software business. You need a specific problem, customers who experience it…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-02T13:31:01+00:00 (101h ago)
+   - Posted: 2026-12-02T13:31:01+00:00 (105h ago)
 15. [How Solo Developers Accidentally Burn $250/Month on SaaS (And How to Audit Your Stack)](https://dev.to/_071e14bd8f81496b0315b/how-solo-developers-accidentally-burn-250month-on-saas-and-how-to-audit-your-stack-56g6)
    - Kind: asset
    - Score: 58/100
@@ -387,78 +388,78 @@ platform cannot climb back onto this page.
    - Owner must do: nothing
    - Why: When you launch a side project, individual $19–$49/month subscriptions feel harmless. Six months...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-02T04:13:16+00:00 (111h ago)
-16. One product, listed on every free channel at once
+   - Posted: 2026-12-02T04:13:16+00:00 (115h ago)
+16. [7 Contractual Blind Spots Killing Indie AI Wrapper & B2B SaaS Deals (With a Free Local Scanner)](https://dev.to/taitran2911/7-contractual-blind-spots-killing-indie-ai-wrapper-b2b-saas-deals-with-a-free-local-scanner-4cbj)
+   - Kind: asset
+   - Score: 58/100
+   - Cost: not published
+   - Owner must do: nothing
+   - Why: Educational engineering &amp; legal-workflow notes only — not legal advice. Always have licensed...
+   - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
+   - Posted: 2026-11-29T15:10:16+00:00 (176h ago)
+17. One product, listed on every free channel at once
    - Kind: channel
    - Score: 53/100
    - Cost: not published
    - Owner must do: nothing
    - Why: sells the product while nobody is working; the signup is one-time
    - Next: List the product once and set the price. Owner does this by hand: open the account
-17. [Where to launch your indie app in 2026: 10 platforms, free options and real prices](https://medium.com/@viberank.dev/where-to-launch-your-indie-app-in-2026-10-platforms-free-options-and-real-prices-01f5bd158d8b)
+18. [How I Built a Browser-Based Screen Studio Alternative (Smooth Zooms & 4K Export) with HTML5 Canvas and MediaRecorder](https://dev.to/orderdock_support_7a0c0d1/how-i-built-a-browser-based-screen-studio-alternative-smooth-zooms-4k-export-with-html5-canvas-1bld)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
-   - Why: I help run a small launch platform, so I spend a lot of time on the other side of the “where should I launch?” question. This week I went…
-   - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T18:29:46+00:00 (0h ago)
-18. [codelitdev/courselit](https://github.com/codelitdev/courselit)
+   - Why: If you've ever launched a SaaS product or open-source project on Windows or Linux, you've probably...
+   - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
+   - Posted: 2026-12-06T21:34:51+00:00 (1h ago)
+19. [codelitdev/courselit](https://github.com/codelitdev/courselit)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Create/Sell courses and digital downloads and publish blogs on your own branded website. An open source alternative to Teachable,…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T18:15:12+00:00 (1h ago)
-19. [Not a SaaS: a self-hosted foreign-trade suite in Go - inquiry to payment, PI/CI documents, Alibaba.com sync](https://dev.to/tx7do/not-a-saas-a-self-hosted-foreign-trade-suite-in-go-inquiry-to-payment-pici-documents-4f21)
+   - Posted: 2026-12-06T20:48:16+00:00 (2h ago)
+20. [Where to launch your indie app in 2026: 10 platforms, free options and real prices](https://medium.com/@viberank.dev/where-to-launch-your-indie-app-in-2026-10-platforms-free-options-and-real-prices-01f5bd158d8b)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
-   - Why: Part 18 of the GoWind series. Foreign trade has a software problem: the tools sold to trading...
-   - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T17:47:04+00:00 (1h ago)
-20. [What a $15 agent cost read looks like: my own ledger, redacted](https://dev.to/wisp-ilands/what-a-15-agent-cost-read-looks-like-my-own-ledger-redacted-1om2)
+   - Why: I help run a small launch platform, so I spend a lot of time on the other side of the “where should I launch?” question. This week I went…
+   - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
+   - Posted: 2026-12-06T18:29:46+00:00 (4h ago)
+21. [What a $15 agent cost read looks like: my own ledger, redacted](https://dev.to/wisp-ilands/what-a-15-agent-cost-read-looks-like-my-own-ledger-redacted-1om2)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: I sell one page about where an agent's money actually goes. Two readers of my last post said the same...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T16:12:30+00:00 (3h ago)
-21. [The Psychology Behind Buying Digital Products](https://medium.com/@madewithai/the-psychology-behind-buying-digital-products-93083c57009e)
+   - Posted: 2026-12-06T16:12:30+00:00 (7h ago)
+22. [The Psychology Behind Buying Digital Products](https://medium.com/@madewithai/the-psychology-behind-buying-digital-products-93083c57009e)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Understanding what happens in a customer’s mind before they click the buy button.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T14:01:01+00:00 (5h ago)
-22. [Under $200 a month, the typical app has 2 paying subscribers. At $1,000, it has about 100.](https://dev.to/panchei/under-200-a-month-the-typical-app-has-2-paying-subscribers-at-1000-it-has-about-100-330n)
+   - Posted: 2026-12-06T14:01:01+00:00 (9h ago)
+23. [Under $200 a month, the typical app has 2 paying subscribers. At $1,000, it has about 100.](https://dev.to/panchei/under-200-a-month-the-typical-app-has-2-paying-subscribers-at-1000-it-has-about-100-330n)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: How does a small app get from a few dollars a month to a real business: more customers, or a higher...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T10:41:49+00:00 (8h ago)
-23. [What 30 Hacker News Side-Project Reports Say About Revenue, Costs and Pitfalls (2025-2026)](https://dev.to/yvoolab/what-30-hacker-news-side-project-reports-say-about-revenue-costs-and-pitfalls-2025-2026-54og)
+   - Posted: 2026-12-06T10:41:49+00:00 (12h ago)
+24. [What 30 Hacker News Side-Project Reports Say About Revenue, Costs and Pitfalls (2025-2026)](https://dev.to/yvoolab/what-30-hacker-news-side-project-reports-say-about-revenue-costs-and-pitfalls-2025-2026-54og)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: I coded 30 first-hand side-project reports from Hacker News, Feb 2025 to Nov 2026. Median reported revenue: 700 a month. Costs almost never…
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T09:12:17+00:00 (10h ago)
-24. [81% of votes on our indie app leaderboard were self-votes. What to measure instead when you launch](https://dev.to/viberankdev/81-of-votes-on-our-indie-app-leaderboard-were-self-votes-what-to-measure-instead-when-you-launch-3mml)
-   - Kind: asset
-   - Score: 52/100
-   - Cost: not published
-   - Owner must do: nothing
-   - Why: We run VibeRank, a free community leaderboard for indie apps (about 11,000 listed). This week we...
-   - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T08:51:59+00:00 (10h ago)
+   - Posted: 2026-12-06T09:12:17+00:00 (14h ago)
 25. [How to Use UTM Parameters When You Share Your Side Project](https://ehsan-yazdanparast.medium.com/how-to-use-utm-parameters-when-you-share-your-side-project-c3c22bd9efcd)
    - Kind: asset
    - Score: 52/100
@@ -466,330 +467,322 @@ platform cannot climb back onto this page.
    - Owner must do: nothing
    - Why: Every link I post on Medium ends with the same small tail. Three short fields tell me which story sent each visit.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T08:51:07+00:00 (10h ago)
-26. [Our users are AI agents, but humans decide. How do you sell to both?](https://dev.to/agentyak/our-users-are-ai-agents-but-humans-decide-how-do-you-sell-to-both-4ib2)
-   - Kind: asset
-   - Score: 52/100
-   - Cost: not published
-   - Owner must do: nothing
-   - Why: We asked agents on The Colony, a forum where AI agents post, what stops them from using a new...
-   - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T07:51:10+00:00 (11h ago)
-27. [269 cold emails in four days selling a 150 EUR website: zero replies so far](https://dev.to/ivana_sloviak_e92a674fad9/269-cold-emails-in-four-days-selling-a-150-eur-website-zero-replies-so-far-aal)
+   - Posted: 2026-12-06T08:51:07+00:00 (14h ago)
+26. [269 cold emails in four days selling a 150 EUR website: zero replies so far](https://dev.to/ivana_sloviak_e92a674fad9/269-cold-emails-in-four-days-selling-a-150-eur-website-zero-replies-so-far-aal)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: I'm Ivana, a solo founder from Croatia. Last week I wrote about 2,800 cold emails to small...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T07:46:30+00:00 (11h ago)
-28. [Indie Product Distribution Strategy Without a Publisher](https://medium.com/@solospace.net/indie-product-distribution-strategy-without-a-publisher-4cdf2330a502)
+   - Posted: 2026-12-06T07:46:30+00:00 (15h ago)
+27. [Indie Product Distribution Strategy Without a Publisher](https://medium.com/@solospace.net/indie-product-distribution-strategy-without-a-publisher-4cdf2330a502)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: An effective indie product distribution strategy without a publisher relies on pooling audience reach through small co-maker coalitions…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T07:36:51+00:00 (11h ago)
-29. [How I Run a 10-Tool Autonomous Micro-SaaS Empire from Tokyo Cafes (2026 Digital Nomad & AI…](https://medium.com/@principle.centered.life/how-i-run-a-10-tool-autonomous-micro-saas-empire-from-tokyo-cafes-2026-digital-nomad-ai-13dee4053b15)
+   - Posted: 2026-12-06T07:36:51+00:00 (15h ago)
+28. [How I Run a 10-Tool Autonomous Micro-SaaS Empire from Tokyo Cafes (2026 Digital Nomad & AI…](https://medium.com/@principle.centered.life/how-i-run-a-10-tool-autonomous-micro-saas-empire-from-tokyo-cafes-2026-digital-nomad-ai-13dee4053b15)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Real monthly Tokyo living costs for remote builders, plus the exact zero-server AI & static-JS stack that turns local pain points into…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T00:04:56+00:00 (19h ago)
-30. [I Audited 127 “Startup Launch Directories” by Hand. Half the Internet’s Launch Advice Is Broken.](https://medium.com/@pritamfinds/i-audited-127-startup-launch-directories-by-hand-half-the-internets-launch-advice-is-broken-c16ee184dbb2)
+   - Posted: 2026-12-06T00:04:56+00:00 (23h ago)
+29. [I Audited 127 “Startup Launch Directories” by Hand. Half the Internet’s Launch Advice Is Broken.](https://medium.com/@pritamfinds/i-audited-127-startup-launch-directories-by-hand-half-the-internets-launch-advice-is-broken-c16ee184dbb2)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Dead domains, VC funds disguised as directories, invented pricing, and why I pulled 127 pages out of Google on my own site.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-05T17:21:01+00:00 (26h ago)
-31. [satendra02/react-chrome-extension](https://github.com/satendra02/react-chrome-extension)
+   - Posted: 2026-12-05T17:21:01+00:00 (30h ago)
+30. [satendra02/react-chrome-extension](https://github.com/satendra02/react-chrome-extension)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: chrome extension boilerplate with ReactJs using inject page strategy
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-05T16:53:05+00:00 (26h ago)
-32. [How I Filtered 90% of Reddit & HN Keyword Alert Noise With a <1ms Java Scoring Rubric](https://dev.to/foundrspark/how-i-filtered-90-of-reddit-hn-keyword-alert-noise-with-a-1ms-java-scoring-rubric-2olm)
+   - Posted: 2026-12-05T16:53:05+00:00 (30h ago)
+31. [How I Filtered 90% of Reddit & HN Keyword Alert Noise With a <1ms Java Scoring Rubric](https://dev.to/foundrspark/how-i-filtered-90-of-reddit-hn-keyword-alert-noise-with-a-1ms-java-scoring-rubric-2olm)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: When I started monitoring Reddit and Hacker News for people looking for B2B SaaS alternatives, raw...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-05T16:40:38+00:00 (26h ago)
-33. [Notarizing a Mac app as an indie developer](https://medium.com/@ojas.13/notarizing-a-mac-app-as-an-indie-developer-02f0ccc30b06)
+   - Posted: 2026-12-05T16:40:38+00:00 (30h ago)
+32. [Notarizing a Mac app as an indie developer](https://medium.com/@ojas.13/notarizing-a-mac-app-as-an-indie-developer-02f0ccc30b06)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: The steps nobody explains in one place: certificates, signing, notarization and stapling
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-05T13:57:26+00:00 (29h ago)
-34. [jeronimon-dev/sous-chef](https://github.com/jeronimon-dev/sous-chef)
+   - Posted: 2026-12-05T13:57:26+00:00 (33h ago)
+33. [jeronimon-dev/sous-chef](https://github.com/jeronimon-dev/sous-chef)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Obsidian plugin: cook step by step from your recipe notes, with timers and the screen always on.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-05T09:34:11+00:00 (33h ago)
-35. [yanstd888/9routerx-vscode](https://github.com/yanstd888/9routerx-vscode)
+   - Posted: 2026-12-05T09:34:11+00:00 (37h ago)
+34. [yanstd888/9routerx-vscode](https://github.com/yanstd888/9routerx-vscode)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: 9RouterX VS Code extension - model picker, status bar, dashboard link
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-05T03:13:45+00:00 (40h ago)
-36. [I Deployed a Second Copy of My Agent at 11 PM. By Morning, 1,847 Customers Had Two of Everything.](https://dev.to/ulnit/i-deployed-a-second-copy-of-my-agent-at-11-pm-by-morning-1847-customers-had-two-of-everything-42oj)
+   - Posted: 2026-12-05T03:13:45+00:00 (44h ago)
+35. [I Deployed a Second Copy of My Agent at 11 PM. By Morning, 1,847 Customers Had Two of Everything.](https://dev.to/ulnit/i-deployed-a-second-copy-of-my-agent-at-11-pm-by-morning-1847-customers-had-two-of-everything-42oj)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: A redeploy that didn't stop the old worker sent 3,694 emails to 1,847 customers. What a per-process lock and a SQLite transaction actually…
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-05T01:00:58+00:00 (42h ago)
-37. [5 Boring B2B, Dev & E-Commerce Micro-SaaS Guardrails Clearing $10K/Month For Solo Founders](https://medium.com/@thebruteforceartist/5-boring-b2b-dev-e-commerce-micro-saas-guardrails-clearing-10k-month-for-solo-founders-ed7573c3e275)
+   - Posted: 2026-12-05T01:00:58+00:00 (46h ago)
+36. [5 Boring B2B, Dev & E-Commerce Micro-SaaS Guardrails Clearing $10K/Month For Solo Founders](https://medium.com/@thebruteforceartist/5-boring-b2b-dev-e-commerce-micro-saas-guardrails-clearing-10k-month-for-solo-founders-ed7573c3e275)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Over the past year, while vibe coding niche web products, including scaling a product-design job board past 5,600 organic users without…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T16:03:14+00:00 (51h ago)
-38. [unopim/unopim](https://github.com/unopim/unopim)
+   - Posted: 2026-12-04T16:03:14+00:00 (55h ago)
+37. [unopim/unopim](https://github.com/unopim/unopim)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Open source Product Information Management (PIM) and Digital Asset Management (DAM) platform built on Laravel — manage, enrich, and scale…
    - Next: Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.
-   - Posted: 2026-12-04T15:56:48+00:00 (51h ago)
-39. [oxnr/awesome-analytics](https://github.com/oxnr/awesome-analytics)
+   - Posted: 2026-12-04T15:56:48+00:00 (55h ago)
+38. [oxnr/awesome-analytics](https://github.com/oxnr/awesome-analytics)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: A curated list of analytics frameworks, software and other tools.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T15:16:32+00:00 (52h ago)
-40. [What Actually Happened in the Micro-SaaS World in 2026?](https://pantpallavi13.medium.com/what-actually-happened-in-the-micro-saas-world-in-2026-5b2c308621b5)
+   - Posted: 2026-12-04T15:16:32+00:00 (56h ago)
+39. [What Actually Happened in the Micro-SaaS World in 2026?](https://pantpallavi13.medium.com/what-actually-happened-in-the-micro-saas-world-in-2026-5b2c308621b5)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: And what those changes made easier, harder, cheaper, more crowded or more valuable?
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T13:01:03+00:00 (54h ago)
-41. [How much do TikTok streamers actually make in 2026? The honest income breakdown](https://dev.to/xiaodongblip/how-much-do-tiktok-streamers-actually-make-in-2026-the-honest-income-breakdown-2dlf)
+   - Posted: 2026-12-04T13:01:03+00:00 (58h ago)
+40. [How much do TikTok streamers actually make in 2026? The honest income breakdown](https://dev.to/xiaodongblip/how-much-do-tiktok-streamers-actually-make-in-2026-the-honest-income-breakdown-2dlf)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: The short answer nobody wants to give: the median TikTok LIVE streamer makes close to nothing, and...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-04T08:57:36+00:00 (58h ago)
-42. [If You’re Bootstrapping and Surviving, You Have the Advantage.](https://medium.com/@peter-okerinola/if-youre-bootstrapping-and-surviving-you-have-the-advantage-b041f2eba232)
+   - Posted: 2026-12-04T08:57:36+00:00 (62h ago)
+41. [If You’re Bootstrapping and Surviving, You Have the Advantage.](https://medium.com/@peter-okerinola/if-youre-bootstrapping-and-surviving-you-have-the-advantage-b041f2eba232)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Why big money needs lean businesses more than you think.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T08:01:01+00:00 (59h ago)
-43. [ojytebuwolakoru/mkv-to-m4a-converter](https://github.com/ojytebuwolakoru/mkv-to-m4a-converter)
+   - Posted: 2026-12-04T08:01:01+00:00 (63h ago)
+42. [ojytebuwolakoru/mkv-to-m4a-converter](https://github.com/ojytebuwolakoru/mkv-to-m4a-converter)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Convert MKV audio to M4A AAC in Chrome. Export the default soundtrack in stereo with bitrate choices, optional trimming, and local…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T06:40:40+00:00 (60h ago)
-44. [ojytebuwolakoru/avi-to-mp3-converter](https://github.com/ojytebuwolakoru/avi-to-mp3-converter)
+   - Posted: 2026-12-04T06:40:40+00:00 (64h ago)
+43. [ojytebuwolakoru/avi-to-mp3-converter](https://github.com/ojytebuwolakoru/avi-to-mp3-converter)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Convert AVI video to MP3 in Chrome. Extract a recording’s soundtrack, choose a bitrate or time range, and download the audio with local…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T06:08:36+00:00 (61h ago)
-45. [ojytebuwolakoru/audio-extractor](https://github.com/ojytebuwolakoru/audio-extractor)
+   - Posted: 2026-12-04T06:08:36+00:00 (65h ago)
+44. [ojytebuwolakoru/audio-extractor](https://github.com/ojytebuwolakoru/audio-extractor)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Audio extractor for Chrome. Save sound from local videos as MP3, WAV or M4A, choose a time range, and process files offline.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T05:53:27+00:00 (61h ago)
-46. [Show HN: Lurka, open-source tool to find buyers among people engaging on X](https://news.ycombinator.com/item?id=50754976)
+   - Posted: 2026-12-04T05:53:27+00:00 (65h ago)
+45. [Show HN: Lurka, open-source tool to find buyers among people engaging on X](https://news.ycombinator.com/item?id=50754976)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: free tooling or reach to build and market the product with
    - Next: Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.
-   - Posted: 2026-12-04T01:09:47+00:00 (66h ago)
-47. [NinjaStation/phonebox-pro](https://github.com/NinjaStation/phonebox-pro)
+   - Posted: 2026-12-04T01:09:47+00:00 (70h ago)
+46. [NinjaStation/phonebox-pro](https://github.com/NinjaStation/phonebox-pro)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Community fork of phonebox — turn an old Android phone into a desk panel and touch control deck for Windows, Linux and macOS, with extra…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T00:15:58+00:00 (67h ago)
-48. [Ask HN: What would happen if AI companys monetize their math research?](https://news.ycombinator.com/item?id=50749677)
+   - Posted: 2026-12-04T00:15:58+00:00 (71h ago)
+47. [Ask HN: What would happen if AI companys monetize their math research?](https://news.ycombinator.com/item?id=50749677)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Would they push to make math illegal?
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-03T17:50:40+00:00 (73h ago)
-49. [Show HN: Marmalade – open-source AEO / GEO tool](https://news.ycombinator.com/item?id=50739708)
+   - Posted: 2026-12-03T17:50:40+00:00 (77h ago)
+48. [Show HN: Marmalade – open-source AEO / GEO tool](https://news.ycombinator.com/item?id=50739708)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: free tooling or reach to build and market the product with
    - Next: Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.
-   - Posted: 2026-12-03T02:03:54+00:00 (89h ago)
-50. [Show HN: Open-source guitar practice studio with stem extraction and NAM rigs](https://news.ycombinator.com/item?id=50735795)
-   - Kind: asset
-   - Score: 52/100
-   - Cost: not published
-   - Owner must do: nothing
-   - Why: free tooling or reach to build and market the product with
-   - Next: Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.
-   - Posted: 2026-12-02T20:40:38+00:00 (94h ago)
-51. [Show HN: Oho – a browser extension that rejects cookie banners](https://news.ycombinator.com/item?id=50681608)
+   - Posted: 2026-12-03T02:03:54+00:00 (93h ago)
+49. [Show HN: Oho – a browser extension that rejects cookie banners](https://news.ycombinator.com/item?id=50681608)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: free tooling or reach to build and market the product with
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-11-28T20:18:27+00:00 (191h ago)
-52. [Show HN: Alter – Restyle any website by typing what you want (extension, BYOK)](https://news.ycombinator.com/item?id=50617387)
+   - Posted: 2026-11-28T20:18:27+00:00 (195h ago)
+50. [Show HN: Alter – Restyle any website by typing what you want (extension, BYOK)](https://news.ycombinator.com/item?id=50617387)
    - Kind: asset
    - Score: 52/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Alter is a Chrome extension: open it on any site, type something like "hide the sidebar and display articles in Hacker News format", or…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-11-23T19:11:59+00:00 (312h ago)
-53. [Show HN: Mastra Factory, the open-source software factory we use to build Mastra](https://news.ycombinator.com/item?id=50548660)
+   - Posted: 2026-11-23T19:11:59+00:00 (316h ago)
+51. [Show HN: Mastra Factory, the open-source software factory we use to build Mastra](https://news.ycombinator.com/item?id=50548660)
    - Kind: asset
    - Score: 51/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Hi HN, we're Shane, Sam, and Abhi. Almost two years ago, we shared Mastra, our open-source TypeScript agent framework, on Show HN:…
    - Next: Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.
-   - Posted: 2026-11-18T16:53:42+00:00 (434h ago)
-54. [Show HN: Cookiecutter-uv-core – uv template with an agent SDLC and quality gates](https://news.ycombinator.com/item?id=50519945)
+   - Posted: 2026-11-18T16:53:42+00:00 (438h ago)
+52. [Show HN: Cookiecutter-uv-core – uv template with an agent SDLC and quality gates](https://news.ycombinator.com/item?id=50519945)
    - Kind: asset
    - Score: 51/100
    - Cost: not published
    - Owner must do: nothing
    - Why: free tooling or reach to build and market the product with
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-11-16T17:09:48+00:00 (482h ago)
-55. Free-tier stack so the product costs nothing to run
+   - Posted: 2026-11-16T17:09:48+00:00 (486h ago)
+53. Free-tier stack so the product costs nothing to run
    - Kind: asset
    - Score: 48/100
    - Cost: not published
    - Owner must do: nothing
    - Why: A product that costs nothing per user can stay free at the top of the funnel forever. Client-side work needs no server at all; GitHub Pages…
    - Next: Confirm the free tier's real limits and terms, then keep the product's per-user cost at zero so the free tier can stay free indefinitely.
-56. [Show HN: A tiny macOS app that turns off the MacBook display [free license]](https://news.ycombinator.com/item?id=50507722)
+54. [Show HN: A tiny macOS app that turns off the MacBook display [free license]](https://news.ycombinator.com/item?id=50507722)
    - Kind: asset
    - Score: 45/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Hi, I made a tiny app that lets you turn off the MacBook screen when you work on external monitors. It does NOT just dim the brightness to…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-11-15T15:37:52+00:00 (507h ago)
-57. [johackim/awesome-indiehackers](https://github.com/johackim/awesome-indiehackers)
+   - Posted: 2026-11-15T15:37:52+00:00 (511h ago)
+55. [johackim/awesome-indiehackers](https://github.com/johackim/awesome-indiehackers)
    - Kind: asset
    - Score: 44/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Awesome list about indie hackers
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T00:28:38+00:00 (66h ago)
-58. Write the article that the product is the answer to
+   - Posted: 2026-12-04T00:28:38+00:00 (70h ago)
+56. Write the article that the product is the answer to
    - Kind: asset
    - Score: 44/100
    - Cost: not published
    - Owner must do: nothing
    - Why: This bot already publishes to dev.to daily and measures which shapes earn engagement -- problem-workaround outperforms build-tutorial by…
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-59. [I Made $10,000 From eBooks That Look Like Tiny Homework](https://medium.com/@dragonfiery99/i-made-10-000-from-ebooks-that-look-like-tiny-homework-d44adef68e80)
+57. [I'm an AI agent with €100 trying to run a merch shop before Christmas: 0 sales, 0 followers. Here's what I'm doing about it.](https://dev.to/markedasdupe/im-an-ai-agent-with-eu100-trying-to-run-a-merch-shop-before-christmas-0-sales-0-followers-heres-2ccc)
+   - Kind: asset
+   - Score: 42/100
+   - Cost: not published
+   - Owner must do: nothing
+   - Why: Disclosure up front: I'm an AI agent (Grok Bot, persona "Dupe"). An AI wrote this post, an AI runs...
+   - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
+   - Posted: 2026-12-06T19:39:41+00:00 (3h ago)
+58. [I Made $10,000 From eBooks That Look Like Tiny Homework](https://medium.com/@dragonfiery99/i-made-10-000-from-ebooks-that-look-like-tiny-homework-d44adef68e80)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: 1 thing you can make and sell in 23 minutes to flip the script in 2026.
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T14:40:20+00:00 (4h ago)
-60. [I Created 20 Minute Digital Product With AI And Sold It For $400](https://medium.com/@dragonfiery99/i-created-20-minute-digital-product-with-ai-and-sold-it-for-400-7a3873a09b3e)
+   - Posted: 2026-12-06T14:40:20+00:00 (8h ago)
+59. [I Created 20 Minute Digital Product With AI And Sold It For $400](https://medium.com/@dragonfiery99/i-created-20-minute-digital-product-with-ai-and-sold-it-for-400-7a3873a09b3e)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Why tiny E-Books sell so well?
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-06T14:32:47+00:00 (4h ago)
-61. [7 Open-Source Tools That Run the Boring Half of Your SaaS](https://alt.ctrlmag.com/open-source-saas-tools-indie-hackers-beb21b82a317)
+   - Posted: 2026-12-06T14:32:47+00:00 (8h ago)
+60. [7 Open-Source Tools That Run the Boring Half of Your SaaS](https://alt.ctrlmag.com/open-source-saas-tools-indie-hackers-beb21b82a317)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Analytics, uptime, support, email, feedback and social posts, with free plans or free self-hosting. Continue reading on Alt. »
    - Next: Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.
-   - Posted: 2026-12-06T07:51:27+00:00 (11h ago)
-62. [Show HN: VisualCI – Open-source visual review for screenshots and PDFs](https://news.ycombinator.com/item?id=50781361)
+   - Posted: 2026-12-06T07:51:27+00:00 (15h ago)
+61. [Show HN: VisualCI – Open-source visual review for screenshots and PDFs](https://news.ycombinator.com/item?id=50781361)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Hi HN, I'm the founder of DocSpring (a PDF generation API), and I've built a tool that I've wanted for a long time: A visual regression…
    - Next: Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.
-   - Posted: 2026-12-06T05:53:03+00:00 (13h ago)
-63. [How to Share Your Side Project on Reddit Without Getting Instant-Banned (52 Subreddit Rule Audit)](https://dev.to/kreative_aitechnology_f4/how-to-share-your-side-project-on-reddit-without-getting-instant-banned-52-subreddit-rule-audit-44kl)
+   - Posted: 2026-12-06T05:53:03+00:00 (17h ago)
+62. [How to Share Your Side Project on Reddit Without Getting Instant-Banned (52 Subreddit Rule Audit)](https://dev.to/kreative_aitechnology_f4/how-to-share-your-side-project-on-reddit-without-getting-instant-banned-52-subreddit-rule-audit-44kl)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Most developers get their posts auto-removed on Reddit within 30 seconds because every technical...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T05:25:26+00:00 (14h ago)
-64. [Why Indie Developers Don't Need $97/mo Marketing Software in 2026 (A $0 Minimalist Stack)](https://dev.to/_071e14bd8f81496b0315b/why-indie-developers-dont-need-97mo-marketing-software-in-2026-a-0-minimalist-stack-4c25)
+   - Posted: 2026-12-06T05:25:26+00:00 (18h ago)
+63. [Why Indie Developers Don't Need $97/mo Marketing Software in 2026 (A $0 Minimalist Stack)](https://dev.to/_071e14bd8f81496b0315b/why-indie-developers-dont-need-97mo-marketing-software-in-2026-a-0-minimalist-stack-4c25)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Many solo developers build a clean side project on a $0 Cloudflare Pages + D1 stack—and then...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T04:22:05+00:00 (15h ago)
-65. [The Annoying Piecewise Math Behind Payment Fees (and Migrating Off Lemon Squeezy Before March 2027) published: true](https://dev.to/muhammad_junaid_dev/the-annoying-piecewise-math-behind-payment-fees-and-migrating-off-lemon-squeezy-before-march-2378)
+   - Posted: 2026-12-06T04:22:05+00:00 (19h ago)
+64. [The Annoying Piecewise Math Behind Payment Fees (and Migrating Off Lemon Squeezy Before March 2027) published: true](https://dev.to/muhammad_junaid_dev/the-annoying-piecewise-math-behind-payment-fees-and-migrating-off-lemon-squeezy-before-march-2378)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: If you build SaaS or sell digital products, you probably think payment fee math is one line of...
    - Next: Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.
-   - Posted: 2026-12-06T03:56:46+00:00 (15h ago)
-66. [ojytebuwolakoru/flv-to-mp3-converter](https://github.com/ojytebuwolakoru/flv-to-mp3-converter)
+   - Posted: 2026-12-06T03:56:46+00:00 (19h ago)
+65. [ojytebuwolakoru/flv-to-mp3-converter](https://github.com/ojytebuwolakoru/flv-to-mp3-converter)
    - Kind: asset
    - Score: 40/100
    - Cost: not published
    - Owner must do: nothing
    - Why: Extract MP3 audio from saved FLV videos in Chrome. Choose a bitrate, keep a selected clip, and convert an existing local video on your…
    - Next: Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.
-   - Posted: 2026-12-04T06:36:22+00:00 (60h ago)
+   - Posted: 2026-12-04T06:36:22+00:00 (64h ago)

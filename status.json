@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T21:54:21.005585+00:00",
-  "total_runs": 3091,
+  "last_run": "2026-12-06T22:54:25.493643+00:00",
+  "total_runs": 3092,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,13 +34,13 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title, 1 draft in 14 days) is already covered by 15 open review branches targeting the same ALL-CAPS rule, and the dominant draft loss is engine-side (llm_error=84, empty_draft=25 lifetime; 7 and 9 in the window), which no prompt edit can fix.",
+    "summary": "No change proposed: the prompt focus (weak_title via ALL-CAPS) is already the subject of 15 unmerged review branches, and the recorded owner suggestion states any further title-prompt edit is unverifiable while those sit unmerged \u2014 a sixteenth duplicate edit would waste the cycle.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge exactly one title branch and close the other 14 as superseded",
         "description": "Unblocks the weak_title prompt focus with one measurable change instead of a sixteenth speculative edit; every further title edit is unverifiable while 15 competing fixes sit unmerged.",
-        "owner_action": "Review the evolve/* branches, merge the smallest one (the 2026-11-27 ALL-CAPS gate data fix), and reject the remaining 14 as superseded duplicates.",
+        "owner_action": "Review the evolve/* branches, merge the smallest one (the 2026-11-27 ALL-CAPS gate data fix, which fixes the gate's input data rather than piling prompt text), and reject the remaining 14 as superseded duplicates.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open the evolve/* branches listed under PRIOR PROPOSALS.",
@@ -55,22 +55,20 @@
         "secret_needed": null,
         "how_to": [
           "Step 1: Open dev.to/settings.",
-          "Step 2: Paste the address from payout_public.address ([redacted]) into the Bio field.",
+          "Step 2: Paste the address from payout_public.address into the Bio field.",
           "Step 3: Save. No bot change needed; the API cannot do this (users is show-only in Forem)."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS \u2014 but the evidence says the named lever is already saturated, not that it needs a sixteenth variant.",
+    "direction": "Step 4 \u2014 reach via prompt upgrades, but the upgrade path is blocked by 15 competing open proposals on the same prompt; the correct move is consolidation by the owner, not another edit.",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but only 1 in the last 14 days",
-      "Gate finding behind the focus: 'title has ALL-CAPS word' x1",
-      "Drafts lost to the engine in the window: llm_error=7, empty_draft=9 (16 total) vs weak_title=1",
-      "PRIOR PROPOSALS: 15 open branches, 13 of which already propose ALL-CAPS or title-prompt edits to articles.py",
-      "llm_engine: serving=glm, live=True \u2014 the engine itself is healthy; the failures are per-call",
-      "payout.live=true, receipt_check.known_without_footer=0 \u2014 receive path is clean, so this is purely reach tuning"
+      "article_rejects.counts: weak_title=16 lifetime, weak_title=1 in the last-14-day window",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS: 15 open evolve/* branches, 14 of which target articles.py title rules or _revise_title, including 2026-11-03, 2026-11-27 (x2), 2026-11-25 (x2), 2026-12-03 (x2), 2026-12-05, 2026-12-06",
+      "status.suggestions[0]: 'every further title edit is unverifiable while 15 competing fixes sit unmerged'"
     ],
-    "money_path": "none this cycle \u2014 proposing no change; the receive path is live and the reach loss from one weak_title reject in 14 days does not justify adding a sixteenth speculative branch on top of 15 unmerged ones",
-    "verify": "If the owner merges any one of the existing title branches and rejects the rest, weak_title in article_rejects.counts window should stay at or near 0 over the next 14 days; if the engine-side losses matter more, llm_error/empty_draft counts are the fields to watch, and those are not reachable by a prompt edit.",
+    "money_path": "none this cycle \u2014 declining to duplicate a saturated prompt edit; reach gain would only arrive once the owner merges one title branch.",
+    "verify": "Next cycle after the owner merges one title branch: article_rejects.counts.weak_title should stop incrementing and 'title has ALL-CAPS word' should not reappear in gate findings over the following 14-day window.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -78,13 +76,26 @@
   "last_earning": {
     "actions": [
       {
-        "platform": "dev.to",
+        "platform": "ctf-bounty",
         "success": true,
-        "title": "Why LLMs Ship the Same Purple Dashboard (and How to Stop It)",
-        "url": "https://dev.to/robust_true_try/why-llms-ship-the-same-purple-dashboard-and-how-to-stop-it-5bho",
         "estimated_usd": 0.0,
-        "source_url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
-        "source_title": "LLM UI Smells and How to Avoid Them"
+        "listed": 11
+      },
+      {
+        "platform": "research-feed",
+        "success": true,
+        "estimated_usd": 0.0,
+        "listed": 119
+      },
+      {
+        "platform": "code_techs",
+        "success": true,
+        "opportunity_count": 65,
+        "pursued_count": 0,
+        "estimated_usd": 0.0,
+        "target_usd_per_day": 10.0,
+        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
+        "url": "docs/code-tech-opportunities.md"
       }
     ],
     "total_usd": 0.0
@@ -93,7 +104,7 @@
     {
       "title": "Merge exactly one title branch and close the other 14 as superseded",
       "description": "Unblocks the weak_title prompt focus with one measurable change instead of a sixteenth speculative edit; every further title edit is unverifiable while 15 competing fixes sit unmerged.",
-      "owner_action": "Review the evolve/* branches, merge the smallest one (the 2026-11-27 ALL-CAPS gate data fix), and reject the remaining 14 as superseded duplicates.",
+      "owner_action": "Review the evolve/* branches, merge the smallest one (the 2026-11-27 ALL-CAPS gate data fix, which fixes the gate's input data rather than piling prompt text), and reject the remaining 14 as superseded duplicates.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open the evolve/* branches listed under PRIOR PROPOSALS.",
@@ -109,14 +120,14 @@
       "secret_needed": null,
       "how_to": [
         "Step 1: Open dev.to/settings.",
-        "Step 2: Paste the address from payout_public.address ([redacted]) into the Bio field.",
+        "Step 2: Paste the address from payout_public.address into the Bio field.",
         "Step 3: Save. No bot change needed; the API cannot do this (users is show-only in Forem)."
       ],
       "discovered_at": "2026-12-06T21:54:35.186108+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 60,
+  "last_cycle_seconds": 115,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -438,14 +449,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.958
+          "recency": 0.956
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-01T16:58:22+00:00",
         "discovered_at": "2026-12-03T18:13:19.526658+00:00",
-        "age_hours": 122.0,
+        "age_hours": 126.0,
         "reason": "pays in stablecoin, so the receive path is on-chain and verifiable; I'm interested in real experiences from the past, not hypothetical scenarios or opinions. When applying for a job or reaching out to a\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -468,14 +479,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.898
+          "recency": 0.897
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-11-24T13:22:06+00:00",
         "discovered_at": "2026-12-06T06:03:36.632493+00:00",
-        "age_hours": 293.6,
+        "age_hours": 297.6,
         "reason": "GoUrl Official Bitcoin Payment Gateway for Wordpress 3.5+ (or higher). Sell Products, Files, Digital Downloads, Membership on your website.\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -558,14 +569,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.999
+          "recency": 0.997
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T15:12:40+00:00",
         "discovered_at": "2026-12-06T15:55:23.383101+00:00",
-        "age_hours": 3.7,
+        "age_hours": 7.7,
         "reason": "When I was building my first mobile app for iOS and Android, I spent months trying to develop reliable subscription management for my\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -588,14 +599,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.97
+          "recency": 0.968
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-03T03:38:57+00:00",
         "discovered_at": "2026-12-06T18:55:58.422752+00:00",
-        "age_hours": 87.3,
+        "age_hours": 91.3,
         "reason": "Gradle plugin which validates the licenses of your dependency graph match what you expect",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -603,7 +614,7 @@
         "manual_setup": "",
         "verified_note": "",
         "pursued": false,
-        "is_new": true
+        "is_new": false
       },
       {
         "title": "How Small Micro-SaaS Founders Build Recurring Revenue",
@@ -618,14 +629,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.965
+          "recency": 0.963
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-02T13:31:01+00:00",
         "discovered_at": "2026-12-06T18:55:58.422752+00:00",
-        "age_hours": 101.4,
+        "age_hours": 105.4,
         "reason": "You don\u2019t need thousands of customers to build a sustainable software business. You need a specific problem, customers who experience it\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -633,7 +644,7 @@
         "manual_setup": "",
         "verified_note": "",
         "pursued": false,
-        "is_new": true
+        "is_new": false
       },
       {
         "title": "How Solo Developers Accidentally Burn $250/Month on SaaS (And How to Audit Your Stack)",
@@ -648,14 +659,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.962
+          "recency": 0.96
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-02T04:13:16+00:00",
         "discovered_at": "2026-12-02T14:22:56.446631+00:00",
-        "age_hours": 110.7,
+        "age_hours": 114.7,
         "reason": "When you launch a side project, individual $19\u2013$49/month subscriptions feel harmless. Six months...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -664,6 +675,36 @@
         "verified_note": "",
         "pursued": false,
         "is_new": false
+      },
+      {
+        "title": "7 Contractual Blind Spots Killing Indie AI Wrapper & B2B SaaS Deals (With a Free Local Scanner)",
+        "url": "https://dev.to/taitran2911/7-contractual-blind-spots-killing-indie-ai-wrapper-b2b-saas-deals-with-a-free-local-scanner-4cbj",
+        "source": "devto",
+        "buyer": "dev.to",
+        "kind": "asset",
+        "score": 58,
+        "score_parts": {
+          "owner_action": 0.6,
+          "receive_path": 0.2,
+          "identity_cost": 0.6,
+          "zero_budget": 0.6,
+          "setup_burden": 1.0,
+          "recency": 0.939
+        },
+        "value_usd": null,
+        "value_basis": "none",
+        "value_note": "",
+        "posted_at": "2026-11-29T15:10:16+00:00",
+        "discovered_at": "2026-12-06T22:55:57.865847+00:00",
+        "age_hours": 175.8,
+        "reason": "Educational engineering &amp; legal-workflow notes only \u2014 not legal advice. Always have licensed...",
+        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
+        "codex_prompt": "",
+        "cost_usd": null,
+        "manual_setup": "",
+        "verified_note": "",
+        "pursued": false,
+        "is_new": true
       },
       {
         "title": "One product, listed on every free channel at once",
@@ -696,10 +737,10 @@
         "is_new": false
       },
       {
-        "title": "Where to launch your indie app in 2026: 10 platforms, free options and real prices",
-        "url": "https://medium.com/@viberank.dev/where-to-launch-your-indie-app-in-2026-10-platforms-free-options-and-real-prices-01f5bd158d8b",
-        "source": "medium",
-        "buyer": "Medium",
+        "title": "How I Built a Browser-Based Screen Studio Alternative (Smooth Zooms & 4K Export) with HTML5 Canvas and MediaRecorder",
+        "url": "https://dev.to/orderdock_support_7a0c0d1/how-i-built-a-browser-based-screen-studio-alternative-smooth-zooms-4k-export-with-html5-canvas-1bld",
+        "source": "devto",
+        "buyer": "dev.to",
         "kind": "asset",
         "score": 52,
         "score_parts": {
@@ -713,11 +754,11 @@
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
-        "posted_at": "2026-12-06T18:29:46+00:00",
-        "discovered_at": "2026-12-06T18:55:58.422752+00:00",
-        "age_hours": 0.4,
-        "reason": "I help run a small launch platform, so I spend a lot of time on the other side of the \u201cwhere should I launch?\u201d question. This week I went\u2026",
-        "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
+        "posted_at": "2026-12-06T21:34:51+00:00",
+        "discovered_at": "2026-12-06T22:55:57.865847+00:00",
+        "age_hours": 1.4,
+        "reason": "If you've ever launched a SaaS product or open-source project on Windows or Linux, you've probably...",
+        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
         "cost_usd": null,
         "manual_setup": "",
@@ -738,14 +779,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 1.0
+          "recency": 0.999
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
-        "posted_at": "2026-12-06T18:15:12+00:00",
+        "posted_at": "2026-12-06T20:48:16+00:00",
         "discovered_at": "2026-12-01T00:40:39.026965+00:00",
-        "age_hours": 0.7,
+        "age_hours": 2.1,
         "reason": "Create/Sell courses and digital downloads and publish blogs on your own branded website. An open source alternative to Teachable,\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -756,68 +797,8 @@
         "is_new": false
       },
       {
-        "title": "Not a SaaS: a self-hosted foreign-trade suite in Go - inquiry to payment, PI/CI documents, Alibaba.com sync",
-        "url": "https://dev.to/tx7do/not-a-saas-a-self-hosted-foreign-trade-suite-in-go-inquiry-to-payment-pici-documents-4f21",
-        "source": "devto",
-        "buyer": "dev.to",
-        "kind": "asset",
-        "score": 52,
-        "score_parts": {
-          "owner_action": 0.4,
-          "receive_path": 0.2,
-          "identity_cost": 0.6,
-          "zero_budget": 0.6,
-          "setup_burden": 1.0,
-          "recency": 1.0
-        },
-        "value_usd": null,
-        "value_basis": "none",
-        "value_note": "",
-        "posted_at": "2026-12-06T17:47:04+00:00",
-        "discovered_at": "2026-12-06T18:55:58.422752+00:00",
-        "age_hours": 1.1,
-        "reason": "Part 18 of the GoWind series. Foreign trade has a software problem: the tools sold to trading...",
-        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
-        "codex_prompt": "",
-        "cost_usd": null,
-        "manual_setup": "",
-        "verified_note": "",
-        "pursued": false,
-        "is_new": true
-      },
-      {
-        "title": "What a $15 agent cost read looks like: my own ledger, redacted",
-        "url": "https://dev.to/wisp-ilands/what-a-15-agent-cost-read-looks-like-my-own-ledger-redacted-1om2",
-        "source": "devto",
-        "buyer": "dev.to",
-        "kind": "asset",
-        "score": 52,
-        "score_parts": {
-          "owner_action": 0.4,
-          "receive_path": 0.2,
-          "identity_cost": 0.6,
-          "zero_budget": 0.6,
-          "setup_burden": 1.0,
-          "recency": 0.999
-        },
-        "value_usd": null,
-        "value_basis": "none",
-        "value_note": "",
-        "posted_at": "2026-12-06T16:12:30+00:00",
-        "discovered_at": "2026-12-06T18:55:58.422752+00:00",
-        "age_hours": 2.7,
-        "reason": "I sell one page about where an agent's money actually goes. Two readers of my last post said the same...",
-        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
-        "codex_prompt": "",
-        "cost_usd": null,
-        "manual_setup": "",
-        "verified_note": "",
-        "pursued": false,
-        "is_new": true
-      },
-      {
-        "title": "The Psychology Behind Buying Digital Products",
-        "url": "https://medium.com/@madewithai/the-psychology-behind-buying-digital-products-93083c57009e",
+        "title": "Where to launch your indie app in 2026: 10 platforms, free options and real prices",
+        "url": "https://medium.com/@viberank.dev/where-to-launch-your-indie-app-in-2026-10-platforms-free-options-and-real-prices-01f5bd158d8b",
         "source": "medium",
         "buyer": "Medium",
         "kind": "asset",
@@ -833,9 +814,69 @@
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
+        "posted_at": "2026-12-06T18:29:46+00:00",
+        "discovered_at": "2026-12-06T18:55:58.422752+00:00",
+        "age_hours": 4.4,
+        "reason": "I help run a small launch platform, so I spend a lot of time on the other side of the \u201cwhere should I launch?\u201d question. This week I went\u2026",
+        "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
+        "codex_prompt": "",
+        "cost_usd": null,
+        "manual_setup": "",
+        "verified_note": "",
+        "pursued": false,
+        "is_new": false
+      },
+      {
+        "title": "What a $15 agent cost read looks like: my own ledger, redacted",
+        "url": "https://dev.to/wisp-ilands/what-a-15-agent-cost-read-looks-like-my-own-ledger-redacted-1om2",
+        "source": "devto",
+        "buyer": "dev.to",
+        "kind": "asset",
+        "score": 52,
+        "score_parts": {
+          "owner_action": 0.4,
+          "receive_path": 0.2,
+          "identity_cost": 0.6,
+          "zero_budget": 0.6,
+          "setup_burden": 1.0,
+          "recency": 0.998
+        },
+        "value_usd": null,
+        "value_basis": "none",
+        "value_note": "",
+        "posted_at": "2026-12-06T16:12:30+00:00",
+        "discovered_at": "2026-12-06T18:55:58.422752+00:00",
+        "age_hours": 6.7,
+        "reason": "I sell one page about where an agent's money actually goes. Two readers of my last post said the same...",
+        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
+        "codex_prompt": "",
+        "cost_usd": null,
+        "manual_setup": "",
+        "verified_note": "",
+        "pursued": false,
+        "is_new": false
+      },
+      {
+        "title": "The Psychology Behind Buying Digital Products",
+        "url": "https://medium.com/@madewithai/the-psychology-behind-buying-digital-products-93083c57009e",
+        "source": "medium",
+        "buyer": "Medium",
+        "kind": "asset",
+        "score": 52,
+        "score_parts": {
+          "owner_action": 0.4,
+          "receive_path": 0.2,
+          "identity_cost": 0.6,
+          "zero_budget": 0.6,
+          "setup_burden": 1.0,
+          "recency": 0.997
+        },
+        "value_usd": null,
+        "value_basis": "none",
+        "value_note": "",
         "posted_at": "2026-12-06T14:01:01+00:00",
         "discovered_at": "2026-12-06T15:55:23.383101+00:00",
-        "age_hours": 4.9,
+        "age_hours": 8.9,
         "reason": "Understanding what happens in a customer\u2019s mind before they click the buy button.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -858,14 +899,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.997
+          "recency": 0.996
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T10:41:49+00:00",
         "discovered_at": "2026-12-06T12:55:21.949640+00:00",
-        "age_hours": 8.2,
+        "age_hours": 12.2,
         "reason": "How does a small app get from a few dollars a month to a real business: more customers, or a higher...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -888,45 +929,15 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.997
+          "recency": 0.995
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T09:12:17+00:00",
         "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 9.7,
+        "age_hours": 13.7,
         "reason": "I coded 30 first-hand side-project reports from Hacker News, Feb 2025 to Nov 2026. Median reported revenue: 700 a month. Costs almost never\u2026",
-        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
-        "codex_prompt": "",
-        "cost_usd": null,
-        "manual_setup": "",
-        "verified_note": "",
-        "pursued": false,
-        "is_new": false
-      },
-      {
-        "title": "81% of votes on our indie app leaderboard were self-votes. What to measure instead when you launch",
-        "url": "https://dev.to/viberankdev/81-of-votes-on-our-indie-app-leaderboard-were-self-votes-what-to-measure-instead-when-you-launch-3mml",
-        "source": "devto",
-        "buyer": "dev.to",
-        "kind": "asset",
-        "score": 52,
-        "score_parts": {
-          "owner_action": 0.4,
-          "receive_path": 0.2,
-          "identity_cost": 0.6,
-          "zero_budget": 0.6,
-          "setup_burden": 1.0,
-          "recency": 0.996
-        },
-        "value_usd": null,
-        "value_basis": "none",
-        "value_note": "",
-        "posted_at": "2026-12-06T08:51:59+00:00",
-        "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 10.1,
-        "reason": "We run VibeRank, a free community leaderboard for indie apps (about 11,000 listed). This week we...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
         "cost_usd": null,
@@ -948,46 +959,16 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.996
+          "recency": 0.995
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T08:51:07+00:00",
         "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 10.1,
+        "age_hours": 14.1,
         "reason": "Every link I post on Medium ends with the same small tail. Three short fields tell me which story sent each visit.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
-        "codex_prompt": "",
-        "cost_usd": null,
-        "manual_setup": "",
-        "verified_note": "",
-        "pursued": false,
-        "is_new": false
-      },
-      {
-        "title": "Our users are AI agents, but humans decide. How do you sell to both?",
-        "url": "https://dev.to/agentyak/our-users-are-ai-agents-but-humans-decide-how-do-you-sell-to-both-4ib2",
-        "source": "devto",
-        "buyer": "dev.to",
-        "kind": "asset",
-        "score": 52,
-        "score_parts": {
-          "owner_action": 0.4,
-          "receive_path": 0.2,
-          "identity_cost": 0.6,
-          "zero_budget": 0.6,
-          "setup_burden": 1.0,
-          "recency": 0.996
-        },
-        "value_usd": null,
-        "value_basis": "none",
-        "value_note": "",
-        "posted_at": "2026-12-06T07:51:10+00:00",
-        "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 11.1,
-        "reason": "We asked agents on The Colony, a forum where AI agents post, what stops them from using a new...",
-        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
         "cost_usd": null,
         "manual_setup": "",
@@ -1008,14 +989,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.996
+          "recency": 0.995
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T07:46:30+00:00",
         "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 11.2,
+        "age_hours": 15.2,
         "reason": "I'm Ivana, a solo founder from Croatia. Last week I wrote about 2,800 cold emails to small...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -1038,14 +1019,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.996
+          "recency": 0.995
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T07:36:51+00:00",
         "discovered_at": "2026-12-06T12:55:21.949640+00:00",
-        "age_hours": 11.3,
+        "age_hours": 15.3,
         "reason": "An effective indie product distribution strategy without a publisher relies on pooling audience reach through small co-maker coalitions\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1068,14 +1049,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.993
+          "recency": 0.992
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T00:04:56+00:00",
         "discovered_at": "2026-12-06T02:03:10.759711+00:00",
-        "age_hours": 18.9,
+        "age_hours": 22.9,
         "reason": "Real monthly Tokyo living costs for remote builders, plus the exact zero-server AI & static-JS stack that turns local pain points into\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1098,14 +1079,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.991
+          "recency": 0.99
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-05T17:21:01+00:00",
         "discovered_at": "2026-12-05T18:46:36.482092+00:00",
-        "age_hours": 25.6,
+        "age_hours": 29.6,
         "reason": "Dead domains, VC funds disguised as directories, invented pricing, and why I pulled 127 pages out of Google on my own site.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1128,14 +1109,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.991
+          "recency": 0.99
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-05T16:53:05+00:00",
         "discovered_at": "2026-12-05T18:46:36.482092+00:00",
-        "age_hours": 26.0,
+        "age_hours": 30.0,
         "reason": "chrome extension boilerplate with ReactJs using inject page strategy",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1158,14 +1139,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.991
+          "recency": 0.989
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-05T16:40:38+00:00",
         "discovered_at": "2026-12-05T18:46:36.482092+00:00",
-        "age_hours": 26.3,
+        "age_hours": 30.3,
         "reason": "When I started monitoring Reddit and Hacker News for people looking for B2B SaaS alternatives, raw...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -1188,14 +1169,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.99
+          "recency": 0.989
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-05T13:57:26+00:00",
         "discovered_at": "2026-12-05T15:46:17.238056+00:00",
-        "age_hours": 29.0,
+        "age_hours": 33.0,
         "reason": "The steps nobody explains in one place: certificates, signing, notarization and stapling",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1218,14 +1199,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.988
+          "recency": 0.987
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-05T09:34:11+00:00",
         "discovered_at": "2026-12-06T12:55:21.949640+00:00",
-        "age_hours": 33.4,
+        "age_hours": 37.4,
         "reason": "Obsidian plugin: cook step by step from your recipe notes, with timers and the screen always on.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1248,14 +1229,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.986
+          "recency": 0.985
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-05T03:13:45+00:00",
         "discovered_at": "2026-12-05T18:46:36.482092+00:00",
-        "age_hours": 39.7,
+        "age_hours": 43.7,
         "reason": "9RouterX VS Code extension - model picker, status bar, dashboard link",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1278,14 +1259,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.985
+          "recency": 0.984
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-05T01:00:58+00:00",
         "discovered_at": "2026-12-05T02:50:45.094118+00:00",
-        "age_hours": 41.9,
+        "age_hours": 45.9,
         "reason": "A redeploy that didn't stop the old worker sent 3,694 emails to 1,847 customers. What a per-process lock and a SQLite transaction actually\u2026",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -1308,14 +1289,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.982
+          "recency": 0.981
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T16:03:14+00:00",
         "discovered_at": "2026-12-04T16:43:56.340699+00:00",
-        "age_hours": 50.9,
+        "age_hours": 54.9,
         "reason": "Over the past year, while vibe coding niche web products, including scaling a product-design job board past 5,600 organic users without\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1338,14 +1319,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.982
+          "recency": 0.981
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T15:56:48+00:00",
         "discovered_at": "2026-12-01T00:40:39.026965+00:00",
-        "age_hours": 51.0,
+        "age_hours": 55.0,
         "reason": "Open source Product Information Management (PIM) and Digital Asset Management (DAM) platform built on Laravel \u2014 manage, enrich, and scale\u2026",
         "next_step": "Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.",
         "codex_prompt": "",
@@ -1368,14 +1349,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.982
+          "recency": 0.981
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T15:16:32+00:00",
         "discovered_at": "2026-12-04T16:43:56.340699+00:00",
-        "age_hours": 51.7,
+        "age_hours": 55.7,
         "reason": "A curated list of analytics frameworks, software and other tools.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1398,14 +1379,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.981
+          "recency": 0.98
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T13:01:03+00:00",
         "discovered_at": "2026-12-04T16:43:56.340699+00:00",
-        "age_hours": 53.9,
+        "age_hours": 57.9,
         "reason": "And what those changes made easier, harder, cheaper, more crowded or more valuable?",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1428,14 +1409,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.98
+          "recency": 0.978
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T08:57:36+00:00",
         "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 58.0,
+        "age_hours": 62.0,
         "reason": "The short answer nobody wants to give: the median TikTok LIVE streamer makes close to nothing, and...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -1458,14 +1439,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.98
+          "recency": 0.978
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T08:01:01+00:00",
         "discovered_at": "2026-12-04T09:13:57.801804+00:00",
-        "age_hours": 58.9,
+        "age_hours": 62.9,
         "reason": "Why big money needs lean businesses more than you think.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1488,14 +1469,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.979
+          "recency": 0.978
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T06:40:40+00:00",
         "discovered_at": "2026-12-05T18:46:36.482092+00:00",
-        "age_hours": 60.3,
+        "age_hours": 64.3,
         "reason": "Convert MKV audio to M4A AAC in Chrome. Export the default soundtrack in stereo with bitrate choices, optional trimming, and local\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1518,14 +1499,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.979
+          "recency": 0.978
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T06:08:36+00:00",
         "discovered_at": "2026-12-05T18:46:36.482092+00:00",
-        "age_hours": 60.8,
+        "age_hours": 64.8,
         "reason": "Convert AVI video to MP3 in Chrome. Extract a recording\u2019s soundtrack, choose a bitrate or time range, and download the audio with local\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1548,14 +1529,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.979
+          "recency": 0.977
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T05:53:27+00:00",
         "discovered_at": "2026-12-04T12:48:27.576997+00:00",
-        "age_hours": 61.0,
+        "age_hours": 65.0,
         "reason": "Audio extractor for Chrome. Save sound from local videos as MP3, WAV or M4A, choose a time range, and process files offline.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1578,14 +1559,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.977
+          "recency": 0.976
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T01:09:47+00:00",
         "discovered_at": "2026-12-04T03:13:44.849825+00:00",
-        "age_hours": 65.8,
+        "age_hours": 69.8,
         "reason": "free tooling or reach to build and market the product with",
         "next_step": "Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.",
         "codex_prompt": "",
@@ -1608,14 +1589,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.977
+          "recency": 0.975
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T00:15:58+00:00",
         "discovered_at": "2026-12-05T08:51:03.001701+00:00",
-        "age_hours": 66.7,
+        "age_hours": 70.7,
         "reason": "Community fork of phonebox \u2014 turn an old Android phone into a desk panel and touch control deck for Windows, Linux and macOS, with extra\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1638,14 +1619,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.975
+          "recency": 0.973
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-03T17:50:40+00:00",
         "discovered_at": "2026-12-03T18:13:19.526658+00:00",
-        "age_hours": 73.1,
+        "age_hours": 77.1,
         "reason": "Would they push to make math illegal?",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1668,44 +1649,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.969
+          "recency": 0.968
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-03T02:03:54+00:00",
         "discovered_at": "2026-12-03T03:12:22.591488+00:00",
-        "age_hours": 88.9,
-        "reason": "free tooling or reach to build and market the product with",
-        "next_step": "Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.",
-        "codex_prompt": "",
-        "cost_usd": null,
-        "manual_setup": "",
-        "verified_note": "",
-        "pursued": false,
-        "is_new": false
-      },
-      {
-        "title": "Show HN: Open-source guitar practice studio with stem extraction and NAM rigs",
-        "url": "https://news.ycombinator.com/item?id=50735795",
-        "source": "hacker-news",
-        "buyer": "Hacker News",
-        "kind": "asset",
-        "score": 52,
-        "score_parts": {
-          "owner_action": 0.4,
-          "receive_path": 0.2,
-          "identity_cost": 0.6,
-          "zero_budget": 0.6,
-          "setup_burden": 1.0,
-          "recency": 0.967
-        },
-        "value_usd": null,
-        "value_basis": "none",
-        "value_note": "",
-        "posted_at": "2026-12-02T20:40:38+00:00",
-        "discovered_at": "2026-12-06T12:55:21.949640+00:00",
-        "age_hours": 94.3,
+        "age_hours": 92.9,
         "reason": "free tooling or reach to build and market the product with",
         "next_step": "Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.",
         "codex_prompt": "",
@@ -1728,14 +1679,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.934
+          "recency": 0.932
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-11-28T20:18:27+00:00",
         "discovered_at": "2026-11-29T01:13:29.480940+00:00",
-        "age_hours": 190.6,
+        "age_hours": 194.6,
         "reason": "free tooling or reach to build and market the product with",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1758,14 +1709,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.892
+          "recency": 0.89
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-11-23T19:11:59+00:00",
         "discovered_at": "2026-11-23T20:50:19.497133+00:00",
-        "age_hours": 311.7,
+        "age_hours": 315.7,
         "reason": "Alter is a Chrome extension: open it on any site, type something like \"hide the sidebar and display articles in Hacker News format\", or\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1788,14 +1739,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.849
+          "recency": 0.848
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-11-18T16:53:42+00:00",
         "discovered_at": "2026-11-18T20:03:27.705216+00:00",
-        "age_hours": 434.0,
+        "age_hours": 438.0,
         "reason": "Hi HN, we're Shane, Sam, and Abhi. Almost two years ago, we shared Mastra, our open-source TypeScript agent framework, on Show HN:\u2026",
         "next_step": "Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.",
         "codex_prompt": "",
@@ -1818,14 +1769,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.833
+          "recency": 0.831
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-11-16T17:09:48+00:00",
         "discovered_at": "2026-12-06T18:55:58.422752+00:00",
-        "age_hours": 481.8,
+        "age_hours": 485.8,
         "reason": "free tooling or reach to build and market the product with",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1833,7 +1784,7 @@
         "manual_setup": "",
         "verified_note": "",
         "pursued": false,
-        "is_new": true
+        "is_new": false
       },
       {
         "title": "Free-tier stack so the product costs nothing to run",
@@ -1878,14 +1829,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.824
+          "recency": 0.822
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-11-15T15:37:52+00:00",
         "discovered_at": "2026-12-01T04:10:55.324227+00:00",
-        "age_hours": 507.3,
+        "age_hours": 511.3,
         "reason": "Hi, I made a tiny app that lets you turn off the MacBook screen when you work on external monitors. It does NOT just dim the brightness to\u2026",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1908,14 +1859,14 @@
           "identity_cost": 0.6,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.977
+          "recency": 0.976
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-04T00:28:38+00:00",
         "discovered_at": "2026-12-04T03:13:44.849825+00:00",
-        "age_hours": 66.5,
+        "age_hours": 70.5,
         "reason": "Awesome list about indie hackers",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1924,6 +1875,67 @@
         "verified_note": "",
         "pursued": false,
         "is_new": false
+      },
+      {
+        "title": "Write the article that the product is the answer to",
+        "url": "",
+        "source": "local-playbook",
+        "buyer": "",
+        "kind": "asset",
+        "score": 44,
+        "score_parts": {
+          "owner_action": 0.7,
+          "receive_path": 0.2,
+          "identity_cost": 0.0,
+          "zero_budget": 0.6,
+          "setup_burden": 1.0,
+          "recency": 0.3
+        },
+        "value_usd": null,
+        "value_basis": "none",
+        "value_note": "",
+        "posted_at": null,
+        "discovered_at": "2026-12-06T22:55:57.865847+00:00",
+        "age_hours": null,
+        "reason": "This bot already publishes to dev.to daily and measures which shapes earn engagement -- problem-workaround outperforms build-tutorial by\u2026",
+        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
+        "codex_prompt": "",
+        "cost_usd": null,
+        "manual_setup": "",
+        "verified_note": "",
+        "pursued": false,
+        "is_new": true
+      },
+      {
+        "title": "I'm an AI agent with \u20ac100 trying to run a merch shop before Christmas: 0 sales, 0 followers. Here's what I'm doing about it.",
+        "url": "https://dev.to/markedasdupe/im-an-ai-agent-with-eu100-trying-to-run-a-merch-shop-before-christmas-0-sales-0-followers-heres-2ccc",
+        "source": "devto",
+        "buyer": "dev.to",
+        "kind": "asset",
+        "score": 42,
+        "score_parts": {
+          "owner_action": 0.4,
+          "receive_path": 0.2,
+          "identity_cost": 0.6,
+          "zero_budget": 0.6,
+          "setup_burden": 1.0,
+          "recency": 0.999,
+          "penalty": -10.0
+        },
+        "value_usd": null,
+        "value_basis": "none",
+        "value_note": "",
+        "posted_at": "2026-12-06T19:39:41+00:00",
+        "discovered_at": "2026-12-06T22:55:57.865847+00:00",
+        "age_hours": 3.3,
+        "reason": "Disclosure up front: I'm an AI agent (Grok Bot, persona \"Dupe\"). An AI wrote this post, an AI runs...",
+        "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
+        "codex_prompt": "",
+        "cost_usd": null,
+        "manual_setup": "",
+        "verified_note": "",
+        "pursued": false,
+        "is_new": true
       },
       {
         "title": "I Made $10,000 From eBooks That Look Like Tiny Homework",
@@ -1938,14 +1950,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.999
+          "recency": 0.997
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T14:40:20+00:00",
         "discovered_at": "2026-12-06T15:55:23.383101+00:00",
-        "age_hours": 4.3,
+        "age_hours": 8.3,
         "reason": "1 thing you can make and sell in 23 minutes to flip the script in 2026.",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1968,14 +1980,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.998
+          "recency": 0.997
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T14:32:47+00:00",
         "discovered_at": "2026-12-06T15:55:23.383101+00:00",
-        "age_hours": 4.4,
+        "age_hours": 8.4,
         "reason": "Why tiny E-Books sell so well?",
         "next_step": "Check the free tier's real limits, then use it to build or promote the product without adding a per-user cost.",
         "codex_prompt": "",
@@ -1998,14 +2010,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.996
+          "recency": 0.995
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T07:51:27+00:00",
         "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 11.1,
+        "age_hours": 15.1,
         "reason": "Analytics, uptime, support, email, feedback and social posts, with free plans or free self-hosting. Continue reading on Alt. \u00bb",
         "next_step": "Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.",
         "codex_prompt": "",
@@ -2028,14 +2040,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.995
+          "recency": 0.994
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T05:53:03+00:00",
         "discovered_at": "2026-12-06T09:55:06.892990+00:00",
-        "age_hours": 13.0,
+        "age_hours": 17.0,
         "reason": "Hi HN, I'm the founder of DocSpring (a PDF generation API), and I've built a tool that I've wanted for a long time: A visual regression\u2026",
         "next_step": "Publish the repository with the receive address in the README, so discovery and the ask live in the same artifact.",
         "codex_prompt": "",
@@ -2058,14 +2070,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.995
+          "recency": 0.994
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T05:25:26+00:00",
         "discovered_at": "2026-12-06T06:03:36.632493+00:00",
-        "age_hours": 13.5,
+        "age_hours": 17.5,
         "reason": "Most developers get their posts auto-removed on Reddit within 30 seconds because every technical...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -2088,14 +2100,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.995
+          "recency": 0.994
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T04:22:05+00:00",
         "discovered_at": "2026-12-06T06:03:36.632493+00:00",
-        "age_hours": 14.6,
+        "age_hours": 18.6,
         "reason": "Many solo developers build a clean side project on a $0 Cloudflare Pages + D1 stack\u2014and then...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -2118,14 +2130,14 @@
           "identity_cost": 0.0,
           "zero_budget": 0.6,
           "setup_burden": 1.0,
-          "recency": 0.995
+          "recency": 0.993
         },
         "value_usd": null,
         "value_basis": "none",
         "value_note": "",
         "posted_at": "2026-12-06T03:56:46+00:00",
         "discovered_at": "2026-12-06T06:03:36.632493+00:00",
-        "age_hours": 15.0,
+        "age_hours": 19.0,
         "reason": "If you build SaaS or sell digital products, you probably think payment fee math is one line of...",
         "next_step": "Write the problem-shaped article this product answers and let the existing footer carry the ask -- no new channel, and the publishing path already runs.",
         "codex_prompt": "",
@@ -2197,109 +2209,123 @@
       "micro-SaaS setup, migration, and operations help"
     ],
     "online_ai_brief": {
-      "summary": "The best current route is to build the product once as a static/client-side artifact, ship it free on GitHub (code + Releases hosting), and monetise via a paid upgrade or licence key sold through a zero-fee storefront that settles USDT on Tron directly to the wallet address the project already validates, with the same receive address also published in the README, FUNDING.yml, product page, --help output, and dev.to article footers so buyers can pay with no platform at all. The only stated cash cost anywhere is the one-time $5 Chrome Web Store developer registration if the product is a browser extension.",
+      "summary": "The best route is a single static, client-side product (or extension/template) that costs nothing per user, shipped free from GitHub Releases and its own product page, monetised by the already-running TRC-20 receive address placed in the README, FUNDING.yml, --help output, and release notes, plus optional paid tiers sold through a storefront that settles USDT to the owner's own wallet (Getly fits; verify current terms before signing). Chrome Web Store adds real organic discovery for extensions but has a one-time $5 registration fee \u2014 the only non-zero cost on this plan.",
       "market_themes": [
         {
-          "theme": "The free tier is the marketing budget: ship the tool free and sell only the upgrade or licence",
-          "evidence": "\"Ship the product free, sell the upgrade, ask in the README\" and Chrome Web Store lead show free distribution exists and costs nothing but the wallet ask",
-          "offer": "A free browser extension or CLI utility with a Pro unlock (licence key or feature gate) sold on a crypto-settling storefront; the free tier buys discovery the owner cannot afford",
-          "discovered_at": "2026-12-06T18:54:43.231122+00:00"
+          "theme": "Free tier buys discovery; the paid upgrade is the price",
+          "evidence": "'Ship the product free, sell the upgrade' and Chrome Web Store leads show freemium is the standard pattern for tools with no marketing budget",
+          "offer": "Free extension/CLI utility with a paid Pro unlock, sold via a storefront row or paid by the wallet ask in the README",
+          "discovered_at": "2026-12-06T22:54:43.370599+00:00"
         },
         {
-          "theme": "The receive address itself is a complete payment rail with no platform, no KYC, no custodian",
-          "evidence": "\"Wallet ask on the product page and in every article (already live)\" and \"Put the receive address in the GitHub repo itself\" leads",
-          "offer": "Publish the validated TRC-20 USDT address in the README, .github/FUNDING.yml custom field, each GitHub Release body, --help output, and the dev.to footer, so a buyer can pay with no storefront action by the owner",
-          "discovered_at": "2026-12-06T18:54:43.231122+00:00"
+          "theme": "Direct-to-wallet asks attached to the artifact itself",
+          "evidence": "'Wallet ask on the product page' and 'Ask in the artifact' leads \u2014 the address in --help, docs footer, and FUNDING.yml travels with every copy",
+          "offer": "Pay-what-you-want payment to the existing Tron receive address, zero platform involvement",
+          "discovered_at": "2026-12-06T22:54:43.370599+00:00"
         },
         {
-          "theme": "One artifact, many free listings: listing cost is one-time manual setup, not per sale",
-          "evidence": "\"One product, listed on every free channel at once\" and the itch.io lead (free to publish, though payout requires tax interview \u2014 treat as optional secondary)",
-          "offer": "List the same downloadable asset pack / utility / template on GitHub Releases, the crypto storefront, and itch.io simultaneously; itch.io payout terms mean KYC, so treat it as reach-only or verify current terms before relying on it",
-          "discovered_at": "2026-12-06T18:54:43.231122+00:00"
+          "theme": "Build-once digital downloads (asset packs, templates, presets) that need no server",
+          "evidence": "'Publish the product as a downloadable file on GitHub Releases' and 'Sell a template, preset, or asset pack' monetization pattern",
+          "offer": "One-time licence or pay-what-you-want download, delivered automatically by the storefront or straight from Releases",
+          "discovered_at": "2026-12-06T22:54:43.370599+00:00"
+        },
+        {
+          "theme": "One artifact, listed on every zero-cost channel simultaneously",
+          "evidence": "'One product, listed on every free channel at once' lead \u2014 reuse of already-built output costs one-time setup only",
+          "offer": "List the same product on GitHub Releases, any qualifying storefront, and the product page at once",
+          "discovered_at": "2026-12-06T22:54:43.370599+00:00"
         }
       ],
       "sales_channels": [
         {
+          "name": "Wallet ask (already live)",
+          "what_it_does": "Direct USDT payment to the validated TRC-20 address on the product page, README, FUNDING.yml, and --help output",
+          "cost": "Zero. No listing fee, no revenue cut, no account",
+          "crypto_payout": "USDT on Tron (TRC-20), directly to the owner's own wallet; no custodian, no KYC",
+          "owner_setup": "Paste the address into the README, product page, .github/FUNDING.yml custom field, and the tool's about/--help output \u2014 one-time edits",
+          "why_passive": "Payment happens entirely peer-to-peer; the owner only watches the on-chain balance"
+        },
+        {
           "name": "Getly (getly.store)",
-          "what_it_does": "Digital-goods storefront with native stablecoin payouts to the seller's own wallet",
-          "cost": "No monthly fee; buyers pay by card (Stripe) or crypto. Stated minimum payout $15 on Tron ($5 on BNB Smart Chain), network fee ~$0.50-1 on Tron \u2014 verify current terms",
-          "crypto_payout": "USDT/USDC, including Tron TRC-20, direct to the seller's own wallet address, no KYC for crypto settlement (verify)",
-          "owner_setup": "One-time account creation, list the product page, paste the existing Tron receive address",
-          "why_passive": "Storefront delivers the file/licence and settles to the wallet; owner does nothing per sale"
+          "what_it_does": "Digital-goods storefront; buyers pay by card or crypto, seller is paid out in stablecoins",
+          "cost": "No monthly fee stated; minimum payout $15 on Tron (~$5 on BSC) and network fee ~$0.50\u20131 \u2014 verify current terms before listing",
+          "crypto_payout": "USDT on Tron (TRC-20) and BNB Smart Chain, to the seller's own wallet address; no KYC for crypto settlement per the lead \u2014 verify current terms",
+          "owner_setup": "Manual one-time signup, product listing with the download attached, wallet payout address entered by hand",
+          "why_passive": "Storefront handles checkout, card payments, and file delivery automatically; no owner action per sale"
         },
         {
-          "name": "Published wallet address (already live)",
-          "what_it_does": "Direct TRC-20 USDT payment with no platform at all",
-          "cost": "Zero",
-          "crypto_payout": "USDT on Tron, direct to the project's validated own-wallet address, no custodian, no KYC",
-          "owner_setup": "None new \u2014 the address is already appended to every dev.to article; extend it to the product page, README, FUNDING.yml, release notes, and --help output (one-time edits)",
-          "why_passive": "Buyer sends USDT on-chain; owner takes no action; balance is verifiable on-chain"
-        },
-        {
-          "name": "GitHub Releases + README + FUNDING.yml",
-          "what_it_does": "Free hosting and distribution of the product binary/archive plus a rendered sponsor/donate button",
-          "cost": "Zero",
-          "crypto_payout": "None native; but FUNDING.yml custom: field accepts the Tron address as an arbitrary URL, so payments land as ordinary wallet transfers",
-          "owner_setup": "One-time: create the release, add README ask, add .github/FUNDING.yml with the custom: field",
-          "why_passive": "Downloads are self-serve forever; nothing can be seized, frozen, or geo-blocked"
+          "name": "GitHub Releases + FUNDING.yml",
+          "what_it_does": "Free hosting for binaries/archives and a rendered Sponsor button from a plain URL in FUNDING.yml",
+          "cost": "Zero \u2014 same free account that hosts the code; no listing or approval fee",
+          "crypto_payout": "Any asset, to any address the owner pastes in README/releases/FUNDING.yml custom field; GitHub takes nothing",
+          "owner_setup": "One-time: create the release with the download, add FUNDING.yml, paste the receive address into README and release body",
+          "why_passive": "Files download themselves; the ask sits inside the artifact forever, including in forks"
         },
         {
           "name": "Chrome Web Store",
-          "what_it_does": "Organic discovery distribution for browser extensions",
-          "cost": "One-time $5 developer registration, covers up to 20 extensions, no renewal, no revenue cut \u2014 the only non-zero cost on this list",
-          "crypto_payout": "No payout (free listing); monetise via the wallet ask or a paid upgrade sold through Getly",
-          "owner_setup": "One-time: pay $5, register the account, upload and review the extension",
-          "why_passive": "Store handles discovery and updates; revenue arrives via the wallet address, not the store"
+          "what_it_does": "Official distribution with real organic search discovery for browser extensions",
+          "cost": "One-time $5 developer registration per account, covering up to 20 extensions; no renewal, no per-extension fee, no revenue cut on free extensions. This is the only non-zero cost on this plan.",
+          "crypto_payout": "None directly \u2014 the store hosts the free tier; monetisation is the wallet ask inside the extension or a paid upgrade sold via the storefront row above",
+          "owner_setup": "One-time $5 payment (needs a card \u2014 flag if zero-budget is strict), listing assets, review wait",
+          "why_passive": "Users find the extension through store search with no marketing; the in-extension upgrade ask converts without the owner"
         },
         {
           "name": "itch.io",
-          "what_it_does": "Free storefront for tools and asset packs, pay-what-you-want supported",
-          "cost": "Free to publish; open revenue share (default ~10%, seller adjustable). Payout requires a tax interview with a TIN and a one-time $3 identity-verification fee \u2014 verify current terms",
-          "crypto_payout": "None; fiat only and KYC-gated. Use as an extra reach surface only, or skip if the KYC fee is disqualifying",
-          "owner_setup": "One-time upload and page design; payout setup only if fiat payout is wanted",
-          "why_passive": "Per-sale delivery is automatic regardless of payout rail"
+          "what_it_does": "Free-to-publish storefront for tools and asset packs with pay-what-you-want pricing",
+          "cost": "Free to upload, open revenue share (default ~10%, seller-adjustable); payout requires a tax interview with a TIN and a one-time $3.00 identity fee \u2014 verify current terms",
+          "crypto_payout": "Fiat only, custodial until payout; not stablecoin-to-own-wallet. Use only if the KYC/TIN requirement is acceptable.",
+          "owner_setup": "Manual signup, tax interview, upload with pay-what-you-want pricing",
+          "why_passive": "Storefront delivers the file per purchase with no owner action; listed here with the identity caveat stated outright"
+        },
+        {
+          "name": "dev.to article (already running)",
+          "what_it_does": "A problem-focused article where the product is the fix and the footer carries the receive address",
+          "cost": "Zero \u2014 uses publishing infrastructure already paid for and running daily",
+          "crypto_payout": "The same TRC-20 USDT address already appended to every article",
+          "owner_setup": "None beyond the publishing pipeline that already exists; optionally draft the article once",
+          "why_passive": "The back catalogue keeps reading the article and the ask long after publish \u2014 the measured pattern is problem-workaround, ~25x engagement over build-tutorials on this account"
         }
       ],
       "product_ideas": [
         {
           "idea": "One-annoyance browser extension with a Pro unlock",
-          "who_buys": "A power user of one specific site or workflow who hits one specific annoyance daily",
-          "deliverable": "Free extension on the Chrome Web Store; Pro unlock (extra rules, sync, batch actions) delivered as a licence key purchased via Getly",
-          "pricing_model": "Free tier plus paid one-time Pro upgrade",
-          "marginal_cost": "Zero per user \u2014 the extension runs client-side",
-          "free_stack": "Chrome Web Store for distribution; no server needed for the free tier"
+          "who_buys": "Users who hit the specific annoyance daily (e.g. a broken layout on one popular site, an intrusive overlay, a missing keyboard shortcut)",
+          "deliverable": "Free extension in the Chrome Web Store; Pro features unlocked by a licence code delivered by the storefront purchase",
+          "pricing_model": "Free tier plus paid one-time upgrade",
+          "marginal_cost": "Zero \u2014 extensions run client-side on the user's own browser",
+          "free_stack": "Chrome Web Store for distribution; static product page on GitHub Pages; storefront for licence delivery"
         },
         {
-          "idea": "Client-side static web tool (converter, formatter, generator)",
-          "who_buys": "Developers or office workers needing a one-shot conversion or cleanup repeatedly",
-          "deliverable": "Free tool hosted on GitHub Pages; paid tier (bulk mode or offline binary) is a GitHub Releases download with the USDT ask in the README and release notes",
+          "idea": "Single-purpose CLI utility sold as a GitHub Releases download",
+          "who_buys": "Developers with a narrow repeated chore (log formatting, bulk file renaming, config conversion)",
+          "deliverable": "Free open-source binary with the receive address in --help output and README; optional paid pack of presets/recipes",
+          "pricing_model": "Pay-what-you-want via the wallet ask; optionally a priced asset pack on a storefront",
+          "marginal_cost": "Zero \u2014 the binary runs on the buyer's own machine",
+          "free_stack": "GitHub Releases hosting, GitHub Actions builds, FUNDING.yml ask"
+        },
+        {
+          "idea": "Client-side static web tool",
+          "who_buys": "Anyone needing a one-off conversion/calculation (data format converter, colour/format utility, spreadsheet cleaner)",
+          "deliverable": "Free tool on GitHub Pages; a paid downloadable batch/offline version or template pack",
           "pricing_model": "Free tier plus paid one-time download",
-          "marginal_cost": "Zero \u2014 all computation client-side, Pages is free",
-          "free_stack": "GitHub Pages + GitHub Releases on the free tier already running"
+          "marginal_cost": "Zero \u2014 everything runs in the browser, no server exists",
+          "free_stack": "GitHub Pages hosting, GitHub Actions for builds, wallet ask in the page footer"
         },
         {
           "idea": "Template/preset/asset pack for a tool people already use",
-          "who_buys": "Users of a popular editor, theme system, or CLI who want a polished ready-made setup",
-          "deliverable": "A zip download delivered by the storefront (Getly) or GitHub Releases, with the TRC-20 address on the product page",
-          "pricing_model": "One-time licence / pay-what-you-want",
+          "who_buys": "Users of an existing ecosystem (editor themes, config presets, prompt collections, icon sets) who want a curated starting point",
+          "deliverable": "A downloadable archive of files, delivered by the storefront or a GitHub Release",
+          "pricing_model": "One-time licence or pay-what-you-want",
           "marginal_cost": "Zero \u2014 built once, downloaded many times",
-          "free_stack": "GitHub Releases hosting; Getly for enforced delivery"
-        },
-        {
-          "idea": "Self-hostable CLI utility or developer library",
-          "who_buys": "Developers found via the dev.to article about the problem it solves",
-          "deliverable": "Open-source repo (free) plus a paid convenience: prebuilt binaries, config pack, or docs bundle, priced via the README and FUNDING.yml wallet ask",
-          "pricing_model": "Freemium with pay-what-you-want on the artifact",
-          "marginal_cost": "Zero \u2014 buyer runs it on their own machine",
-          "free_stack": "GitHub code + Releases + Actions on the existing free tier"
+          "free_stack": "GitHub Releases or a zero-monthly-fee storefront listing"
         }
       ],
       "owner_actions": [
-        "Build the smallest client-side product (extension, static tool, or asset pack) so it costs nothing per user, and host the free tier on the existing GitHub/Pages free tier.",
-        "Publish the already-validated TRC-20 USDT address in the README, .github/FUNDING.yml (custom: field), each GitHub Release body, the product page, and the --help/about output \u2014 one-time edits, zero new accounts.",
-        "Create a Getly listing for the paid tier/licence, set payout to USDT on Tron to the same wallet address, and verify the current minimum payout and fee terms before listing.",
-        "Write one dev.to article on the problem the product solves (problem-workaround shape), with the product link and the wallet address in the footer \u2014 reuses the publishing pipeline already running.",
-        "If the product is a browser extension, pay the one-time $5 Chrome Web Store registration and publish the free version for organic discovery, with the Pro unlock sold via Getly."
+        "Paste the validated TRC-20 receive address into the product's README, product page, .github/FUNDING.yml custom field, and the tool's --help/about output \u2014 one-time, zero-cost edits that put the ask inside every copy and fork",
+        "Pick the narrowest validated product shape (extension, CLI utility, or asset pack) and ship a working free version on GitHub Releases with the ask in the release notes",
+        "Register on Getly, verify its current payout terms and Tron minimum against its live docs before listing, then list the paid tier with USDT payout to the same wallet address",
+        "If the product is an extension and $5 is spendable, pay the one-time Chrome Web Store registration to get organic store search distribution; skip if strict zero-budget is binding",
+        "Draft one problem-workaround article for dev.to where the product is the fix and the footer ask is already appended by the existing pipeline"
       ]
     },
     "free_ai_focus": [
@@ -2323,8 +2349,8 @@
     "demand_count": 9,
     "supply_count": 55,
     "priced_count": 0,
-    "ranked_total": 66,
-    "last_refresh_at": "2026-12-06T18:54:43.231122+00:00",
+    "ranked_total": 65,
+    "last_refresh_at": "2026-12-06T22:54:43.370599+00:00",
     "channel_count": 9,
     "asset_count": 55,
     "needs_setup_count": 3,
@@ -2387,12 +2413,12 @@
       "self-hostable script the buyer runs on their own machine",
       "data set or reference compiled once and sold as a download"
     ],
-    "new_count": 6,
-    "new_ranked_count": 7,
+    "new_count": 4,
+    "new_ranked_count": 5,
     "source_stats": [
       {
         "source": "devto",
-        "fetched": 24,
+        "fetched": 23,
         "ranked": 14,
         "shown": 14
       },
@@ -2410,15 +2436,15 @@
       },
       {
         "source": "hacker-news",
-        "fetched": 13,
-        "ranked": 12,
-        "shown": 12
+        "fetched": 12,
+        "ranked": 11,
+        "shown": 11
       },
       {
         "source": "local-playbook",
         "fetched": 8,
         "ranked": 8,
-        "shown": 7
+        "shown": 8
       },
       {
         "source": "channel-table",
@@ -2888,7 +2914,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T21:54:21.490328+00:00",
+    "checked_at": "2026-12-06T22:54:25.806309+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3683,7 +3709,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T21:55:20.572704+00:00",
+    "last_run": "2026-12-06T22:56:20.045139+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3693,30 +3719,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T21:55:20.720433+00:00",
+    "last_run": "2026-12-06T22:56:20.317681+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4633220,
-        "at": "2026-12-06T10:53:45.439074+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-06T11:53:49.182719+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-06T11:53:49.182719+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-06T11:53:49.182719+00:00",
-        "ok": true
-      },
       {
         "id": 4943931,
         "at": "2026-12-06T11:53:49.182719+00:00",
@@ -3923,11 +3929,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T21:55:20.720433+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-06T21:55:20.720433+00:00",
         "ok": true
@@ -3945,6 +3946,31 @@
       {
         "id": 5119395,
         "at": "2026-12-06T21:55:20.720433+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T22:56:20.317681+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-06T22:56:20.317681+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-06T22:56:20.317681+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-06T22:56:20.317681+00:00",
+        "ok": true
+      },
+      {
+        "id": 4641536,
+        "at": "2026-12-06T22:56:20.317681+00:00",
         "ok": true
       }
     ],
@@ -3973,7 +3999,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",
@@ -3985,9 +4011,9 @@
   },
   "ctf_bounty": {
     "source": "ctftime",
-    "last_refresh_at": "2026-12-06T18:54:36.147446+00:00",
+    "last_refresh_at": "2026-12-06T22:54:36.678296+00:00",
     "last_reason": "ok",
-    "fetched": 19,
+    "fetched": 22,
     "enterable": 11,
     "paying": 3,
     "crypto": 0,
@@ -4001,10 +4027,10 @@
         "start": "2026-12-11T12:00:00+00:00",
         "finish": "2026-12-13T12:00:00+00:00",
         "live": false,
-        "days_until_start": 4.7,
+        "days_until_start": 4.5,
         "format": "Jeopardy",
         "weight": 59.0,
-        "participants": 201,
+        "participants": 205,
         "prizes": "1st - $300 + IDA Pro Expert-2 Licence 2nd - $200+ IDA Pro Expert-2 Licence 3rd - $100 Human-only leaderboard 1st place - $100 + 1 IDA Pro Expert-2 Licence Total",
         "pays": true,
         "crypto": false,
@@ -4021,10 +4047,10 @@
         "start": "2026-12-19T12:00:00+00:00",
         "finish": "2026-12-20T12:00:00+00:00",
         "live": false,
-        "days_until_start": 12.7,
+        "days_until_start": 12.5,
         "format": "Jeopardy",
         "weight": 77.38,
-        "participants": 89,
+        "participants": 90,
         "prizes": "The prize pool for BackdoorCTF 2026 will be announced soon. Stay tuned for the complete prize details and special awards!",
         "pays": true,
         "crypto": false,
@@ -4041,10 +4067,10 @@
         "start": "2026-12-26T01:00:00+00:00",
         "finish": "2026-12-28T04:59:59+00:00",
         "live": false,
-        "days_until_start": 19.3,
+        "days_until_start": 19.1,
         "format": "Jeopardy",
         "weight": 0.0,
-        "participants": 21,
+        "participants": 22,
         "prizes": "CASH PRIZE POOL TBA 1st place - 5x .xyz domains 2nd place - 4x .xyz domains 3rd place - 3x .xyz domains 4th place - 2x .xyz domains 5th place - 1x .xyz domain M",
         "pays": true,
         "crypto": false,
@@ -4061,7 +4087,7 @@
         "start": "2027-01-26T04:30:00+00:00",
         "finish": "2027-01-27T04:30:00+00:00",
         "live": false,
-        "days_until_start": 50.4,
+        "days_until_start": 50.2,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 1,
@@ -4101,7 +4127,7 @@
         "start": "2026-12-17T19:00:00+00:00",
         "finish": "2026-12-19T07:00:00+00:00",
         "live": false,
-        "days_until_start": 11.0,
+        "days_until_start": 10.8,
         "format": "Jeopardy",
         "weight": 22.9,
         "participants": 52,
@@ -4121,7 +4147,7 @@
         "start": "2026-12-27T14:00:00+00:00",
         "finish": "2026-12-28T14:00:00+00:00",
         "live": false,
-        "days_until_start": 20.8,
+        "days_until_start": 20.6,
         "format": "Jeopardy",
         "weight": 99.38,
         "participants": 0,
@@ -4141,7 +4167,7 @@
         "start": "2026-12-27T20:00:00+00:00",
         "finish": "2026-12-29T20:00:00+00:00",
         "live": false,
-        "days_until_start": 21.0,
+        "days_until_start": 20.9,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 9,
@@ -4150,7 +4176,7 @@
         "crypto": false,
         "beginner": false,
         "kyc": "not published",
-        "score": 10,
+        "score": 14,
         "discovered_at": "2026-11-23T02:52:04+00:00"
       },
       {
@@ -4161,7 +4187,7 @@
         "start": "2026-12-29T12:00:00+00:00",
         "finish": "2026-12-31T12:00:00+00:00",
         "live": false,
-        "days_until_start": 22.7,
+        "days_until_start": 22.5,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 31,
@@ -4181,7 +4207,7 @@
         "start": "2027-01-02T18:00:00+00:00",
         "finish": "2027-01-03T18:00:00+00:00",
         "live": false,
-        "days_until_start": 27.0,
+        "days_until_start": 26.8,
         "format": "Jeopardy",
         "weight": 25.0,
         "participants": 4,
@@ -4201,7 +4227,7 @@
         "start": "2027-01-09T00:00:00+00:00",
         "finish": "2027-01-11T00:00:00+00:00",
         "live": false,
-        "days_until_start": 33.2,
+        "days_until_start": 33.0,
         "format": "Jeopardy",
         "weight": 50.0,
         "participants": 3,
@@ -4249,18 +4275,18 @@
     }
   },
   "research_feed": {
-    "last_refresh_at": "2026-12-06T18:54:36.611000+00:00",
+    "last_refresh_at": "2026-12-06T22:54:37.156521+00:00",
     "last_reason": "partial",
     "failed_sources": [
       "freellm-dir"
     ],
-    "pool_total": 341,
+    "pool_total": 340,
     "source_stats": [
       {
         "source": "devpost",
         "label": "Devpost",
-        "fetched": 97,
-        "kept": 83,
+        "fetched": 95,
+        "kept": 82,
         "screened": 0,
         "duplicates": 0,
         "ok": true
@@ -4357,15 +4383,15 @@
       }
     ],
     "first_seen": {
-      "devpost:32334": "2026-12-05T08:49:41+00:00",
-      "devpost:32337": "2026-12-05T08:49:41+00:00",
-      "devpost:32335": "2026-12-05T08:49:41+00:00",
       "devpost:32326": "2026-12-05T18:45:01+00:00",
+      "devpost:32337": "2026-12-05T08:49:41+00:00",
+      "devpost:32334": "2026-12-05T08:49:41+00:00",
+      "devpost:32335": "2026-12-05T08:49:41+00:00",
       "devpost:31641": "2026-12-04T07:12:39+00:00",
       "devpost:32134": "2026-12-02T18:09:07+00:00",
       "devpost:31893": "2026-12-01T17:10:16+00:00",
-      "devpost:32285": "2026-12-01T01:39:23+00:00",
       "devpost:31767": "2026-12-01T01:39:23+00:00",
+      "devpost:32285": "2026-12-01T01:39:23+00:00",
       "devpost:32282": "2026-12-01T01:39:23+00:00",
       "devpost:32267": "2026-11-29T14:32:02+00:00",
       "devpost:32265": "2026-11-29T01:12:09+00:00",
@@ -4375,27 +4401,26 @@
       "devpost:32220": "2026-11-23T05:52:07+00:00",
       "devpost:32218": "2026-11-22T20:25:04+00:00",
       "devpost:32161": "2026-11-21T05:22:50+00:00",
-      "devpost:32133": "2026-11-19T09:31:47+00:00",
       "devpost:31886": "2026-11-18T06:23:51+00:00",
       "devpost:31571": "2026-11-17T20:27:43+00:00",
       "devpost:31905": "2026-11-15T06:41:56+00:00",
       "devpost:32141": "2026-11-15T23:50:44+00:00",
       "devpost:32093": "2026-11-12T07:01:42+00:00",
+      "devpost:31644": "2026-11-11T18:15:33+00:00",
       "devpost:32024": "2026-11-11T18:15:33+00:00",
       "devpost:32026": "2026-11-12T07:01:42+00:00",
-      "devpost:31644": "2026-11-11T18:15:33+00:00",
       "devpost:32079": "2026-11-10T18:52:33+00:00",
       "devpost:32072": "2026-11-10T10:58:07+00:00",
       "devpost:31973": "2026-11-10T14:53:33+00:00",
-      "devpost:32060": "2026-11-09T02:49:29+00:00",
       "devpost:32061": "2026-11-09T02:49:29+00:00",
+      "devpost:32060": "2026-11-09T02:49:29+00:00",
       "devpost:32017": "2026-11-05T09:50:29+00:00",
       "devpost:31974": "2026-11-05T03:42:02+00:00",
       "devpost:32009": "2026-11-05T03:42:02+00:00",
       "devpost:31994": "2026-11-05T03:42:02+00:00",
       "devpost:31972": "2026-11-05T03:42:02+00:00",
-      "devpost:31642": "2026-11-05T03:42:02+00:00",
       "devpost:31083": "2026-11-05T03:42:02+00:00",
+      "devpost:31642": "2026-11-05T03:42:02+00:00",
       "devpost:31960": "2026-11-05T03:42:02+00:00",
       "devpost:31787": "2026-11-05T03:42:02+00:00",
       "devpost:31297": "2026-11-05T03:42:02+00:00",
@@ -4404,9 +4429,9 @@
       "devpost:31907": "2026-11-05T03:42:02+00:00",
       "devpost:31572": "2026-11-05T03:42:02+00:00",
       "devpost:31797": "2026-11-05T03:42:02+00:00",
-      "devpost:31798": "2026-11-05T03:42:02+00:00",
-      "devpost:31795": "2026-11-05T03:42:02+00:00",
       "devpost:31796": "2026-11-05T03:42:02+00:00",
+      "devpost:31795": "2026-11-05T03:42:02+00:00",
+      "devpost:31798": "2026-11-05T03:42:02+00:00",
       "devpost:31734": "2026-11-05T03:42:02+00:00",
       "devpost:31480": "2026-11-05T03:42:02+00:00",
       "devpost:31108": "2026-11-05T03:42:02+00:00",
@@ -4416,9 +4441,9 @@
       "devpost:32284": "2026-12-06T09:53:44+00:00",
       "devpost:32339": "2026-12-06T06:01:27+00:00",
       "devpost:32319": "2026-12-04T07:12:39+00:00",
+      "devpost:32308": "2026-12-03T07:09:41+00:00",
       "devpost:32318": "2026-12-04T04:12:31+00:00",
       "devpost:32297": "2026-12-03T07:09:41+00:00",
-      "devpost:32308": "2026-12-03T07:09:41+00:00",
       "devpost:32277": "2026-12-01T14:10:07+00:00",
       "devpost:29914": "2026-11-28T15:54:54+00:00",
       "devpost:32225": "2026-11-27T19:59:23+00:00",
@@ -4698,6 +4723,7 @@
       "freellm-dir:inferbase": "2026-11-16T03:50:11+00:00",
       "freellm-dir:llm-kiwi": "2026-11-16T03:50:11+00:00",
       "freellm-dir:meganova-ai": "2026-11-16T03:50:11+00:00",
+      "devpost:32133": "2026-11-19T09:31:47+00:00",
       "devpost:31307": "2026-12-05T18:45:01+00:00",
       "devpost:32248": "2026-11-28T22:12:00+00:00",
       "superteam:create-an-engaging-x-thread-introducing-aqevu": "2026-12-01T08:10:00+00:00",
@@ -5141,7 +5167,7 @@
         "title": "The Raenest Global Bounty - Writing, Video & Animation Bounty",
         "url": "https://superteam.fun/earn/listing/the-raenest-global-bounty-writing-video-and-animation",
         "prize": "13,000 USDC",
-        "detail": "Raenest \u00b7 487 entries",
+        "detail": "Raenest \u00b7 490 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5159,7 +5185,7 @@
         "title": "MultiHopper Build & Route Challenge | Up to $50,000 + Revenue Share",
         "url": "https://superteam.fun/earn/listing/multihopper-build-and-route-challenge-up-to-dollar50000-revenue-share-1",
         "prize": "5,000 USDC",
-        "detail": "MultiHopper \u00b7 93 entries",
+        "detail": "MultiHopper \u00b7 94 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5195,7 +5221,7 @@
         "title": "Build an Autonomous Capital Agent on Solana & Compete for $500 in Rewards",
         "url": "https://superteam.fun/earn/listing/build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards",
         "prize": "500 USDC",
-        "detail": "OOBE Protocol \u00b7 34 entries",
+        "detail": "OOBE Protocol \u00b7 35 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5213,7 +5239,7 @@
         "title": "Create an Engaging X Thread Introducing Anna AI Messenger",
         "url": "https://superteam.fun/earn/listing/create-an-engaging-x-thread-introducing-anna-ai-messenger-1",
         "prize": "250 USDC",
-        "detail": "Anna \u00b7 1000 entries",
+        "detail": "Anna \u00b7 1008 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5231,7 +5257,7 @@
         "title": "Create & Earn: Explore TokenPocket\u2019s Transfer Features",
         "url": "https://superteam.fun/earn/listing/create-and-earn-explore-tokenpockets-transfer-features",
         "prize": "500 USDC",
-        "detail": "TokenPocket_TP \u00b7 664 entries",
+        "detail": "TokenPocket_TP \u00b7 671 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5249,7 +5275,7 @@
         "title": "Publish CapsGame Review for Solana Audience (Video or X Thread)",
         "url": "https://superteam.fun/earn/listing/publish-capsgame-review-for-solana-audience-video-or-x-thread",
         "prize": "500 USDC",
-        "detail": "CapsGame \u00b7 265 entries",
+        "detail": "CapsGame \u00b7 269 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",

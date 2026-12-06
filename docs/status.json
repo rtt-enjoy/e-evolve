@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T09:53:29.773005+00:00",
-  "total_runs": 3078,
+  "last_run": "2026-12-06T10:53:32.340400+00:00",
+  "total_runs": 3079,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,78 +34,56 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title, one ALL-CAPS gate finding) lost exactly 1 draft in the last 14 days, and 16 unmerged open branches already propose that same fix, so a 17th duplicate adds nothing; the real draft loss (8 llm_error, 9 empty_draft) is engine-side and unreachable by a prompt edit.",
+    "summary": "No change proposed: the prompt focus (ALL-CAPS title, weak_title=1 in 14 days) is already covered by 15 open, unmerged branches re-proposing the same edit \u2014 a 16th duplicate only buries the real problem, which is engine loss (llm_error=84, empty_draft=25 lifetime) that no prompt edit can fix.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge one open title-rule branch and close the rest",
-        "description": "Settles the ALL-CAPS title focus that 16 open branches redundantly re-propose, and stops every future cycle from re-deriving the same edit.",
-        "owner_action": "Merge the smallest single-edit diff among the open evolve/* branches touching articles.py TITLE rules or _revise_title, and close the other 15 as duplicates.",
+        "description": "Settles the ALL-CAPS title focus that 16 branches now redundantly re-propose, and frees future cycles from re-deriving the same edit.",
+        "owner_action": "Merge the smallest single-edit diff among the open evolve/* branches touching articles.py TITLE rules or _revise_title, verify bot/tests.py passes, and close the other 15 as duplicates.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Filter open evolve/* branches to those touching bot/earning/articles.py TITLE rules or _revise_title.",
-          "Step 2: Merge the one with the smallest diff, confirm bot/tests.py passes, close the rest.",
+          "Step 2: Merge the one with the smallest diff; confirm bot/tests.py passes; close the rest.",
           "Step 3: Separately investigate the 8 llm_error and 9 empty_draft engine failures of the last 14 days \u2014 that is where drafts are actually being lost, and no prompt edit can fix it."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach via prompt upgrades, one step per cycle; and the doctrine's sample discipline (a signal under n=3 in the window is not a lever yet).",
+    "direction": "Checklist step 4 / PROMPT FOCUS \u2014 but every branch serving it is already open and awaiting review",
     "evidence": [
-      "article_rejects last-14-day window: weak_title=1, fabricated=1 \u2014 one draft, one gate finding ('title has ALL-CAPS word' x1)",
-      "PROMPT LEDGER: drafts lost to prompts (weak_title=1) versus drafts lost to the engine (llm_error=8, empty_draft=9) \u2014 the engine loses 17x more than the prompt",
-      "PRIOR PROPOSALS: 16 open branches (2026-11-23 through 2026-12-06) already touch articles.py TITLE rules or _revise_title with the same ALL-CAPS fix, none merged",
-      "article_daily published=1 on 2026-12-06 \u2014 the pipeline is publishing; nothing is being starved by the title gate",
-      "receipt_check.covered / published_total = 50 / 71, coverage_complete = False \u2014 the receive path is still being verified; wallet.received_total_usd = 0.0"
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=16 \u2014 engine losses outnumber gate losses",
+      "Drafts lost to prompts (last 14 days): weak_title=1, fabricated=1 \u2014 a single draft in the focus window",
+      "Gate finding behind focus: 'title has ALL-CAPS word' x1",
+      "15 open evolve/* branches already touch articles.py TITLE rules or _revise_title (PRIOR PROPOSALS list)",
+      "status.suggestions[0] already asks the owner to merge one title-rule branch and close the rest",
+      "article_interest: problem-workaround n=15 avg=460.6 vs next-best 92.5 \u2014 steering signal already points the drafting prompts the right way"
     ],
-    "money_path": "none (maintenance) \u2014 publishing is running at one article per day and the dominant draft loss is engine-side; a prompt edit cannot move reach this cycle.",
-    "verify": "No diff to verify. If the owner merges any ONE of the 16 open title-rule branches, article_rejects.weak_title should stay near 0 in the next 14-day window, and the duplicate branches can be closed; the number to watch instead is article_rejects.counts.llm_error and empty_draft, which no prompt edit can reduce.",
+    "money_path": "none \u2014 reach-only work either way; with only 1 prompt-lost draft in 14 days, a 16th title-prompt edit moves no measurable reach this cycle",
+    "verify": "Owner merges the smallest open title-rule branch (per status.suggestions[0]); the confirmable signal is weak_title staying at or near 0 in the 14-day window and the 15 duplicate branches closing. The field that should move next is article_rejects.counts.llm_error/empty_draft, which needs an engine-side look, not a prompt edit.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 111
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Merge one open title-rule branch and close the rest",
-      "description": "Settles the ALL-CAPS title focus that 16 open branches redundantly re-propose, and stops every future cycle from re-deriving the same edit.",
-      "owner_action": "Merge the smallest single-edit diff among the open evolve/* branches touching articles.py TITLE rules or _revise_title, and close the other 15 as duplicates.",
+      "description": "Settles the ALL-CAPS title focus that 16 branches now redundantly re-propose, and frees future cycles from re-deriving the same edit.",
+      "owner_action": "Merge the smallest single-edit diff among the open evolve/* branches touching articles.py TITLE rules or _revise_title, verify bot/tests.py passes, and close the other 15 as duplicates.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Filter open evolve/* branches to those touching bot/earning/articles.py TITLE rules or _revise_title.",
-        "Step 2: Merge the one with the smallest diff, confirm bot/tests.py passes, close the rest.",
+        "Step 2: Merge the one with the smallest diff; confirm bot/tests.py passes; close the rest.",
         "Step 3: Separately investigate the 8 llm_error and 9 empty_draft engine failures of the last 14 days \u2014 that is where drafts are actually being lost, and no prompt edit can fix it."
       ],
       "discovered_at": "2026-12-06T08:53:42.114128+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 119,
+  "last_cycle_seconds": 13,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2849,7 +2827,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T09:53:30.866476+00:00",
+    "checked_at": "2026-12-06T10:53:32.895155+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3644,7 +3622,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T09:55:28.194638+00:00",
+    "last_run": "2026-12-06T10:53:45.312418+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3654,30 +3632,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T09:55:28.420755+00:00",
+    "last_run": "2026-12-06T10:53:45.439074+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4859277,
-        "at": "2026-12-05T22:18:11.896093+00:00",
-        "ok": true
-      },
-      {
-        "id": 4943931,
-        "at": "2026-12-05T22:18:11.896093+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-05T23:16:26.287415+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-05T23:16:26.287415+00:00",
-        "ok": true
-      },
       {
         "id": 4552210,
         "at": "2026-12-05T23:16:26.287415+00:00",
@@ -3884,11 +3842,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T09:55:28.420755+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-06T09:55:28.420755+00:00",
         "ok": true
@@ -3906,6 +3859,31 @@
       {
         "id": 4641536,
         "at": "2026-12-06T09:55:28.420755+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T10:53:45.439074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-06T10:53:45.439074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-06T10:53:45.439074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-06T10:53:45.439074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-06T10:53:45.439074+00:00",
         "ok": true
       }
     ],
@@ -3934,7 +3912,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

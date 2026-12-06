@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T03:01:00.939311+00:00",
-  "total_runs": 3071,
+  "last_run": "2026-12-06T04:01:00.321557+00:00",
+  "total_runs": 3072,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,34 +34,26 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title, 1 draft in 14 days) is noise against engine-level losses (llm_error=84, empty_draft=25 lifetime; 8 and 9 in 14 days), and every remaining edit on that path repeats one of 14 open unmerged title-prompt branches.",
-    "changes_applied": [],
-    "suggestions": [
+    "summary": "One few-line sharpening of the problem-workaround angle instruction in _ARCHETYPE_ANGLES, the archetype this audience measurably turns up for, so each steered draft names the reader's concrete failure and ships a workaround that answers it \u2014 reaching readers without touching the receive path.",
+    "changes_applied": [
       {
-        "title": "Add the wallet address to the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel left that needs no account, processor or policy change.",
-        "owner_action": "Paste the receive address into the Bio field at dev.to/settings, once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the TRC-20 address from payout_public.address ([redacted]).",
-          "Step 3: Save; every article reader who taps the byline now sees the ask with no further work."
-        ]
+        "file": "bot/earning/articles.py",
+        "reason": "The steering already picks problem-workaround sources and injects the angle, but the angle line stops at 'frame it as a failure plus an escape route' without telling the model what makes such a post findable: the reader arrives from a search for the exact symptom. One added sentence aligns the angle with the title shape that already earned the account's best post, without adding a new rule block or touching the gates."
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompts that write reader-facing output, one step per cycle; only when a prompt is demonstrably losing drafts to a gate it can fix.",
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5); prompts upgraded one step per cycle.",
     "evidence": [
-      "article_rejects.counts: llm_error=84, empty_draft=25 vs weak_title=16 lifetime",
-      "PROMPT LEDGER: drafts lost to prompts in last 14 days = weak_title=1, fabricated=1; drafts lost to the engine = llm_error=8 + empty_draft=9",
-      "Gate finding behind focus: 'title has ALL-CAPS word' x1 \u2014 a single event in the window",
-      "article_interest: problem-workaround n=15 avg=460.6, preferred_archetypes=['problem-workaround'] \u2014 steering already active and already serving the winning shape",
-      "PRIOR PROPOSALS: 14 open branches, 13 of them edits to the same TITLE / _revise_title prompt text"
+      "article_interest.archetypes: problem-workaround n=15 avg_views=443.9 vs account avg_views=135.9 (article_stats.avg_views) \u2014 the proven shape by 3x",
+      "devto_stats.preferred_archetypes() = ['problem-workaround'] with n=15, a real sample, not a thin-row artifact (Principle 3j clean)",
+      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a problem-workaround post holding 3968 of 9514 total views",
+      "article_rejects.counts: llm_error=84 / empty_draft=25 are engine-side; the prompt-fixable losses (weak_title=1, fabricated=1 in 14 days) are already covered by open review branches, so this cycle takes the reach lever instead"
     ],
-    "money_path": "none (maintenance) \u2014 no change this cycle; the receive path is live and the binding work is reach, but no prompt edit clears the bar against this evidence.",
-    "verify": "Next cycles: watch article_rejects.last-14-day window. If weak_title rises above 2 in a window, revisit; if llm_error/empty_draft dominate, the lever is engine reliability (bot/llm.py, protected), not a prompt.",
+    "money_path": "reach-only: steers drafts toward the archetype that draws 3x the account-average views; the tip footer is attached by devto.publish as always, and receipt_check observes coverage.",
+    "verify": "Next cycles' article_interest should show problem-workaround posts continuing to clear ~400 avg views while the other archetypes sit near 60-90, and article_rejects should record no new weak_title/fabricated rejects from steered drafts. No test added: bot/tests.py was not readable this cycle, so the change is verified by the status fields above rather than a unit assertion.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.41.1-20261206-040122",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -82,7 +74,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 15,
+  "last_cycle_seconds": 23,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2706,7 +2698,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T03:01:01.469740+00:00",
+    "checked_at": "2026-12-06T04:01:00.940184+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3133,8 +3125,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261206-040122",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 70,
     "total_views": 9514,
@@ -3501,7 +3493,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T03:01:15.704733+00:00",
+    "last_run": "2026-12-06T04:01:22.889094+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3511,30 +3503,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T03:01:15.898816+00:00",
+    "last_run": "2026-12-06T04:01:23.044887+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780785,
-        "at": "2026-12-05T13:44:57.721758+00:00",
-        "ok": true
-      },
-      {
-        "id": 4740283,
-        "at": "2026-12-05T13:44:57.721758+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-05T14:45:06.373251+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-05T14:45:06.373251+00:00",
-        "ok": true
-      },
       {
         "id": 4368781,
         "at": "2026-12-05T15:46:41.938965+00:00",
@@ -3741,11 +3713,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T03:01:15.898816+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-06T03:01:15.898816+00:00",
         "ok": true
@@ -3764,6 +3731,31 @@
         "id": 4780783,
         "at": "2026-12-06T03:01:15.898816+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T04:01:23.044887+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-06T04:01:23.044887+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-06T04:01:23.044887+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-06T04:01:23.044887+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-12-06T04:01:23.044887+00:00",
+        "ok": true
       }
     ],
     "published_total": 71,
@@ -3771,7 +3763,7 @@
     "unverified": 21,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.3
+    "oldest_check_age_hours": 12.2
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-05T23:16:13.059236+00:00",
-  "total_runs": 3067,
+  "last_run": "2026-12-06T00:16:26.744289+00:00",
+  "total_runs": 3068,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,30 +34,30 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the one draft lost to weak_title in 14 days (ALL-CAPS x1) is the subject of 10+ prior proposals on _revise_title and the draft TITLE rule that were never merged, so a new variant of the same edit would be a repeat, and every larger loss is engine-side (llm_error=11, empty_draft=10), which no prompt edit can fix.",
+    "summary": "No change proposed: the prompt focus (weak_title, ALL-CAPS) already has fourteen open, unmerged proposals on exactly this rule, and the measured loss there is one draft in 14 days \u2014 the evidence does not support a fifteenth variant, and the dominant losses (llm_error 84, empty_draft 25) are engine-side, not prompt-side.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Covers every profile visit permanently \u2014 the one cheap channel row still open, already researched and confirmed non-automatable",
-        "owner_action": "One manual edit of the Bio field at dev.to/settings to include the published Tron address",
+        "title": "Review and merge or close the fourteen stalled title-prompt branches",
+        "description": "Fourteen unmerged variants of the same ALL-CAPS/title-rule edit are stacking; each new cycle is graded against a prompt none of them touched, so the ledger cannot tell which edit actually fixed weak_title. Deciding them unblocks future prompt work.",
+        "owner_action": "Review the open evolve/* branches touching articles.py TITLE rules: merge the best one, close the rest, so the next cycle edits the live prompt instead of adding a fifteenth parallel variant.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings/profile",
-          "Step 2: Paste the receive address from status['payout_public'] into the Bio and save"
+          "Step 1: List open branches matching evolve/* that touch bot/earning/articles.py",
+          "Step 2: Merge the single strongest (the one that replaces the ALL-CAPS rule rather than adding examples beside it) and close the other thirteen"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach via prompt upgrades (PROMPT FOCUS: weak_title); declined after checking the evidence",
+    "direction": "Checklist step 4 \u2014 upgrade prompts one step per cycle; step 3's honest 'no' applies.",
     "evidence": [
-      "article_rejects: last-14-day prompt losses weak_title=1, fabricated=1 (vs 131 lifetime, dominated by engine faults)",
-      "article_rejects.last = 'fabricated': 'unverifiable figures in prose' \u2014 the fabrication rule already names this exact failure ('This is the rule most often broken...'), so there is no missing instruction to add",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1; the TITLE rule already bans ALL-CAPS and lists five proven shapes \u2014 ten prior proposals on this rule sit unmerged",
-      "Drafts lost to the engine, last 14 days: llm_error=11, empty_draft=10 \u2014 a prompt cannot prevent a failed or empty LLM call",
-      "article_daily = {'date': '2026-12-06', 'published': 1} \u2014 the publish path itself is working daily; reach loss is not at the prompt-gate stage"
+      "article_rejects.counts total 131: llm_error=84, empty_draft=25, weak_title=16 lifetime but only weak_title=1 in the last-14-day prompt window",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single draft",
+      "PRIOR PROPOSALS lists 14 open branches, all of them edits to the article-draft TITLE rules or _revise_title over the same ALL-CAPS/weak-title finding, none merged",
+      "article_interest: problem-workaround n=15 avg=460.6 is already the top preferred archetype and already steered via _audience_guidance and _prefer_proven_archetypes",
+      "receipt_check.coverage_complete = False with coverage 50/71: the receive path is still being observed, not yet fully covered"
     ],
-    "money_path": "none (no change proposed)",
-    "verify": "No change. If a future cycle shows a prompt-fixable reject pattern not already covered by an open branch (e.g. fabricated rising above noise with a detail the prose rule does not name), that is the cycle to edit.",
+    "money_path": "none \u2014 no change proposed",
+    "verify": "Next cycle's prompt window: if weak_title rises above ~2 drafts in 14 days and the merged-title branches are still unmerged, a single consolidated edit to the TITLE rule (replacing, not stacking, the ALL-CAPS line) becomes the right move; otherwise keep watching llm_error/empty_draft, which no prompt edit can fix.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -68,15 +68,15 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Covers every profile visit permanently \u2014 the one cheap channel row still open, already researched and confirmed non-automatable",
-      "owner_action": "One manual edit of the Bio field at dev.to/settings to include the published Tron address",
+      "title": "Review and merge or close the fourteen stalled title-prompt branches",
+      "description": "Fourteen unmerged variants of the same ALL-CAPS/title-rule edit are stacking; each new cycle is graded against a prompt none of them touched, so the ledger cannot tell which edit actually fixed weak_title. Deciding them unblocks future prompt work.",
+      "owner_action": "Review the open evolve/* branches touching articles.py TITLE rules: merge the best one, close the rest, so the next cycle edits the live prompt instead of adding a fifteenth parallel variant.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings/profile",
-        "Step 2: Paste the receive address from status['payout_public'] into the Bio and save"
+        "Step 1: List open branches matching evolve/* that touch bot/earning/articles.py",
+        "Step 2: Merge the single strongest (the one that replaces the ALL-CAPS rule rather than adding examples beside it) and close the other thirteen"
       ],
-      "discovered_at": "2026-12-05T23:16:25.733929+00:00"
+      "discovered_at": "2026-12-06T00:16:39.855189+00:00"
     }
   ],
   "errors": [],
@@ -2682,7 +2682,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-05T23:16:13.603876+00:00",
+    "checked_at": "2026-12-06T00:16:26.978680+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3477,40 +3477,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-05T23:16:25.975409+00:00",
+    "last_run": "2026-12-06T00:16:40.083124+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-05T23:16:26.287415+00:00",
+    "last_run": "2026-12-06T00:16:40.265041+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5178663,
-        "at": "2026-12-05T09:49:49.118002+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-05T09:49:49.118002+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-05T10:44:40.553532+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-05T10:44:40.553532+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-05T10:44:40.553532+00:00",
@@ -3722,11 +3702,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-05T23:16:26.287415+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-05T23:16:26.287415+00:00",
         "ok": true
@@ -3740,6 +3715,31 @@
         "id": 4552210,
         "at": "2026-12-05T23:16:26.287415+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T00:16:40.265041+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-06T00:16:40.265041+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-06T00:16:40.265041+00:00",
+        "ok": true
+      },
+      {
+        "id": 4925166,
+        "at": "2026-12-06T00:16:40.265041+00:00",
+        "ok": true
+      },
+      {
+        "id": 4748037,
+        "at": "2026-12-06T00:16:40.265041+00:00",
+        "ok": true
       }
     ],
     "published_total": 71,
@@ -3747,7 +3747,7 @@
     "unverified": 21,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.4
+    "oldest_check_age_hours": 13.5
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

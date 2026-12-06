@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T19:54:16.411104+00:00",
-  "total_runs": 3089,
+  "last_run": "2026-12-06T20:54:27.339680+00:00",
+  "total_runs": 3090,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,31 +34,31 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title / ALL-CAPS) already has 15 open unmerged branches proposing essentially the same small edit, and the 14-day evidence is a single lost draft, so a 16th stacked proposal adds no information \u2014 the binding constraint is a human merge, not another prompt edit.",
+    "summary": "No change proposed: the PROMPT FOCUS (weak_title / ALL-CAPS, 1 draft lost in 14 days) is already the subject of 15 open unmerged branches in PRIOR PROPOSALS, all targeting title handling in articles.py, and status.suggestions itself directs that no further title-prompt edits be approved until one branch merges and produces a measured 14-day window. A sixteenth competing fix would add duplicate work, not reach.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge the 2026-11-27 ALL-CAPS gate false-positive data fix, close the other 14 title branches as superseded",
-        "description": "Unblocks the weak_title prompt focus: 16 lifetime drafts lost, 15 competing unmerged fixes, zero measured windows. One landing branch converts the whole open stack into evidence.",
-        "owner_action": "Review and merge exactly one evolve/* branch touching bot/earning/articles.py title handling \u2014 the 2026-11-27 one fixing the ALL-CAPS gate's false positives at the data it reads is smallest \u2014 then close the other 14 as superseded.",
+        "title": "Merge exactly one title branch (2026-11-27 gate-data fix) and close the other 14 as superseded",
+        "description": "Converts 15 unmerged competing title fixes into one measurable result; unblocks the weak_title prompt focus with evidence instead of a sixteenth speculative branch.",
+        "owner_action": "Review the evolve/* branches, merge the smallest one (2026-11-27 ALL-CAPS gate false-positive data fix), and reject the remaining 14 as superseded duplicates.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open the evolve/* branches listed under PRIOR PROPOSALS.",
           "Step 2: Merge the single smallest one (2026-11-27 gate data fix) and reject the rest as duplicates.",
-          "Step 3: Wait one 14-day window and re-read article_rejects.counts before approving any further title-prompt edits."
+          "Step 3: Wait one 14-day window, re-read article_rejects.counts, and only then approve further title-prompt edits."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS discipline \u2014 but the standing suggestion the system itself recorded last cycle applies: merge one branch and measure before editing further",
+    "direction": "Checklist step 4 (prompt upgrade, one step per cycle) \u2014 deliberately deferred to the steering rule that a merged branch must convert the open stack into evidence first",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but drafts lost to that prompt in the last 14 days = weak_title=1",
-      "Gate findings behind focus: 'title has ALL-CAPS word' x1 \u2014 one occurrence in the window",
-      "PRIOR PROPOSALS: 15 distinct open branches all touching articles.py title handling (_revise_title / TITLE rules), none merged",
-      "status.suggestions (recorded 2026-12-06): 'Merge one of the 15 open title-prompt branches instead of letting them stack' \u2014 'No further prompt evidence can accumulate until one branch lands'",
-      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=8, empty_draft=9 \u2014 engine failures dominate over gate losses 17:1"
+      "article_rejects.counts weak_title = 16 lifetime, but last-14-day loss = 1 draft",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS = 15 open branches, 15/15 targeting bot/earning/articles.py title handling (ALL-CAPS rules, _revise_title, gate data)",
+      "status.suggestions[0].title = 'Merge the 2026-11-27 ALL-CAPS gate false-positive data fix, close the other 14 title branches as superseded' with how_to step 3: 'Wait one 14-day window and re-read article_rejects.counts before approving any further title-prompt edits'",
+      "llm_error=84 and empty_draft=25 dominate rejects; drafts lost to prompts last 14 days = 1 weak_title + 1 fabricated \u2014 the engine, not the prompts, loses most drafts"
     ],
-    "money_path": "none (maintenance) \u2014 declining to stack a duplicate prompt edit; reach impact would only come from a merged branch plus one measured window",
-    "verify": "After the owner merges exactly one of the open evolve/* title branches, article_rejects.counts.weak_title should not rise over the next 14-day window; if it stays at or below 1, the prompt focus is resolved and reach work can move to the dominant losses (llm_error=8, empty_draft=9), which no prompt edit can fix",
+    "money_path": "none (maintenance decision: hold prompts steady until one title branch merges and reports a measured window)",
+    "verify": "Next cycle: confirm weak_title in the last-14-day window stays low or falls after the owner merges the 2026-11-27 gate-data branch, then re-read article_rejects.counts before any title-prompt edit is approved.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -69,20 +69,20 @@
   },
   "suggestions": [
     {
-      "title": "Merge the 2026-11-27 ALL-CAPS gate false-positive data fix, close the other 14 title branches as superseded",
-      "description": "Unblocks the weak_title prompt focus: 16 lifetime drafts lost, 15 competing unmerged fixes, zero measured windows. One landing branch converts the whole open stack into evidence.",
-      "owner_action": "Review and merge exactly one evolve/* branch touching bot/earning/articles.py title handling \u2014 the 2026-11-27 one fixing the ALL-CAPS gate's false positives at the data it reads is smallest \u2014 then close the other 14 as superseded.",
+      "title": "Merge exactly one title branch (2026-11-27 gate-data fix) and close the other 14 as superseded",
+      "description": "Converts 15 unmerged competing title fixes into one measurable result; unblocks the weak_title prompt focus with evidence instead of a sixteenth speculative branch.",
+      "owner_action": "Review the evolve/* branches, merge the smallest one (2026-11-27 ALL-CAPS gate false-positive data fix), and reject the remaining 14 as superseded duplicates.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open the evolve/* branches listed under PRIOR PROPOSALS.",
         "Step 2: Merge the single smallest one (2026-11-27 gate data fix) and reject the rest as duplicates.",
-        "Step 3: Wait one 14-day window and re-read article_rejects.counts before approving any further title-prompt edits."
+        "Step 3: Wait one 14-day window, re-read article_rejects.counts, and only then approve further title-prompt edits."
       ],
-      "discovered_at": "2026-12-06T19:54:29.718421+00:00"
+      "discovered_at": "2026-12-06T20:54:39.449059+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 14,
+  "last_cycle_seconds": 13,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2850,7 +2850,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T19:54:16.810044+00:00",
+    "checked_at": "2026-12-06T20:54:27.584377+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3645,7 +3645,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T19:54:29.959981+00:00",
+    "last_run": "2026-12-06T20:54:39.673855+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3655,30 +3655,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T19:54:30.122628+00:00",
+    "last_run": "2026-12-06T20:54:39.956281+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4985893,
-        "at": "2026-12-06T08:53:42.623599+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-06T09:55:28.420755+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-06T09:55:28.420755+00:00",
-        "ok": true
-      },
-      {
-        "id": 5119395,
-        "at": "2026-12-06T09:55:28.420755+00:00",
-        "ok": true
-      },
       {
         "id": 4641536,
         "at": "2026-12-06T09:55:28.420755+00:00",
@@ -3885,11 +3865,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T19:54:30.122628+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-06T19:54:30.122628+00:00",
         "ok": true
@@ -3907,6 +3882,31 @@
       {
         "id": 5043579,
         "at": "2026-12-06T19:54:30.122628+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T20:54:39.956281+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-06T20:54:39.956281+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-06T20:54:39.956281+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-06T20:54:39.956281+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-06T20:54:39.956281+00:00",
         "ok": true
       }
     ],

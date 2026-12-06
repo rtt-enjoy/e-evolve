@@ -547,8 +547,11 @@ _ARCHETYPE_ANGLES = {
 	"problem-workaround": (
 		"Frame it as a concrete thing that breaks and the way out. Name the "
 		"failure in the title. Readers of this account turn up for a specific "
-		"broken situation plus a working escape route. Use a failure the source "
-		"describes or that is well documented; never invent one to fit this shape."
+		"broken situation plus a working escape route. Write so the reader who "
+		"just hit the failure and searched its exact symptom finds the answer "
+		"here: title the failure plainly, then make the workaround section the "
+		"fix they were searching for. Use a failure the source describes or that "
+		"is well documented; never invent one to fit this shape."
 	),
 	"myth-correction": (
 		"Frame it as a belief the reader probably holds that turns out to be "

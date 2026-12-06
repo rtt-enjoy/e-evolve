@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T04:01:00.321557+00:00",
-  "total_runs": 3072,
+  "last_run": "2026-12-06T05:01:02.398498+00:00",
+  "total_runs": 3073,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,25 +34,45 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "One few-line sharpening of the problem-workaround angle instruction in _ARCHETYPE_ANGLES, the archetype this audience measurably turns up for, so each steered draft names the reader's concrete failure and ships a workaround that answers it \u2014 reaching readers without touching the receive path.",
-    "changes_applied": [
+    "summary": "No change clears the bar this cycle: the prompt-focus loss is one draft in 14 days and fifteen prior unmerged proposals already target the exact same ALL-CAPS title line, while the rejects that actually cost posts (llm_error 84, empty_draft 25) sit outside prompt reach.",
+    "changes_applied": [],
+    "suggestions": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "The steering already picks problem-workaround sources and injects the angle, but the angle line stops at 'frame it as a failure plus an escape route' without telling the model what makes such a post findable: the reader arrives from a search for the exact symptom. One added sentence aligns the angle with the title shape that already earned the account's best post, without adding a new rule block or touching the gates."
+        "title": "Merge one of the fifteen open title-prompt branches, or close them all",
+        "description": "The title-rewrite prompt has fifteen competing small edits parked on review branches. Fourteen of them fix the same one-line ALL-CAPS problem and none can be measured while all stay open; merging one and closing the rest would let the next weak_title count attribute cleanly.",
+        "owner_action": "Pick one of the open evolve/* branches editing _revise_title or the TITLE rules and merge it; close the other title-branch proposals as superseded.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches matching evolve/1.4*; they cluster on bot/earning/articles.py title text.",
+          "Step 2: Merge the smallest one, run one cycle, then compare article_rejects.counts['weak_title'] over the next 14 days.",
+          "Step 3: Close the remaining title branches so future cycles stop re-proposing the same edit."
+        ]
+      },
+      {
+        "title": "Investigate the engine-side draft losses, which outnumber prompt losses 17 to 2",
+        "description": "llm_error=84 and empty_draft=25 are 83% of all rejected drafts and no prompt edit can touch them; each lost draft is a post and a tip ask that never shipped.",
+        "owner_action": "Review llm_engine logs (glm is serving, calls=1 last cycle) and one of the open LLM-failure branches to see whether glm-5.3-flash timeouts or JSON parse failures are the cause.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Grep cycle logs for '[articles] rejected (llm_error' and read the exception text.",
+          "Step 2: If the errors are timeouts or malformed JSON from glm-5.3-flash, consider a fallback retry through atria, already configured in llm_workflows."
+        ]
       }
     ],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5); prompts upgraded one step per cycle.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path via prompt upgrades, one step per cycle",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=15 avg_views=443.9 vs account avg_views=135.9 (article_stats.avg_views) \u2014 the proven shape by 3x",
-      "devto_stats.preferred_archetypes() = ['problem-workaround'] with n=15, a real sample, not a thin-row artifact (Principle 3j clean)",
-      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a problem-workaround post holding 3968 of 9514 total views",
-      "article_rejects.counts: llm_error=84 / empty_draft=25 are engine-side; the prompt-fixable losses (weak_title=1, fabricated=1 in 14 days) are already covered by open review branches, so this cycle takes the reach lever instead"
+      "article_rejects.counts (total 131): llm_error=84, empty_draft=25, weak_title=16 \u2014 the engine losses dwarf the prompt losses",
+      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1 \u2014 two drafts in a fortnight",
+      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=8, empty_draft=9",
+      "Gate findings behind PROMPT FOCUS: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
+      "PRIOR PROPOSALS: 15 distinct open branches, 14 of them edit the ALL-CAPS/title-rewrite line in bot/earning/articles.py, none merged",
+      "article_interest: problem-workaround n=15 avg=460.6 \u2014 the preferred archetype already has both a source-ranking bonus (_prefer_proven_archetypes) and an angle line (_audience_guidance); the reach steering is in place and working",
+      "receipt_check.covered/published_total = 50/71, coverage_complete False \u2014 catalogue coverage still building, no receive-path defect to fix"
     ],
-    "money_path": "reach-only: steers drafts toward the archetype that draws 3x the account-average views; the tip footer is attached by devto.publish as always, and receipt_check observes coverage.",
-    "verify": "Next cycles' article_interest should show problem-workaround posts continuing to clear ~400 avg views while the other archetypes sit near 60-90, and article_rejects should record no new weak_title/fabricated rejects from steered drafts. No test added: bot/tests.py was not readable this cycle, so the change is verified by the status fields above rather than a unit assertion.",
+    "money_path": "none this cycle \u2014 a one-draft-per-fortnight prompt loss is not a measurable reach cost; the existing archetype steering already directs the daily article toward the measured 460.6-avg shape",
+    "verify": "Next cycle's article_rejects window and status fields: if weak_title recurs, the two already-open title proposals cover it; if llm_error/empty_draft fall after an engine-side fix (owner review of those branches), rejected drafts convert directly into published posts and tip asks",
     "error": null,
-    "branch": "evolve/1.41.1-20261206-040122",
+    "branch": null,
     "proposed_version": "1.41.1"
   },
   "last_earning": {
@@ -61,20 +81,31 @@
   },
   "suggestions": [
     {
-      "title": "Add the wallet address to the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel left that needs no account, processor or policy change.",
-      "owner_action": "Paste the receive address into the Bio field at dev.to/settings, once.",
+      "title": "Merge one of the fifteen open title-prompt branches, or close them all",
+      "description": "The title-rewrite prompt has fifteen competing small edits parked on review branches. Fourteen of them fix the same one-line ALL-CAPS problem and none can be measured while all stay open; merging one and closing the rest would let the next weak_title count attribute cleanly.",
+      "owner_action": "Pick one of the open evolve/* branches editing _revise_title or the TITLE rules and merge it; close the other title-branch proposals as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the TRC-20 address from payout_public.address ([redacted]).",
-        "Step 3: Save; every article reader who taps the byline now sees the ask with no further work."
+        "Step 1: List open branches matching evolve/1.4*; they cluster on bot/earning/articles.py title text.",
+        "Step 2: Merge the smallest one, run one cycle, then compare article_rejects.counts['weak_title'] over the next 14 days.",
+        "Step 3: Close the remaining title branches so future cycles stop re-proposing the same edit."
       ],
-      "discovered_at": "2026-12-06T03:01:15.550931+00:00"
+      "discovered_at": "2026-12-06T05:01:19.949847+00:00"
+    },
+    {
+      "title": "Investigate the engine-side draft losses, which outnumber prompt losses 17 to 2",
+      "description": "llm_error=84 and empty_draft=25 are 83% of all rejected drafts and no prompt edit can touch them; each lost draft is a post and a tip ask that never shipped.",
+      "owner_action": "Review llm_engine logs (glm is serving, calls=1 last cycle) and one of the open LLM-failure branches to see whether glm-5.3-flash timeouts or JSON parse failures are the cause.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Grep cycle logs for '[articles] rejected (llm_error' and read the exception text.",
+        "Step 2: If the errors are timeouts or malformed JSON from glm-5.3-flash, consider a fallback retry through atria, already configured in llm_workflows."
+      ],
+      "discovered_at": "2026-12-06T05:01:19.949847+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 23,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2698,7 +2729,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T04:01:00.940184+00:00",
+    "checked_at": "2026-12-06T05:01:02.786294+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3125,8 +3156,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261206-040122",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 70,
     "total_views": 9514,
@@ -3493,7 +3524,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T04:01:22.889094+00:00",
+    "last_run": "2026-12-06T05:01:20.194255+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3503,30 +3534,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T04:01:23.044887+00:00",
+    "last_run": "2026-12-06T05:01:20.397111+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4368781,
-        "at": "2026-12-05T15:46:41.938965+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-05T15:46:41.938965+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-05T16:44:59.327454+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-05T17:45:09.856160+00:00",
-        "ok": true
-      },
       {
         "id": 4820684,
         "at": "2026-12-05T17:45:09.856160+00:00",
@@ -3733,11 +3744,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T04:01:23.044887+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-06T04:01:23.044887+00:00",
         "ok": true
@@ -3756,6 +3762,31 @@
         "id": 5012890,
         "at": "2026-12-06T04:01:23.044887+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T05:01:20.397111+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-06T05:01:20.397111+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-06T05:01:20.397111+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-06T05:01:20.397111+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-06T05:01:20.397111+00:00",
+        "ok": true
       }
     ],
     "published_total": 71,
@@ -3763,7 +3794,7 @@
     "unverified": 21,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.2
+    "oldest_check_age_hours": 11.3
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

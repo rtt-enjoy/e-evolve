@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T17:53:45.593873+00:00",
-  "total_runs": 3086,
+  "last_run": "2026-12-06T17:54:27.979026+00:00",
+  "total_runs": 3087,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,42 +34,30 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt-focus lane is saturated with ten unmerged near-duplicate proposals for the same ALL-CAPS title rule, and the rejects actually costing posts are engine errors, not prompt failures \u2014 a new proposal would be the eleventh duplicate.",
+    "summary": "No change this cycle: the only prompt losing drafts (weak_title, 1 draft in 14 days via 'title has ALL-CAPS word' x1) is already covered by 15 distinct open review branches spanning every angle \u2014 the draft prompt's TITLE rules, _revise_title's inline summary, its examples, and the gate itself \u2014 and proposing a sixteenth would duplicate an open branch, which the rules forbid; the dominant losses (llm_error=84, empty_draft=25 of 131 total rejects) are engine-side and explicitly not fixable by a prompt edit, and the one strong reach signal (problem-workaround n=15 avg_engagement=460.6 vs 62.9-92.5 elsewhere) is already steered by preferred_archetypes plus an open branch from 2026-12-06 sharpening that exact instruction.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge exactly one of the ten open ALL-CAPS title branches (reiterates the standing suggestion)",
-        "description": "The prompt-focus lane is blocked on review, not on generation: every reasonable sharpening of the ALL-CAPS rule already sits in an open branch. Merging one and closing the other nine as duplicates is what moves weak_title; an eleventh proposal from this cycle would not.",
-        "owner_action": "Review the ten open title branches dated 2026-11-23 through 2026-12-06, merge the smallest single-rule edit, and close the rest as superseded.",
+        "title": "Merge one of the 15 open title-prompt branches instead of letting them stack",
+        "description": "weak_title has cost 16 drafts lifetime and 1 in the last 14 days, and every variation of the fix (draft TITLE rule, _revise_title wording, concrete examples, gate data fix) is parked on an unmerged branch. The evidence cannot sharpen further until one of them lands and the next window is measured against it.",
+        "owner_action": "Review and merge exactly one of the open evolve/* branches touching bot/earning/articles.py title handling \u2014 the 2026-11-27 one that fixes the ALL-CAPS gate's false positives at the data it reads is the smallest \u2014 then close the remaining title branches as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the review branches touching the TITLE rules or _revise_title in bot/earning/articles.py.",
-          "Step 2: Merge the one with the smallest diff that names the exact ALL-CAPS rule the gate enforces.",
-          "Step 3: Close the remaining nine as duplicates so future cycles stop re-deriving the same edit."
-        ]
-      },
-      {
-        "title": "Investigate the LLM error and empty-draft rate \u2014 101 of 131 rejects, not prompt-fixable",
-        "description": "llm_error (84 lifetime, 8 in 14 days) and empty_draft (25 lifetime, 9 in 14 days) cost an order of magnitude more posts than every gate combined. These are engine-side: the post role runs on glm-5.3-flash via one provider with a fallback that may not be catching these paths. This is where articles are actually being lost.",
-        "owner_action": "Check the Actions logs for llm_error stack traces and empty_draft cases on the post role, and confirm the atria fallback is actually invoked when glm fails or returns an empty payload.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open recent workflow logs and grep for '[articles] rejected (llm_error' and '(empty_draft'.",
-          "Step 2: Confirm whether the atria fallback fires for post-role failures or only for total provider outage.",
-          "Step 3: If the fallback never fires mid-run, say so in the ledger so a future proposal can address the call path \u2014 not the prompts."
+          "Step 1: Open the 15 evolve/* branches listed under PRIOR PROPOSALS in the brief.",
+          "Step 2: Merge the single smallest one (2026-11-27, gate false-positive data fix) and reject the other 14 as duplicates of it.",
+          "Step 3: Wait one 14-day window and re-read article_rejects.counts before any further title-prompt edits."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade prompts one step per cycle; PROMPT FOCUS weak_title",
+    "direction": "Checklist step 4 / PROMPT FOCUS (weak_title) \u2014 evaluated and declined, per 'Proposing no change is a correct answer when nothing clears the bar'",
     "evidence": [
-      "article_rejects.counts total 131 = llm_error 84 + empty_draft 25 + weak_title 16 + fabricated 5 + revision_fabricated 1",
-      "Drafts lost to prompts last 14 days: weak_title=1, fabricated=1",
-      "Drafts lost to the engine last 14 days: llm_error=8, empty_draft=9",
-      "PRIOR PROPOSALS: ten open branches (2026-11-23 through 2026-12-06) all touching the TITLE rules or _revise_title in bot/earning/articles.py, none merged",
-      "PROMPT FOCUS gate finding behind it: 'title has ALL-CAPS word' x1"
+      "article_rejects.counts (total 131): llm_error=84, empty_draft=25, weak_title=16, fabricated=5 \u2014 the two gates a prompt edit could serve lost 21 lifetime, and only weak_title=1 and fabricated=1 in the last 14 days",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 and every prior proposal since 2026-11-23 targets exactly this finding (draft TITLE rules, _revise_title wording, _revise_title examples, gate data), none merged",
+      "article_interest: problem-workaround n=15 avg_engagement=460.6 is the only archetype clearing preferred_archetypes(), already the live steering input via _prefer_proven_archetypes and _audience_guidance, plus open branch 2026-12-06 on that instruction",
+      "backfill.remaining = 0 and payout.live = true, so step 1 is clean and the work is purely prompt-quality reach"
     ],
-    "money_path": "none \u2014 proposing nothing; no change to the receive path and no new reach this cycle",
-    "verify": "Next cycle's 14-day reject window: if the owner merges exactly one of the ten open title branches (see existing suggestions), weak_title should fall; llm_error and empty_draft should dominate the window as the real cost. Until a title branch merges, any further title-rule edit only adds to the queue.",
+    "money_path": "none this cycle \u2014 declining to add a sixteenth duplicate of an open title-prompt branch; the merged branch itself is the money path (each rescued draft is one post and one tip ask that ships)",
+    "verify": "No code change. Next cycle: article_rejects.counts.weak_title should stay flat or fall in the 14-day window once the owner merges one of the open title branches; if weak_title rises above ~2/14d with a NEW gate finding (not ALL-CAPS), a fresh one-line edit to the matching prompt becomes the right proposal.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -80,32 +68,20 @@
   },
   "suggestions": [
     {
-      "title": "Merge exactly one of the ten open ALL-CAPS title branches (reiterates the standing suggestion)",
-      "description": "The prompt-focus lane is blocked on review, not on generation: every reasonable sharpening of the ALL-CAPS rule already sits in an open branch. Merging one and closing the other nine as duplicates is what moves weak_title; an eleventh proposal from this cycle would not.",
-      "owner_action": "Review the ten open title branches dated 2026-11-23 through 2026-12-06, merge the smallest single-rule edit, and close the rest as superseded.",
+      "title": "Merge one of the 15 open title-prompt branches instead of letting them stack",
+      "description": "weak_title has cost 16 drafts lifetime and 1 in the last 14 days, and every variation of the fix (draft TITLE rule, _revise_title wording, concrete examples, gate data fix) is parked on an unmerged branch. The evidence cannot sharpen further until one of them lands and the next window is measured against it.",
+      "owner_action": "Review and merge exactly one of the open evolve/* branches touching bot/earning/articles.py title handling \u2014 the 2026-11-27 one that fixes the ALL-CAPS gate's false positives at the data it reads is the smallest \u2014 then close the remaining title branches as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the review branches touching the TITLE rules or _revise_title in bot/earning/articles.py.",
-        "Step 2: Merge the one with the smallest diff that names the exact ALL-CAPS rule the gate enforces.",
-        "Step 3: Close the remaining nine as duplicates so future cycles stop re-deriving the same edit."
+        "Step 1: Open the 15 evolve/* branches listed under PRIOR PROPOSALS in the brief.",
+        "Step 2: Merge the single smallest one (2026-11-27, gate false-positive data fix) and reject the other 14 as duplicates of it.",
+        "Step 3: Wait one 14-day window and re-read article_rejects.counts before any further title-prompt edits."
       ],
-      "discovered_at": "2026-12-06T17:54:02.062211+00:00"
-    },
-    {
-      "title": "Investigate the LLM error and empty-draft rate \u2014 101 of 131 rejects, not prompt-fixable",
-      "description": "llm_error (84 lifetime, 8 in 14 days) and empty_draft (25 lifetime, 9 in 14 days) cost an order of magnitude more posts than every gate combined. These are engine-side: the post role runs on glm-5.3-flash via one provider with a fallback that may not be catching these paths. This is where articles are actually being lost.",
-      "owner_action": "Check the Actions logs for llm_error stack traces and empty_draft cases on the post role, and confirm the atria fallback is actually invoked when glm fails or returns an empty payload.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open recent workflow logs and grep for '[articles] rejected (llm_error' and '(empty_draft'.",
-        "Step 2: Confirm whether the atria fallback fires for post-role failures or only for total provider outage.",
-        "Step 3: If the fallback never fires mid-run, say so in the ledger so a future proposal can address the call path \u2014 not the prompts."
-      ],
-      "discovered_at": "2026-12-06T17:54:02.062211+00:00"
+      "discovered_at": "2026-12-06T17:54:49.608481+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 17,
+  "last_cycle_seconds": 23,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2901,7 +2877,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T17:53:46.134033+00:00",
+    "checked_at": "2026-12-06T17:54:29.036738+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3696,7 +3672,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T17:54:02.250946+00:00",
+    "last_run": "2026-12-06T17:54:49.826588+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3706,30 +3682,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T17:54:02.392674+00:00",
+    "last_run": "2026-12-06T17:54:49.995167+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4619528,
-        "at": "2026-12-06T06:04:00.024379+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-06T07:01:40.340731+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-06T07:01:40.340731+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-06T07:01:40.340731+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2026-12-06T07:01:40.340731+00:00",
@@ -3936,11 +3892,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T17:54:02.392674+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-06T17:54:02.392674+00:00",
         "ok": true
@@ -3959,6 +3910,31 @@
         "id": 5012890,
         "at": "2026-12-06T17:54:02.392674+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T17:54:49.995167+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-06T17:54:49.995167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-06T17:54:49.995167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-06T17:54:49.995167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-06T17:54:49.995167+00:00",
+        "ok": true
       }
     ],
     "published_total": 71,
@@ -3966,7 +3942,7 @@
     "unverified": 21,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.8
+    "oldest_check_age_hours": 10.9
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

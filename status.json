@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T07:01:12.577666+00:00",
-  "total_runs": 3075,
+  "last_run": "2026-12-06T08:01:11.866903+00:00",
+  "total_runs": 3076,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,40 +34,29 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt-focus losses are one weak_title draft in 14 days and every identified fix already has an open review branch, while the dominant reject causes are engine-side and out of a prompt edit's reach.",
+    "summary": "No change proposed: the PROMPT FOCUS (ALL-CAPS title rule, weak_title=1 in 14 days) is already covered by at least eight distinct open review branches, and a ninth variant would add churn, not reach.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one open prompt branch instead of accumulating more",
-        "description": "The title-rewrite fix exists in at least eight variants parked on review branches; until one merges, every cycle re-derives the same one-draft loss and the branch list grows. Merging the oldest ALL-CAPS example fix (2026-12-03, article draft TITLE rules) settles the focus.",
-        "owner_action": "Review and merge the 2026-12-03 branch that adds the concrete ALL-CAPS rewrite example to the article draft's TITLE rules.",
+        "title": "Merge one open title-rule branch instead of letting another pile up",
+        "description": "Nine open branches re-derive the same ALL-CAPS title fix while the live prompt still loses ~1 draft per fortnight to it. Merging one settles the focus; keeping all open means every cycle re-proposes it.",
+        "owner_action": "Merge the smallest diff among the 2026-12-03/2026-12-05 title-rule branches (the one adding the concrete ALL-CAPS rewrite example to the article draft's TITLE rules) and close the redundant siblings.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the open evolve/* branches from 2026-12-03 and 2026-12-05 in the PR list.",
-          "Step 2: Merge the smallest diff; close the redundant siblings covering the same rule."
-        ]
-      },
-      {
-        "title": "Add the wallet ask to the dev.to profile bio",
-        "description": "The channel table itself names this as the one cheap owner-only row left: a single settings edit carries the receive path on every profile visit permanently, with no account, processor or policy change.",
-        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Sign in at dev.to and open settings.",
-          "Step 2: Append the address [redacted] (TRC-20) to the bio and save."
+          "Step 1: Open the PR list and filter to evolve/* branches dated 2026-11-23 through 2026-12-06.",
+          "Step 2: Merge the smallest single-edit diff touching articles.py TITLE rules; close the rest covering the same rule."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach via prompt upgrades, one step per cycle",
+    "direction": "Checklist step 4 (reach via better prompts) \u2014 served here by declining to duplicate an already-proposed prompt edit",
     "evidence": [
-      "article_rejects.counts total=131, but drafts lost to prompts in the last 14 days = weak_title 1 + fabricated 1",
-      "drafts lost to the engine in the same window = llm_error 8 + empty_draft 9 (not fixable by a prompt edit)",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
-      "PRIOR PROPOSALS: 15 open branches, of which ~12 already target exactly the weak_title/ALL-CAPS wording in articles._SYSTEM and _revise_title (2026-11-23 through 2026-12-06), none merged",
-      "article_interest: problem-workaround n=15 avg_engagement=460.6 \u2014 the archetype steering and its prompt already exist and one branch (2026-12-06) already proposes its next sharpening"
+      "article_rejects.counts weak_title=16 lifetime but only weak_title=1 in the last 14 days",
+      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 over the window",
+      "PRIOR PROPOSALS lists 15 open branches; at least 9 target the same ALL-CAPS title rule in articles.py (_SYSTEM and _revise_title), including the 2026-12-03 branch that adds the concrete rewrite example",
+      "llm_error=8 and empty_draft=9 in 14 days are engine failures, not fixable by any prompt edit"
     ],
-    "money_path": "none this cycle \u2014 reach work only, and nothing here clears the bar to ship it",
-    "verify": "Next cycle's window counts: weak_title should stay at or near 0; if the engine recovers, article_daily.published=1 with rejects.total rising only by engine codes",
+    "money_path": "none (maintenance): reach-only step declined; the receive path is live and backfill remaining=0, so nothing here blocks money",
+    "verify": "Not applicable for a no-change cycle. The owner-side verify is: merge one of the existing title-rule branches and watch weak_title in the 14-day window fall to 0 on the next cycles.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -78,30 +67,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge one open prompt branch instead of accumulating more",
-      "description": "The title-rewrite fix exists in at least eight variants parked on review branches; until one merges, every cycle re-derives the same one-draft loss and the branch list grows. Merging the oldest ALL-CAPS example fix (2026-12-03, article draft TITLE rules) settles the focus.",
-      "owner_action": "Review and merge the 2026-12-03 branch that adds the concrete ALL-CAPS rewrite example to the article draft's TITLE rules.",
+      "title": "Merge one open title-rule branch instead of letting another pile up",
+      "description": "Nine open branches re-derive the same ALL-CAPS title fix while the live prompt still loses ~1 draft per fortnight to it. Merging one settles the focus; keeping all open means every cycle re-proposes it.",
+      "owner_action": "Merge the smallest diff among the 2026-12-03/2026-12-05 title-rule branches (the one adding the concrete ALL-CAPS rewrite example to the article draft's TITLE rules) and close the redundant siblings.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the open evolve/* branches from 2026-12-03 and 2026-12-05 in the PR list.",
-        "Step 2: Merge the smallest diff; close the redundant siblings covering the same rule."
+        "Step 1: Open the PR list and filter to evolve/* branches dated 2026-11-23 through 2026-12-06.",
+        "Step 2: Merge the smallest single-edit diff touching articles.py TITLE rules; close the rest covering the same rule."
       ],
-      "discovered_at": "2026-12-06T07:01:40.086859+00:00"
-    },
-    {
-      "title": "Add the wallet ask to the dev.to profile bio",
-      "description": "The channel table itself names this as the one cheap owner-only row left: a single settings edit carries the receive path on every profile visit permanently, with no account, processor or policy change.",
-      "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Sign in at dev.to and open settings.",
-        "Step 2: Append the address [redacted] (TRC-20) to the bio and save."
-      ],
-      "discovered_at": "2026-12-06T07:01:40.086859+00:00"
+      "discovered_at": "2026-12-06T08:01:23.535839+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 28,
+  "last_cycle_seconds": 13,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2823,7 +2801,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T07:01:12.950384+00:00",
+    "checked_at": "2026-12-06T08:01:12.194346+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3618,7 +3596,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T07:01:40.235589+00:00",
+    "last_run": "2026-12-06T08:01:23.803334+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3628,30 +3606,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T07:01:40.340731+00:00",
+    "last_run": "2026-12-06T08:01:23.972288+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4826008,
-        "at": "2026-12-05T19:16:17.840478+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-05T19:16:17.840478+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-05T20:16:22.866356+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-05T20:16:22.866356+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-12-05T20:16:22.866356+00:00",
@@ -3858,11 +3816,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T07:01:40.340731+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-06T07:01:40.340731+00:00",
         "ok": true
@@ -3880,6 +3833,31 @@
       {
         "id": 5079541,
         "at": "2026-12-06T07:01:40.340731+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T08:01:23.972288+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-06T08:01:23.972288+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-06T08:01:23.972288+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-06T08:01:23.972288+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-06T08:01:23.972288+00:00",
         "ok": true
       }
     ],

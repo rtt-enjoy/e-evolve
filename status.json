@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T15:53:44.045291+00:00",
-  "total_runs": 3084,
+  "last_run": "2026-12-06T16:53:40.419782+00:00",
+  "total_runs": 3085,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,122 +34,54 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt losing drafts (weak_title, ALL-CAPS x1) is already the subject of 15 distinct open unmerged branches proposing essentially the same few-line edit, so a 16th duplicate would waste the cycle; the drafts actually being lost are engine failures (llm_error=8, empty_draft=9 of 17 in 14 days) in protected code no proposal may touch.",
+    "summary": "No change proposed: the named prompt focus (weak_title via the ALL-CAPS title gate) has already been mined exhaustively \u2014 10 of the 15 open prior proposals target exactly this rule in _revise_title and the TITLE rules \u2014 and the measured loss is one draft in 14 days against 8 llm_error and 9 empty_draft losses that no prompt edit can fix.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one open title-rule branch and close the other 15 as duplicates",
-        "description": "Settles the saturated ALL-CAPS title focus without a 16th duplicate proposal, leaving the cycle budget free for the engine-failure lane where 17 of 19 recent drafts were actually lost.",
-        "owner_action": "Merge the smallest single-edit diff among the open evolve/* branches touching the TITLE rules or _revise_title, run bot/tests.py, close the remaining 14 as superseded.",
+        "title": "Merge or close the ten open ALL-CAPS title-rule branches",
+        "description": "The review queue holds ten near-duplicate proposals for the same few lines of articles.py; none merged. Deciding them (pick one, reject the rest) unblocks future proposals from re-deriving the same edit and makes the weak_title count movable.",
+        "owner_action": "Review the ten open title-rewrite/ALL-CAPS branches and merge exactly one, closing the rest as duplicates.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Filter open evolve/* branches to those editing bot/earning/articles.py TITLE rules or _revise_title.",
-          "Step 2: Pick the smallest diff (a one-rule sharpen or one concrete example), merge, confirm bot/tests.py passes.",
-          "Step 3: Close the other branches as superseded so future cycles stop re-deriving the same proposal."
-        ]
-      },
-      {
-        "title": "Diagnose the glm empty_draft and llm_error failures",
-        "description": "17 drafts in 14 days died before any gate saw them; each is one post and one tip ask that never shipped. This is the largest fixable loss in the publish path, but it lives in protected code only the owner can authorize touching.",
-        "owner_action": "Inspect the workflow logs for the llm_error/empty_draft signatures (glm timeouts vs malformed JSON) and, if a fix is wanted in an editable module, say so explicitly so a future cycle can propose it there.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open recent Actions runs and grep for '[articles] rejected (llm_error' and 'rejected (empty_draft'.",
-          "Step 2: Classify each: HTTP/timeout from GLM vs JSON that parsed but lacked title/body_markdown.",
-          "Step 3: If the cause is a prompt-size or JSON-shape issue, note that the user prompt in _generate_article is editable and a targeted one-line change there can be proposed next cycle with these signatures as evidence."
-        ]
-      },
-      {
-        "title": "Add the wallet address to the dev.to profile bio",
-        "description": "The one cheap channel row the doctrine itself flags as worth the owner's two minutes: it carries the ask on every profile visit permanently and needs no account, processor, or policy change.",
-        "owner_action": "Edit the Bio field once at dev.to/settings to include the published TRC-20 address.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings, paste a one-line bio naming the work and the TFTNsf\u20269KbY TRC-20 address.",
-          "Step 2: Save; the bot needs no change and receipt_check coverage is unaffected (bio is outside article bodies)."
+          "Step 1: Open the review branches dated 2026-11-23 through 2026-12-05 that touch the TITLE rules or _revise_title in bot/earning/articles.py.",
+          "Step 2: Pick the one with the smallest diff (a single rule sharpening) and merge it.",
+          "Step 3: Close the other nine as superseded so the evolution engine stops re-proposing them."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS \u2014 but the focus's own ledger shows the prompt lane is saturated and the real loss is in the engine",
+    "direction": "Checklist step 4 (reach into a live receive path), PROMPT FOCUS discipline \u2014 declined because the bar is 'not already proposed', and it is.",
     "evidence": [
-      "article_rejects.counts total=131 with llm_error=84 and empty_draft=25 vs weak_title=16 lifetime",
-      "Drafts lost to a prompt (last 14 days): weak_title=1, fabricated=1 \u2014 2 drafts; to the engine: llm_error=8 + empty_draft=9 \u2014 17 drafts",
-      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
-      "PRIOR PROPOSALS: 15 open branches all touching articles.py TITLE rules or _revise_title ALL-CAPS handling, none merged",
-      "llm_engine.calls = {'glm': 1} with serving=glm, live=True \u2014 failures are inside the protected bot/llm.py call path"
+      "article_rejects last-14-day prompt losses: weak_title=1, fabricated=1 (two drafts total)",
+      "article_rejects last-14-day engine losses: llm_error=8, empty_draft=9 (outside prompt control)",
+      "Gate finding behind the focus: 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS: 15 open branches, 10 of them edit the ALL-CAPS title rule (2026-11-23 x2, 11-24, 11-25 x2, 11-26, 11-27 x2, 12-03, 12-05, plus 12-06 touching _ARCHETYPE_ANGLES)"
     ],
-    "money_path": "none (no change proposed); for context, the prompt lane that this step would serve is reach-only",
-    "verify": "Next cycle: if the owner merges one of the 15 open title-rule branches and closes the rest as superseded, weak_title rejects in the last-14-days window should stay at or near 0; the count that should fall is llm_error and empty_draft, which requires an engine-side fix in protected modules recorded for the owner, not a prompt edit.",
+    "money_path": "none \u2014 proposing nothing this cycle; the receive path is verified (payout.live=true, known_without_footer=0) and the marginal reach gain from re-editing a rule that loses one draft a fortnight does not clear the bar against an already-crowded review queue.",
+    "verify": "N/A. If the owner wants the remaining weak_title loss addressed, merging one of the ten already-open title-rule branches is the correct move rather than adding an eleventh; after that, article_rejects.counts.weak_title should stop rising in the 14-day window.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one open title-rule branch and close the other 15 as duplicates",
-      "description": "Settles the saturated ALL-CAPS title focus without a 16th duplicate proposal, leaving the cycle budget free for the engine-failure lane where 17 of 19 recent drafts were actually lost.",
-      "owner_action": "Merge the smallest single-edit diff among the open evolve/* branches touching the TITLE rules or _revise_title, run bot/tests.py, close the remaining 14 as superseded.",
+      "title": "Merge or close the ten open ALL-CAPS title-rule branches",
+      "description": "The review queue holds ten near-duplicate proposals for the same few lines of articles.py; none merged. Deciding them (pick one, reject the rest) unblocks future proposals from re-deriving the same edit and makes the weak_title count movable.",
+      "owner_action": "Review the ten open title-rewrite/ALL-CAPS branches and merge exactly one, closing the rest as duplicates.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Filter open evolve/* branches to those editing bot/earning/articles.py TITLE rules or _revise_title.",
-        "Step 2: Pick the smallest diff (a one-rule sharpen or one concrete example), merge, confirm bot/tests.py passes.",
-        "Step 3: Close the other branches as superseded so future cycles stop re-deriving the same proposal."
+        "Step 1: Open the review branches dated 2026-11-23 through 2026-12-05 that touch the TITLE rules or _revise_title in bot/earning/articles.py.",
+        "Step 2: Pick the one with the smallest diff (a single rule sharpening) and merge it.",
+        "Step 3: Close the other nine as superseded so the evolution engine stops re-proposing them."
       ],
-      "discovered_at": "2026-12-06T15:54:04.488471+00:00"
-    },
-    {
-      "title": "Diagnose the glm empty_draft and llm_error failures",
-      "description": "17 drafts in 14 days died before any gate saw them; each is one post and one tip ask that never shipped. This is the largest fixable loss in the publish path, but it lives in protected code only the owner can authorize touching.",
-      "owner_action": "Inspect the workflow logs for the llm_error/empty_draft signatures (glm timeouts vs malformed JSON) and, if a fix is wanted in an editable module, say so explicitly so a future cycle can propose it there.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open recent Actions runs and grep for '[articles] rejected (llm_error' and 'rejected (empty_draft'.",
-        "Step 2: Classify each: HTTP/timeout from GLM vs JSON that parsed but lacked title/body_markdown.",
-        "Step 3: If the cause is a prompt-size or JSON-shape issue, note that the user prompt in _generate_article is editable and a targeted one-line change there can be proposed next cycle with these signatures as evidence."
-      ],
-      "discovered_at": "2026-12-06T15:54:04.488471+00:00"
-    },
-    {
-      "title": "Add the wallet address to the dev.to profile bio",
-      "description": "The one cheap channel row the doctrine itself flags as worth the owner's two minutes: it carries the ask on every profile visit permanently and needs no account, processor, or policy change.",
-      "owner_action": "Edit the Bio field once at dev.to/settings to include the published TRC-20 address.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings, paste a one-line bio naming the work and the TFTNsf\u20269KbY TRC-20 address.",
-        "Step 2: Save; the bot needs no change and receipt_check coverage is unaffected (bio is outside article bodies)."
-      ],
-      "discovered_at": "2026-12-06T15:54:04.488471+00:00"
+      "discovered_at": "2026-12-06T16:53:56.888541+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 127,
+  "last_cycle_seconds": 17,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2945,7 +2877,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T15:53:44.658901+00:00",
+    "checked_at": "2026-12-06T16:53:40.865556+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3740,7 +3672,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T15:55:51.115486+00:00",
+    "last_run": "2026-12-06T16:53:57.102681+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3750,30 +3682,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T15:55:51.234076+00:00",
+    "last_run": "2026-12-06T16:53:57.316769+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5012890,
-        "at": "2026-12-06T04:01:23.044887+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-06T05:01:20.397111+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-06T05:01:20.397111+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-06T05:01:20.397111+00:00",
-        "ok": true
-      },
       {
         "id": 4740283,
         "at": "2026-12-06T05:01:20.397111+00:00",
@@ -3980,11 +3892,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T15:55:51.234076+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-06T15:55:51.234076+00:00",
         "ok": true
@@ -4002,6 +3909,31 @@
       {
         "id": 5130466,
         "at": "2026-12-06T15:55:51.234076+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-06T16:53:57.316769+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-06T16:53:57.316769+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-06T16:53:57.316769+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-06T16:53:57.316769+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780783,
+        "at": "2026-12-06T16:53:57.316769+00:00",
         "ok": true
       }
     ],
@@ -4030,7 +3962,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

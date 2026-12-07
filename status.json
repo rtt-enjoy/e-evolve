@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-06T23:54:26.733066+00:00",
-  "total_runs": 3093,
+  "last_run": "2026-12-07T00:15:41.362798+00:00",
+  "total_runs": 3094,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -17,15 +17,8 @@
     "total_usd": 0.0,
     "this_week_usd": 0.0,
     "last_cycle_usd": 0.0,
-    "week_started": "2026-11-30",
-    "breakdown": {
-      "ctf-bounty": 0.0,
-      "research-feed": 0.0,
-      "code_techs": 0.0,
-      "dev.to": 0.0,
-      "mrr-ideas": 0.0,
-      "dev.to-newsletter": 0.0
-    },
+    "week_started": "2026-12-07",
+    "breakdown": {},
     "history": [],
     "confirmed_usd": 0.0,
     "received_total_usd": 0.0,
@@ -34,33 +27,19 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt focus (weak_title / ALL-CAPS titles) cost exactly one draft in 14 days and every angle on it is already covered by one of 15 open, unmerged proposals; the dominant losses (llm_error=6, empty_draft=8) are engine-side and prompt edits cannot touch them.",
+    "summary": "No change proposed: the prompt focus (weak_title / ALL-CAPS) lost only 1 draft in 14 days and every angle on it already sits in 12+ open unmerged branches, while the larger losses (empty_draft=7, llm_error=6) are engine-side and not prompt-fixable.",
     "changes_applied": [],
-    "suggestions": [
-      {
-        "title": "Add the wallet ask to the dev.to profile bio (one-time edit)",
-        "description": "Carries the receive path on every profile visit permanently \u2014 the one cheap channel row in the doctrine table that needs no account, no processor and no policy change; it covers readers who arrive at the profile rather than a post.",
-        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile bio.",
-          "Step 2: Paste [redacted] (TRC-20 USDT) plus one short line pointing to the support footer.",
-          "Step 3: Save. No bot change is needed; future receipt_check coverage can be extended to the profile if the owner wants it observed."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path, upgrading the prompts that write what readers see",
+    "suggestions": [],
+    "direction": "Step 4 \u2014 reach into a live receive path, via the prompt ledger's named focus; declined this cycle because a further edit would repeat saturated prior work",
     "evidence": [
-      "article_rejects: weak_title lost 1 draft in the last 14 days",
-      "gate finding behind it: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
-      "PRIOR PROPOSALS: 15 open branches, 12 of which are title-rewrite/ALL-CAPS edits to bot/earning/articles.py (_revise_title, _SYSTEM TITLE rules), including 2026-12-03, 2026-12-05, 2026-12-06",
-      "article_rejects.counts total 131, dominated by llm_error=84 lifetime / empty_draft=25 \u2014 engine failures, not prompt failures",
-      "PROMPT LEDGER: drafts lost to the engine in the last 14 days (llm_error=6, empty_draft=8) exceed everything lost to gates combined (weak_title=1, fabricated=1)",
-      "preferred_archetypes() = ['problem-workaround'] is already served by the open 2026-12-06 _ARCHETYPE_ANGLES proposal",
-      "receipt_check.coverage_complete = False and coverage 50/72 \u2014 receive-path observation still incomplete, but receipt_check.py is outside this cycle's editable evidence and duplicate-observer proposals are refused territory"
+      "article_rejects window (last 14 days): weak_title=1, fabricated=1, empty_draft=7, llm_error=6",
+      "gate finding behind the focus: 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS: 12 of the 15 open branches already target ALL-CAPS/title rules in articles.py (_SYSTEM, _revise_title), none merged",
+      "article_interest: problem-workaround n=15 avg=466.7 is the dominant archetype and its angle instruction is already covered by the open 2026-12-06 branch",
+      "wallet.received_total_usd = 0.0 with other_assets empty and payout.live = true, so the constraint is reach, not the ask"
     ],
-    "money_path": "none (maintenance \u2014 no change proposed)",
-    "verify": "Next cycle's PROMPT LEDGER window: if weak_title rises above 1-2 drafts in 14 days and the finding is not an ALL-CAPS variant already covered by an open proposal, propose then against the fresh gate findings.",
+    "money_path": "none (maintenance/no-change cycle)",
+    "verify": "Next cycle's article_rejects 14-day window: weak_title should stay at or near 1; empty_draft and llm_error are the counts to watch, and neither a prompt edit nor a gate change addresses them.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -84,7 +63,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 15,
+  "last_cycle_seconds": 17,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2871,7 +2850,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-06T23:54:27.150840+00:00",
+    "checked_at": "2026-12-07T00:15:42.273421+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3666,7 +3645,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-06T23:54:41.414686+00:00",
+    "last_run": "2026-12-07T00:15:57.652938+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3676,30 +3655,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-06T23:54:41.618462+00:00",
+    "last_run": "2026-12-07T00:15:57.901752+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4925166,
-        "at": "2026-12-06T12:55:44.530364+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-06T13:53:57.587928+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-06T13:53:57.587928+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-06T13:53:57.587928+00:00",
-        "ok": true
-      },
       {
         "id": 4748037,
         "at": "2026-12-06T13:53:57.587928+00:00",
@@ -3906,11 +3865,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-06T23:54:41.618462+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-06T23:54:41.618462+00:00",
         "ok": true
@@ -3929,6 +3883,31 @@
         "id": 4633220,
         "at": "2026-12-06T23:54:41.618462+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-07T00:15:57.901752+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-07T00:15:57.901752+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-07T00:15:57.901752+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-07T00:15:57.901752+00:00",
+        "ok": true
+      },
+      {
+        "id": 4943931,
+        "at": "2026-12-07T00:15:57.901752+00:00",
+        "ok": true
       }
     ],
     "published_total": 72,
@@ -3936,7 +3915,7 @@
     "unverified": 22,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.0
+    "oldest_check_age_hours": 10.4
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-07T17:31:04.414869+00:00",
-  "total_runs": 3112,
+  "last_run": "2026-12-07T18:31:02.035723+00:00",
+  "total_runs": 3113,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -21,7 +21,8 @@
     "breakdown": {
       "ctf-bounty": 0.0,
       "research-feed": 0.0,
-      "code_techs": 0.0
+      "code_techs": 0.0,
+      "mrr-ideas": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -31,105 +32,64 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the named prompt focus (weak_title / ALL-CAPS title) is the exact subject of fifteen open, unmerged review branches touching the same two prompt sites in bot/earning/articles.py, and drafting a sixteenth variant would repeat the project's most documented dead end; the residual losses in the window are engine-side (llm_error=5, empty_draft=6), not prompt-side.",
+    "summary": "No change this cycle: the named prompt focus (weak_title / ALL-CAPS) cost one draft in 14 days and 15 prior proposals against it were never merged, while the real losses (llm_error=84, empty_draft=25) are engine-side and explicitly not fixable by a prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge exactly one open title-prompt branch and close the rest as superseded (carried forward, third cycle)",
-        "description": "Resolves the entire weak_title prompt focus without generating another duplicate; one merge does what sixteen proposals cannot.",
-        "owner_action": "Review open evolve/* branches touching bot/earning/articles.py title rules and _revise_title from 2026-11-23 onward, run python -m bot.tests on each, merge the first that passes and close the rest as superseded.",
+        "title": "Diagnose the glm post-role empty/failed drafts before more reach tuning",
+        "description": "84 llm_error and 25 empty_draft rejects are lifetime losses on the post role \u2014 more than all gate rejections combined. Every prompt improvement is multiplied by how often the engine actually returns a draft, so this is where the lost posts and lost tip asks are going.",
+        "owner_action": "Add one diagnostic run (or temporarily log the raw LLM response/exception in the post role) so the next evolution brief can name whether glm-5.3-flash is timing out, returning malformed JSON, or refusing \u2014 the evidence to pick a fix is not in status.json today.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: list open evolve/* branches touching bot/earning/articles.py title prompts, oldest first",
-          "Step 2: run python -m bot.tests on each candidate branch",
-          "Step 3: merge the first passing branch; close the remaining ones with a note pointing at the merged branch",
-          "Step 4: next cycle, confirm weak_title in the 14-day ledger window stays at 0"
-        ]
-      },
-      {
-        "title": "Update the fallback LLM model after the Gemini retirement",
-        "description": "This cycle's evolution failed with a 404 on a retired Gemini model, so upgrade-role proposals silently cost a cycle; fixing the model id restores the evolution loop's reliability, which indirectly unblocks every future prompt improvement.",
-        "owner_action": "Update the gemini model identifier in bot/llm.py (protected file, owner-only) or its environment configuration to a currently served model.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: read the 404 message in status.errors \u2014 it names the replacement model family",
-          "Step 2: update the configured model id for the gemini fallback in bot/llm.py or the workflow secret/config",
-          "Step 3: confirm next cycle that llm_engine.errors no longer shows the 404"
+          "Step 1: Run one manual cycle with the post-role LLM raw response logged (bot/llm.py is owner-editable).",
+          "Step 2: Read whether failures are transport errors, JSON parse errors, or empty completions; report the split so a future proposal can aim at the real cause."
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path) via the PROMPT FOCUS, and the known-dead-ends rule against repeating PRIOR PROPOSALS",
+    "direction": "Checklist step 4 (reach) via the prompt ledger, graded against the evidence and declined",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime but only weak_title=1 in the last-14-days window",
-      "Gate finding behind it: 'title has ALL-CAPS word' x1 \u2014 a single draft",
-      "Drafts lost to the engine last 14 days: llm_error=5, empty_draft=6 (not fixable by any prompt edit)",
-      "PRIOR PROPOSALS: 15 open branches 2026-11-23 through 2026-12-06 all edit the same TITLE rules / _revise_title sites",
-      "status.suggestions already carries the owner action: merge one open title-prompt branch and close the rest as superseded",
-      "errors this cycle: evolution role=upgrade failed on a retired Gemini model \u2014 engine config, and bot/llm.py is protected",
-      "receive path verified: payout.live=true, backfill.remaining=0, known_without_footer=0 \u2014 no receive-path work binds"
+      "article_rejects.counts (lifetime): llm_error=84, empty_draft=25, weak_title=16, fabricated=5",
+      "Drafts lost to a prompt, last 14 days: weak_title=1, fabricated=1 \u2014 one lost draft is not a prompt problem worth a cycle",
+      "Drafts lost to the engine, last 14 days: llm_error=5, empty_draft=6 \u2014 the ledger itself says these are 'not fixable by a prompt edit'",
+      "PRIOR PROPOSALS: 15 open branches, every one of them an edit to the article draft TITLE rules or _revise_title targeting exactly this ALL-CAPS finding, none merged \u2014 repeating it is a recorded dead end",
+      "llm_engine.calls={'glm': 2} \u2014 the engine made two calls this cycle; drafts are dying before any gate sees them"
     ],
-    "money_path": "none (maintenance/no-change). The receive path is live and verified (coverage building, 50/72 observed); a duplicate title-prompt branch would not add reach \u2014 a merged one already on disk would, which is an owner action, not a new proposal.",
-    "verify": "Next cycle: read article_rejects counts over the 14-day window. If one of the open title branches is merged, weak_title should stay at 0 in the window. If no merge happens, the honest state is unchanged \u2014 weak_title=1 per fortnight is not a cost worth a sixteenth duplicate branch.",
+    "money_path": "none \u2014 no change proposed; nothing moves in the receive path",
+    "verify": "If an engine fix lands instead, article_rejects.counts.llm_error and counts.empty_draft stop climbing next cycle; no status field moves from this proposal because there is no change.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "mrr-ideas",
         "success": true,
+        "idea_count": 2,
+        "refused_count": 18,
+        "llm": true,
         "estimated_usd": 0.0,
-        "listed": 10
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
+        "url": "status.json#mrr_ideas"
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge exactly one open title-prompt branch and close the rest as superseded (carried forward, third cycle)",
-      "description": "Resolves the entire weak_title prompt focus without generating another duplicate; one merge does what sixteen proposals cannot.",
-      "owner_action": "Review open evolve/* branches touching bot/earning/articles.py title rules and _revise_title from 2026-11-23 onward, run python -m bot.tests on each, merge the first that passes and close the rest as superseded.",
+      "title": "Diagnose the glm post-role empty/failed drafts before more reach tuning",
+      "description": "84 llm_error and 25 empty_draft rejects are lifetime losses on the post role \u2014 more than all gate rejections combined. Every prompt improvement is multiplied by how often the engine actually returns a draft, so this is where the lost posts and lost tip asks are going.",
+      "owner_action": "Add one diagnostic run (or temporarily log the raw LLM response/exception in the post role) so the next evolution brief can name whether glm-5.3-flash is timing out, returning malformed JSON, or refusing \u2014 the evidence to pick a fix is not in status.json today.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: list open evolve/* branches touching bot/earning/articles.py title prompts, oldest first",
-        "Step 2: run python -m bot.tests on each candidate branch",
-        "Step 3: merge the first passing branch; close the remaining ones with a note pointing at the merged branch",
-        "Step 4: next cycle, confirm weak_title in the 14-day ledger window stays at 0"
+        "Step 1: Run one manual cycle with the post-role LLM raw response logged (bot/llm.py is owner-editable).",
+        "Step 2: Read whether failures are transport errors, JSON parse errors, or empty completions; report the split so a future proposal can aim at the real cause."
       ],
-      "discovered_at": "2026-12-07T17:31:20.509083+00:00"
-    },
-    {
-      "title": "Update the fallback LLM model after the Gemini retirement",
-      "description": "This cycle's evolution failed with a 404 on a retired Gemini model, so upgrade-role proposals silently cost a cycle; fixing the model id restores the evolution loop's reliability, which indirectly unblocks every future prompt improvement.",
-      "owner_action": "Update the gemini model identifier in bot/llm.py (protected file, owner-only) or its environment configuration to a currently served model.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: read the 404 message in status.errors \u2014 it names the replacement model family",
-        "Step 2: update the configured model id for the gemini fallback in bot/llm.py or the workflow secret/config",
-        "Step 3: confirm next cycle that llm_engine.errors no longer shows the 404"
-      ],
-      "discovered_at": "2026-12-07T17:31:20.509083+00:00"
+      "discovered_at": "2026-12-07T18:31:15.651664+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 128,
+  "last_cycle_seconds": 32,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2907,7 +2867,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-07T17:31:04.714648+00:00",
+    "checked_at": "2026-12-07T18:31:02.611057+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3141,7 +3101,7 @@
   },
   "mrr_ideas": {
     "enabled": true,
-    "last_refresh_at": "2026-12-05T17:44:54.709871+00:00",
+    "last_refresh_at": "2026-12-07T18:31:15.667641+00:00",
     "refresh_hours": 48,
     "constraints": [
       "Runs on GitHub Actions free tier: hourly, outbound-only, no always-on server.",
@@ -3150,44 +3110,44 @@
       "No outreach. Cold email, DMs, and social posting are refused in code.",
       "Can research, analyse, draft, and publish articles to dev.to. That is the whole surface."
     ],
-    "summary": "The single best angle is a paid newsletter built from research-and-publish work this stack can genuinely do: a GitHub Actions workflow that hourly researches one narrow dev niche (pinned, real versions \u2014 e.g. AWS SDK breaking changes and deprecations), drafts a short digest, and publishes it to dev.to as the byline and audience. Dev.to is the only channel this stack can build, so the newsletter must be native to dev.to readers, and the buyer must be a reader who already follows the byline. The template-store model is ranked second because the same research can produce artifacts (Gumroad products), but it earns nothing until the newsletter audience exists, so it is a later step, not the first dollar. No recurring billing is possible on this stack: the owner must open a payment account by hand (government-ID verification, no crypto payout), or accept tips to a published wallet address, whi",
+    "summary": "The single best recurring-revenue angle for this stack is a deeply niched paid research briefing for developers, seeded entirely by free articles on dev.to. The owner picks one narrow, fast-moving technical niche, uses the GitHub Actions pipeline to research and draft a weekly article on it, publishes free on dev.to to build the only audience this stack can build (the byline), and packages a deeper paid tier later. Critically, the owner cannot charge anyone inside this stack: opening a payment account (Gumroad, Substack, Polar, Stripe) requires government ID verification done by hand, and until that exists, the only zero-setup revenue path is voluntary tips to a published personal wallet address. The plan below treats the dev.to archive as the proof-of-work that makes the paid tier sellable, not as a passive-income machine.",
     "ranked_ideas": [
       {
-        "name": "Paid newsletter",
-        "why_this_stack_fits": "The entire pipeline \u2014 hourly research, analysis, drafting, publishing to dev.to \u2014 is exactly what the stack can do; the byline is the audience the newsletter sells to.",
-        "narrow_niche": "AWS SDK breaking changes and deprecations (SDK for JavaScript v3), not 'cloud news'",
-        "first_proof_artifact": "One free weekly issue: 'Breaking AWS SDK JS changes this week \u2014 what your build will hit next' published to dev.to",
-        "who_pays": "Mid-level backend engineers on AWS teams who follow the byline and want the changes flagged before their CI breaks",
-        "monthly_price_usd": "15",
-        "runway_to_first_dollar": "6-10 weeks (build ~10 weeks of free issues first; verify independently how much free content converts)",
-        "owner_must_do_by_hand": "Open a payment account (Gumroad/Substack/Polar/Stripe) and pass government-ID verification; open the storefront by hand; write and edit each issue; reply to readers; none of that is automated here. Tips to a published Tron wallet address need no account.",
-        "discovered_at": "2026-12-03T17:14:50.057810+00:00"
+        "name": "Paid newsletter (niche weekly dev briefing)",
+        "why_this_stack_fits": "",
+        "narrow_niche": "Not 'dev news' \u2014 pick one: weekly breakdowns of breaking changes in a specific framework's release candidates (e.g. what actually changed in the latest Next.js canary and what it breaks), aimed at senior frontend engineers who maintain production apps.",
+        "first_proof_artifact": "8 consecutive weekly free articles on dev.to in the exact niche, each ending with a one-line note that a deeper paid edition exists \u2014 the archive itself is the deliverable a buyer evaluates.",
+        "who_pays": "A senior engineer or tech lead who maintains a production app in that framework and cannot afford to read release notes themselves.",
+        "monthly_price_usd": "10",
+        "runway_to_first_dollar": "8-16 weeks (8+ articles before any paid ask; verify independently \u2014 no baseline subscriber count can be claimed here).",
+        "owner_must_do_by_hand": "Open a payment account and pass government ID verification (Gumroad/Substack/Polar/Stripe all require it and none pays crypto); create the paid product listing by hand; before that exists, publish a personal wallet address by hand for optional tips, which needs no account. The bot can publish articl",
+        "discovered_at": "2026-12-07T18:31:15.667641+00:00"
       },
       {
-        "name": "Notion / digital template store",
-        "why_this_stack_fits": "The same hourly research already done for the newsletter can be packaged into templates the bot drafts and the owner publishes via Gumroad's API once the account exists.",
-        "narrow_niche": "Incident-postmortem and on-call runbook templates for small Node.js teams on AWS, not 'productivity templates'",
-        "first_proof_artifact": "One free postmortem template, published as a dev.to article with the downloadable template attached, plus a Gumroad product listing",
-        "who_pays": "Tech leads at small Node.js/AWS teams writing their first postmortems",
-        "monthly_price_usd": "one-off purchases first ($10-25); library subscription only after ~20 templates exist (price to verify independently)",
-        "runway_to_first_dollar": "8-12 weeks, and only after the newsletter audience exists",
-        "owner_must_do_by_hand": "Open and ID-verify the Gumroad account, create the first product listing by hand, design the template files, and answer buyer questions personally.",
-        "discovered_at": "2026-12-03T17:14:50.057810+00:00"
+        "name": "Template store (niche engineering templates)",
+        "why_this_stack_fits": "",
+        "narrow_niche": "Not 'Notion templates' broadly \u2014 one: CI/CD pipeline templates (GitHub Actions YAML) for a specific stack, e.g. production-grade deploy pipelines for a popular framework + hosting combo, sold to solo developers who keep copy-pasting broken workflows.",
+        "first_proof_artifact": "One free dev.to article that walks through building a single pipeline from the library, with the full YAML inline \u2014 it doubles as the sample and the marketing.",
+        "who_pays": "A solo developer or small team shipping a production app on that exact stack who wants a reviewed, working pipeline instead of debugging YAML at 2am.",
+        "monthly_price_usd": "7-15 (or a one-time 20-30; recurring subscription of a growing library is realistic only after verify independently how many templates exist \u2014 do not promise a library that isn't built).",
+        "runway_to_first_dollar": "6-12 weeks.",
+        "owner_must_do_by_hand": "Open the Gumroad account and pass ID verification by hand, then create the product listing; before that, publish a wallet address by hand for tips. The bot can draft docs and article copy, but not build the actual template files' final review, not open the store, and not process payment.",
+        "discovered_at": "2026-12-07T18:31:15.667641+00:00"
       }
     ],
     "validation_steps": [
-      "Publish 5-8 free research articles in the niche to dev.to, each ending with a plain question to readers: 'Would a weekly digest of these changes be worth $15/mo? Say so in the comments or reply by email if you read this far.'",
-      "Start a discussion thread on dev.to (posted by hand by the owner, not automated) asking how teams currently track SDK breaking changes; collect the pain points verbatim.",
-      "In communities the owner already belongs to (their own existing Slack/Discord/team), ask the same question by hand \u2014 no cold outreach, no DMing strangers.",
-      "Watch dev.to analytics on the free issues: reads, follows, and comment questions are the only inbound demand signal this stack can produce; verify independently what counts as real demand before charging.",
-      "Pre-sell to nobody: only open paid tiers after readers who found the byline on their own explicitly ask for it or answer yes in the comments."
+      "Write a free dev.to article in the niche that ends with a direct question to readers ('What breaks for you every time X ships a release?') and invite comments \u2014 inbound interest only, no DMs, no cold email, and the pipeline itself still refuses all posting, so the owner publishes and reads replies by hand.",
+      "Find the communities the owner already belongs to (a Discord, Slack, or forum for that framework) and, by hand, mention the article where it is genuinely relevant per that community's rules \u2014 one mention, not a campaign.",
+      "Watch the dev.to article analytics by hand over 2-4 weeks: reads, comments, and follows in the niche are the only demand signal this stack can generate. If an article doesn't earn engagement, verify independently by testing a different sub-niche before building any paid tier.",
+      "Before opening any payment account, ask in-thread whether readers would pay for a deeper weekly edition \u2014 a comments-based yes/no poll, not a form, since the stack accepts no inbound requests.",
+      "Until ID-verified payment exists, the only monetization test is a published wallet address for tips; zero tips after a month of publishing is a real negative signal, not a reason to keep waiting."
     ],
     "owner_actions": [
-      "Pick the niche (AWS SDK JS breaking changes recommended), then spend week 1 doing the research by hand and confirming the bot's hourly research workflow produces an accurate draft.",
-      "Publish the first free weekly issue to dev.to by hand and commit to a fixed weekly cadence; the byline is the only audience this stack builds, so consistency is the product.",
-      "Decide the payment path by hand now: open Gumroad/Substack/Polar/Stripe and pass ID verification, or publish a Tron tip address in the byline (no account, no verification needed).",
-      "Write the question-ended call-to-action into every free issue and post one dev.to discussion thread per week by hand to gather objections.",
-      "After ~10 free issues and real inbound interest in the comments, turn on the paid tier and only then start drafting the first free template for the store model."
+      "Pick one narrow niche (a single framework's release-cycle pain, or a single CI/CD stack) \u2014 write the choice down and commit to 8 weekly articles before evaluating anything.",
+      "Set up the GitHub Actions workflow: hourly research/analysis job in the niche, drafting step, and dev.to publish via the API key; confirm the job is outbound-only and touches no inbound endpoint.",
+      "Publish article #1 with the closing question, and reply to every comment by hand for the first month.",
+      "Publish a personal wallet address in the article footer as the zero-setup tip path while payment verification is pending.",
+      "Start the Gumroad (or equivalent) account and government ID verification by hand now \u2014 it is the long-pole item gating every paid dollar, and nothing in the stack can do it."
     ],
     "viable": [
       {
@@ -3702,7 +3662,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-07T17:33:10.679501+00:00",
+    "last_run": "2026-12-07T18:31:32.957745+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3712,25 +3672,10 @@
     "without_footer": 0,
     "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-07T17:33:11.039345+00:00",
+    "last_run": "2026-12-07T18:31:33.111939+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5025764,
-        "at": "2026-12-07T06:16:10.149178+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-07T06:16:10.149178+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-07T06:16:10.149178+00:00",
-        "ok": true
-      },
       {
         "id": 5012890,
         "at": "2026-12-07T06:16:10.149178+00:00",
@@ -3947,11 +3892,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-07T17:33:11.039345+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-07T17:33:11.039345+00:00",
         "ok": true
@@ -3965,6 +3905,26 @@
         "id": 5130466,
         "at": "2026-12-07T17:33:11.039345+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-07T18:31:33.111939+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-07T18:31:33.111939+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-07T18:31:33.111939+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780783,
+        "at": "2026-12-07T18:31:33.111939+00:00",
+        "ok": true
       }
     ],
     "published_total": 72,
@@ -3972,7 +3932,7 @@
     "unverified": 22,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 12.3
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

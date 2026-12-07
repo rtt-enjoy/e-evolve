@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-07T21:31:03.621805+00:00",
-  "total_runs": 3116,
+  "last_run": "2026-12-07T22:31:16.545256+00:00",
+  "total_runs": 3117,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,12 +32,12 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed this cycle: the PROMPT FOCUS lane (weak_title / ALL-CAPS titles) has 15 open unmerged proposals already covering every angle of it, and the dominant reject source (84 llm_error, 25 empty_draft lifetime vs 16 weak_title) is in the LLM engine, which is protected code only the owner can diagnose.",
+    "summary": "No change proposed: the prompt the focus names lost only 1 draft in 14 days (one ALL-CAPS title) and fifteen unmerged review branches already sit on exactly that instruction, while the engine-side rejects (llm_error=84, empty_draft=25 lifetime; 5 and 6 in the 14-day window) dominate and no prompt edit can touch them.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Diagnose the glm post-role empty/failed drafts before any further reach tuning (re-stated)",
-        "description": "84 llm_error and 25 empty_draft lifetime rejects exceed every gate combined; each is a post and a tip ask that never shipped. Until the cause is named, no prompt edit can move reach.",
+        "title": "Diagnose the glm post-role empty/failed drafts before any further title-prompt tuning (re-stated)",
+        "description": "84 llm_error and 25 empty_draft lifetime rejects exceed every gate combined (weak_title 17, fabricated 5, revision_fabricated 1); each is a post and a tip ask that never shipped. The 14-day window confirms it: 5 llm_error + 6 empty_draft vs 1 weak_title. Nine unmerged branches already aim at _revise_title and the TITLE rules \u2014 the marginal draft there is spent.",
         "owner_action": "Run one manual cycle with the post-role raw LLM response/exception logged in bot/llm.py and report whether failures are timeouts, malformed JSON, or empty completions.",
         "secret_needed": null,
         "how_to": [
@@ -46,31 +46,22 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach via prompt upgrades), qualified by the dead-end rule against repeating open proposals",
+    "direction": "Checklist step 4 / PROMPT FOCUS on weak_title \u2014 declined because the evidence does not clear the bar",
     "evidence": [
-      "article_rejects.counts total 131: llm_error=84, empty_draft=25, weak_title=16 \u2014 engine failures outnumber every gate combined 109:16",
-      "weak_title lost 1 draft in the last 14 days; gate finding 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS lists 15 open branches, nearly all targeting _revise_title / ALL-CAPS title handling (2026-11-23 through 2026-12-06) \u2014 the lane is saturated, and a 16th variant of the same edit is a known non-merge",
-      "status.suggestions already carries the owner-side diagnosis for llm_error/empty_draft, re-stated and still unactioned"
+      "article_rejects.counts: weak_title is not in the 14-day tally more than 1 draft (weak_title=1, fabricated=1) vs llm_error=5 and empty_draft=6 in the same window",
+      "PRIOR PROPOSALS: 15 open branches, of which at least 9 already target _revise_title / the TITLE rules / ALL-CAPS handling (2026-11-23 x2, 11-24, 11-25 x2, 11-26, 11-27 x2, 12-03 ALL-CAPS example, 12-05 proven title shape)",
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25 vs weak_title=17, fabricated=5",
+      "gate finding behind focus: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
+      "payout.live = true, wallet.received_total_usd = 0.0, receipt_check.known_without_footer = 0: the receive path is live and covered, so no structural fix is owed here either"
     ],
-    "money_path": "none (maintenance \u2014 no change proposed; the binding receive path is live and verified)",
-    "verify": "Next cycle: article_rejects.counts.weak_title stays flat while the owner action on llm_error lands; if the owner runs the logged diagnostic cycle, llm_error/empty_draft lifetime counts should stop climbing at ~84/25.",
+    "money_path": "none (no change shipped this cycle)",
+    "verify": "N/A \u2014 no change. If the owner wants the real lever, the pending suggestion stands: one manual cycle logging the post-role raw LLM response in bot/llm.py to split llm_error into timeouts vs malformed JSON vs empty completions; that diagnosis gates every future prompt edit's value.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 59,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (59 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
       {
         "platform": "dev.to",
         "success": false,
@@ -84,19 +75,19 @@
   },
   "suggestions": [
     {
-      "title": "Diagnose the glm post-role empty/failed drafts before any further reach tuning (re-stated)",
-      "description": "84 llm_error and 25 empty_draft lifetime rejects exceed every gate combined; each is a post and a tip ask that never shipped. Until the cause is named, no prompt edit can move reach.",
+      "title": "Diagnose the glm post-role empty/failed drafts before any further title-prompt tuning (re-stated)",
+      "description": "84 llm_error and 25 empty_draft lifetime rejects exceed every gate combined (weak_title 17, fabricated 5, revision_fabricated 1); each is a post and a tip ask that never shipped. The 14-day window confirms it: 5 llm_error + 6 empty_draft vs 1 weak_title. Nine unmerged branches already aim at _revise_title and the TITLE rules \u2014 the marginal draft there is spent.",
       "owner_action": "Run one manual cycle with the post-role raw LLM response/exception logged in bot/llm.py and report whether failures are timeouts, malformed JSON, or empty completions.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Temporarily log the raw response and exception text for the 'post' role in bot/llm.py.",
         "Step 2: Trigger one cycle, read the split between transport errors, JSON parse errors and empty completions, then revert the logging."
       ],
-      "discovered_at": "2026-12-07T21:31:21.171649+00:00"
+      "discovered_at": "2026-12-07T22:31:29.363091+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 139,
+  "last_cycle_seconds": 39,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2725,7 +2716,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-07T21:31:04.078105+00:00",
+    "checked_at": "2026-12-07T22:31:16.978046+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3156,8 +3147,8 @@
   "evolution_pending_review": false,
   "article_stats": {
     "count": 72,
-    "total_views": 9817,
-    "avg_views": 136.3,
+    "total_views": 9827,
+    "avg_views": 136.5,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
     "best_views": 4028,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
@@ -3210,8 +3201,8 @@
       {
         "archetype": "other",
         "count": 26,
-        "avg_engagement": 61.6,
-        "avg_views": 39.5,
+        "avg_engagement": 62.0,
+        "avg_views": 39.9,
         "best_title": "Your AI Agent Can't See What It Clicks"
       },
       {
@@ -3229,21 +3220,16 @@
   "article_rejects": {
     "last_reason": "weak_title",
     "last_detail": "title too weak to earn a click, and the rewrite failed",
-    "last_at": "2026-12-07T21:33:21.540057+00:00",
+    "last_at": "2026-12-07T22:31:55.207666+00:00",
     "counts": {
       "empty_draft": 25,
       "fabricated": 5,
-      "weak_title": 17,
+      "weak_title": 18,
       "revision_fabricated": 1,
       "llm_error": 84
     },
-    "total": 132,
+    "total": 133,
     "recent": [
-      {
-        "code": "llm_error",
-        "at": "2026-11-08T21:54:20.288869+00:00",
-        "detail": "Could not get valid JSON from LLM (role=post): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Ple"
-      },
       {
         "code": "llm_error",
         "at": "2026-11-08T22:54:25.812710+00:00",
@@ -3488,6 +3474,11 @@
         "code": "weak_title",
         "at": "2026-12-07T21:33:21.540057+00:00",
         "detail": "title has ALL-CAPS word"
+      },
+      {
+        "code": "weak_title",
+        "at": "2026-12-07T22:31:55.207666+00:00",
+        "detail": "title has ALL-CAPS word"
       }
     ]
   },
@@ -3520,7 +3511,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-07T21:33:21.731750+00:00",
+    "last_run": "2026-12-07T22:31:55.462437+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3530,30 +3521,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-07T21:33:21.888868+00:00",
+    "last_run": "2026-12-07T22:31:55.663978+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4826008,
-        "at": "2026-12-07T08:31:02.079466+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-07T08:31:02.079466+00:00",
-        "ok": true
-      },
-      {
-        "id": 5043579,
-        "at": "2026-12-07T08:31:02.079466+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-07T09:35:43.480063+00:00",
-        "ok": true
-      },
       {
         "id": 4985893,
         "at": "2026-12-07T09:35:43.480063+00:00",
@@ -3760,11 +3731,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-07T21:33:21.888868+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-07T21:33:21.888868+00:00",
         "ok": true
@@ -3783,6 +3749,31 @@
         "id": 4740283,
         "at": "2026-12-07T21:33:21.888868+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-07T22:31:55.663978+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-07T22:31:55.663978+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-07T22:31:55.663978+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-07T22:31:55.663978+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-07T22:31:55.663978+00:00",
+        "ok": true
       }
     ],
     "published_total": 72,
@@ -3790,7 +3781,7 @@
     "unverified": 22,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.0
+    "oldest_check_age_hours": 12.9
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3810,7 +3801,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 4
+      "glm": 3
     },
     "fallback": {
       "provider": "atria",

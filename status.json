@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-07T05:15:48.926831+00:00",
-  "total_runs": 3099,
+  "last_run": "2026-12-07T06:15:52.408132+00:00",
+  "total_runs": 3100,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,101 +31,75 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed this cycle: the PROMPT FOCUS (weak_title, 1 draft in 14 days, gate finding 'title has ALL-CAPS word' x1) targets exactly the prompt-edit territory covered by nine open unmerged review branches (2026-11-23 through 2026-12-03, all sharpening _revise_title or the TITLE rules against ALL-CAPS), and stacking a tenth variant on a problem costing one draft per fortnight adds review load without new evidence; the larger losses (llm_error=5, empty_draft=6 in the window) are engine-side and explicitly not prompt-fixable.",
+    "summary": "No change proposed: the prompt focus rests on a single draft in 14 days (weak_title=1) from one gate finding ('title has ALL-CAPS word' x1), and fifteen open review branches already target exactly this title/ALL-CAPS problem \u2014 a sixteenth edit to the same prompts would repeat work a human has not merged.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the nine open title-prompt branches, then close the rest",
-        "description": "weak_title costs 1 draft per 14 days; nine overlapping branches sit unmerged, so none of their fixes can show an effect and the ledger keeps naming the same prompt each cycle. Merging one and closing the duplicates lets the next cycle measure it honestly.",
-        "owner_action": "Review and merge exactly one of the open title-prompt branches (the smallest _revise_title edit is enough), and close the others as superseded.",
+        "title": "Merge one of the eleven open title-prompt branches instead of accumulating more",
+        "description": "Every recurrence of the ALL-CAPS weak_title reject already has a written fix sitting unmerged; the bottleneck is review throughput, not proposal quality",
+        "owner_action": "Review and merge or close the 2026-12-03 and 2026-12-05 title proposals so the ledger stops generating near-duplicates",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the review branches listed in PRIOR PROPOSALS dated 2026-11-23 to 2026-12-03 touching bot/earning/articles.py title rules.",
-          "Step 2: Merge one; close the rest.",
-          "Step 3: Next cycle, read article_rejects.counts.weak_title in the 14-day window to confirm it stays at 0."
+          "Step 1: open the review branches dated 2026-12-03 and 2026-12-05",
+          "Step 2: merge the first that passes tests in bot/tests.py; close the rest as superseded"
         ]
       },
       {
-        "title": "Add the wallet ask to the dev.to profile bio (still the one cheap unbuilt surface)",
-        "description": "Carries the receive path on every profile visit permanently, covering all 71 posts' readership without a new publish; it remains the only unbuilt channel needing no account, processor or policy change.",
-        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
+        "title": "Two-minute profile bio edit carries the ask on every profile visit",
+        "description": "The one cheap unbuilt channel: the wallet address in the dev.to bio covers every profile visitor permanently with no account, processor or policy change",
+        "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile bio.",
-          "Step 2: Paste the TRC-20 USDT address plus one short line pointing readers to the support footer.",
-          "Step 3: Save; no bot change is needed."
+          "Step 1: sign in at dev.to/settings",
+          "Step 2: add one line to the Bio, e.g. 'Tips keep this going: [redacted] (TRC-20)'",
+          "Step 3: save \u2014 receipt_check needs no change; the bio is outside its catalogue scope by design"
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path, via the PROMPT FOCUS; declined because the same lever is already parked unmerged across many branches",
+    "direction": "Checklist step 4 (reach into a live receive path), Principle 3j discipline: do not steer on a sample too thin to read",
     "evidence": [
-      "article_rejects.counts weak_title=16 lifetime but drafts lost to weak_title in last 14 days = 1",
-      "gate finding behind it: 'title has ALL-CAPS word' x1",
-      "PRIOR PROPOSALS contain 2026-11-23 x2, 2026-11-24, 2026-11-25 x2, 2026-11-26, 2026-11-27 x2, 2026-12-01, 2026-12-03 x2 \u2014 all edits to the same title prompt/gate path, none merged",
-      "drafts lost to the engine last 14 days: llm_error=5, empty_draft=6 \u2014 not fixable by a prompt edit",
-      "article_interest problem-workaround n=15 avg=466.7 vs engineering-culture n=3 avg=47.7; the steering itself is healthy"
+      "article_rejects.counts: weak_title=16 lifetime, but drafts lost to a prompt last 14 days = weak_title=1",
+      "Gate finding behind the focus: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
+      "PRIOR PROPOSALS: 15 open branches, of which at least 11 directly edit _revise_title / the TITLE rules over ALL-CAPS handling, none merged",
+      "article_interest.preferred_archetypes = ['problem-workaround'] with n=15, avg_engagement=466.7 \u2014 the proven lever already has an open branch (2026-12-06, _ARCHETYPE_ANGLES sharpening)"
     ],
-    "money_path": "none this cycle \u2014 no change merged means no reach gained; the receive path itself is verified and untouched",
-    "verify": "Nothing to verify from this proposal. If a prior title-prompt branch merges, weak_title in the 14-day window should fall to 0 and article_rejects.recent should show no 'title has ALL-CAPS word' entries after the merge date.",
+    "money_path": "none this cycle \u2014 declining to spend the change on a one-draft signal preserves the branch review budget for a lever with real evidence",
+    "verify": "Next cycle's PROMPT FOCUS window: if weak_title losses exceed 1 in 14 days or the 'ALL-CAPS word' finding recurs, the two most recent open proposals (2026-12-03 ALL-CAPS rewrite example, 2026-12-05 proven title shape) already cover the fix \u2014 merging one of those is the review action, not a new proposal",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 11
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one of the nine open title-prompt branches, then close the rest",
-      "description": "weak_title costs 1 draft per 14 days; nine overlapping branches sit unmerged, so none of their fixes can show an effect and the ledger keeps naming the same prompt each cycle. Merging one and closing the duplicates lets the next cycle measure it honestly.",
-      "owner_action": "Review and merge exactly one of the open title-prompt branches (the smallest _revise_title edit is enough), and close the others as superseded.",
+      "title": "Merge one of the eleven open title-prompt branches instead of accumulating more",
+      "description": "Every recurrence of the ALL-CAPS weak_title reject already has a written fix sitting unmerged; the bottleneck is review throughput, not proposal quality",
+      "owner_action": "Review and merge or close the 2026-12-03 and 2026-12-05 title proposals so the ledger stops generating near-duplicates",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the review branches listed in PRIOR PROPOSALS dated 2026-11-23 to 2026-12-03 touching bot/earning/articles.py title rules.",
-        "Step 2: Merge one; close the rest.",
-        "Step 3: Next cycle, read article_rejects.counts.weak_title in the 14-day window to confirm it stays at 0."
+        "Step 1: open the review branches dated 2026-12-03 and 2026-12-05",
+        "Step 2: merge the first that passes tests in bot/tests.py; close the rest as superseded"
       ],
-      "discovered_at": "2026-12-07T05:16:07.889772+00:00"
+      "discovered_at": "2026-12-07T06:16:09.771613+00:00"
     },
     {
-      "title": "Add the wallet ask to the dev.to profile bio (still the one cheap unbuilt surface)",
-      "description": "Carries the receive path on every profile visit permanently, covering all 71 posts' readership without a new publish; it remains the only unbuilt channel needing no account, processor or policy change.",
-      "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once.",
+      "title": "Two-minute profile bio edit carries the ask on every profile visit",
+      "description": "The one cheap unbuilt channel: the wallet address in the dev.to bio covers every profile visitor permanently with no account, processor or policy change",
+      "owner_action": "Paste the TRC-20 address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile bio.",
-        "Step 2: Paste the TRC-20 USDT address plus one short line pointing readers to the support footer.",
-        "Step 3: Save; no bot change is needed."
+        "Step 1: sign in at dev.to/settings",
+        "Step 2: add one line to the Bio, e.g. 'Tips keep this going: [redacted] (TRC-20)'",
+        "Step 3: save \u2014 receipt_check needs no change; the bio is outside its catalogue scope by design"
       ],
-      "discovered_at": "2026-12-07T05:16:07.889772+00:00"
+      "discovered_at": "2026-12-07T06:16:09.771613+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 127,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2918,7 +2892,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-07T05:15:49.362912+00:00",
+    "checked_at": "2026-12-07T06:15:53.022533+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3713,7 +3687,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-07T05:17:55.710641+00:00",
+    "last_run": "2026-12-07T06:16:10.020005+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3723,30 +3697,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-07T05:17:55.924891+00:00",
+    "last_run": "2026-12-07T06:16:10.149178+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4740283,
-        "at": "2026-12-06T17:54:49.995167+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-06T18:56:18.200063+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-06T18:56:18.200063+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-06T18:56:18.200063+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-06T18:56:18.200063+00:00",
@@ -3953,11 +3907,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-07T05:17:55.924891+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-07T05:17:55.924891+00:00",
         "ok": true
@@ -3976,6 +3925,31 @@
         "id": 4780783,
         "at": "2026-12-07T05:17:55.924891+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-07T06:16:10.149178+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-07T06:16:10.149178+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-07T06:16:10.149178+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-07T06:16:10.149178+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-12-07T06:16:10.149178+00:00",
+        "ok": true
       }
     ],
     "published_total": 72,
@@ -3983,7 +3957,7 @@
     "unverified": 22,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.4
+    "oldest_check_age_hours": 11.3
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -4003,7 +3977,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

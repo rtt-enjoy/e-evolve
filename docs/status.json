@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-07T06:15:52.408132+00:00",
-  "total_runs": 3100,
+  "last_run": "2026-12-07T07:15:53.163230+00:00",
+  "total_runs": 3101,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,7 +31,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus rests on a single draft in 14 days (weak_title=1) from one gate finding ('title has ALL-CAPS word' x1), and fifteen open review branches already target exactly this title/ALL-CAPS problem \u2014 a sixteenth edit to the same prompts would repeat work a human has not merged.",
+    "summary": "No change: the ALL-CAPS weak_title reject (1 draft in 14 days) already has 11 written fixes sitting unmerged on open review branches, so another near-duplicate proposal adds to the pile without shipping anything; the bottleneck is review throughput, not proposal quality.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -56,15 +56,16 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path), Principle 3j discipline: do not steer on a sample too thin to read",
+    "direction": "Checklist step 4 / Principle 5 step 2 \u2014 reach into the live receive path by upgrading the prompt that loses drafts. This cycle the correct service to that step is to not generate proposal #16 against a reject rate of one.",
     "evidence": [
-      "article_rejects.counts: weak_title=16 lifetime, but drafts lost to a prompt last 14 days = weak_title=1",
-      "Gate finding behind the focus: 'title has ALL-CAPS word' x1 \u2014 a single occurrence",
-      "PRIOR PROPOSALS: 15 open branches, of which at least 11 directly edit _revise_title / the TITLE rules over ALL-CAPS handling, none merged",
-      "article_interest.preferred_archetypes = ['problem-workaround'] with n=15, avg_engagement=466.7 \u2014 the proven lever already has an open branch (2026-12-06, _ARCHETYPE_ANGLES sharpening)"
+      "article_rejects, last 14 days: weak_title=1, gate finding 'title has ALL-CAPS word' x1 \u2014 a single lost draft, not a pattern",
+      "PRIOR PROPOSALS lists 11 distinct open branches (2026-11-23 to 2026-12-05) all targeting this exact ALL-CAPS weak_title failure in bot/earning/articles.py, plus 2026-12-05 and 2026-12-06 branches on adjacent title/angle rules",
+      "status suggestions already state: 'Every recurrence of the ALL-CAPS weak_title reject already has a written fix sitting unmerged; the bottleneck is review throughput, not proposal quality'",
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25 \u2014 the dominant draft killers are engine failures, and the ledger marks them 'not fixable by a prompt edit' (llm_error=5, empty_draft=6 in the same 14-day window)",
+      "article_interest: problem-workaround n=15 avg=466.7 vs next-best 84.4 \u2014 the steering signal is healthy and already has a 2026-12-06 open branch sharpening it"
     ],
-    "money_path": "none this cycle \u2014 declining to spend the change on a one-draft signal preserves the branch review budget for a lever with real evidence",
-    "verify": "Next cycle's PROMPT FOCUS window: if weak_title losses exceed 1 in 14 days or the 'ALL-CAPS word' finding recurs, the two most recent open proposals (2026-12-03 ALL-CAPS rewrite example, 2026-12-05 proven title shape) already cover the fix \u2014 merging one of those is the review action, not a new proposal",
+    "money_path": "none (maintenance): no code change is proposed, so no new reach enters. A merged title prompt would be reach-only \u2014 one recovered draft is one more post carrying the footer \u2014 but that requires one of the existing 11 branches to merge, not a new one.",
+    "verify": "The reviewer confirms this cycle correctly proposed nothing by checking that no new review branch was created for the ALL-CAPS title rule. The count that should move next is weak_title in the 14-day reject window, and it moves only after one of the existing open branches (2026-11-23 through 2026-12-05) is merged and runs for a full window.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -99,7 +100,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 18,
+  "last_cycle_seconds": 95,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2892,7 +2893,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-07T06:15:53.022533+00:00",
+    "checked_at": "2026-12-07T07:15:53.854985+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3687,7 +3688,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-07T06:16:10.020005+00:00",
+    "last_run": "2026-12-07T07:17:28.116007+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3697,30 +3698,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-07T06:16:10.149178+00:00",
+    "last_run": "2026-12-07T07:17:28.262368+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-12-06T18:56:18.200063+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-12-06T19:54:30.122628+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-06T19:54:30.122628+00:00",
-        "ok": true
-      },
-      {
-        "id": 5079541,
-        "at": "2026-12-06T19:54:30.122628+00:00",
-        "ok": true
-      },
       {
         "id": 5043579,
         "at": "2026-12-06T19:54:30.122628+00:00",
@@ -3927,11 +3908,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-07T06:16:10.149178+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-07T06:16:10.149178+00:00",
         "ok": true
@@ -3950,6 +3926,31 @@
         "id": 5012890,
         "at": "2026-12-07T06:16:10.149178+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-07T07:17:28.262368+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-07T07:17:28.262368+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-07T07:17:28.262368+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-07T07:17:28.262368+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-07T07:17:28.262368+00:00",
+        "ok": true
       }
     ],
     "published_total": 72,
@@ -3957,7 +3958,7 @@
     "unverified": 22,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.4
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3977,7 +3978,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "atria": 1
     },
     "fallback": {
       "provider": "atria",

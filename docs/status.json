@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-07T08:30:46.360998+00:00",
-  "total_runs": 3103,
+  "last_run": "2026-12-07T09:30:38.257154+00:00",
+  "total_runs": 3104,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,34 +31,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the ALL-CAPS weak_title reject the prompt ledger names already has at least ten written fixes sitting unmerged in PRIOR PROPOSALS (2026-11-23 through 2026-12-05), and the 14-day window shows only 1 draft lost to weak_title against 11 lost to llm_error and empty_draft, so a new near-duplicate title-prompt edit would add to the unmerged pile rather than to reach.",
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
     "changes_applied": [],
-    "suggestions": [
-      {
-        "title": "Merge exactly one of the open title-prompt branches and close the rest as superseded",
-        "description": "Eleven near-identical fixes for the ALL-CAPS weak_title reject are parked on review branches; merging one lands the reach improvement and lets the ledger stop re-proposing it",
-        "owner_action": "Review the 2026-12-03 and 2026-12-05 title branches in order, merge the first whose tests pass in bot/tests.py, and close the remaining title branches as superseded",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open the review branches dated 2026-12-03 and 2026-12-05 touching bot/earning/articles.py",
-          "Step 2: run the article tests (python -m bot.tests) on each",
-          "Step 3: merge the first that passes; close the others as duplicates so future cycles stop accumulating them"
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 (reach into a live receive path) via the PROMPT FOCUS, and the standing rule that a small evidenced change must not be a duplicate of an open proposal",
-    "evidence": [
-      "article_rejects.counts (last 14 days): weak_title=1, fabricated=1, llm_error=5, empty_draft=6 \u2014 the prompt-fixable rejects are the minority",
-      "PRIOR PROPOSALS contain 15 open branches, of which at least 11 (2026-11-23, 2026-11-24, 2026-11-25 x2, 2026-11-26, 2026-11-27 x2, 2026-12-01, 2026-12-03 x2, 2026-12-05) each already sharpen the ALL-CAPS / weak-title rules in articles._SYSTEM or _revise_title",
-      "status.suggestions[0] itself names the bottleneck: 'the bottleneck is review throughput, not proposal quality' \u2014 merge the existing branches instead of generating near-duplicates",
-      "receipt_check.covered / published_total = 50 / 72, coverage_complete = False \u2014 the receive-path audit is still incomplete, but that belongs to backfill/receipt_check rotation, not to a prompt edit",
-      "wallet.received_total_usd = 0.0, other_assets empty, payout.live = true \u2014 reach is the binding work, and reach is currently limited by review throughput and engine errors, not by title wording"
-    ],
-    "money_path": "none (maintenance/no-change cycle) \u2014 the wallet footer is already live on everything published; the constraint on reach this cycle is unmerged prompt branches and LLM failures, neither of which a new prompt edit widens",
-    "verify": "No change to verify. Next cycle: article_rejects.counts window for weak_title should stay at 0-1 once one of the open title branches (e.g. 2026-12-05, which adds a proven title shape) is merged; llm_error/empty_draft (11 in 14 days) are the larger loss and are engine-side, not prompt-side.",
-    "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "error_type": "json"
   },
   "last_earning": {
     "actions": [],
@@ -78,8 +55,10 @@
       "discovered_at": "2026-12-07T08:31:01.636731+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 16,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+  ],
+  "last_cycle_seconds": 305,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2852,7 +2831,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-07T08:30:46.596695+00:00",
+    "checked_at": "2026-12-07T09:30:38.778263+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3647,7 +3626,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-07T08:31:01.903030+00:00",
+    "last_run": "2026-12-07T09:35:43.286541+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3657,30 +3636,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-07T08:31:02.079466+00:00",
+    "last_run": "2026-12-07T09:35:43.480063+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5119395,
-        "at": "2026-12-06T21:55:20.720433+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-06T22:56:20.317681+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-06T22:56:20.317681+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-06T22:56:20.317681+00:00",
-        "ok": true
-      },
       {
         "id": 4641536,
         "at": "2026-12-06T22:56:20.317681+00:00",
@@ -3887,11 +3846,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-07T08:31:02.079466+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-07T08:31:02.079466+00:00",
         "ok": true
@@ -3910,6 +3864,31 @@
         "id": 5043579,
         "at": "2026-12-07T08:31:02.079466+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-07T09:35:43.480063+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-07T09:35:43.480063+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-07T09:35:43.480063+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-07T09:35:43.480063+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-07T09:35:43.480063+00:00",
+        "ok": true
       }
     ],
     "published_total": 72,
@@ -3917,7 +3896,7 @@
     "unverified": 22,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.6
+    "oldest_check_age_hours": 10.7
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3936,9 +3915,7 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {
-      "glm": 1
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

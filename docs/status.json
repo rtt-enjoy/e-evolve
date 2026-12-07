@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-07T11:30:48.449058+00:00",
-  "total_runs": 3106,
+  "last_run": "2026-12-07T12:30:47.890233+00:00",
+  "total_runs": 3107,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,80 +31,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title / ALL-CAPS) is already covered by 15 unmerged review branches touching the same two prompt sites, so a 16th near-identical edit would only accumulate another dead branch; the real blocker is review, not the prompt.",
+    "summary": "No change proposed: the only prompt problem the evidence names (weak_title via ALL-CAPS) is already the subject of 11 open, unmerged review branches, so a 12th duplicate edit wastes the cycle; the correct move is an owner decision, already surfaced in status.suggestions.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge exactly one of the 11 open title-prompt branches and close the rest as superseded",
-        "description": "Lands the one weak_title fix the ledger keeps re-proposing and stops future cycles from generating a 12th duplicate",
-        "owner_action": "Review the open title branches (2026-11-23 through 2026-12-05) in date order, run python -m bot.tests on each, merge the first that passes, and close the remaining ten as superseded",
+        "description": "Lands the weak_title/ALL-CAPS fix the ledger keeps re-proposing and stops future cycles from generating a 12th duplicate branch",
+        "owner_action": "Review the open branches touching bot/earning/articles.py title prompts in date order, run python -m bot.tests on each, merge the first that passes, close the rest as superseded",
         "secret_needed": null,
         "how_to": [
           "Step 1: list the open review branches touching bot/earning/articles.py from 2026-11-23 onward",
-          "Step 2: run python -m bot.tests locally on the earliest ones first",
-          "Step 3: merge the first passing branch; close the other ten title branches with a note pointing at the merged one",
-          "Step 4: optionally also review the 2026-12-06 problem-workaround angle branch, the only other reach branch, the same way"
+          "Step 2: run python -m bot.tests locally on each, earliest first",
+          "Step 3: merge the first passing branch; close the remaining ten with a note pointing at the merged one",
+          "Step 4: next cycle, confirm article_rejects weak_title in the 14-day window drops to 0"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade prompts one step per cycle \u2014 plus the brief's own warning that dozens of unmerged proposals are the main failure mode",
+    "direction": "Checklist step 4 (reach via prompt upgrades), constrained by the dead-end rule against repeating PRIOR PROPOSALS",
     "evidence": [
-      "article_rejects.counts last-14-days: weak_title=1, fabricated=1, versus llm_error=5 and empty_draft=6 (engine losses the ledger itself says no prompt edit can fix)",
-      "PROMPT FOCUS gate finding: 'title has ALL-CAPS word' x1 \u2014 a single lost draft",
-      "PRIOR PROPOSALS lists 15 open branches, of which 11 target exactly this: _revise_title and the TITLE rules in articles.py (2026-11-23 through 2026-12-05)",
-      "status.suggestions[0] already asks the owner to merge one of the open title branches and close the rest as superseded",
-      "article_interest: problem-workaround n=15 avg=466.7 dominates; the 2026-12-06 branch sharpening _ARCHETYPE_ANGLES for it is also already open"
+      "article_rejects.counts: weak_title = 16 lifetime, 1 in last 14 days",
+      "Gate finding behind PROMPT FOCUS: 'title has ALL-CAPS word' x1",
+      "PRIOR PROPOSALS lists 11 distinct open branches on articles.py title prompts (2026-11-23 through 2026-12-05), several proposing exactly this ALL-CAPS sharpening",
+      "status.suggestions already carries the owner action: merge the first passing title branch, close the rest as superseded",
+      "Drafts lost to the engine last 14 days (llm_error=5, empty_draft=6) are not prompt-fixable; gate losses are weak_title=1, fabricated=1",
+      "payout.live = true, backfill.remaining = 0, wallet.received_total_usd = 0.0 \u2014 receive path clean, work is reach only"
     ],
-    "money_path": "none (maintenance) \u2014 this cycle makes no change; the reach upside sits in the already-open branches awaiting merge",
-    "verify": "No branch to verify. After the owner merges one title branch: article_rejects.counts weak_title stays flat and the ALL-CAPS detail disappears from article_rejects.recent over the next 14-day window; if the 2026-12-06 archetype branch merges instead, watch problem-workaround share of published posts.",
+    "money_path": "none (maintenance this cycle; the receive path is verified and the binding step is reach, but every prompt edit that would serve it duplicates an open branch)",
+    "verify": "No branch lands this cycle. The reviewer confirms by following the existing suggestion: merge the earliest passing title-prompt branch, then article_rejects.counts.weak_title (14-day window) should fall to 0 over subsequent cycles. If all 11 branches fail tests, the next cycle may propose a fresh, distinct edit grounded in whichever gate finding remains.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 10
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Merge exactly one of the 11 open title-prompt branches and close the rest as superseded",
-      "description": "Lands the one weak_title fix the ledger keeps re-proposing and stops future cycles from generating a 12th duplicate",
-      "owner_action": "Review the open title branches (2026-11-23 through 2026-12-05) in date order, run python -m bot.tests on each, merge the first that passes, and close the remaining ten as superseded",
+      "description": "Lands the weak_title/ALL-CAPS fix the ledger keeps re-proposing and stops future cycles from generating a 12th duplicate branch",
+      "owner_action": "Review the open branches touching bot/earning/articles.py title prompts in date order, run python -m bot.tests on each, merge the first that passes, close the rest as superseded",
       "secret_needed": null,
       "how_to": [
         "Step 1: list the open review branches touching bot/earning/articles.py from 2026-11-23 onward",
-        "Step 2: run python -m bot.tests locally on the earliest ones first",
-        "Step 3: merge the first passing branch; close the other ten title branches with a note pointing at the merged one",
-        "Step 4: optionally also review the 2026-12-06 problem-workaround angle branch, the only other reach branch, the same way"
+        "Step 2: run python -m bot.tests locally on each, earliest first",
+        "Step 3: merge the first passing branch; close the remaining ten with a note pointing at the merged one",
+        "Step 4: next cycle, confirm article_rejects weak_title in the 14-day window drops to 0"
       ],
       "discovered_at": "2026-12-07T11:31:03.605469+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 124,
+  "last_cycle_seconds": 16,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2891,7 +2869,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-07T11:30:48.888240+00:00",
+    "checked_at": "2026-12-07T12:30:48.391384+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3686,7 +3664,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-07T11:32:52.126716+00:00",
+    "last_run": "2026-12-07T12:31:03.181497+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3696,30 +3674,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-07T11:32:52.207062+00:00",
+    "last_run": "2026-12-07T12:31:03.304855+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4943931,
-        "at": "2026-12-07T00:15:57.901752+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-07T01:15:59.680399+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-07T01:15:59.680399+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-07T01:15:59.680399+00:00",
-        "ok": true
-      },
       {
         "id": 4925166,
         "at": "2026-12-07T01:15:59.680399+00:00",
@@ -3926,11 +3884,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-07T11:32:52.207062+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-07T11:32:52.207062+00:00",
         "ok": true
@@ -3948,6 +3901,31 @@
       {
         "id": 4641536,
         "at": "2026-12-07T11:32:52.207062+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-07T12:31:03.304855+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-07T12:31:03.304855+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-07T12:31:03.304855+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-07T12:31:03.304855+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-07T12:31:03.304855+00:00",
         "ok": true
       }
     ],
@@ -3976,7 +3954,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

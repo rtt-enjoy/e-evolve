@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-08T19:14:02.340842+00:00",
-  "total_runs": 3139,
+  "last_run": "2026-12-08T20:14:09.228528+00:00",
+  "total_runs": 3140,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,78 +33,76 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title / ALL-CAPS, 2 drafts in 14 days) already has 13 open, unmerged proposals targeting exactly these two prompts, so a fourteenth variant adds review load instead of reach; the correct move is a human merge of one existing branch.",
+    "summary": "No change clears the bar: the only prompt focus (weak_title / ALL-CAPS, 2 drafts in 14 days) has 13 distinct open proposals already covering every angle of the article-draft TITLE rules, _revise_title, and the gate's data \u2014 any new edit would be a fourteenth duplicate branch; the binding lever is owner review and merge, not another prompt edit.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one title-prompt branch per family, close the rest as superseded (carried, eleventh cycle)",
-        "description": "Ships the one evidence-named reach lever instead of accruing a fourteenth duplicate branch; each merged fix saves ~2 drafts per 14 days from weak_title, each of which is a post plus a tip ask that never ships.",
-        "owner_action": "Review the evolve/* branches newest-first and merge exactly one fix per family \u2014 the 2026-12-08 _revise_title edit quoting the gate's ALL-CAPS finding, plus optionally the 2026-11-27 gate-data false-positive fix \u2014 then close the remaining 11+ branches as superseded.",
+        "title": "Merge one title-prompt branch per family, close the rest as superseded (carried, twelfth cycle)",
+        "description": "Unblocks the evidence-named reach lever; each merged fix saves ~2 drafts per 14 days from weak_title, each of which is a post plus a tip ask that never ships. Proposing further duplicates wastes a cycle every run.",
+        "owner_action": "Review the evolve/* branches newest-first and merge exactly one fix per family (the 2026-12-08 _revise_title edit quoting the gate's ALL-CAPS finding, plus optionally the 2026-11-27 gate-data false-positive fix), then close the remaining branches as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: list the evolve/* branches; they cluster into _SYSTEM TITLE-rule edits, _revise_title edits, and one gate-data fix in articles.py.",
-          "Step 2: merge at most one per family; close the rest as superseded so the ledger stops regenerating the same proposal.",
+          "Step 1: git branch --list 'evolve/*' and group them by target (article-draft TITLE rules, _revise_title, gate data in articles.py).",
+          "Step 2: merge at most one per family, newest with the clearest gate-finding evidence; close the others as superseded so the ledger stops regenerating the same proposal.",
           "Step 3: after the next daily article, check article_rejects.recent for 'title has ALL-CAPS word' to confirm the merge took."
+        ]
+      },
+      {
+        "title": "Paste the USDT address into the dev.to profile bio (one-time, still undone)",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap deferred channel needing no account, no processor and no policy change.",
+        "owner_action": "Edit the Bio field at dev.to/settings to include the TRC-20 address [redacted].",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open https://dev.to/settings and paste the address into the Bio field (already live in payout_public in status.json).",
+          "Step 2: save. The API cannot do this (users is only:show in Forem routes), so it stays an owner step."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompts one step per cycle; superseded here by the fact that the step is already done and parked on review branches, not missing from the code.",
+    "direction": "Checklist step 4 \u2014 upgrade the prompts that write reach, one step per cycle; doctrine Principle 5, step 2",
     "evidence": [
-      "article_rejects.counts: weak_title=18 lifetime, weak_title=2 in last 14 days (PROMPT FOCUS)",
-      "Gate findings behind it: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS: 13 distinct open branches, all targeting articles._SYSTEM TITLE rules or _revise_title, including two 2026-12-03 and two 2026-12-08 edits quoting the gate's ALL-CAPS finding",
-      "suggestions[0] already carries this exact recommendation (tenth cycle) and evolution_pending_review = false, meaning no branch has merged",
-      "Drafts lost to the engine, not fixable by a prompt edit, last 14 days: llm_error=5, empty_draft=6 \u2014 larger than the prompt-attributable loss (weak_title=2, fabricated=1)"
+      "article_rejects.counts: weak_title=18 lifetime, 2 in last 14 days; last reject = weak_title ('title too weak to earn a click, and the rewrite failed')",
+      "Gate findings behind PROMPT FOCUS: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS lists 13 distinct open branches targeting exactly this family: _SYSTEM TITLE-rule edits (2026-12-05, 2026-12-03, 2026-12-01), _revise_title edits (2026-12-08, 2026-12-02, 2026-11-30, 2026-11-27, 2026-11-26, 2026-11-25 x2), and the gate-data false-positive fix (2026-11-27)",
+      "article_daily.published = 1 with no publish lost to a new failure mode this cycle; remaining reject volume is llm_error=5 and empty_draft=6, explicitly not fixable by a prompt edit",
+      "Receive path verified: payout.live=true, receipt_check.known_without_footer=0, wallet.received_total_usd=0.0 \u2014 the work is reach, and the reach fix is already parked on review branches"
     ],
-    "money_path": "reach-only; no change this cycle",
-    "verify": "No diff to verify. After the owner merges one title-prompt branch, article_rejects.recent should show no new 'title has ALL-CAPS word' entries over the next daily articles, and the 14-day weak_title count should fall from 2.",
+    "money_path": "none this cycle: the merged title-prompt branch (owner action) is what converts 2 lost drafts per 14 days into posts that carry the tip footer; another parallel branch adds nothing the 13 open ones do not already contain",
+    "verify": "After the owner merges exactly one title-prompt fix per family (the 2026-12-08 _revise_title edit quoting the gate's finding) and closes the rest as superseded, article_rejects.recent over the next 14 days should show zero 'title has ALL-CAPS word' entries and weak_title count flat",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 10
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one title-prompt branch per family, close the rest as superseded (carried, eleventh cycle)",
-      "description": "Ships the one evidence-named reach lever instead of accruing a fourteenth duplicate branch; each merged fix saves ~2 drafts per 14 days from weak_title, each of which is a post plus a tip ask that never ships.",
-      "owner_action": "Review the evolve/* branches newest-first and merge exactly one fix per family \u2014 the 2026-12-08 _revise_title edit quoting the gate's ALL-CAPS finding, plus optionally the 2026-11-27 gate-data false-positive fix \u2014 then close the remaining 11+ branches as superseded.",
+      "title": "Merge one title-prompt branch per family, close the rest as superseded (carried, twelfth cycle)",
+      "description": "Unblocks the evidence-named reach lever; each merged fix saves ~2 drafts per 14 days from weak_title, each of which is a post plus a tip ask that never ships. Proposing further duplicates wastes a cycle every run.",
+      "owner_action": "Review the evolve/* branches newest-first and merge exactly one fix per family (the 2026-12-08 _revise_title edit quoting the gate's ALL-CAPS finding, plus optionally the 2026-11-27 gate-data false-positive fix), then close the remaining branches as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: list the evolve/* branches; they cluster into _SYSTEM TITLE-rule edits, _revise_title edits, and one gate-data fix in articles.py.",
-        "Step 2: merge at most one per family; close the rest as superseded so the ledger stops regenerating the same proposal.",
+        "Step 1: git branch --list 'evolve/*' and group them by target (article-draft TITLE rules, _revise_title, gate data in articles.py).",
+        "Step 2: merge at most one per family, newest with the clearest gate-finding evidence; close the others as superseded so the ledger stops regenerating the same proposal.",
         "Step 3: after the next daily article, check article_rejects.recent for 'title has ALL-CAPS word' to confirm the merge took."
       ],
-      "discovered_at": "2026-12-08T19:14:14.404183+00:00"
+      "discovered_at": "2026-12-08T20:14:26.180514+00:00"
+    },
+    {
+      "title": "Paste the USDT address into the dev.to profile bio (one-time, still undone)",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap deferred channel needing no account, no processor and no policy change.",
+      "owner_action": "Edit the Bio field at dev.to/settings to include the TRC-20 address [redacted].",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: open https://dev.to/settings and paste the address into the Bio field (already live in payout_public in status.json).",
+        "Step 2: save. The API cannot do this (users is only:show in Forem routes), so it stays an owner step."
+      ],
+      "discovered_at": "2026-12-08T20:14:26.180514+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 113,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2894,7 +2892,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-08T19:14:02.805564+00:00",
+    "checked_at": "2026-12-08T20:14:09.541828+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3689,7 +3687,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-08T19:15:55.342157+00:00",
+    "last_run": "2026-12-08T20:14:26.476524+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3699,30 +3697,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-08T19:15:55.568650+00:00",
+    "last_run": "2026-12-08T20:14:26.770107+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780785,
-        "at": "2026-12-08T07:55:13.811511+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780783,
-        "at": "2026-12-08T07:55:13.811511+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-08T08:13:43.419852+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-08T08:13:43.419852+00:00",
-        "ok": true
-      },
       {
         "id": 4959304,
         "at": "2026-12-08T08:13:43.419852+00:00",
@@ -3929,11 +3907,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-08T19:15:55.568650+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-08T19:15:55.568650+00:00",
         "ok": true
@@ -3952,6 +3925,31 @@
         "id": 4925166,
         "at": "2026-12-08T19:15:55.568650+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-08T20:14:26.770107+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-08T20:14:26.770107+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-08T20:14:26.770107+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-08T20:14:26.770107+00:00",
+        "ok": true
+      },
+      {
+        "id": 4943931,
+        "at": "2026-12-08T20:14:26.770107+00:00",
+        "ok": true
       }
     ],
     "published_total": 73,
@@ -3959,7 +3957,7 @@
     "unverified": 23,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 12.0
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3979,7 +3977,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

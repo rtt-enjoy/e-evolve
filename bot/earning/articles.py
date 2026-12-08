@@ -405,7 +405,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"tradeoffs, and failure modes the source does not cover. Do not reword the "
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
-		"TITLE and TAGS rules. JSON only."
+		"TITLE and TAGS rules. Before answering, check your title one last time: "
+		"no word may be written in all capital letters unless it is a standard "
+		"acronym the field spells that way (JSON, SQL, API); brand and product "
+		"names go in their normal published casing. A title that fails this is "
+		"discarded whole. JSON only."
 		+ _audience_guidance(status)
 	)
 

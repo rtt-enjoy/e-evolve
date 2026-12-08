@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-08T00:54:38.219295+00:00",
-  "total_runs": 3120,
+  "last_run": "2026-12-08T01:54:51.345010+00:00",
+  "total_runs": 3121,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,53 +33,54 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title, ALL-CAPS) already has 13 distinct open proposals against exactly the two prompts it names, none merged, and the dominant draft loss in the 14-day window is engine failure (5 llm_error + 6 empty_draft vs 1 weak_title), which no prompt edit can reach.",
+    "summary": "No change proposed: the prompt-focus draft loss (weak_title=2 in 14 days) is smaller than engine-side loss (5 llm_error + 6 empty_draft), every reachable fix for the ALL-CAPS title finding already sits on an unmerged review branch, and a further edit would duplicate them.",
     "changes_applied": [],
-    "suggestions": [],
-    "direction": "Checklist step 4 (reach via prompt upgrades), constrained by the dead-end rule against repeating open proposals",
-    "evidence": [
-      "article_rejects.counts (14-day window): llm_error=5, empty_draft=6 vs weak_title=1 \u2014 engine losses outnumber the prompt-focus loss 11 to 1",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "Gate findings behind focus: 'title has ALL-CAPS word' x2 \u2014 the same finding 13 prior open proposals (2026-11-24 through 2026-12-06) targeted in _SYSTEM TITLE rules and _revise_title, none merged",
-      "Prompt ledger note: 'A fifteenth title-prompt edit cannot recover what the engine never returned' (live suggestion)",
-      "receipt_check.covered / published_total = 50 / 73 and coverage_complete = False \u2014 the receive-path observation itself is still not complete"
+    "suggestions": [
+      {
+        "title": "Diagnose the post-role empty/failed LLM drafts before any further title-prompt tuning",
+        "description": "Unchanged from the live suggestion and reinforced by this cycle: llm_error=84 and empty_draft=25 lifetime exceed every gate combined, and the 14-day window confirms it. Recovering even part of those drafts is worth more to reach (one post = one tip ask) than any residual title sharpening, and all reachable title fixes are already parked on open review branches awaiting a merge decision.",
+        "owner_action": "Run one manual cycle with the post-role raw LLM response/exception logged in bot/llm.py and report whether failures are timeouts, malformed JSON, or empty completions.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Temporarily log the raw response and exception text for the 'post' role in bot/llm.py.",
+          "Step 2: Trigger one cycle, read the split between transport errors, JSON parse errors and empty completions, then revert the logging."
+        ]
+      }
     ],
-    "money_path": "none (maintenance) \u2014 publishing nothing new this cycle; no change clears the bar",
-    "verify": "No diff to verify. If the owner diagnoses the glm post-role failures per the live suggestion, weak_title and the engine counts should both fall in the next 14-day window; a further prompt edit is only justified once engine losses stop dominating and one of the 13 open title branches is merged or rejected.",
+    "direction": "Doctrine checklist step 4 (reach), Principle 5 \u2014 but only when the steering evidence actually points at the prompts",
+    "evidence": [
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25 vs weak_title=18, fabricated=5, revision_fabricated=1 \u2014 the engine loses more drafts than every gate combined",
+      "14-day window: weak_title=2 vs llm_error=5 + empty_draft=6 \u2014 the prompt-focus target is the minority cause",
+      "PRIOR PROPOSALS: 13 open branches, of which 11 already edit the exact ALL-CAPS line in _SYSTEM's TITLE rules or _revise_title; a 12th variant cannot clear the bar",
+      "suggestions[0] (live, still correct): 'A fifteenth title-prompt edit cannot recover what the engine never returned' \u2014 and bot/llm.py is protected so this cycle cannot diagnose it",
+      "llm_engine.calls {'glm': 2} with article_daily published=1 \u2014 most post-role calls never yield a draft at all",
+      "Reach itself is healthy and steered correctly: problem-workaround avg=447.3 with n=16 (sample-disciplined per Principle 3j), matching preferred_archetypes()=['problem-workaround']"
+    ],
+    "money_path": "none (maintenance/no-op) \u2014 no change this cycle; the reach lever that remains actionable is blocked on protected code",
+    "verify": "If a title-prompt edit were proposed, weak_title count in the 14-day window would fall next cycle; as proposed, nothing to verify \u2014 the owner suggestion's diagnosis (log the post-role raw response in bot/llm.py once) would show whether empty_draft/llm_error are timeouts, malformed JSON, or empty completions, which is the prerequisite for any future prompt or engine fix",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Diagnose the glm post-role empty/failed drafts before any further title-prompt tuning",
-      "description": "Unchanged from the live suggestion and still correct: 84 llm_error and 25 empty_draft lifetime rejects exceed every gate combined (weak_title 18, fabricated 5, revision_fabricated 1). The 14-day window confirms it \u2014 5 llm_error + 6 empty_draft vs 1 weak_title. A fifteenth title-prompt edit cannot recover what the engine never returned, and bot/llm.py is protected so no cycle can look inside the call.",
+      "title": "Diagnose the post-role empty/failed LLM drafts before any further title-prompt tuning",
+      "description": "Unchanged from the live suggestion and reinforced by this cycle: llm_error=84 and empty_draft=25 lifetime exceed every gate combined, and the 14-day window confirms it. Recovering even part of those drafts is worth more to reach (one post = one tip ask) than any residual title sharpening, and all reachable title fixes are already parked on open review branches awaiting a merge decision.",
       "owner_action": "Run one manual cycle with the post-role raw LLM response/exception logged in bot/llm.py and report whether failures are timeouts, malformed JSON, or empty completions.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Temporarily log the raw response and exception text for the 'post' role in bot/llm.py.",
         "Step 2: Trigger one cycle, read the split between transport errors, JSON parse errors and empty completions, then revert the logging."
       ],
-      "discovered_at": "2026-12-07T22:54:49.656832+00:00"
+      "discovered_at": "2026-12-08T01:55:13.164131+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 105,
+  "last_cycle_seconds": 22,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2861,7 +2862,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-08T00:54:38.707802+00:00",
+    "checked_at": "2026-12-08T01:54:51.829983+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3656,7 +3657,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-08T00:56:22.736136+00:00",
+    "last_run": "2026-12-08T01:55:13.314953+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3666,30 +3667,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-08T00:56:22.899746+00:00",
+    "last_run": "2026-12-08T01:55:13.408909+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4545446,
-        "at": "2026-12-07T12:31:03.304855+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-07T12:31:03.304855+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-07T12:31:03.304855+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-07T13:31:04.034175+00:00",
-        "ok": true
-      },
       {
         "id": 4562180,
         "at": "2026-12-07T13:31:04.034175+00:00",
@@ -3896,11 +3877,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-08T00:56:22.899746+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-08T00:56:22.899746+00:00",
         "ok": true
@@ -3918,6 +3894,31 @@
       {
         "id": 5119395,
         "at": "2026-12-08T00:56:22.899746+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-08T01:55:13.408909+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-08T01:55:13.408909+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-08T01:55:13.408909+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-08T01:55:13.408909+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-12-08T01:55:13.408909+00:00",
         "ok": true
       }
     ],
@@ -3946,7 +3947,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

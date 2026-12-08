@@ -511,7 +511,9 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
-		'Respond with ONLY this JSON: {"title": "..."}'
+		"Give THREE different candidates, each fixing every listed problem -- if a "
+		"problem names a forbidden pattern, none of the three may contain it.\n\n"
+		'Respond with ONLY this JSON: {"titles": ["...", "...", "..."]}'
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -522,15 +524,27 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None
 
-	candidate = str((out or {}).get("title", "")).strip()
-	if not candidate:
-		return None
-	remaining = _title_problems(candidate)
-	if remaining:
-		log.info("[articles] revised title still weak %s", remaining)
-		return None
-	log.info("[articles] title improved: %r", candidate)
-	return candidate
+	# The model kept resubmitting the exact pattern the gate flagged (two
+	# drafts lost to 'title has ALL-CAPS word' in 14 days) when asked for one
+	# title. Three candidates in the same call give the gate something to
+	# accept; each candidate is still checked by the same gate, unchanged.
+	candidates = (out or {}).get("titles")
+	if not isinstance(candidates, list):
+		# Back-compat: an older response shape {"title": "..."} still works.
+		single = str((out or {}).get("title", "")).strip()
+		candidates = [single] if single else []
+	for raw in candidates:
+		candidate = str(raw).strip()
+		if not candidate:
+			continue
+		remaining = _title_problems(candidate)
+		if remaining:
+			log.info("[articles] candidate title still weak %s", remaining)
+			continue
+		log.info("[articles] title improved: %r", candidate)
+		return candidate
+	log.info("[articles] all %d candidate titles rejected", len(candidates))
+	return None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

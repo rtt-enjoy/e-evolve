@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-08T10:13:29.546734+00:00",
-  "total_runs": 3130,
+  "last_run": "2026-12-08T11:13:34.278794+00:00",
+  "total_runs": 3131,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,67 +33,55 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt-level lever the evidence names (the ALL-CAPS weak_title fix) is already covered by 14 open unmerged branches, and a 15th duplicate proposal would just add to the pile the owner cannot triage.",
+    "summary": "No change proposed: the only prompt losing drafts (weak_title, 2 in 14 days, 'title has ALL-CAPS word' x2) already has 14 distinct unmerged fix branches covering both the _SYSTEM TITLE rules and _revise_title, including one that fixes the gate's false-positive data; a 15th overlapping edit adds review noise without unlocking anything, so the binding blocker is owner review, not another proposal.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one title-prompt branch, close the rest (carried, still unblocked)",
-        "description": "The only self-serve reach lever the evidence names is the ALL-CAPS title failure, and 14 overlapping fixes for it already sit unreviewed. Until one merges, every cycle either re-proposes the same edit or stands down \u2014 both waste the reach step.",
-        "owner_action": "Review the evolve/* branches newest-first, merge exactly one title-prompt edit (prefer a _revise_title sharpening that quotes the gate's finding back to the model), and close the other 13 as superseded.",
+        "title": "Merge one title-prompt branch, close the rest (carried, third cycle)",
+        "description": "Unblocks the only evidence-named reach lever; 14 overlapping fixes sit unreviewed while drafts still die on the same ALL-CAPS finding.",
+        "owner_action": "Review the evolve/* branches newest-first, merge exactly one title fix (prefer the _revise_title edit that quotes the gate's finding back to the model, and consider the 2026-11-27 gate-data false-positive fix as the alternate pick), and close the other branches as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open the evolve/* branches and diff them against each other; they cluster into two families (_SYSTEM TITLE-rule edits and _revise_title edits). Pick at most one per family.",
-          "Step 2: merge the chosen branch and close the rest as superseded so future cycles stop re-deriving the proposal.",
-          "Step 3: after the next daily article, check article_rejects.recent for 'weak_title' to confirm the edit took effect."
+          "Step 1: diff the evolve/* branches against each other; they cluster into _SYSTEM TITLE-rule edits, _revise_title edits, and one gate-data fix.",
+          "Step 2: merge one per family at most; close the rest as superseded so cycles stop re-deriving the proposal.",
+          "Step 3: after the next daily article, check article_rejects.recent for 'weak_title' to confirm the merge took effect."
         ]
       }
     ],
-    "direction": "Checklist step 4 / Principle 5 \u2014 reach into a live receive path via prompt upgrades",
+    "direction": "Checklist step 4 \u2014 upgrade the prompt the ledger names, one step per cycle; carried suggestion 'Merge one title-prompt branch, close the rest'",
     "evidence": [
-      "article_rejects.counts total = 133 with weak_title = 18 lifetime, 2 in the last 14 days",
       "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "Gate findings behind PROMPT FOCUS: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS lists 14 distinct open branches, all targeting the same title prompts (_SYSTEM TITLE rules and _revise_title)",
-      "llm_engine errors this cycle: gemini-2.5-flash-lite 404 consumed the previous evolution run entirely (last_evolution.error_type = 'json')",
-      "Drafts lost to the engine last 14 days: llm_error=5, empty_draft=6 \u2014 larger than the prompt-attributable losses (weak_title=2, fabricated=1)"
+      "Drafts lost to a prompt (last 14 days): weak_title=2, fabricated=1",
+      "Gate findings behind it: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 13 distinct open branches, all targeting bot/earning/articles.py title prompts or the ALL-CAPS check",
+      "suggestions[0] = 'Merge one title-prompt branch, close the rest (carried, still unblocked)'"
     ],
-    "money_path": "none this cycle \u2014 reach-only work was the intent, but the change is already staged in open branches; publishing nothing new via a redundant proposal avoids burning the cycle",
-    "verify": "Owner merges exactly one of the 14 open title-prompt branches; then article_rejects.recent should stop showing 'title has ALL-CAPS word' entries over the next daily-article window, and the 14-day weak_title count should fall to 0",
+    "money_path": "none this cycle (maintenance); once one title-prompt branch merges, drafts stop dying at the title gate and each saved draft is one post plus one tip ask that ships",
+    "verify": "Owner merges exactly one of the two branch families (a _revise_title sharpening that quotes the gate's finding back, or the gate-data fix), closes the rest as superseded; next cycle, article_rejects.recent for weak_title and the gate finding 'title has ALL-CAPS word' should stop appearing",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one title-prompt branch, close the rest (carried, still unblocked)",
-      "description": "The only self-serve reach lever the evidence names is the ALL-CAPS title failure, and 14 overlapping fixes for it already sit unreviewed. Until one merges, every cycle either re-proposes the same edit or stands down \u2014 both waste the reach step.",
-      "owner_action": "Review the evolve/* branches newest-first, merge exactly one title-prompt edit (prefer a _revise_title sharpening that quotes the gate's finding back to the model), and close the other 13 as superseded.",
+      "title": "Merge one title-prompt branch, close the rest (carried, third cycle)",
+      "description": "Unblocks the only evidence-named reach lever; 14 overlapping fixes sit unreviewed while drafts still die on the same ALL-CAPS finding.",
+      "owner_action": "Review the evolve/* branches newest-first, merge exactly one title fix (prefer the _revise_title edit that quotes the gate's finding back to the model, and consider the 2026-11-27 gate-data false-positive fix as the alternate pick), and close the other branches as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open the evolve/* branches and diff them against each other; they cluster into two families (_SYSTEM TITLE-rule edits and _revise_title edits). Pick at most one per family.",
-        "Step 2: merge the chosen branch and close the rest as superseded so future cycles stop re-deriving the proposal.",
-        "Step 3: after the next daily article, check article_rejects.recent for 'weak_title' to confirm the edit took effect."
+        "Step 1: diff the evolve/* branches against each other; they cluster into _SYSTEM TITLE-rule edits, _revise_title edits, and one gate-data fix.",
+        "Step 2: merge one per family at most; close the rest as superseded so cycles stop re-deriving the proposal.",
+        "Step 3: after the next daily article, check article_rejects.recent for 'weak_title' to confirm the merge took effect."
       ],
-      "discovered_at": "2026-12-08T10:13:42.897896+00:00"
+      "discovered_at": "2026-12-08T11:13:48.841037+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 111,
+  "last_cycle_seconds": 16,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2875,7 +2863,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-08T10:13:30.101713+00:00",
+    "checked_at": "2026-12-08T11:13:34.671422+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3670,7 +3658,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-08T10:15:20.675119+00:00",
+    "last_run": "2026-12-08T11:13:49.157641+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3680,30 +3668,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-08T10:15:20.794999+00:00",
+    "last_run": "2026-12-08T11:13:49.299835+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5043579,
-        "at": "2026-12-07T22:55:30.962120+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-07T23:54:57.551641+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-07T23:54:57.551641+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-07T23:54:57.551641+00:00",
-        "ok": true
-      },
       {
         "id": 4356423,
         "at": "2026-12-07T23:54:57.551641+00:00",
@@ -3910,11 +3878,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-08T10:15:20.794999+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-08T10:15:20.794999+00:00",
         "ok": true
@@ -3932,6 +3895,31 @@
       {
         "id": 4740283,
         "at": "2026-12-08T10:15:20.794999+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-08T11:13:49.299835+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-08T11:13:49.299835+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-08T11:13:49.299835+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-08T11:13:49.299835+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-08T11:13:49.299835+00:00",
         "ok": true
       }
     ],
@@ -3960,7 +3948,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

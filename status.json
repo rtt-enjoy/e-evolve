@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-09T04:30:21.321595+00:00",
-  "total_runs": 3149,
+  "last_run": "2026-12-09T05:30:24.589253+00:00",
+  "total_runs": 3150,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,75 +33,53 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title) cost 2 drafts in 14 days and all 18 open review branches already cover the obvious fixes to it, so a 19th variant on the same lines would repeat a dead end rather than add anything.",
+    "summary": "No change proposed: the prompt focus (weak_title) has already produced 18 distinct unmerged fixes on open branches, including every few-line prompt edit and the gate-data fix this cycle's evidence points at; a 19th edit would duplicate one of them, and the larger losses (llm_error=84, empty_draft=25 lifetime) are engine-side and not prompt-fixable.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or reject the 18 open title-prompt branches so the ledger can move on",
-        "description": "Every candidate fix to the weak_title loss \u2014 prompt wording, concrete ALL-CAPS examples, deterministic rescue, gate false-positive narrowing \u2014 already exists on an unmerged branch. Until the owner reviews them, no further cycle can act on the prompt focus without duplicating one, and 2 drafts per fortnight stay the price of the deadlock.",
-        "owner_action": "Review and merge or close the 18 evolve/* branches touching articles.py title handling; the branch from 2026-12-09 that fixes the gate's ALL-CAPS false positives at _shouted_words/_KNOWN_ACRONYMS is the one that would stop rejecting correct titles rather than just rewording the prompt.",
+        "title": "Merge or close the 18 open title-prompt branches",
+        "description": "Every plausible fix to the weak_title loss already exists on an open branch: prompt-side edits naming the banned words, a concrete rewrite example, the deterministic ALL-CAPS rescue, and the gate false-positive fix at _shouted_words/_KNOWN_ACRONYMS. Two drafts per fortnight keep failing while the backlog is unreviewed, and no future cycle can act on this prompt focus without duplicating one of the 18.",
+        "owner_action": "Review and merge or close the 18 evolve/* branches touching articles.py title handling; merge the gate false-positive fix if the ALL-CAPS finding is judged a gate fault (acronyms in real casing), otherwise merge one prompt edit and close the rest as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the 18 open evolve/* branches listed in PRIOR PROPOSALS.",
-          "Step 2: Merge the one that narrows the gate's data (2026-11-27, _shouted_words false positives) if the ALL-CAPS finding is judged a gate fault, else merge a prompt edit and close the rest as superseded."
+          "Step 1: Open the 18 open evolve/* branches from PRIOR PROPOSALS (2026-11-25 to 2026-12-09).",
+          "Step 2: Decide whether 'title has ALL-CAPS word' x2 was a gate fault or a real bad title; merge the matching fix and close the other 17 as superseded so the ledger can move on."
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path) and the PROMPT FOCUS discipline \u2014 but only when a prompt edit is not already parked for review",
+    "direction": "Checklist step 4 / PROMPT FOCUS on weak_title \u2014 but the ledger shows that space is fully worked and awaiting review, not awaiting another edit.",
     "evidence": [
-      "article_rejects.counts: weak_title=18 lifetime, only weak_title=2 in the last 14 days (vs llm_error=5, empty_draft=6 engine losses in the same window)",
-      "Gate findings behind the focus: 'title has ALL-CAPS word' x2",
-      "18 distinct prior proposals targeting articles.py title prompts/gate (2026-11-25 through 2026-12-09) are all still open, unmerged",
-      "payout.live = true, receipt_check.known_without_footer = 0 \u2014 receive path is live and verified, so the marginal post is pure reach"
+      "article_rejects.counts: weak_title=18 lifetime but drafts lost to weak_title in the last 14 days = 2",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "Gate findings behind it: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 18 distinct open branches on articles.py title handling (2026-11-25 through 2026-12-09), including the gate false-positive fix at _shouted_words/_KNOWN_ACRONYMS and multiple prompt-side rewrites of the ALL-CAPS rule",
+      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=5, empty_draft=6 \u2014 together triple the prompt-fixable losses"
     ],
-    "money_path": "none (no change proposed). The receive path (payout.live = true, known_without_footer = 0) is already live on everything the bot can reach; the remaining work is reach-only regardless of which prompt is edited.",
-    "verify": "Next cycle's article_rejects window counts: weak_title should stay at or near 0 in the 14-day window, and llm_error (5 last 14 days, 84 lifetime) remains the dominant loss and is not prompt-fixable by the ledger's own classification.",
+    "money_path": "none this cycle \u2014 publishing a change here would not add reach beyond what one merged branch already delivers; the binding constraint is the unmerged review backlog, not missing instructions.",
+    "verify": "After the owner merges one title branch: article_rejects.counts.weak_title should stop rising, and 'title has ALL-CAPS word' should disappear from gate findings in the next cycle window. No new branch is added to verify.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 10
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or reject the 18 open title-prompt branches so the ledger can move on",
-      "description": "Every candidate fix to the weak_title loss \u2014 prompt wording, concrete ALL-CAPS examples, deterministic rescue, gate false-positive narrowing \u2014 already exists on an unmerged branch. Until the owner reviews them, no further cycle can act on the prompt focus without duplicating one, and 2 drafts per fortnight stay the price of the deadlock.",
-      "owner_action": "Review and merge or close the 18 evolve/* branches touching articles.py title handling; the branch from 2026-12-09 that fixes the gate's ALL-CAPS false positives at _shouted_words/_KNOWN_ACRONYMS is the one that would stop rejecting correct titles rather than just rewording the prompt.",
+      "title": "Merge or close the 18 open title-prompt branches",
+      "description": "Every plausible fix to the weak_title loss already exists on an open branch: prompt-side edits naming the banned words, a concrete rewrite example, the deterministic ALL-CAPS rescue, and the gate false-positive fix at _shouted_words/_KNOWN_ACRONYMS. Two drafts per fortnight keep failing while the backlog is unreviewed, and no future cycle can act on this prompt focus without duplicating one of the 18.",
+      "owner_action": "Review and merge or close the 18 evolve/* branches touching articles.py title handling; merge the gate false-positive fix if the ALL-CAPS finding is judged a gate fault (acronyms in real casing), otherwise merge one prompt edit and close the rest as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the 18 open evolve/* branches listed in PRIOR PROPOSALS.",
-        "Step 2: Merge the one that narrows the gate's data (2026-11-27, _shouted_words false positives) if the ALL-CAPS finding is judged a gate fault, else merge a prompt edit and close the rest as superseded."
+        "Step 1: Open the 18 open evolve/* branches from PRIOR PROPOSALS (2026-11-25 to 2026-12-09).",
+        "Step 2: Decide whether 'title has ALL-CAPS word' x2 was a gate fault or a real bad title; merge the matching fix and close the other 17 as superseded so the ledger can move on."
       ],
-      "discovered_at": "2026-12-09T04:30:39.592283+00:00"
+      "discovered_at": "2026-12-09T05:30:39.905938+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 189,
+  "last_cycle_seconds": 16,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2887,7 +2865,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-09T04:30:21.831615+00:00",
+    "checked_at": "2026-12-09T05:30:25.030458+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3682,7 +3660,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-09T04:33:29.475869+00:00",
+    "last_run": "2026-12-09T05:30:40.065496+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3692,30 +3670,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-09T04:33:29.594936+00:00",
+    "last_run": "2026-12-09T05:30:40.149619+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5194050,
-        "at": "2026-12-08T17:14:07.985629+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-08T18:14:01.883419+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-08T18:14:01.883419+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-08T18:14:01.883419+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-08T18:14:01.883419+00:00",
@@ -3922,11 +3880,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-09T04:33:29.594936+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-09T04:33:29.594936+00:00",
         "ok": true
@@ -3944,6 +3897,31 @@
       {
         "id": 5012890,
         "at": "2026-12-09T04:33:29.594936+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-09T05:30:40.149619+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-09T05:30:40.149619+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-09T05:30:40.149619+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-09T05:30:40.149619+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-09T05:30:40.149619+00:00",
         "ok": true
       }
     ],
@@ -3972,7 +3950,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

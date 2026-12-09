@@ -460,8 +460,19 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# retry of its own. Retitling is one cheap call and does not touch the body.
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
-		log.info("[articles] title issues %s -- requesting a better title", title_issues)
-		better = _revise_title(llm, article, title_issues)
+		# Cheapest rescue first, no LLM call: if shouting is the only fault,
+		# re-case the shouted words and re-check. A title that survives the
+		# full gate was never a weak title -- it was a casing artifact -- and
+		# the rewrite calls that failed on these were the drafts lost to
+		# weak_title. Anything that still fails goes to _revise_title as before.
+		rescued = _recase_shouting(article.get("title", ""))
+		if rescued:
+			article["title"] = rescued
+			title_issues = _title_problems(rescued)
+			log.info("[articles] title rescued by re-casing: %r", rescued)
+		if title_issues:
+			log.info("[articles] title issues %s -- requesting a better title", title_issues)
+			better = _revise_title(llm, article, title_issues)
 		if better:
 			article["title"] = better
 		else:
@@ -1016,6 +1027,28 @@ def _shouted_words(text: str) -> list[str]:
 		word for word in re.findall(r"\b[A-Z]{2,}\b", text)
 		if word.upper() not in _KNOWN_ACRONYMS
 	]
+
+
+def _recase_shouting(title: str) -> Optional[str]:
+	"""Re-case shouted words in a title. None when shouting was not the fault.
+
+    A deterministic repair for the most common weak_title cause: the model
+    writes "DOCKER" or "KUBERNETES" in caps, the gate flags it, and the LLM
+    rewrite then fails or repeats the fault. Capitalising each shouted word
+    ("DOCKER" -> "Docker") fixes the finding without changing any word. The
+    caller re-runs the full title gate on the result, so a title whose only
+    surviving problem was shouting is accepted and anything else is rejected
+    exactly as it was before this existed.
+    """
+	shouted = _shouted_words(str(title or ""))
+	if not shouted:
+		return None
+	fixed = str(title)
+	for word in shouted:
+		fixed = re.sub(r"\b" + re.escape(word) + r"\b", word.capitalize(), fixed)
+	if fixed == title or _shouted_words(fixed):
+		return None
+	return fixed
 
 
 def _title_problems(title: str, cfg: dict | None = None) -> list[str]:

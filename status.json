@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-09T01:30:08.756516+00:00",
-  "total_runs": 3146,
+  "last_run": "2026-12-09T02:30:19.720643+00:00",
+  "total_runs": 3147,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,80 +33,74 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds one sentence to the article-draft user prompt telling the model not to echo the trending source headline's shouting or hype casing, because the gate's last two title losses were both ALL-CAPS words that plausibly came from copying the source's headline style.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The draft user prompt hands the model the raw SOURCE TITLE and says only 'your title must differ from the source title'. Two drafts were lost to 'title has ALL-CAPS word'; the most likely source of a shouted word is the trending headline itself (HN/Reddit headlines are often caps-heavy), and the system prompt's ALL-CAPS ban never names that trap. One sentence closes it; the title-rewrite retry path is not touched, so a bad first title is avoided instead of rescued."
-      }
-    ],
+    "summary": "No change clears the bar: weak_title cost only 2 drafts in 14 days while the engine lost 11 (llm_error=5, empty_draft=6), and all 17 open review branches already target the exact ALL-CAPS title path the PROMPT FOCUS names \u2014 an 18th prompt edit there would duplicate unmerged work.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Reduce engine-side draft losses (llm_error=84, empty_draft=25)",
-        "description": "109 of 133 lifetime rejected drafts died in the LLM call or returned no usable title/body \u2014 ten times the weak_title losses and unreachable by any prompt edit. Owner attention there buys more posts per week than any title wording.",
-        "owner_action": "Review the glm 'post' role call failures in the workflow logs for the last 14 days and confirm whether glm-5.3-flash rate limits or truncations at max_tokens=6000 are the cause; if so, raise the limit or switch the post role's primary.",
+        "title": "Merge one of the nine standing title-prompt branches, then judge them on one window",
+        "description": "Nine open branches propose overlapping edits to the same ALL-CAPS title rule; merging the strongest one and rejecting the rest unblocks the loop and gives the next window a clean read on whether weak_title falls",
+        "owner_action": "Review the nine open title branches (evolve/* from 2026-11-25 to 2026-12-09 touching articles.py), merge the one with the clearest rewrite example, and close the rest",
         "secret_needed": null,
         "how_to": [
-          "Step 1: In the Actions log, grep the post-role cycles for 'articles] rejected (llm_error' and 'empty_draft' and read the exception text.",
-          "Step 2: If the failures are 429s or context truncation, adjust the glm post-role model/limit in the workflow config the owner controls (bot/llm.py and workflows are outside my writable set)."
+          "Step 1: Diff each branch's edit to bot/earning/articles.py; they all serve the 'title has ALL-CAPS word' x2 finding.",
+          "Step 2: Merge the most specific one, close the duplicates, and check article_rejects.recent for weak_title entries after 14 days."
+        ]
+      },
+      {
+        "title": "Cut the dominant draft loss: engine errors, not wording",
+        "description": "llm_error=84 and empty_draft=25 lifetime (11 in the last 14 days) are ten times the weak_title losses and unreachable by any prompt edit; fixing the glm post-role call saves more posts per week than any title change",
+        "owner_action": "Inspect the workflow logs for glm post-role failures (rate limits or max_tokens=6000 truncation) and adjust the model or token limit there",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: grep the Actions logs for '[articles] rejected (llm_error' and 'empty_draft' and read the exception text.",
+          "Step 2: If truncation, raise max_tokens or switch the post role's primary in the workflow config (bot/llm.py and workflows are outside the bot's writable set)."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path by upgrading the prompts that write it, one step per cycle; PROMPT FOCUS weak_title (2 drafts lost, gate findings 'title has ALL-CAPS word' x2)",
+    "direction": "Step 4 \u2014 reach via prompt upgrades, tempered by the dead-end rule against repeating PRIOR PROPOSALS and by evidence-weighted effort",
     "evidence": [
-      "article_rejects: weak_title lost 2 drafts in the last 14 days; last reject = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "gate findings behind it: 'title has ALL-CAPS word' x2",
-      "sources come from trending feeds whose headlines are routinely shouty ALL-CAPS; _generate_article passes SOURCE TITLE verbatim with no instruction about its casing",
-      "_SYSTEM bans 'any ALL-CAPS word' but never says the source title itself is the trap; _revise_title only fires after the draft is already spent"
+      "article_rejects.counts (lifetime): llm_error=84, empty_draft=25, weak_title=18",
+      "Drafts lost to a prompt (last 14 days): weak_title=2, fabricated=1",
+      "Drafts lost to the engine (last 14 days): llm_error=5, empty_draft=6 \u2014 engine losses exceed prompt losses",
+      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 17 open branches, of which 2026-12-03, 2026-12-01, 2026-12-02, 2026-11-25 (x2), 2026-11-26, 2026-11-27, 2026-12-08 (x2) and 2026-12-09 all edit the same _SYSTEM TITLE rules or _revise_title prompt over this exact finding, none merged"
     ],
-    "money_path": "reach-only: each draft a gate refuses is one post and one footer ask that never ships; this widens the funnel that feeds the live receive path, it does not touch payout.",
-    "verify": "Next cycles: article_rejects 14-day window count for weak_title should fall, and the recent list should stop showing detail 'title has ALL-CAPS word'. No status field beyond the reject tally is needed; no test added because the change is a prompt string only.",
+    "money_path": "none (maintenance) \u2014 the proposed answer is to spend no cycle on a duplicated edit, not to widen the receive path",
+    "verify": "No diff to verify. If the owner merges one of the standing title-prompt branches instead, article_rejects.counts.weak_title should stop growing in the next 14-day window; if the engine-failure branch (owner_action already in suggestions) is taken, the llm_error/empty_draft tallies should fall",
     "error": null,
-    "branch": "evolve/1.41.1-20261209-013032",
+    "branch": null,
     "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 10
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Reduce engine-side draft losses (llm_error=84, empty_draft=25)",
-      "description": "109 of 133 lifetime rejected drafts died in the LLM call or returned no usable title/body \u2014 ten times the weak_title losses and unreachable by any prompt edit. Owner attention there buys more posts per week than any title wording.",
-      "owner_action": "Review the glm 'post' role call failures in the workflow logs for the last 14 days and confirm whether glm-5.3-flash rate limits or truncations at max_tokens=6000 are the cause; if so, raise the limit or switch the post role's primary.",
+      "title": "Merge one of the nine standing title-prompt branches, then judge them on one window",
+      "description": "Nine open branches propose overlapping edits to the same ALL-CAPS title rule; merging the strongest one and rejecting the rest unblocks the loop and gives the next window a clean read on whether weak_title falls",
+      "owner_action": "Review the nine open title branches (evolve/* from 2026-11-25 to 2026-12-09 touching articles.py), merge the one with the clearest rewrite example, and close the rest",
       "secret_needed": null,
       "how_to": [
-        "Step 1: In the Actions log, grep the post-role cycles for 'articles] rejected (llm_error' and 'empty_draft' and read the exception text.",
-        "Step 2: If the failures are 429s or context truncation, adjust the glm post-role model/limit in the workflow config the owner controls (bot/llm.py and workflows are outside my writable set)."
+        "Step 1: Diff each branch's edit to bot/earning/articles.py; they all serve the 'title has ALL-CAPS word' x2 finding.",
+        "Step 2: Merge the most specific one, close the duplicates, and check article_rejects.recent for weak_title entries after 14 days."
       ],
-      "discovered_at": "2026-12-08T22:30:23.114121+00:00"
+      "discovered_at": "2026-12-09T02:30:43.652311+00:00"
+    },
+    {
+      "title": "Cut the dominant draft loss: engine errors, not wording",
+      "description": "llm_error=84 and empty_draft=25 lifetime (11 in the last 14 days) are ten times the weak_title losses and unreachable by any prompt edit; fixing the glm post-role call saves more posts per week than any title change",
+      "owner_action": "Inspect the workflow logs for glm post-role failures (rate limits or max_tokens=6000 truncation) and adjust the model or token limit there",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: grep the Actions logs for '[articles] rejected (llm_error' and 'empty_draft' and read the exception text.",
+        "Step 2: If truncation, raise max_tokens or switch the post role's primary in the workflow config (bot/llm.py and workflows are outside the bot's writable set)."
+      ],
+      "discovered_at": "2026-12-09T02:30:43.652311+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 151,
+  "last_cycle_seconds": 25,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2900,7 +2894,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-09T01:30:09.133243+00:00",
+    "checked_at": "2026-12-09T02:30:20.130833+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3327,8 +3321,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261209-013032",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 73,
     "total_views": 9897,
@@ -3695,7 +3689,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-09T01:32:39.139369+00:00",
+    "last_run": "2026-12-09T02:30:43.910994+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3705,30 +3699,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-09T01:32:39.346034+00:00",
+    "last_run": "2026-12-09T02:30:44.146015+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5119395,
-        "at": "2026-12-08T14:13:55.659216+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-08T15:13:58.824839+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-08T15:13:58.824839+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-08T15:13:58.824839+00:00",
-        "ok": true
-      },
       {
         "id": 5012890,
         "at": "2026-12-08T15:13:58.824839+00:00",
@@ -3935,11 +3909,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-09T01:32:39.346034+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-09T01:32:39.346034+00:00",
         "ok": true
@@ -3957,6 +3926,31 @@
       {
         "id": 5043579,
         "at": "2026-12-09T01:32:39.346034+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-09T02:30:44.146015+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-09T02:30:44.146015+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-09T02:30:44.146015+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-09T02:30:44.146015+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-09T02:30:44.146015+00:00",
         "ok": true
       }
     ],
@@ -3985,7 +3979,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

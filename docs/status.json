@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-09T08:48:48.857150+00:00",
-  "total_runs": 3154,
+  "last_run": "2026-12-09T09:48:51.463985+00:00",
+  "total_runs": 3155,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,29 +33,32 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title, 'title has ALL-CAPS word' x2 in 14 days) is already covered by 14 open unmerged review branches targeting exactly the draft TITLE rule, the title-rewrite prompt, the gate wording, and deterministic rescue \u2014 a 15th edit in the same area risks duplicate refusal without new evidence.",
+    "summary": "No change proposed: the prompt focus (weak_title, ALL-CAPS x2) already has 18 unmerged proposals on exactly this line, and a 19th makes the fix unmeasurable \u2014 merging one existing branch is the action that moves reach.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the open title-path branches rather than the next one",
-        "description": "14 unmerged proposals all aim at the same 2 drafts lost to weak_title. Merging any one of them lets the next 14-day window actually measure whether the fix works; stacking more branches on the same line makes each unmeasurable.",
-        "owner_action": "Review and merge exactly one of the open title-prompt branches on bot/earning/articles.py, then let one 14-day window elapse before further prompt edits there.",
+        "title": "Merge one of the open title-path branches, then wait a full window",
+        "description": "Any one of the 18 open branches plausibly fixes the 2 weak_title losses in 14 days; merging two or more at once makes attribution impossible. One merged branch turns the next window into an actual measurement of the fix.",
+        "owner_action": "Review and merge exactly one of the smallest open title-prompt branches on bot/earning/articles.py, then take no further prompt edits there until the next 14-day article_rejects window closes.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: pick the smallest branch (a single _revise_title or TITLE-rule edit).",
-          "Step 2: merge it, then check article_rejects.counts.weak_title in the next weekly window."
+          "Step 1: pick the smallest branch (a single _revise_title or TITLE-rule edit, not a rewrite).",
+          "Step 2: merge it and note the merge date.",
+          "Step 3: after 14 days, read article_rejects.counts.weak_title and the recent detail strings; if 'title has ALL-CAPS word' is gone, the line is fixed and the prompt focus moves on."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade prompts one step per cycle; but only where a step is not already proposed and awaiting review.",
+    "direction": "Checklist step 4 (reach via prompt upgrades) tempered by Principle 5 measurement discipline: an edit that cannot be measured in a 14-day window is not a step forward",
     "evidence": [
-      "article_rejects.counts: weak_title=18 lifetime, but only 2 drafts lost to weak_title in the last 14 days",
-      "Gate findings: 'title has ALL-CAPS word' x2",
-      "PROMPT LEDGER lists 14 open prior proposals in bot/earning/articles.py, of which 14 target the title path (_revise_title, _SYSTEM TITLE rules, _title_problems/_shouted_words)",
-      "Dominant reject is llm_error=84 and empty_draft=25 \u2014 engine failures, explicitly not fixable by a prompt edit"
+      "article_rejects.counts.weak_title = 18, gate finding 'title has ALL-CAPS word' x2",
+      "PROMPT FOCUS names article draft and title rewrite as the prompts losing those drafts",
+      "18 distinct prior proposals, all on bot/earning/articles.py title path, all still open and none merged",
+      "status.suggestions (2026-12-09) already tells the owner to merge exactly one title-path branch and let one 14-day window elapse",
+      "Drafts lost to the engine in 14 days (llm_error=5, empty_draft=6) dwarf the 2 prompt-fixable weak_title losses",
+      "receipt_check.covered/published_total = 50/74, coverage incomplete \u2014 reach works into a verified receive path (payout.live = true), so nothing blocks, only the measurement does"
     ],
-    "money_path": "none this cycle \u2014 reach-only work, and the reach edit is already parked on an open branch",
-    "verify": "N/A (no change). Next cycle, the already-open title-path branches, once merged, should show weak_title falls to 0 in the 14-day window; if an ALL-CAPS reject still appears after those merge, a genuinely new edit becomes justified.",
+    "money_path": "Indirect: one rescued draft is one post and one tip ask that ships, but proposing again on an already-covered line risks zero because no branch is merged to test it",
+    "verify": "No diff to verify. After the owner merges one existing title-path branch, article_rejects.counts.weak_title should stop growing in the next 14-day window, and 'title has ALL-CAPS word' should disappear from article_rejects.recent details",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -66,19 +69,20 @@
   },
   "suggestions": [
     {
-      "title": "Merge one of the open title-path branches rather than the next one",
-      "description": "14 unmerged proposals all aim at the same 2 drafts lost to weak_title. Merging any one of them lets the next 14-day window actually measure whether the fix works; stacking more branches on the same line makes each unmeasurable.",
-      "owner_action": "Review and merge exactly one of the open title-prompt branches on bot/earning/articles.py, then let one 14-day window elapse before further prompt edits there.",
+      "title": "Merge one of the open title-path branches, then wait a full window",
+      "description": "Any one of the 18 open branches plausibly fixes the 2 weak_title losses in 14 days; merging two or more at once makes attribution impossible. One merged branch turns the next window into an actual measurement of the fix.",
+      "owner_action": "Review and merge exactly one of the smallest open title-prompt branches on bot/earning/articles.py, then take no further prompt edits there until the next 14-day article_rejects window closes.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: pick the smallest branch (a single _revise_title or TITLE-rule edit).",
-        "Step 2: merge it, then check article_rejects.counts.weak_title in the next weekly window."
+        "Step 1: pick the smallest branch (a single _revise_title or TITLE-rule edit, not a rewrite).",
+        "Step 2: merge it and note the merge date.",
+        "Step 3: after 14 days, read article_rejects.counts.weak_title and the recent detail strings; if 'title has ALL-CAPS word' is gone, the line is fixed and the prompt focus moves on."
       ],
-      "discovered_at": "2026-12-09T08:49:14.489484+00:00"
+      "discovered_at": "2026-12-09T09:49:05.799409+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 26,
+  "last_cycle_seconds": 15,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2850,7 +2854,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-09T08:48:49.382036+00:00",
+    "checked_at": "2026-12-09T09:48:52.033391+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3645,7 +3649,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-09T08:49:14.675121+00:00",
+    "last_run": "2026-12-09T09:49:05.952056+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3655,30 +3659,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-09T08:49:14.814906+00:00",
+    "last_run": "2026-12-09T09:49:06.134834+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4931682,
-        "at": "2026-12-08T21:31:01.526408+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-08T22:32:25.418557+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-08T22:32:25.418557+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-08T22:32:25.418557+00:00",
-        "ok": true
-      },
       {
         "id": 4748037,
         "at": "2026-12-08T22:32:25.418557+00:00",
@@ -3885,11 +3869,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-09T08:49:14.814906+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-09T08:49:14.814906+00:00",
         "ok": true
@@ -3907,6 +3886,31 @@
       {
         "id": 4943931,
         "at": "2026-12-09T08:49:14.814906+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-09T09:49:06.134834+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-09T09:49:06.134834+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-09T09:49:06.134834+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-09T09:49:06.134834+00:00",
+        "ok": true
+      },
+      {
+        "id": 4925166,
+        "at": "2026-12-09T09:49:06.134834+00:00",
         "ok": true
       }
     ],

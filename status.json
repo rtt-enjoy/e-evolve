@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-09T15:49:08.153503+00:00",
-  "total_runs": 3161,
+  "last_run": "2026-12-09T16:49:09.632943+00:00",
+  "total_runs": 3162,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,7 +33,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the weak_title loss is real but the title-prompt space already has 17 unmerged one-edit variants competing in the same measurement window, and an 18th would further pollute the evidence the next window is supposed to produce.",
+    "summary": "No change proposed: the weak_title problem already has 17 open, unmerged prompt branches including three from today targeting exactly the 'title has ALL-CAPS word' finding; a fourth edit would stack onto competing variants and make the next article_rejects window unattributable, so the highest-value action is the owner merging exactly one of them.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -48,16 +48,16 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompt losing the most drafts, one step per cycle; but only when the step is not already queued unmerged",
+    "direction": "Checklist step 4 (reach via better titles), held back on the discipline that a draft a gate refuses is one post lost \u2014 but an unattributable window of prompt experiments loses more than it teaches",
     "evidence": [
-      "article_rejects.counts = weak_title: 18 lifetime, 2 in the last 14-day window",
-      "article_rejects.last = weak_title: 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS lists 17 distinct open branches, 16 of which edit the same two title-prompt surfaces (_revise_title, TITLE rules in articles._SYSTEM)",
-      "suggestions[0] already names the correct owner action: merge exactly one title branch, then hold the window"
+      "article_rejects.counts.weak_title = 18, gate finding 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS lists 17 distinct open branches, all small edits to bot/earning/articles.py title paths (_revise_title, TITLE rules), several from 2026-12-09 alone",
+      "status.suggestions[0] already records the same conclusion: merge exactly one smallest open title branch, close the other 16, then measure the 14-day window",
+      "PROMPT FOCUS names article draft (_SYSTEM TITLE rules) and _revise_title as the prompts behind the losses \u2014 every open branch targets one of those two",
+      "receive path clean: payout.live = true, receipt_check.known_without_footer = 0, backfill.remaining = 0"
     ],
-    "money_path": "reach-only \u2014 a saved draft is one post and one tip ask that ships; but the marginal edit does not move that while 17 variants are already unmerged",
-    "verify": "No change to verify. The reviewer verifies the owner action instead: after merging exactly one title branch, article_rejects.counts.weak_title and the 'title has ALL-CAPS word' detail strings in the 14-day window should fall to zero, with the remaining cost being llm_error (84) and empty_draft (25), which no prompt edit addresses.",
+    "money_path": "none this cycle \u2014 the change is an owner merge of an existing reach prompt fix; once merged it widens the funnel of drafts that survive the weak_title gate and ship with the footer ask",
+    "verify": "After the owner merges exactly one smallest open title branch and the next 14-day window closes, article_rejects.counts.weak_title and the recent detail strings should stop containing 'title has ALL-CAPS word'; any residual rejects should be llm_error (84) and empty_draft (25), which are engine losses no prompt edit addresses.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -2867,7 +2867,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-09T15:49:08.571271+00:00",
+    "checked_at": "2026-12-09T16:49:10.152546+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3662,7 +3662,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-09T15:49:20.604900+00:00",
+    "last_run": "2026-12-09T16:49:21.858201+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3672,30 +3672,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-09T15:49:20.765175+00:00",
+    "last_run": "2026-12-09T16:49:21.964649+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5012890,
-        "at": "2026-12-09T04:33:29.594936+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-09T05:30:40.149619+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-09T05:30:40.149619+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-09T05:30:40.149619+00:00",
-        "ok": true
-      },
       {
         "id": 4633220,
         "at": "2026-12-09T05:30:40.149619+00:00",
@@ -3902,11 +3882,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-09T15:49:20.765175+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-09T15:49:20.765175+00:00",
         "ok": true
@@ -3924,6 +3899,31 @@
       {
         "id": 4740283,
         "at": "2026-12-09T15:49:20.765175+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-09T16:49:21.964649+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-09T16:49:21.964649+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-09T16:49:21.964649+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-09T16:49:21.964649+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-09T16:49:21.964649+00:00",
         "ok": true
       }
     ],

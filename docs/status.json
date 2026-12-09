@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-09T10:48:54.363602+00:00",
-  "total_runs": 3156,
+  "last_run": "2026-12-09T11:48:56.039589+00:00",
+  "total_runs": 3157,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,78 +33,54 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the title-prompt path already has 18 open unmerged proposals, and this window's data says the fix is a merge-and-measure, not a 19th edit.",
+    "summary": "No change proposed: the prompt focus (weak_title, 2 losses in 14 days via 'title has ALL-CAPS word' x2) already has 18 distinct open review branches targeting exactly the same two prompt sites (article draft TITLE rules and _revise_title), including several that add a concrete ALL-CAPS rewrite example \u2014 a 19th stacked edit cannot merge cleanly, destroys attribution, and the engine-side rejects (llm_error=5, empty_draft=6 in 14 days, 84 lifetime) dwarf the 2 prompt-fixable losses.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the open title-path branches, then wait a full window",
-        "description": "Any one of the 18 open branches plausibly fixes the 2 weak_title losses in 14 days; merging two or more at once makes attribution impossible. One merged branch turns the next window into an actual measurement of the fix, and stops new cycles from stacking a 19th, 20th edit onto the same prompt.",
-        "owner_action": "Review and merge exactly one of the smallest open title-prompt branches on bot/earning/articles.py, then take no further prompt edits there until the next 14-day article_rejects window closes.",
+        "title": "Merge one open title-path branch, then hold the window",
+        "description": "Unlocks measurement: one merged fix turns the next 14-day article_rejects window into a real test of whether the ALL-CAPS title losses stop, instead of 19 open branches competing on the same two prompt lines.",
+        "owner_action": "Review and merge exactly one of the smallest open title-prompt branches on bot/earning/articles.py (single _revise_title or TITLE-rule edit), then make no further prompt edits there until the next article_rejects window closes.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: pick the smallest branch (a single _revise_title or TITLE-rule edit, not a rewrite).",
-          "Step 2: merge it and note the merge date.",
-          "Step 3: after 14 days, read article_rejects.counts.weak_title and the recent detail strings; if 'title has ALL-CAPS word' is gone, the line is fixed and the prompt focus moves on \u2014 the engine losses (llm_error, empty_draft, 11 drafts in this window) are the next, larger target and are not prompt-fixable."
+          "Step 1: pick the smallest branch \u2014 a single few-line edit to _revise_title or the TITLE rules, not a rewrite.",
+          "Step 2: merge it and note the merge date; close the other 17 title branches as superseded.",
+          "Step 3: after 14 days read article_rejects.counts.weak_title and recent detail strings; if 'title has ALL-CAPS word' is gone, the prompt focus moves to the engine losses (llm_error, empty_draft), which are not prompt-fixable and are the larger cost."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach via the prompts that write what readers see, one step per cycle",
+    "direction": "PROMPT FOCUS discipline: replace a rule that is not working instead of stacking a new one beside it; the ledger itself now has 18 unmerged proposals on the same prompt, which is the stacking failure the rule warns about.",
     "evidence": [
-      "article_rejects.counts: weak_title=18 lifetime but only weak_title=2 in the last 14 days",
-      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x2",
-      "Drafts lost to the engine in the same window (not fixable by any prompt edit): llm_error=5, empty_draft=6 \u2014 11 vs weak_title's 2",
-      "status.suggestions already carries the owner action: merge exactly one open title-prompt branch, then wait a full 14-day window",
-      "PRIOR PROPOSALS: 18 distinct open branches on bot/earning/articles.py covering the draft TITLE rules, _revise_title's example, _revise_title's prompt wording, and the gate's acronym data \u2014 every angle named by the PROMPT FOCUS is already parked on a review branch"
+      "article_rejects.counts: weak_title=2 losses in the last 14 days (gate finding 'title has ALL-CAPS word' x2)",
+      "PROMPT LEDGER prior proposals: 18 distinct open branches, all on bot/earning/articles.py title path, several proposing the identical 'concrete ALL-CAPS example' fix (2026-12-03, 2026-12-09)",
+      "Drafts lost to the engine in the same window: llm_error=5, empty_draft=6 \u2014 5x the prompt-fixable total and explicitly not fixable by a prompt edit",
+      "status.suggestions (2026-12-09): owner asked to merge exactly one open title branch and take no further edits until the 14-day window closes"
     ],
-    "money_path": "none this cycle (maintenance/measurement): the receive path is live and verified (payout.live=true, known_without_footer=0); the binding constraint on income is reach, which right now is blocked on branch review, not on prompt content",
-    "verify": "After the owner merges exactly one of the 18 open title branches, the next 14-day article_rejects window should show weak_title at or near 0 with no 'title has ALL-CAPS word' detail strings; if a proposal were made here instead, two overlapping prompt edits would make that measurement impossible.",
+    "money_path": "none (no change) \u2014 the 2 recoverable drafts per fortnight are gated by a prompt that already has 18 competing proposed fixes; merging one is worth more than a 19th edit",
+    "verify": "After the owner merges exactly one open title-prompt branch, article_rejects.counts.weak_title and the 'title has ALL-CAPS word' detail strings in article_rejects.recent should fall to zero over the next 14-day window; nothing for this cycle to verify because nothing changed.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 11
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one of the open title-path branches, then wait a full window",
-      "description": "Any one of the 18 open branches plausibly fixes the 2 weak_title losses in 14 days; merging two or more at once makes attribution impossible. One merged branch turns the next window into an actual measurement of the fix, and stops new cycles from stacking a 19th, 20th edit onto the same prompt.",
-      "owner_action": "Review and merge exactly one of the smallest open title-prompt branches on bot/earning/articles.py, then take no further prompt edits there until the next 14-day article_rejects window closes.",
+      "title": "Merge one open title-path branch, then hold the window",
+      "description": "Unlocks measurement: one merged fix turns the next 14-day article_rejects window into a real test of whether the ALL-CAPS title losses stop, instead of 19 open branches competing on the same two prompt lines.",
+      "owner_action": "Review and merge exactly one of the smallest open title-prompt branches on bot/earning/articles.py (single _revise_title or TITLE-rule edit), then make no further prompt edits there until the next article_rejects window closes.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: pick the smallest branch (a single _revise_title or TITLE-rule edit, not a rewrite).",
-        "Step 2: merge it and note the merge date.",
-        "Step 3: after 14 days, read article_rejects.counts.weak_title and the recent detail strings; if 'title has ALL-CAPS word' is gone, the line is fixed and the prompt focus moves on \u2014 the engine losses (llm_error, empty_draft, 11 drafts in this window) are the next, larger target and are not prompt-fixable."
+        "Step 1: pick the smallest branch \u2014 a single few-line edit to _revise_title or the TITLE rules, not a rewrite.",
+        "Step 2: merge it and note the merge date; close the other 17 title branches as superseded.",
+        "Step 3: after 14 days read article_rejects.counts.weak_title and recent detail strings; if 'title has ALL-CAPS word' is gone, the prompt focus moves to the engine losses (llm_error, empty_draft), which are not prompt-fixable and are the larger cost."
       ],
-      "discovered_at": "2026-12-09T09:49:05.799409+00:00"
+      "discovered_at": "2026-12-09T11:49:13.891442+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 124,
+  "last_cycle_seconds": 19,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2890,7 +2866,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-09T10:48:54.711856+00:00",
+    "checked_at": "2026-12-09T11:48:56.510338+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3685,7 +3661,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-09T10:50:57.842034+00:00",
+    "last_run": "2026-12-09T11:49:14.162554+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3695,30 +3671,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-09T10:50:58.278862+00:00",
+    "last_run": "2026-12-09T11:49:14.395414+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4740283,
-        "at": "2026-12-08T23:30:24.656515+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-09T00:30:38.625525+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-09T00:30:38.625525+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-09T00:30:38.625525+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2026-12-09T00:30:38.625525+00:00",
@@ -3925,11 +3881,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-09T10:50:58.278862+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-09T10:50:58.278862+00:00",
         "ok": true
@@ -3947,6 +3898,31 @@
       {
         "id": 4931682,
         "at": "2026-12-09T10:50:58.278862+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-09T11:49:14.395414+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-09T11:49:14.395414+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-09T11:49:14.395414+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-09T11:49:14.395414+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780783,
+        "at": "2026-12-09T11:49:14.395414+00:00",
         "ok": true
       }
     ],
@@ -3975,7 +3951,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

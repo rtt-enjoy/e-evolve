@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-10T08:04:31.514802+00:00",
-  "total_runs": 3178,
+  "last_run": "2026-12-10T09:04:22.505012+00:00",
+  "total_runs": 3179,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,33 +33,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt focus (weak_title/ALL-CAPS) is already the subject of 18 distinct unmerged branches, including every few-line variation this cycle would make, so a 19th duplicate proposal cannot move reach until the owner merges one.",
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
     "changes_applied": [],
-    "suggestions": [
-      {
-        "title": "Merge one open title-path branch, close the rest as superseded",
-        "description": "Unblocks the only live prompt lever. The ALL-CAPS/title fix is fully specified 18 times over; the bottleneck is a merge decision, not another cycle's proposal.",
-        "owner_action": "Review and merge exactly one of the 18 open branches touching bot/earning/articles.py title rules (prefer the smallest single search/replace edit), then close the remaining 17 as superseded.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: pick the smallest open branch \u2014 a one-to-few-line edit in the TITLE rules of _SYSTEM or one line of _revise_title.",
-          "Step 2: merge it and close the other branches as superseded.",
-          "Step 3: after 14 days read article_rejects.counts.weak_title; only if the ALL-CAPS finding persists is one follow-up edit justified, and it can then be measured."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompts that write reach, one step per cycle; superseded this cycle by the state of the review queue",
-    "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 drafts; gate findings: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS lists 18 open branches, all touching bot/earning/articles.py title rules (e.g. 2026-12-10 _revise_title sharpening, 2026-12-09 ALL-CAPS example, 2026-12-09 deterministic rescue, 2026-12-03 TITLE-rule example)",
-      "status.suggestions[0].title = 'Merge one open title-path branch, close the rest as superseded'"
-    ],
-    "money_path": "none this cycle (reach-only step 4; blocking a duplicate proposal preserves the merge decision that actually unblocks the receive path's reach)",
-    "verify": "After the owner merges exactly one open title branch and closes the rest, article_rejects.counts.weak_title should stop rising over the next 14-day window; if the ALL-CAPS gate finding persists after that window, one measured follow-up edit is then justified.",
-    "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "error_type": "json"
   },
   "last_earning": {
     "actions": [],
@@ -79,8 +57,10 @@
       "discovered_at": "2026-12-10T06:04:30.774360+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 12,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+  ],
+  "last_cycle_seconds": 305,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2864,7 +2844,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-10T08:04:31.738449+00:00",
+    "checked_at": "2026-12-10T09:04:22.846959+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3658,7 +3638,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-10T08:04:43.157827+00:00",
+    "last_run": "2026-12-10T09:09:26.941997+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3668,30 +3648,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-10T08:04:43.421383+00:00",
+    "last_run": "2026-12-10T09:09:27.099131+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4729472,
-        "at": "2026-12-09T20:51:17.212456+00:00",
-        "ok": true
-      },
-      {
-        "id": 4996282,
-        "at": "2026-12-09T20:51:17.212456+00:00",
-        "ok": true
-      },
-      {
-        "id": 5130466,
-        "at": "2026-12-09T20:51:17.212456+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-09T21:04:43.767386+00:00",
-        "ok": true
-      },
       {
         "id": 4368781,
         "at": "2026-12-09T21:04:43.767386+00:00",
@@ -3898,11 +3858,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-10T08:04:43.421383+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-10T08:04:43.421383+00:00",
         "ok": true
@@ -3921,6 +3876,31 @@
         "id": 4633220,
         "at": "2026-12-10T08:04:43.421383+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-10T09:09:27.099131+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-10T09:09:27.099131+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-10T09:09:27.099131+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-10T09:09:27.099131+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-10T09:09:27.099131+00:00",
+        "ok": true
       }
     ],
     "published_total": 75,
@@ -3928,7 +3908,7 @@
     "unverified": 25,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.2
+    "oldest_check_age_hours": 12.1
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3947,9 +3927,7 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {
-      "glm": 1
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

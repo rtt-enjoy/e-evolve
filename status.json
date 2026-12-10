@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-10T01:04:04.169270+00:00",
-  "total_runs": 3171,
+  "last_run": "2026-12-10T02:04:09.006768+00:00",
+  "total_runs": 3172,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,7 +33,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt focus (weak_title, 2 drafts lost to 'title has ALL-CAPS word' x2) sits on the two title functions that already carry 17 distinct open proposals covering every small-edit angle; an 18th would be a duplicate waiting on the same human review.",
+    "summary": "No new change this cycle: the one live prompt-lever problem (weak_title from ALL-CAPS titles, 2 drafts in 14 days, gate finding 'title has ALL-CAPS word' x2) already has 17 open, unmerged review branches against the same two code points, including deterministic fixes, prompt examples and gate-data corrections \u2014 an 18th edit would grade an unmerged baseline and is a repeat of the dead-end list; the correct move is owner action on the existing branches.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -48,19 +48,19 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompts one step per cycle; but the ledger is saturated on this exact prompt pair, so the honest stop is at the merge gate, not another edit.",
+    "direction": "Checklist step 4 \u2014 upgrade the prompts losing drafts, one step per cycle; Principle 5 step 2 (reach into the live receive path)",
     "evidence": [
+      "article_rejects.counts: weak_title=18 lifetime, weak_title=2 in the last 14 days",
       "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "article_rejects.counts weak_title=18 lifetime, drafts lost to a prompt last 14 days: weak_title=2",
-      "Gate findings: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS: 17 open branches, all against bot/earning/articles.py, all on _SYSTEM TITLE rules or _revise_title \u2014 including deterministic rescue, gate-data fixes, example injection, and rule replacements",
-      "receipt_check.covered / published_total = 50 / 75, known_without_footer = 0 \u2014 receive path verified; only reach moves remain"
+      "gate findings behind PROMPT FOCUS: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 17 open branches, all targeting bot/earning/articles.py title path (draft TITLE rules or _revise_title), none merged",
+      "status.suggestions already carries the one actionable step: merge exactly one open title branch, close the rest as superseded"
     ],
-    "money_path": "none this cycle \u2014 the change that would move reach (one merged title edit) is an owner merge action, not a new diff; the receive path is live and coverage-verified, so every saved draft publishes with the footer attached.",
-    "verify": "After the owner merges exactly one open title branch: article_rejects.counts.weak_title and the 'title has ALL-CAPS word' finding count should fall over the next 14-day window.",
+    "money_path": "reach-only \u2014 a saved title means one more published post carrying the footer; no change to the receive path itself",
+    "verify": "After the owner merges one open title branch: article_rejects.counts.weak_title and the 'title has ALL-CAPS word' gate finding count should stop rising over the next 14-day window; if the ALL-CAPS finding persists after the merge, a single follow-up prompt edit is then measurable and justified.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -2879,7 +2879,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-10T01:04:04.624736+00:00",
+    "checked_at": "2026-12-10T02:04:09.503974+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3673,7 +3673,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-10T01:04:19.959064+00:00",
+    "last_run": "2026-12-10T02:04:25.082516+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3683,30 +3683,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-10T01:04:20.214991+00:00",
+    "last_run": "2026-12-10T02:04:25.277155+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-09T13:51:09.622750+00:00",
-        "ok": true
-      },
-      {
-        "id": 5079541,
-        "at": "2026-12-09T13:51:09.622750+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-09T14:49:16.684451+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-09T14:49:16.684451+00:00",
-        "ok": true
-      },
       {
         "id": 4671278,
         "at": "2026-12-09T14:49:16.684451+00:00",
@@ -3913,11 +3893,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-10T01:04:20.214991+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-10T01:04:20.214991+00:00",
         "ok": true
@@ -3936,6 +3911,31 @@
         "id": 4780783,
         "at": "2026-12-10T01:04:20.214991+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-10T02:04:25.277155+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-10T02:04:25.277155+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-10T02:04:25.277155+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-10T02:04:25.277155+00:00",
+        "ok": true
+      },
+      {
+        "id": 4748037,
+        "at": "2026-12-10T02:04:25.277155+00:00",
+        "ok": true
       }
     ],
     "published_total": 75,
@@ -3943,7 +3943,7 @@
     "unverified": 25,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.2
+    "oldest_check_age_hours": 11.3
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

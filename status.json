@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-10T05:04:16.101871+00:00",
-  "total_runs": 3175,
+  "last_run": "2026-12-10T06:04:18.139865+00:00",
+  "total_runs": 3176,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,34 +33,34 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No new proposal: the named lever (weak_title from ALL-CAPS) is already covered by 18 open, unmerged branches against bot/earning/articles.py, and this cycle's own pending owner suggestion says exactly one of them should be merged before any further title branch can be graded \u2014 a 19th would only add review noise.",
+    "summary": "No change proposed: the prompt-focus problem (weak_title / ALL-CAPS titles) is already covered by 18 unmerged branches proposing every angle of fix, so a 19th variant cannot be graded while none has landed.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one open title-path branch, close the other 17 as superseded",
-        "description": "Unblocks the only live prompt lever. Two drafts per fortnight die on ALL-CAPS titles and every angle of fix already sits unmerged; proposing a 19th variant each cycle cannot be graded while none has landed.",
+        "title": "Merge one open title-path branch, close the rest as superseded",
+        "description": "Unblocks the only live prompt lever. Two drafts per fortnight die on ALL-CAPS titles and every angle of fix already sits unmerged across 18 branches; the correct next move is a merge decision, not another proposal.",
         "owner_action": "Review and merge exactly one of the 18 open branches against bot/earning/articles.py (prefer the smallest single search/replace edit), then close the remaining 17 as superseded.",
         "secret_needed": null,
         "how_to": [
           "Step 1: pick the smallest open title branch \u2014 a one-to-few-line edit in the TITLE rules of _SYSTEM or one line of _revise_title.",
-          "Step 2: merge it, note the merge date, and close the other branches as superseded so future cycles stop re-deriving them.",
+          "Step 2: merge it and close the other branches as superseded so future cycles stop re-deriving the same fix.",
           "Step 3: after 14 days read article_rejects.counts.weak_title; only if the ALL-CAPS finding persists is one follow-up edit justified and measurable."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS (weak_title), gated by the project's own recorded decision to consolidate the open title branches first",
+    "direction": "Checklist step 4 (upgrade prompts one step per cycle), bounded by the evolution rule that proposals must not duplicate PRIOR PROPOSALS",
     "evidence": [
-      "article_rejects.counts weak_title = 18 lifetime, 2 in the last 14 days",
-      "gate finding 'title has ALL-CAPS word' x2 in the last 14 days",
-      "PRIOR PROPOSALS: 18 distinct open branches all target the title path in bot/earning/articles.py (dated 2026-11-26 through 2026-12-10), none merged",
-      "suggestions[0] = 'Merge one open title-path branch, close the other 16 as superseded' (discovered 2026-12-10)",
-      "evolution_pending_review = true"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "article_rejects.counts.weak_title = 18 lifetime; drafts lost to a prompt (14d): weak_title = 2",
+      "Gate findings behind it: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 18 open branches against bot/earning/articles.py, all addressing the same title/ALL-CAPS path, none merged",
+      "status.suggestions = 'Merge one open title-path branch, close the other 17 as superseded ... proposing a 19th variant each cycle cannot be graded while none has landed'"
     ],
-    "money_path": "none (no change this cycle). The eventual fix is reach-only: one rescued draft = one more post carrying the tip footer.",
-    "verify": "After the owner merges one open title branch and closes the rest, article_rejects.counts.weak_title should stop growing over the next 14-day window; the 'title has ALL-CAPS word' finding should disappear from gate findings.",
+    "money_path": "none this cycle \u2014 the receive path is live and coverage-verified (receipt_check.known_without_footer = 0); the remaining work is reach, and the only prompt lever on reach is already fully proposed and awaiting owner review",
+    "verify": "After the owner merges one open title branch: article_rejects.counts.weak_title stops growing over the next 14-day window; the 'title has ALL-CAPS word' gate finding no longer appears in article_rejects.recent. No new branch is needed to observe this.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -68,16 +68,16 @@
   },
   "suggestions": [
     {
-      "title": "Merge one open title-path branch, close the other 17 as superseded",
-      "description": "Unblocks the only live prompt lever. Two drafts per fortnight die on ALL-CAPS titles and every angle of fix already sits unmerged; proposing a 19th variant each cycle cannot be graded while none has landed.",
+      "title": "Merge one open title-path branch, close the rest as superseded",
+      "description": "Unblocks the only live prompt lever. Two drafts per fortnight die on ALL-CAPS titles and every angle of fix already sits unmerged across 18 branches; the correct next move is a merge decision, not another proposal.",
       "owner_action": "Review and merge exactly one of the 18 open branches against bot/earning/articles.py (prefer the smallest single search/replace edit), then close the remaining 17 as superseded.",
       "secret_needed": null,
       "how_to": [
         "Step 1: pick the smallest open title branch \u2014 a one-to-few-line edit in the TITLE rules of _SYSTEM or one line of _revise_title.",
-        "Step 2: merge it, note the merge date, and close the other branches as superseded so future cycles stop re-deriving them.",
+        "Step 2: merge it and close the other branches as superseded so future cycles stop re-deriving the same fix.",
         "Step 3: after 14 days read article_rejects.counts.weak_title; only if the ALL-CAPS finding persists is one follow-up edit justified and measurable."
       ],
-      "discovered_at": "2026-12-10T05:04:27.923785+00:00"
+      "discovered_at": "2026-12-10T06:04:30.774360+00:00"
     }
   ],
   "errors": [],
@@ -2879,7 +2879,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-10T05:04:16.470271+00:00",
+    "checked_at": "2026-12-10T06:04:18.830295+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3673,7 +3673,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-10T05:04:28.178682+00:00",
+    "last_run": "2026-12-10T06:04:30.987082+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3683,30 +3683,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-10T05:04:28.402872+00:00",
+    "last_run": "2026-12-10T06:04:31.110692+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4908316,
-        "at": "2026-12-09T17:51:25.508245+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-09T17:51:25.508245+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-09T17:51:25.508245+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-09T18:49:53.280248+00:00",
-        "ok": true
-      },
       {
         "id": 4727685,
         "at": "2026-12-09T18:49:53.280248+00:00",
@@ -3913,11 +3893,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-10T05:04:28.402872+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-10T05:04:28.402872+00:00",
         "ok": true
@@ -3935,6 +3910,31 @@
       {
         "id": 4740283,
         "at": "2026-12-10T05:04:28.402872+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-10T06:04:31.110692+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-10T06:04:31.110692+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-10T06:04:31.110692+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-10T06:04:31.110692+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-10T06:04:31.110692+00:00",
         "ok": true
       }
     ],

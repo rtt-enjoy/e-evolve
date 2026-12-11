@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-11T04:31:32.335948+00:00",
-  "total_runs": 3185,
+  "last_run": "2026-12-11T05:31:29.992228+00:00",
+  "total_runs": 3186,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,13 +33,13 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the prompt the PROMPT FOCUS names already has 17 unmerged, non-duplicative fixes parked on review branches, so an 18th edit to the same lines would collide with the owner's pending review rather than add a verifiable improvement.",
+    "summary": "No change proposed: the PROMPT FOCUS (weak_title, 2 drafts lost to 'title has ALL-CAPS word') is already covered by 17 distinct open review branches touching the same title rules in articles.py, and an 18th proposal would add one more branch to a pile the owner has never merged \u2014 the unblocking action is a human decision, not another diff.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge one title-path branch, close the other 16 as superseded",
-        "description": "Unblocks the only prompt lever reach has. weak_title is the top prompt-attributable reject and 17 fixes to the same lines are already parked; merging one and closing the rest stops every future cycle from re-proposing it.",
-        "owner_action": "Review the 17 open branches touching bot/earning/articles.py title rules, merge exactly one (the smallest single search/replace edit), and close the remaining 16 as superseded.",
+        "description": "Unblocks the only prompt lever reach has: weak_title is the top prompt-attributable reject this window, and 18 cycles' worth of fixes to the same lines are parked with none merged, so every future evolution cycle risks re-proposing the same edit again.",
+        "owner_action": "Review the 17 open branches touching bot/earning/articles.py title rules, merge exactly one (the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title), and close the remaining 16 as superseded.",
         "secret_needed": null,
         "how_to": [
           "Step 1: open the branch list and pick the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title.",
@@ -48,18 +48,19 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach via prompts), Principle 5 \u2014 with the standing rule that one small, evidenced, verifiable change beats three speculative ones and a proposal that duplicates an open branch wastes the cycle.",
+    "direction": "Checklist step 4 \u2014 upgrade the prompts that write reach, one step per cycle; the ledger's own guidance says replace a rule that is not working, and the replacement is already written 17 times over on unmerged branches",
     "evidence": [
-      "article_rejects.counts.weak_title = 18 lifetime, but only weak_title = 2 in the last 14 days (small, and both from 'title has ALL-CAPS word')",
-      "Drafts lost to engine last 14 days: llm_error = 5, empty_draft = 6 \u2014 larger than weak_title = 2 and not fixable by a prompt edit",
-      "PRIOR PROPOSALS lists 17 open branches touching the article-draft TITLE rules and _revise_title, none merged",
-      "status.suggestions already carries the owner action 'merge exactly one title-path branch, close the rest as superseded' (discovered_at 2026-12-11)"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "PROMPT FOCUS: weak_title lost 2 draft(s); gate findings behind it: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS lists 17 open branches, all targeting bot/earning/articles.py title rules (_SYSTEM TITLE rules or _revise_title)",
+      "status.suggestions already carries the owner action: 'Merge one title-path branch, close the other 16 as superseded' (discovered_at 2026-12-11)",
+      "Drafts lost to the engine, not fixable by a prompt edit (last 14 days): llm_error=5, empty_draft=6 \u2014 the larger losses are engine-side, which no prompt edit can touch"
     ],
-    "money_path": "none this cycle \u2014 publishing proceeds at 1/day (article_daily published = 1); the receive path is verified (payout.live = true, known_without_footer = 0), so the marginal gain from one more title prompt edit is speculative while the duplication cost is certain.",
-    "verify": "No change to verify. If the owner merges one of the 17 open title branches, verify by article_rejects.recent over the next 14 days: 'title has ALL-CAPS word' findings should fall from 2 to 0.",
+    "money_path": "reach-only (a merged title fix would return 2 lost drafts per 14 days to the publish path, where the footer turns them into tip surfaces)",
+    "verify": "Not applicable this cycle. After the owner merges exactly one title branch and closes the rest, verify over the next 14-day window that article_rejects recent entries with detail 'title has ALL-CAPS word' fall to 0 and weak_title drafts lost drops below 2.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -68,8 +69,8 @@
   "suggestions": [
     {
       "title": "Merge one title-path branch, close the other 16 as superseded",
-      "description": "Unblocks the only prompt lever reach has. weak_title is the top prompt-attributable reject and 17 fixes to the same lines are already parked; merging one and closing the rest stops every future cycle from re-proposing it.",
-      "owner_action": "Review the 17 open branches touching bot/earning/articles.py title rules, merge exactly one (the smallest single search/replace edit), and close the remaining 16 as superseded.",
+      "description": "Unblocks the only prompt lever reach has: weak_title is the top prompt-attributable reject this window, and 18 cycles' worth of fixes to the same lines are parked with none merged, so every future evolution cycle risks re-proposing the same edit again.",
+      "owner_action": "Review the 17 open branches touching bot/earning/articles.py title rules, merge exactly one (the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title), and close the remaining 16 as superseded.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open the branch list and pick the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title.",
@@ -2870,7 +2871,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-11T04:31:32.840227+00:00",
+    "checked_at": "2026-12-11T05:31:30.491018+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3664,7 +3665,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-11T04:31:48.433937+00:00",
+    "last_run": "2026-12-11T05:31:46.526238+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3674,30 +3675,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-11T04:31:48.640863+00:00",
+    "last_run": "2026-12-11T05:31:46.672009+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5068353,
-        "at": "2026-12-10T03:06:25.403843+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-10T03:06:25.403843+00:00",
-        "ok": true
-      },
-      {
-        "id": 5079541,
-        "at": "2026-12-10T03:06:25.403843+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-10T04:04:40.173630+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-10T04:04:40.173630+00:00",
@@ -3904,11 +3885,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-11T04:31:48.640863+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-11T04:31:48.640863+00:00",
         "ok": true
@@ -3927,6 +3903,31 @@
         "id": 4925166,
         "at": "2026-12-11T04:31:48.640863+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-11T05:31:46.672009+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-11T05:31:46.672009+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-11T05:31:46.672009+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-11T05:31:46.672009+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780783,
+        "at": "2026-12-11T05:31:46.672009+00:00",
+        "ok": true
       }
     ],
     "published_total": 75,
@@ -3934,7 +3935,7 @@
     "unverified": 25,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 25.4
+    "oldest_check_age_hours": 25.5
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

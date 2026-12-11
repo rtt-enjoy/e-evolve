@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-11T07:31:38.308335+00:00",
-  "total_runs": 3188,
+  "last_run": "2026-12-11T08:31:41.555643+00:00",
+  "total_runs": 3189,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -23,7 +23,8 @@
       "research-feed": 0.0,
       "code_techs": 0.0,
       "mrr-ideas": 0.0,
-      "dev.to": 0.0
+      "dev.to": 0.0,
+      "dev.to-newsletter": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -33,54 +34,64 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the only prompt lever reach has, the title path in articles.py, is already covered by 17 distinct unmerged proposals \u2014 an 18th would be duplicate noise the owner reviews forever; the binding fix is the owner merging one branch, and my suggestion says exactly that.",
+    "summary": "No new change clears the bar: the PROMPT FOCUS (weak_title, 2 drafts in 14 days, gate finding 'title has ALL-CAPS word' x2) is already addressed by 17 unmerged review branches covering every angle \u2014 draft TITLE rule, _revise_title wording, concrete rewrite examples, deterministic rescue, gate data fix \u2014 and an 18th variant of the same edit adds review burden, not reach.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge one title-path branch, close the other 16 as superseded",
-        "description": "Unblocks the only prompt lever reach has. weak_title cost 2 drafts in the last 14 days and 18 lifetime; the fix already exists on a review branch but sits unmerged across 17 near-identical proposals, so each cycle either loses the post or re-parks the same edit. One merge is the entire fix; the other 16 are review burden, not options.",
-        "owner_action": "Review the 17 open branches touching the articles.py title path, merge exactly one (the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title), and close the remaining 16 as superseded.",
+        "description": "The only lever reach has on weak_title already exists on a review branch; each cycle without a merge either loses the post or re-parks the same edit. One merge is the entire fix.",
+        "owner_action": "Open the 17 review branches touching the articles.py title path, merge exactly one (the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title), and close the remaining 16 as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open the branch list and pick the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title (the 2026-12-01 branch that narrows the ALL-CAPS ban to non-acronyms is the minimal candidate).",
-          "Step 2: merge that one branch; close the other 16 as superseded so future cycles stop re-proposing the same lines.",
-          "Step 3: after 14 days check article_rejects.recent \u2014 only if 'title has ALL-CAPS word' persists is one follow-up edit justified, targeting the rewrite prompt's ALL-CAPS instruction with a concrete good-example rewrite, not another stacked rule."
+          "Step 1: pick the smallest single search/replace edit (the 2026-12-01 branch narrowing the ALL-CAPS ban to non-acronyms in the draft TITLE rule is the minimal candidate).",
+          "Step 2: merge it; close the other 16 as superseded so future cycles stop re-proposing the same lines.",
+          "Step 3: after 14 days check article_rejects.recent \u2014 only if 'title has ALL-CAPS word' persists is one follow-up prompt edit justified."
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path) via the PROMPT FOCUS on weak_title, but the doctrine brief and the existing suggestions list both name the owner merge as the whole fix",
+    "direction": "Checklist step 4 / PROMPT FOCUS, served by consolidation rather than another proposal",
     "evidence": [
-      "article_rejects: weak_title lost 2 drafts in the last 14 days, gate finding 'title has ALL-CAPS word' x2",
-      "suggestions = one open entry: 'Merge one title-path branch, close the other 16 as superseded' (discovered_at 2026-12-11)",
-      "PRIOR PROPOSALS: 17 distinct open branches, all targeting bot/earning/articles.py title rules (_SYSTEM TITLE rules, _revise_title, _title_problems)",
-      "drafts lost to the engine (llm_error=5, empty_draft=6) exceed drafts lost to the title prompt (2) in the window \u2014 a prompt edit cannot address those"
+      "article_rejects.counts weak_title = 18 lifetime; drafts lost to it in last 14 days = 2",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "Gate findings behind PROMPT FOCUS: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 17 open branches, all touching the articles.py title path, none merged",
+      "status.suggestions already carries the one-action fix: merge the smallest title-path branch, close the other 16 as superseded"
     ],
-    "money_path": "reach-only: the title path decides whether a post and its tip ask ever ship, but no change is proposed this cycle",
-    "verify": "Owner merges exactly one of the 17 open title-path branches and closes the rest as superseded; article_rejects.recent over the next 14 days should contain no new 'title has ALL-CAPS word' entries, and weak_title's 14-day count stays at 0",
+    "money_path": "reach-only (a merged title fix converts 2 lost drafts per fortnight into posts with tip asks)",
+    "verify": "After the owner merges one title-path branch: over the next 14 days article_rejects.recent shows no new 'title has ALL-CAPS word' entries and the weak_title window count falls; article_daily.published stays at 1 on days the window opens.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [],
+    "actions": [
+      {
+        "platform": "dev.to-newsletter",
+        "success": true,
+        "title": "Trust under pressure: GitLab, GitHub incidents, and the open-weights fight",
+        "url": "https://dev.to/robust_true_try/trust-under-pressure-gitlab-github-incidents-and-the-open-weights-fight-bkd",
+        "estimated_usd": 0.0,
+        "item_count": 7
+      }
+    ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Merge one title-path branch, close the other 16 as superseded",
-      "description": "Unblocks the only prompt lever reach has. weak_title cost 2 drafts in the last 14 days and 18 lifetime; the fix already exists on a review branch but sits unmerged across 17 near-identical proposals, so each cycle either loses the post or re-parks the same edit. One merge is the entire fix; the other 16 are review burden, not options.",
-      "owner_action": "Review the 17 open branches touching the articles.py title path, merge exactly one (the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title), and close the remaining 16 as superseded.",
+      "description": "The only lever reach has on weak_title already exists on a review branch; each cycle without a merge either loses the post or re-parks the same edit. One merge is the entire fix.",
+      "owner_action": "Open the 17 review branches touching the articles.py title path, merge exactly one (the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title), and close the remaining 16 as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open the branch list and pick the smallest single search/replace edit to the TITLE rules of _SYSTEM or to _revise_title (the 2026-12-01 branch that narrows the ALL-CAPS ban to non-acronyms is the minimal candidate).",
-        "Step 2: merge that one branch; close the other 16 as superseded so future cycles stop re-proposing the same lines.",
-        "Step 3: after 14 days check article_rejects.recent \u2014 only if 'title has ALL-CAPS word' persists is one follow-up edit justified, targeting the rewrite prompt's ALL-CAPS instruction with a concrete good-example rewrite, not another stacked rule."
+        "Step 1: pick the smallest single search/replace edit (the 2026-12-01 branch narrowing the ALL-CAPS ban to non-acronyms in the draft TITLE rule is the minimal candidate).",
+        "Step 2: merge it; close the other 16 as superseded so future cycles stop re-proposing the same lines.",
+        "Step 3: after 14 days check article_rejects.recent \u2014 only if 'title has ALL-CAPS word' persists is one follow-up prompt edit justified."
       ],
       "discovered_at": "2026-12-11T03:31:36.956766+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 15,
+  "last_cycle_seconds": 44,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2864,7 +2875,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-11T07:31:38.633882+00:00",
+    "checked_at": "2026-12-11T08:31:42.134149+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -2873,12 +2884,12 @@
   },
   "newsletter_daily": {
     "enabled": true,
-    "date": "2026-12-04",
-    "published_at": "2026-12-04T08:13:04.265843+00:00",
-    "published": 15,
+    "date": "2026-12-11",
+    "published_at": "2026-12-11T08:32:24.664181+00:00",
+    "published": 16,
     "last_item_count": 7,
-    "last_title": "Dev digest: open models close in, AI code review grows up",
-    "last_url": "https://dev.to/robust_true_try/dev-digest-open-models-close-in-ai-code-review-grows-up-35f6"
+    "last_title": "Trust under pressure: GitLab, GitHub incidents, and the open-weights fight",
+    "last_url": "https://dev.to/robust_true_try/trust-under-pressure-gitlab-github-incidents-and-the-open-weights-fight-bkd"
   },
   "newsletter_history": {
     "source_urls": [
@@ -2986,7 +2997,14 @@
       "github.com/minimax-ai/minimax-m4",
       "blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code",
       "blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review",
-      "blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github"
+      "blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github",
+      "blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance",
+      "cphpost.dk/2026-12-08/news/round-up/new-danish-social-network-theta-reaches-86000-users-in-two-days",
+      "twitter.com/franzbruckhoff/status/2130839147124519241",
+      "spaf.cerias.purdue.edu/pers/spafford-dontblametheauditor-preprint.pdf",
+      "blog.github.com/security/update-on-the-may-2026-github-security-incident",
+      "blog.github.com/news-insights/company-news/github-availability-report-november-2026",
+      "blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing"
     ],
     "source_titles": [
       "nitter xcancel receive cease desist notic",
@@ -3093,7 +3111,14 @@
       "minimax m4 open weight natively multimodal mixture expert model",
       "build securely ai writing more code",
       "more agent fewer blind spot inside github copilot code review",
-      "private vulnerability reporting reshaping open source security github"
+      "private vulnerability reporting reshaping open source security github",
+      "gitlab push prompt injection every instance",
+      "new danish social network theta reach 86k user two days",
+      "us govt frontier ai labs plotting kill off open weight ai model",
+      "vulnerability flood 40 year technical debt pdf",
+      "update may 2026 github security incident",
+      "github availability report november 2026",
+      "creative coding algorav quantum computing"
     ]
   },
   "mrr_ideas": {
@@ -3658,7 +3683,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-11T07:31:52.731488+00:00",
+    "last_run": "2026-12-11T08:32:25.015212+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3668,30 +3693,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-11T07:31:52.912173+00:00",
+    "last_run": "2026-12-11T08:32:25.221340+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4562180,
-        "at": "2026-12-10T06:04:31.110692+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-10T06:04:31.110692+00:00",
-        "ok": true
-      },
-      {
-        "id": 5119395,
-        "at": "2026-12-10T06:04:31.110692+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-10T07:06:24.831274+00:00",
-        "ok": true
-      },
       {
         "id": 4908316,
         "at": "2026-12-10T07:06:24.831274+00:00",
@@ -3898,11 +3903,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-11T07:31:52.912173+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-11T07:31:52.912173+00:00",
         "ok": true
@@ -3921,14 +3921,39 @@
         "id": 5043579,
         "at": "2026-12-11T07:31:52.912173+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-11T08:32:25.221340+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-11T08:32:25.221340+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-11T08:32:25.221340+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-11T08:32:25.221340+00:00",
+        "ok": true
+      },
+      {
+        "id": 4748037,
+        "at": "2026-12-11T08:32:25.221340+00:00",
+        "ok": true
       }
     ],
-    "published_total": 75,
+    "published_total": 76,
     "covered": 50,
-    "unverified": 25,
+    "unverified": 26,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 25.5
+    "oldest_check_age_hours": 25.4
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3948,7 +3973,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

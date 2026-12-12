@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-12T21:10:06.606627+00:00",
-  "total_runs": 3213,
+  "last_run": "2026-12-12T22:09:58.987790+00:00",
+  "total_runs": 3214,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,109 +34,56 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the title-path prompt edit this brief would ask for is already proposed 15 times on open, unmerged branches, and the recent draft losses are dominated by engine failures a prompt edit cannot fix.",
-    "changes_applied": [],
+    "summary": "Adds one Title Case instruction to the title-rewrite prompt in _revise_title: the ALL-CAPS title gate keeps firing because the rewrite prompt bans ALL-CAPS without telling the model the mechanical way to avoid it, and Title Case by construction produces no shouting word.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The gate fired 'title has ALL-CAPS word' twice in 14 days and both rewrites failed, so two drafts died at _revise_title. That prompt's inline rules say 'no ALL-CAPS' as a prohibition, but prohibitions alone have already failed here across many prompt edits. Title Case is a positive instruction that mechanically eliminates shouting words (acronyms keep their real casing), so telling the model to write the rewrite in Title Case addresses the actual failure mode instead of repeating the ban. One line, one prompt, no gate touched."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge exactly one title-path branch, close the other 14 as superseded",
-        "description": "Unblocks the only prompt-attributable draft loss. While 15 variants of the same edit sit open, this engine cannot verify whether any title fix works and would otherwise keep generating variant 16+ of the same few-line change to articles.py.",
-        "owner_action": "Pick the smallest single search/replace edit to the TITLE rules or _revise_title, merge that one branch, and close the remaining title-path branches as superseded.",
+        "title": "Put the wallet ask in the dev.to profile bio",
+        "description": "Carries the tip address on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap receive-path surface left, per the channel table.",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address [redacted].",
         "secret_needed": null,
         "how_to": [
-          "Step 1: list open evolve/* branches touching bot/earning/articles.py; prefer one with a single old/new pair on the TITLE rules or _revise_title prompt.",
-          "Step 2: merge that one branch; close the others as superseded so future cycles do not re-derive them.",
-          "Step 3: after 14 days read article_rejects.recent \u2014 accept a new prompt edit only if 'title has ALL-CAPS word' or 'weak_title' still appears in that window."
-        ]
-      },
-      {
-        "title": "Set the dev.to profile bio to carry the tip address",
-        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel in the doctrine table that needs no account, processor or policy change, and it is the only receive-path surface still untouched.",
-        "owner_action": "Paste the TRC-20 address ([redacted]) plus one short ask line into the Bio field at dev.to/settings, once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open https://dev.to/settings, edit the Bio field.",
-          "Step 2: paste the address with a one-line ask, e.g. 'Tips: USDT (TRC-20) [redacted]'.",
-          "Step 3: save \u2014 no bot change needed; the API cannot write this field, which is why it stays an owner action."
+          "Step 1: Open dev.to/settings and paste a one-line bio containing the address already published in every article footer.",
+          "Step 2: Save. No API route can do this (users endpoint is show-only), so it is a one-time manual edit that then runs forever."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS (weak_title) \u2014 declined because the lever is exhausted until a branch merges",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path, via the PROMPT FOCUS (weak_title, 2 drafts lost in 14 days, gate finding 'title has ALL-CAPS word' x2)",
     "evidence": [
-      "article_rejects.counts lifetime weak_title=18, but last-14-days window shows weak_title=2 and fabricated=1 vs llm_error=4 and empty_draft=6 (engine losses outnumber prompt losses 10:3)",
-      "PROMPT FOCUS gate findings 'title has ALL-CAPS word' x2 \u2014 already covered by open branches 2026-12-10, 2026-12-09 (x3), 2026-12-03, 2026-12-02 and 2026-12-01, all touching articles.py _revise_title or the TITLE rules",
-      "suggestions[0] (written by the previous cycle) already asks the owner to merge exactly one title-path branch and close the other 14 as superseded",
-      "receipt_check.coverage_complete = False and wallet.received_total_usd = 0.0: receive path is live and verified, so reach is the remaining work, but reach moves through merged prompts, not a sixteenth unmerged variant"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "PROMPT FOCUS: weak_title lost 2 draft(s); gate findings behind it: 'title has ALL-CAPS word' x2",
+      "article_daily.published = 1 \u2014 every lost draft is one post and one tip ask that never ships"
     ],
-    "money_path": "none (maintenance) \u2014 no change is proposed; the receive path is live and untouched",
-    "verify": "After the owner merges one title-path branch: over the next 14 days article_rejects.recent should show no 'title has ALL-CAPS word' detail; weak_title in that window should stay at or near 0 while the engine losses (llm_error, empty_draft) are unaffected.",
+    "money_path": "Each weak_title reject is a published article \u2014 and its footer tip ask \u2014 that never goes out. Fixing the rewrite prompt turns a lost draft into a live receive path.",
+    "verify": "Next cycles: article_rejects recent-window entries with code 'weak_title' should stop showing detail 'title has ALL-CAPS word', and weak_title in the 14-day ledger window should fall from 2 to 0. A reviewer can also run bot/tests.py: add no new gate; the prompt text is inspectable directly in _revise_title.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.41.1-20261212-221019",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 11
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 122
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "Your AI Agent's Search Results Are Rigged Against You",
-        "url": "https://dev.to/robust_true_try/your-ai-agents-search-results-are-rigged-against-you-55kd",
-        "estimated_usd": 0.0,
-        "source_url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
-        "source_title": "Search smuggling: AI rigs its research to prove its point"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge exactly one title-path branch, close the other 14 as superseded",
-      "description": "Unblocks the only prompt-attributable draft loss. While 15 variants of the same edit sit open, this engine cannot verify whether any title fix works and would otherwise keep generating variant 16+ of the same few-line change to articles.py.",
-      "owner_action": "Pick the smallest single search/replace edit to the TITLE rules or _revise_title, merge that one branch, and close the remaining title-path branches as superseded.",
+      "title": "Put the wallet ask in the dev.to profile bio",
+      "description": "Carries the tip address on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap receive-path surface left, per the channel table.",
+      "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address [redacted].",
       "secret_needed": null,
       "how_to": [
-        "Step 1: list open evolve/* branches touching bot/earning/articles.py; prefer one with a single old/new pair on the TITLE rules or _revise_title prompt.",
-        "Step 2: merge that one branch; close the others as superseded so future cycles do not re-derive them.",
-        "Step 3: after 14 days read article_rejects.recent \u2014 accept a new prompt edit only if 'title has ALL-CAPS word' or 'weak_title' still appears in that window."
+        "Step 1: Open dev.to/settings and paste a one-line bio containing the address already published in every article footer.",
+        "Step 2: Save. No API route can do this (users endpoint is show-only), so it is a one-time manual edit that then runs forever."
       ],
-      "discovered_at": "2026-12-12T17:10:05.124861+00:00"
-    },
-    {
-      "title": "Set the dev.to profile bio to carry the tip address",
-      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel in the doctrine table that needs no account, processor or policy change, and it is the only receive-path surface still untouched.",
-      "owner_action": "Paste the TRC-20 address ([redacted]) plus one short ask line into the Bio field at dev.to/settings, once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: open https://dev.to/settings, edit the Bio field.",
-        "Step 2: paste the address with a one-line ask, e.g. 'Tips: USDT (TRC-20) [redacted]'.",
-        "Step 3: save \u2014 no bot change needed; the API cannot write this field, which is why it stays an owner action."
-      ],
-      "discovered_at": "2026-12-12T21:10:22.440853+00:00"
+      "discovered_at": "2026-12-12T22:10:19.454290+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 152,
+  "last_cycle_seconds": 22,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2953,7 +2900,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-12T21:10:06.973956+00:00",
+    "checked_at": "2026-12-12T22:09:59.332501+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3394,8 +3341,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261212-221019",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 76,
     "total_views": 10353,
@@ -3762,40 +3709,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-12T21:12:38.333125+00:00",
+    "last_run": "2026-12-12T22:10:19.848519+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-12T21:12:38.533440+00:00",
+    "last_run": "2026-12-12T22:10:20.026278+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5162273,
-        "at": "2026-12-11T19:34:16.413617+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-11T19:34:16.413617+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-11T19:34:16.413617+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780783,
-        "at": "2026-12-11T19:34:16.413617+00:00",
-        "ok": true
-      },
       {
         "id": 4545446,
         "at": "2026-12-11T20:32:22.086098+00:00",
@@ -4007,11 +3934,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-12T21:12:38.533440+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-12T21:12:38.533440+00:00",
         "ok": true
@@ -4024,6 +3946,31 @@
       {
         "id": 4931682,
         "at": "2026-12-12T21:12:38.533440+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-12T22:10:20.026278+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-12T22:10:20.026278+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-12T22:10:20.026278+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2026-12-12T22:10:20.026278+00:00",
+        "ok": true
+      },
+      {
+        "id": 4925166,
+        "at": "2026-12-12T22:10:20.026278+00:00",
         "ok": true
       }
     ],
@@ -4052,7 +3999,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

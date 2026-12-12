@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-12T22:09:58.987790+00:00",
-  "total_runs": 3214,
+  "last_run": "2026-12-12T23:09:52.510736+00:00",
+  "total_runs": 3215,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,35 +34,35 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds one Title Case instruction to the title-rewrite prompt in _revise_title: the ALL-CAPS title gate keeps firing because the rewrite prompt bans ALL-CAPS without telling the model the mechanical way to avoid it, and Title Case by construction produces no shouting word.",
+    "summary": "One few-line edit to the title-rewrite prompt in articles._revise_title: it says 'no ALL-CAPS' but never tells the model that recognised acronyms are fine, so the rewrite keeps trading real titles for over-cautious or still-shouting ones; two drafts died on 'title has ALL-CAPS word' in the last 14 days.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The gate fired 'title has ALL-CAPS word' twice in 14 days and both rewrites failed, so two drafts died at _revise_title. That prompt's inline rules say 'no ALL-CAPS' as a prohibition, but prohibitions alone have already failed here across many prompt edits. Title Case is a positive instruction that mechanically eliminates shouting words (acronyms keep their real casing), so telling the model to write the rewrite in Title Case addresses the actual failure mode instead of repeating the ban. One line, one prompt, no gate touched."
+        "reason": "The rewrite prompt's only ALL-CAPS guidance is the bare phrase 'no ALL-CAPS'. The gate exempts known acronyms (devto._KNOWN_ACRONYMS: JSON, API, LLM, SQL...), but the prompt does not say so, so the model either leaves a shouted word in (rewrite refused, draft lost) or strips legitimate acronyms into a vaguer title. One sentence with a concrete rewrite example closes exactly the gap the two gate findings name."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "Carries the tip address on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap receive-path surface left, per the channel table.",
-        "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address [redacted].",
+        "description": "Carries the tip address on every profile visit permanently \u2014 the one cheap receive-path surface left, already recorded in the channel table and in status.suggestions since 2026-12-12.",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address already published in every article footer.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings and paste a one-line bio containing the address already published in every article footer.",
+          "Step 1: Open dev.to/settings and paste a one-line bio containing the address already in the article footers.",
           "Step 2: Save. No API route can do this (users endpoint is show-only), so it is a one-time manual edit that then runs forever."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path, via the PROMPT FOCUS (weak_title, 2 drafts lost in 14 days, gate finding 'title has ALL-CAPS word' x2)",
+    "direction": "Checklist step 4 / PROMPT FOCUS: weak_title lost 2 drafts; prompts named are article draft and title rewrite. This serves the title-rewrite prompt, one step per cycle.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 draft(s); gate findings behind it: 'title has ALL-CAPS word' x2",
-      "article_daily.published = 1 \u2014 every lost draft is one post and one tip ask that never ships"
+      "article_rejects.counts: weak_title=18 lifetime, last='weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "Prompt ledger: drafts lost to a prompt (last 14 days): weak_title=2; gate findings behind it: 'title has ALL-CAPS word' x2",
+      "article_rejects.last = 'weak_title' (this cycle's reject is exactly this gate)"
     ],
-    "money_path": "Each weak_title reject is a published article \u2014 and its footer tip ask \u2014 that never goes out. Fixing the rewrite prompt turns a lost draft into a live receive path.",
-    "verify": "Next cycles: article_rejects recent-window entries with code 'weak_title' should stop showing detail 'title has ALL-CAPS word', and weak_title in the 14-day ledger window should fall from 2 to 0. A reviewer can also run bot/tests.py: add no new gate; the prompt text is inspectable directly in _revise_title.",
+    "money_path": "reach-only: a title the gate refuses is one post and one tip footer that never ships; fixing the prompt that produces it lets the draft through to the live receive path without touching the gate.",
+    "verify": "New test in bot/tests.py captures the prompt _revise_title sends and asserts it explains the acronym exception ('acronym' and an example with an allowed all-caps acronym). Next cycle, the weak_title reject count in the 14-day prompt-loss window should fall to 0 and article_rejects.last should move off 'weak_title'.",
     "error": null,
-    "branch": "evolve/1.41.1-20261212-221019",
+    "branch": "evolve/1.41.1-20261212-231017",
     "proposed_version": "1.41.1"
   },
   "last_earning": {
@@ -72,18 +72,18 @@
   "suggestions": [
     {
       "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Carries the tip address on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap receive-path surface left, per the channel table.",
-      "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address [redacted].",
+      "description": "Carries the tip address on every profile visit permanently \u2014 the one cheap receive-path surface left, already recorded in the channel table and in status.suggestions since 2026-12-12.",
+      "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address already published in every article footer.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings and paste a one-line bio containing the address already published in every article footer.",
+        "Step 1: Open dev.to/settings and paste a one-line bio containing the address already in the article footers.",
         "Step 2: Save. No API route can do this (users endpoint is show-only), so it is a one-time manual edit that then runs forever."
       ],
       "discovered_at": "2026-12-12T22:10:19.454290+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 22,
+  "last_cycle_seconds": 26,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2900,7 +2900,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-12T22:09:59.332501+00:00",
+    "checked_at": "2026-12-12T23:09:52.949832+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3341,7 +3341,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261212-221019",
+  "last_evolution_branch": "evolve/1.41.1-20261212-231017",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 76,
@@ -3709,7 +3709,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-12T22:10:19.848519+00:00",
+    "last_run": "2026-12-12T23:10:17.886059+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3719,30 +3719,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-12T22:10:20.026278+00:00",
+    "last_run": "2026-12-12T23:10:17.978415+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4545446,
-        "at": "2026-12-11T20:32:22.086098+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-11T20:32:22.086098+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-11T20:32:22.086098+00:00",
-        "ok": true
-      },
-      {
-        "id": 5079541,
-        "at": "2026-12-11T20:32:22.086098+00:00",
-        "ok": true
-      },
       {
         "id": 4421693,
         "at": "2026-12-11T20:56:28.457488+00:00",
@@ -3949,11 +3929,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-12T22:10:20.026278+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-12T22:10:20.026278+00:00",
         "ok": true
@@ -3972,6 +3947,31 @@
         "id": 4925166,
         "at": "2026-12-12T22:10:20.026278+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-12T23:10:17.978415+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-12T23:10:17.978415+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-12T23:10:17.978415+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-12T23:10:17.978415+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-12T23:10:17.978415+00:00",
+        "ok": true
       }
     ],
     "published_total": 77,
@@ -3979,7 +3979,7 @@
     "unverified": 27,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 25.6
+    "oldest_check_age_hours": 26.2
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

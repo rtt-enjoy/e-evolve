@@ -510,7 +510,10 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		"Follow the TITLE rules in the system prompt exactly: "
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
-		"ALL-CAPS, no colon-subtitle padding.\n\n"
+		"ALL-CAPS, no colon-subtitle padding. "
+		"'No ALL-CAPS' means no word written in full capitals for emphasis: rewrite "
+		"shouted words in Title Case ('DOCKER' becomes 'Docker'), while standard "
+		"acronyms stay in their real casing ('JSON', 'API', 'SQL', 'LLM' are fine).\n\n"
 		'Respond with ONLY this JSON: {"title": "..."}'
 	)
 	try:

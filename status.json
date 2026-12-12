@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-12T12:09:33.726742+00:00",
-  "total_runs": 3204,
+  "last_run": "2026-12-12T13:09:33.250327+00:00",
+  "total_runs": 3205,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -61,7 +61,7 @@
   "errors": [
     "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
   ],
-  "last_cycle_seconds": 306,
+  "last_cycle_seconds": 305,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2851,7 +2851,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-12T12:09:34.332631+00:00",
+    "checked_at": "2026-12-12T13:09:33.819597+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3660,40 +3660,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-12T12:14:38.975979+00:00",
+    "last_run": "2026-12-12T13:14:37.770183+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-12T12:14:39.086247+00:00",
+    "last_run": "2026-12-12T13:14:37.881209+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4662663,
-        "at": "2026-12-11T11:32:03.407867+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-11T11:32:03.407867+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-11T12:32:11.982777+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-11T12:32:11.982777+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-11T12:32:11.982777+00:00",
@@ -3905,11 +3885,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-12T12:14:39.086247+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-12T12:14:39.086247+00:00",
         "ok": true
@@ -3922,6 +3897,31 @@
       {
         "id": 5119395,
         "at": "2026-12-12T12:14:39.086247+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-12T13:14:37.881209+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-12T13:14:37.881209+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-12T13:14:37.881209+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-12T13:14:37.881209+00:00",
+        "ok": true
+      },
+      {
+        "id": 5226047,
+        "at": "2026-12-12T13:14:37.881209+00:00",
         "ok": true
       }
     ],

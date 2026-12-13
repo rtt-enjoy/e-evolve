@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-13T20:48:42.601761+00:00",
-  "total_runs": 3237,
+  "last_run": "2026-12-13T21:48:37.959342+00:00",
+  "total_runs": 3238,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,7 +34,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt the PROMPT FOCUS names (_revise_title / article TITLE rules) is already the subject of 17 distinct open, unmerged proposals covering every angle found here \u2014 a few-line rewrite-prompt sharpening, an ALL-CAPS example, a Title Case instruction, deterministic rescue, a second rewrite attempt, and user-prompt edits. Proposing an 18th overlapping branch on the same lines would re-derive what is already parked for review, which is the documented way cycles get wasted. The gate finding ('title has ALL-CAPS word' x2, 2 weak_title drafts in 14 days) is real but small against llm_error=84, which no prompt edit can fix. The blocker is review throughput, not prompt wording.",
+    "summary": "No change this cycle: the only lever the PROMPT FOCUS names is already covered by 17 open, overlapping title-prompt branches, so an 18th edit cannot move the weak_title count until the owner merges one \u2014 the bottleneck is review throughput, not prompt text.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -49,15 +49,15 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; PROMPT FOCUS on weak_title, answered by merging an existing branch rather than writing another",
+    "direction": "Step 4 (reach via prompt upgrades) and Principle 5; here it resolves to not spending the cycle on a duplicate",
     "evidence": [
-      "article_rejects.counts: weak_title=18 lifetime but only 2 in the last 14 days; llm_error=84 dominates and is engine-side",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PRIOR PROPOSALS: 17 distinct open branches, essentially all targeting the TITLE rules in articles._SYSTEM or _revise_title, none merged",
-      "suggestions[0] already names the one owner action: merge the 2026-12-09 ALL-CAPS-example branch and close the other 16"
+      "article_rejects 14-day window: weak_title=2, gate finding 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 17 open branches, every one an edit to the TITLE rules in articles._SYSTEM or _revise_title, dated 2026-11-30 to 2026-12-13",
+      "status.suggestions already names the same resolution: merge exactly one branch (the 2026-12-09 ALL-CAPS-example one matches the gate findings best) and close the other 16",
+      "wallet.received_total_usd = 0.0, payout.live = true \u2014 receive path is live; the constraint is reach, not the ask"
     ],
-    "money_path": "reach-only \u2014 a merged title fix would save ~2 drafts per 14 days; no change touches the receive path, which receipt_check reports covered/published_total = 50/77 with coverage still incomplete",
-    "verify": "No new branch to verify. After the owner merges exactly one title branch: article_rejects 14-day weak_title count should fall and 'title has ALL-CAPS word' should stop appearing in article_rejects.recent.",
+    "money_path": "none (maintenance): a merged title branch would rescue drafts that die at weak_title, each lost draft being one post and one tip ask that never ships \u2014 but this proposal itself adds nothing until one of the 17 merges",
+    "verify": "After one title branch merges and 14 days pass, article_rejects.recent should contain no 'title has ALL-CAPS word' detail and the 14-day weak_title count should fall from 2 toward 0",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -65,26 +65,13 @@
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "dev.to",
         "success": true,
+        "title": "Your Dangling Pointer Fixes That Safe C++ Flags First",
+        "url": "https://dev.to/robust_true_try/your-dangling-pointer-fixes-that-safe-c-flags-first-4pok",
         "estimated_usd": 0.0,
-        "listed": 10
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 122
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "source_url": "https://safe-c-project.github.io/",
+        "source_title": "Memory safe C and C++, checked at compile time"
       }
     ],
     "total_usd": 0.0
@@ -104,7 +91,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 116,
+  "last_cycle_seconds": 38,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -194,7 +181,7 @@
     }
   },
   "article_daily": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "published": 1,
     "window": "06:00-12:00 UTC+9"
   },
@@ -2576,7 +2563,8 @@
       "materia-ui.com",
       "discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844",
       "github.com/google/anneal",
-      "danshapiro.com/blog/2026/12/search-smuggling"
+      "danshapiro.com/blog/2026/12/search-smuggling",
+      "safe-c-project.github.io"
     ],
     "source_titles": [
       "born hobby programming community llm usage",
@@ -2693,7 +2681,8 @@
       "materia ui final fantasy vii ui component library",
       "security update regarding hashicorp ci system",
       "anneal formal verification rust program lean 4",
-      "search smuggling ai rigs research prove point"
+      "search smuggling ai rigs research prove point",
+      "memory safe c c checked compile time"
     ],
     "titles": [
       "keeping hobby project human practical adding llms losing community trust",
@@ -2810,7 +2799,8 @@
       "component library fight design system",
       "terraform s ci breach mean init pull unvetted provider",
       "unsafe rust function accept input must",
-      "ai agent s search result rigged"
+      "ai agent s search result rigged",
+      "dangling pointer fix safe c flag first"
     ],
     "followed_up_ids": [
       4489474,
@@ -2820,6 +2810,7 @@
       5178663
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/your-ai-agents-search-results-are-rigged-against-you-55kd",
       "https://dev.to/robust_true_try/trust-under-pressure-gitlab-github-incidents-and-the-open-weights-fight-bkd",
       "https://dev.to/robust_true_try/your-unsafe-rust-function-accepts-inputs-it-must-not-4acj",
       "https://dev.to/robust_true_try/terraforms-ci-breach-means-your-init-pulls-unvetted-providers-140b",
@@ -2906,7 +2897,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-13T20:48:43.107599+00:00",
+    "checked_at": "2026-12-13T21:48:38.414908+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3349,11 +3340,11 @@
   "last_evolution_branch": null,
   "evolution_pending_review": false,
   "article_stats": {
-    "count": 76,
-    "total_views": 10353,
-    "avg_views": 136.2,
+    "count": 77,
+    "total_views": 10413,
+    "avg_views": 135.2,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
-    "best_views": 4228,
+    "best_views": 4248,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
     "winning_tags": [
       "twitter",
@@ -3369,15 +3360,15 @@
       {
         "archetype": "problem-workaround",
         "count": 17,
-        "avg_engagement": 442.4,
-        "avg_views": 426.2,
+        "avg_engagement": 444.8,
+        "avg_views": 428.6,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
       },
       {
         "archetype": "security-privacy",
         "count": 10,
-        "avg_engagement": 80.2,
-        "avg_views": 80.2,
+        "avg_engagement": 81.2,
+        "avg_views": 81.2,
         "best_title": "Check Your NGINX HTTP/2 Config Before Attackers Do"
       },
       {
@@ -3403,22 +3394,22 @@
       },
       {
         "archetype": "other",
-        "count": 28,
-        "avg_engagement": 61.9,
-        "avg_views": 41.3,
+        "count": 29,
+        "avg_engagement": 59.7,
+        "avg_views": 39.9,
         "best_title": "Your AI Agent Can't See What It Clicks"
       },
       {
         "archetype": "engineering-culture",
         "count": 3,
-        "avg_engagement": 47.7,
-        "avg_views": 31.0,
+        "avg_engagement": 51.0,
+        "avg_views": 34.3,
         "best_title": "AI Code Feels Done Until You Refactor It"
       }
     ],
     "best_archetype": "problem-workaround",
     "worst_archetype": "engineering-culture",
-    "sample_size": 76
+    "sample_size": 77
   },
   "article_rejects": {
     "last_reason": "weak_title",
@@ -3714,7 +3705,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-13T20:50:38.074511+00:00",
+    "last_run": "2026-12-13T21:49:15.067269+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3724,30 +3715,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-13T20:50:38.290195+00:00",
+    "last_run": "2026-12-13T21:49:15.286025+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820684,
-        "at": "2026-12-13T08:57:44.234296+00:00",
-        "ok": true
-      },
-      {
-        "id": 5019261,
-        "at": "2026-12-13T08:57:44.234296+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-13T09:57:47.290534+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-13T09:57:47.290534+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-13T09:57:47.290534+00:00",
@@ -3954,11 +3925,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-13T20:50:38.290195+00:00",
-        "ok": true
-      },
-      {
         "id": 5050733,
         "at": "2026-12-13T20:50:38.290195+00:00",
         "ok": true
@@ -3977,11 +3943,36 @@
         "id": 4996282,
         "at": "2026-12-13T20:50:38.290195+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-13T21:49:15.286025+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-13T21:49:15.286025+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-13T21:49:15.286025+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-13T21:49:15.286025+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-13T21:49:15.286025+00:00",
+        "ok": true
       }
     ],
-    "published_total": 77,
+    "published_total": 78,
     "covered": 50,
-    "unverified": 27,
+    "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
     "oldest_check_age_hours": 11.9

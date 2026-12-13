@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-13T21:48:37.959342+00:00",
-  "total_runs": 3238,
+  "last_run": "2026-12-13T22:48:44.270030+00:00",
+  "total_runs": 3239,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,64 +34,76 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the only lever the PROMPT FOCUS names is already covered by 17 open, overlapping title-prompt branches, so an 18th edit cannot move the weak_title count until the owner merges one \u2014 the bottleneck is review throughput, not prompt text.",
+    "summary": "No change this cycle: the prompt focus (weak_title, gate finding 'title has ALL-CAPS word' x2) is already covered by 17 open, unmerged review branches targeting exactly the two prompts the ledger names, so an 18th overlapping edit only adds a duplicate branch; the bottleneck is review throughput, not proposal supply.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one weak_title branch, close the other 16",
-        "description": "Unblocks the only lever the PROMPT FOCUS names. Until one title branch merges, every cycle re-derives the same proposal and the 14-day weak_title count stays flat.",
-        "owner_action": "Merge exactly one open evolve/* branch touching the TITLE rules in articles._SYSTEM or _revise_title \u2014 the 2026-12-09 branch adding a concrete ALL-CAPS rewrite example to _revise_title matches the gate findings best, since the failing stage is the rewrite \u2014 and close the other 16 as overlapping duplicates.",
+        "title": "Merge exactly one open weak_title branch, close the other 16",
+        "description": "Unblocks the only lever the PROMPT FOCUS names. Every cycle since 2026-11-30 has re-derived a title edit that never merges; one merge ends the loop and lets the 14-day weak_title count actually move.",
+        "owner_action": "Merge the 2026-12-09 branch adding a concrete ALL-CAPS rewrite example to _revise_title (it matches the gate findings best, since the rewrite is the stage that fails), and close the remaining 16 overlapping branches as duplicates.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open evolve/* branches dated 2026-11-30 to 2026-12-13 touching the TITLE rules in _SYSTEM or _revise_title in bot/earning/articles.py.",
-          "Step 2: Merge the 2026-12-09 ALL-CAPS-example branch; close the remaining 16 as overlapping duplicates so future cycles stop re-proposing them.",
-          "Step 3: After 14 days, read article_rejects.recent \u2014 'title has ALL-CAPS word' should be absent and the 14-day weak_title count should fall before any further title-prompt step."
+          "Step 1: List open evolve/* branches dated 2026-11-30 to 2026-12-13 touching the TITLE rules in articles._SYSTEM or _revise_title in bot/earning/articles.py.",
+          "Step 2: Merge the 2026-12-09 _revise_title ALL-CAPS-example branch; close the rest as overlapping duplicates so future cycles stop re-proposing them.",
+          "Step 3: After 14 days read article_rejects.recent \u2014 'title has ALL-CAPS word' should be absent and the 14-day weak_title count should fall; only then take a further title-prompt step."
+        ]
+      },
+      {
+        "title": "Add the wallet ask to the dev.to profile bio",
+        "description": "Carries the receive path on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap owner-action channel left in the table.",
+        "owner_action": "A single manual edit to the Bio field at dev.to/settings adding the published TRC-20 address.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open dev.to/settings and paste the [redacted] address with a one-line note into the Bio field.",
+          "Step 2: Save; the API cannot write this field, so this is the only step, and it persists across all future posts."
         ]
       }
     ],
-    "direction": "Step 4 (reach via prompt upgrades) and Principle 5; here it resolves to not spending the cycle on a duplicate",
+    "direction": "Checklist step 4 (reach) via the PROMPT FOCUS, with Principle 5: the drafts lost to weak_title in the last 14 days (2) already have candidate fixes parked on review branches.",
     "evidence": [
-      "article_rejects 14-day window: weak_title=2, gate finding 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS: 17 open branches, every one an edit to the TITLE rules in articles._SYSTEM or _revise_title, dated 2026-11-30 to 2026-12-13",
-      "status.suggestions already names the same resolution: merge exactly one branch (the 2026-12-09 ALL-CAPS-example one matches the gate findings best) and close the other 16",
-      "wallet.received_total_usd = 0.0, payout.live = true \u2014 receive path is live; the constraint is reach, not the ask"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "Gate findings behind the prompt focus: 'title has ALL-CAPS word' x2",
+      "Drafts lost to a prompt (last 14 days): weak_title=2",
+      "PRIOR PROPOSALS: 17 distinct open branches, dated 2026-11-30 to 2026-12-12, nearly all editing the TITLE rules in articles._SYSTEM or _revise_title \u2014 including deterministic ALL-CAPS rescue, concrete rewrite examples in both prompts, and replacing the bare 'no ALL-CAPS' rule",
+      "last_evolution_branch = null and evolution_pending_review = false: nothing has merged, so the weak_title count cannot move no matter what is proposed this cycle"
     ],
-    "money_path": "none (maintenance): a merged title branch would rescue drafts that die at weak_title, each lost draft being one post and one tip ask that never ships \u2014 but this proposal itself adds nothing until one of the 17 merges",
-    "verify": "After one title branch merges and 14 days pass, article_rejects.recent should contain no 'title has ALL-CAPS word' detail and the 14-day weak_title count should fall from 2 toward 0",
+    "money_path": "reach-only (and deferred): a merged title fix would let more drafts pass the title gate, so more posts \u2014 and more tip asks \u2014 ship; but proposing an 18th duplicate branch moves nothing until one of the existing 17 is merged.",
+    "verify": "No code change to verify. After the owner merges one title branch and closes the rest, article_rejects.recent over the next 14 days should show no 'title has ALL-CAPS word' findings and the 14-day weak_title count should fall from 2 toward 0.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "Your Dangling Pointer Fixes That Safe C++ Flags First",
-        "url": "https://dev.to/robust_true_try/your-dangling-pointer-fixes-that-safe-c-flags-first-4pok",
-        "estimated_usd": 0.0,
-        "source_url": "https://safe-c-project.github.io/",
-        "source_title": "Memory safe C and C++, checked at compile time"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one weak_title branch, close the other 16",
-      "description": "Unblocks the only lever the PROMPT FOCUS names. Until one title branch merges, every cycle re-derives the same proposal and the 14-day weak_title count stays flat.",
-      "owner_action": "Merge exactly one open evolve/* branch touching the TITLE rules in articles._SYSTEM or _revise_title \u2014 the 2026-12-09 branch adding a concrete ALL-CAPS rewrite example to _revise_title matches the gate findings best, since the failing stage is the rewrite \u2014 and close the other 16 as overlapping duplicates.",
+      "title": "Merge exactly one open weak_title branch, close the other 16",
+      "description": "Unblocks the only lever the PROMPT FOCUS names. Every cycle since 2026-11-30 has re-derived a title edit that never merges; one merge ends the loop and lets the 14-day weak_title count actually move.",
+      "owner_action": "Merge the 2026-12-09 branch adding a concrete ALL-CAPS rewrite example to _revise_title (it matches the gate findings best, since the rewrite is the stage that fails), and close the remaining 16 overlapping branches as duplicates.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open evolve/* branches dated 2026-11-30 to 2026-12-13 touching the TITLE rules in _SYSTEM or _revise_title in bot/earning/articles.py.",
-        "Step 2: Merge the 2026-12-09 ALL-CAPS-example branch; close the remaining 16 as overlapping duplicates so future cycles stop re-proposing them.",
-        "Step 3: After 14 days, read article_rejects.recent \u2014 'title has ALL-CAPS word' should be absent and the 14-day weak_title count should fall before any further title-prompt step."
+        "Step 1: List open evolve/* branches dated 2026-11-30 to 2026-12-13 touching the TITLE rules in articles._SYSTEM or _revise_title in bot/earning/articles.py.",
+        "Step 2: Merge the 2026-12-09 _revise_title ALL-CAPS-example branch; close the rest as overlapping duplicates so future cycles stop re-proposing them.",
+        "Step 3: After 14 days read article_rejects.recent \u2014 'title has ALL-CAPS word' should be absent and the 14-day weak_title count should fall; only then take a further title-prompt step."
       ],
-      "discovered_at": "2026-12-13T17:48:43.579115+00:00"
+      "discovered_at": "2026-12-13T22:48:59.715083+00:00"
+    },
+    {
+      "title": "Add the wallet ask to the dev.to profile bio",
+      "description": "Carries the receive path on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap owner-action channel left in the table.",
+      "owner_action": "A single manual edit to the Bio field at dev.to/settings adding the published TRC-20 address.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open dev.to/settings and paste the [redacted] address with a one-line note into the Bio field.",
+        "Step 2: Save; the API cannot write this field, so this is the only step, and it persists across all future posts."
+      ],
+      "discovered_at": "2026-12-13T22:48:59.715083+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 38,
+  "last_cycle_seconds": 16,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2897,7 +2909,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-13T21:48:38.414908+00:00",
+    "checked_at": "2026-12-13T22:48:44.542422+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3705,7 +3717,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-13T21:49:15.067269+00:00",
+    "last_run": "2026-12-13T22:48:59.953114+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3715,30 +3727,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-13T21:49:15.286025+00:00",
+    "last_run": "2026-12-13T22:49:00.122148+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-12-13T09:57:47.290534+00:00",
-        "ok": true
-      },
-      {
-        "id": 4943931,
-        "at": "2026-12-13T09:57:47.290534+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-13T10:59:31.090303+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-13T10:59:31.090303+00:00",
-        "ok": true
-      },
       {
         "id": 4820198,
         "at": "2026-12-13T10:59:31.090303+00:00",
@@ -3945,11 +3937,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-13T21:49:15.286025+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-13T21:49:15.286025+00:00",
         "ok": true
@@ -3968,6 +3955,31 @@
         "id": 5194050,
         "at": "2026-12-13T21:49:15.286025+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-13T22:49:00.122148+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-13T22:49:00.122148+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-13T22:49:00.122148+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-13T22:49:00.122148+00:00",
+        "ok": true
+      },
+      {
+        "id": 5019261,
+        "at": "2026-12-13T22:49:00.122148+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
@@ -3975,7 +3987,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.9
+    "oldest_check_age_hours": 11.8
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3995,7 +4007,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-12T23:09:52.510736+00:00",
-  "total_runs": 3215,
+  "last_run": "2026-12-13T00:09:54.075944+00:00",
+  "total_runs": 3216,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,36 +34,32 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "One few-line edit to the title-rewrite prompt in articles._revise_title: it says 'no ALL-CAPS' but never tells the model that recognised acronyms are fine, so the rewrite keeps trading real titles for over-cautious or still-shouting ones; two drafts died on 'title has ALL-CAPS word' in the last 14 days.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The rewrite prompt's only ALL-CAPS guidance is the bare phrase 'no ALL-CAPS'. The gate exempts known acronyms (devto._KNOWN_ACRONYMS: JSON, API, LLM, SQL...), but the prompt does not say so, so the model either leaves a shouted word in (rewrite refused, draft lost) or strips legitimate acronyms into a vaguer title. One sentence with a concrete rewrite example closes exactly the gap the two gate findings name."
-      }
-    ],
+    "summary": "No change proposed: the weak_title loss named by PROMPT FOCUS is 2 drafts in 14 days and 17 open review branches already address exactly that gate finding ('title has ALL-CAPS word' x2), while the dominant cost \u2014 llm_error=84 and empty_draft=25 of 133 rejects \u2014 is the engine, not any prompt a cycle may edit.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "Carries the tip address on every profile visit permanently \u2014 the one cheap receive-path surface left, already recorded in the channel table and in status.suggestions since 2026-12-12.",
-        "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address already published in every article footer.",
+        "title": "Merge one of the twelve pending weak_title branches, then judge the rest",
+        "description": "Twelve open branches propose near-identical few-line edits to the title draft/rewrite prompts for the same 'ALL-CAPS word' finding. Merging one lets the 14-day window show whether weak_title actually falls, instead of twelve branches grading against each other and none ever landing.",
+        "owner_action": "Pick one of the pending _revise_title / _SYSTEM TITLE-rule branches, merge it, and close the overlapping weak_title branches so the next window measures a single change.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings and paste a one-line bio containing the address already in the article footers.",
-          "Step 2: Save. No API route can do this (users endpoint is show-only), so it is a one-time manual edit that then runs forever."
+          "Step 1: Review the open evolve/* branches dated 2026-12-01 to 2026-12-12 touching bot/earning/articles.py title prompts.",
+          "Step 2: Merge exactly one, close the duplicates, and read article_rejects recent-detail after 14 days before accepting any further title-prompt proposal."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS: weak_title lost 2 drafts; prompts named are article draft and title rewrite. This serves the title-rewrite prompt, one step per cycle.",
+    "direction": "Checklist step 4 / Principle 5 \u2014 reach via the prompts, one step per cycle; the no-change clause when nothing clears the bar",
     "evidence": [
-      "article_rejects.counts: weak_title=18 lifetime, last='weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "Prompt ledger: drafts lost to a prompt (last 14 days): weak_title=2; gate findings behind it: 'title has ALL-CAPS word' x2",
-      "article_rejects.last = 'weak_title' (this cycle's reject is exactly this gate)"
+      "article_rejects.counts total 133: llm_error=84, empty_draft=25, weak_title=18 (lifetime), but drafts lost to a prompt in the last 14 days: weak_title=2, fabricated=1",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' with gate findings 'title has ALL-CAPS word' x2",
+      "17 open PRIOR PROPOSALS, of which 12 already target _revise_title or the TITLE rules in articles._SYSTEM for this exact ALL-CAPS/weak-title finding",
+      "PROMPT LEDGER: drafts lost to the engine last 14 days: llm_error=4, empty_draft=3 \u2014 larger than any prompt-attributable loss in the window"
     ],
-    "money_path": "reach-only: a title the gate refuses is one post and one tip footer that never ships; fixing the prompt that produces it lets the draft through to the live receive path without touching the gate.",
-    "verify": "New test in bot/tests.py captures the prompt _revise_title sends and asserts it explains the acronym exception ('acronym' and an example with an allowed all-caps acronym). Next cycle, the weak_title reject count in the 14-day prompt-loss window should fall to 0 and article_rejects.last should move off 'weak_title'.",
+    "money_path": "none (maintenance) \u2014 no change this cycle; each lost draft is one post and one tip ask that never ships, so the standing loss is reach-only",
+    "verify": "Next cycle's PROMPT LEDGER window should show weak_title falling if one of the pending title-rewrite branches is merged; if instead the owner wants the bigger lever, watch whether llm_error in article_rejects.counts continues to dominate, since that is where the lost posts actually are",
     "error": null,
-    "branch": "evolve/1.41.1-20261212-231017",
-    "proposed_version": "1.41.1"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -71,19 +67,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Carries the tip address on every profile visit permanently \u2014 the one cheap receive-path surface left, already recorded in the channel table and in status.suggestions since 2026-12-12.",
-      "owner_action": "Edit the Bio field once at dev.to/settings to include the TRC-20 address already published in every article footer.",
+      "title": "Merge one of the twelve pending weak_title branches, then judge the rest",
+      "description": "Twelve open branches propose near-identical few-line edits to the title draft/rewrite prompts for the same 'ALL-CAPS word' finding. Merging one lets the 14-day window show whether weak_title actually falls, instead of twelve branches grading against each other and none ever landing.",
+      "owner_action": "Pick one of the pending _revise_title / _SYSTEM TITLE-rule branches, merge it, and close the overlapping weak_title branches so the next window measures a single change.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings and paste a one-line bio containing the address already in the article footers.",
-        "Step 2: Save. No API route can do this (users endpoint is show-only), so it is a one-time manual edit that then runs forever."
+        "Step 1: Review the open evolve/* branches dated 2026-12-01 to 2026-12-12 touching bot/earning/articles.py title prompts.",
+        "Step 2: Merge exactly one, close the duplicates, and read article_rejects recent-detail after 14 days before accepting any further title-prompt proposal."
       ],
-      "discovered_at": "2026-12-12T22:10:19.454290+00:00"
+      "discovered_at": "2026-12-13T00:10:09.643369+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 26,
+  "last_cycle_seconds": 16,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2900,7 +2896,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-12T23:09:52.949832+00:00",
+    "checked_at": "2026-12-13T00:09:54.525901+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3341,8 +3337,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261212-231017",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 76,
     "total_views": 10353,
@@ -3709,30 +3705,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-12T23:10:17.886059+00:00",
+    "last_run": "2026-12-13T00:10:09.811945+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-12T23:10:17.978415+00:00",
+    "last_run": "2026-12-13T00:10:09.941209+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4421693,
-        "at": "2026-12-11T20:56:28.457488+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-11T20:56:28.457488+00:00",
-        "ok": true
-      },
       {
         "id": 4859277,
         "at": "2026-12-11T20:56:28.457488+00:00",
@@ -3949,11 +3935,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-12T23:10:17.978415+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-12T23:10:17.978415+00:00",
         "ok": true
@@ -3972,6 +3953,21 @@
         "id": 5200499,
         "at": "2026-12-12T23:10:17.978415+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-13T00:10:09.941209+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-13T00:10:09.941209+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-13T00:10:09.941209+00:00",
+        "ok": true
       }
     ],
     "published_total": 77,
@@ -3979,7 +3975,7 @@
     "unverified": 27,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 26.2
+    "oldest_check_age_hours": 27.2
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

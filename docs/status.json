@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-14T18:57:39.699976+00:00",
-  "total_runs": 3260,
+  "last_run": "2026-12-14T19:57:26.261767+00:00",
+  "total_runs": 3261,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,12 +31,12 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the weak_title/ALL-CAPS prompt fix already exists on 19 open review branches, and a 20th competing edit would make the variable untestable \u2014 the owner must merge one and close the rest first.",
+    "summary": "No change proposed: the weak_title/ALL-CAPS fix is already carried by 19 open review branches and one pending owner action, so a 20th overlapping prompt edit would add noise, not reach.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge one title-prompt branch, close the other 18 as superseded",
-        "description": "Unblocks the weak_title leak. Every candidate fix for the ALL-CAPS failure already exists on an open branch; merging one and closing the rest gives the next two cycles a clean read on whether weak_title falls.",
+        "description": "Unblocks the weak_title leak. Every candidate fix for the ALL-CAPS failure already exists on an open branch; merging one and closing the rest gives the next two cycles a clean read on whether weak_title falls, and stops each cycle from generating another overlapping proposal.",
         "owner_action": "Review the evolve/* branches dated 2026-12-14, 2026-12-12 and earlier that touch the TITLE rules in bot/earning/articles.py or _revise_title, merge the single best edit, and close the remaining branches as superseded.",
         "secret_needed": null,
         "how_to": [
@@ -46,40 +46,29 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach via better prompts), gated by PROMPT FOCUS discipline: one live instruction per failure mode.",
+    "direction": "Checklist step 4 (reach into a live receive path, Principle 5); PROMPT FOCUS weak_title",
     "evidence": [
-      "article_rejects.counts.weak_title = 18 lifetime, 2 in last 14 days",
-      "PROMPT FOCUS gate findings: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS lists 19 distinct open branches touching the same TITLE rules in bot/earning/articles.py / _revise_title",
-      "status.suggestions[0] itself instructs: merge the single best edit and close the remaining 18 as superseded"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "Gate findings behind PROMPT FOCUS: 'title has ALL-CAPS word' x2",
+      "weak_title lost 2 drafts in the last 14 days \u2014 the smallest loss class beside llm_error (84) and empty_draft (25), which are LLM availability, not prompt quality",
+      "19 open evolve/* branches already propose edits to the TITLE rules in articles._SYSTEM or _revise_title, dated 2026-12-01 through 2026-12-14, none merged",
+      "status.suggestions[0] = 'Merge one title-prompt branch, close the other 18 as superseded' \u2014 the corrective action is queued on the owner, not the bot",
+      "receive path verified (payout.live = true, receipt_check.known_without_footer = 0); wallet.received_total_usd = 0.0, so reach remains the work"
     ],
-    "money_path": "none this cycle \u2014 reach-only work is blocked on prompt hygiene, not on a missing fix; adding a 20th title edit would delay the clean A/B read that lets the fix lower weak_title and ship the extra post that carries the tip footer.",
-    "verify": "After the owner merges one title branch and two publish cycles pass, article_rejects.recent should show zero weak_title entries with detail 'title has ALL-CAPS word', and the 14-day weak_title count in the prompt ledger should fall from 2 to 0.",
+    "money_path": "none (maintenance this cycle \u2014 the receive path is live and verified; publishing more posts only earns if the title leak is actually fixed, which is currently blocked on branch review, not on another prompt edit)",
+    "verify": "After the owner merges one title branch and two publish cycles run: article_rejects.recent should show no entries with code 'weak_title' and detail 'title has ALL-CAPS word'. This proposal itself is verifiable by absence: the next evolve branch should not be a 20th title edit.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Merge one title-prompt branch, close the other 18 as superseded",
-      "description": "Unblocks the weak_title leak. Every candidate fix for the ALL-CAPS failure already exists on an open branch; merging one and closing the rest gives the next two cycles a clean read on whether weak_title falls.",
+      "description": "Unblocks the weak_title leak. Every candidate fix for the ALL-CAPS failure already exists on an open branch; merging one and closing the rest gives the next two cycles a clean read on whether weak_title falls, and stops each cycle from generating another overlapping proposal.",
       "owner_action": "Review the evolve/* branches dated 2026-12-14, 2026-12-12 and earlier that touch the TITLE rules in bot/earning/articles.py or _revise_title, merge the single best edit, and close the remaining branches as superseded.",
       "secret_needed": null,
       "how_to": [
@@ -91,7 +80,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 20,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2882,7 +2871,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-14T18:57:39.978146+00:00",
+    "checked_at": "2026-12-14T19:57:26.840425+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3690,35 +3679,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-14T18:57:58.875835+00:00",
+    "last_run": "2026-12-14T19:57:44.066940+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-14T18:57:59.069491+00:00",
+    "last_run": "2026-12-14T19:57:44.165295+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780783,
-        "at": "2026-12-14T07:55:36.289828+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-12-14T07:57:33.513043+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-14T07:57:33.513043+00:00",
-        "ok": true
-      },
       {
         "id": 4662663,
         "at": "2026-12-14T07:57:33.513043+00:00",
@@ -3930,11 +3904,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-14T18:57:59.069491+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-14T18:57:59.069491+00:00",
         "ok": true
@@ -3953,6 +3922,26 @@
         "id": 5079541,
         "at": "2026-12-14T18:57:59.069491+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-14T19:57:44.165295+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-14T19:57:44.165295+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-14T19:57:44.165295+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-14T19:57:44.165295+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
@@ -3960,7 +3949,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.0
+    "oldest_check_age_hours": 12.0
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

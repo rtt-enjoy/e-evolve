@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-14T10:57:07.782950+00:00",
-  "total_runs": 3252,
+  "last_run": "2026-12-14T11:57:21.002326+00:00",
+  "total_runs": 3253,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,67 +31,55 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed this cycle: the prompt the PROMPT FOCUS names has 20 open, unmerged review branches covering every angle of the ALL-CAPS title failure, it cost only 2 drafts in 14 days, and the dominating reject (llm_error=84) is an LLM-side failure no prompt edit touches \u2014 a 21st variant would repeat an already-refused shape.",
+    "summary": "No change proposed: the named prompt focus (weak_title, 2 drafts in 14 days, 'title has ALL-CAPS word' x2) already has 20 distinct open review branches on bot/earning/articles.py targeting exactly the draft TITLE rule and _revise_title, none merged \u2014 a 21st variant on an unmerged pile cannot be reviewed on its merits and would likely be superseded the moment the owner merges one of the existing fixes; the honest move this cycle is the owner action below, not another branch.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one of the 20 open title-prompt branches instead of letting them pile up",
+        "title": "Merge one of the 20 open title-prompt branches, close the rest as superseded",
         "description": "The prompt ledger keeps grading weak_title at 2 drafts per 14 days while every fix for it sits unmerged on review branches. Merging the best one is the only way the count can actually fall; a 21st variant on top of 20 unmerged ones cannot be reviewed on its merits.",
         "owner_action": "Review and merge (or close) the 2026-12-14 branch that sharpens the _revise_title inline ALL-CAPS rule, then re-read article_rejects after two cycles.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the evolve/* branches listed under PRIOR PROPOSALS dated 2026-12-14.",
-          "Step 2: Merge the _revise_title edit and close the rest as superseded, so the ledger reflects one live instruction instead of twenty.",
-          "Step 3: After two cycles, compare article_rejects.recent for weak_title against the current 2 per 14 days."
+          "Step 1: Open the evolve/* branches dated 2026-12-14 in the prior-proposal list.",
+          "Step 2: Merge the _revise_title edit and close the remaining 19 as superseded, so the ledger reflects one live instruction instead of twenty.",
+          "Step 3: After two cycles, compare article_rejects.recent weak_title entries against the current 2 per 14 days."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path, via the prompt ledger (PROMPT FOCUS: weak_title, gate finding 'title has ALL-CAPS word' x2)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path, via the prompt ledger's weak_title focus; deferred because the fix already exists on 20 open branches and the bottleneck is review throughput, not prompt quality.",
     "evidence": [
-      "article_rejects.counts total 133: weak_title=18 lifetime but drafts lost to a prompt in the last 14 days = 2 (PROMPT LEDGER)",
+      "article_rejects.counts = weak_title=18 lifetime, last 14 days weak_title=2",
       "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "Gate findings behind weak_title: 'title has ALL-CAPS word' x2",
-      "article_rejects.counts: llm_error=84, i.e. 63% of all lifetime rejects are LLM call failures, not prompt wording",
-      "PRIOR PROPOSALS lists 20 open branches, every one an edit to the article draft TITLE rules or the _revise_title prompt",
-      "wallet.received_total_usd = 0.0 and receipt_check coverage incomplete, but the binding step names reach, and reach's binding sub-task is this same saturated prompt"
+      "Gate findings behind the focus: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 20 open branches dated 2026-12-01..2026-12-14, all on bot/earning/articles.py, all addressing the ALL-CAPS/Title Case title rule",
+      "payout.live = true, wallet.received_total_usd = 0.0 \u2014 binding step is reach, so each lost draft is one post and one tip ask that never ships"
     ],
-    "money_path": "reach-only. A saved title is one more post carrying the footer, but this cycle proposes no code or prompt change at all.",
-    "verify": "None \u2014 no change shipped. If the owner merges one of the 20 open title-prompt branches, the counts to watch next cycle are article_rejects recent-window weak_title (currently 2 per 14 days) and the gate finding 'title has ALL-CAPS word' (currently x2).",
+    "money_path": "reach-only \u2014 each weak_title reject is a published article and its footer ask that never ships; merging the existing fix is what lets the count fall, not a new edit",
+    "verify": "After the owner merges one of the 2026-12-14 title branches and closes the rest as superseded, article_rejects.recent weak_title count per 14-day window should fall from 2 toward 0 across the next two cycles.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one of the 20 open title-prompt branches instead of letting them pile up",
+      "title": "Merge one of the 20 open title-prompt branches, close the rest as superseded",
       "description": "The prompt ledger keeps grading weak_title at 2 drafts per 14 days while every fix for it sits unmerged on review branches. Merging the best one is the only way the count can actually fall; a 21st variant on top of 20 unmerged ones cannot be reviewed on its merits.",
       "owner_action": "Review and merge (or close) the 2026-12-14 branch that sharpens the _revise_title inline ALL-CAPS rule, then re-read article_rejects after two cycles.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the evolve/* branches listed under PRIOR PROPOSALS dated 2026-12-14.",
-        "Step 2: Merge the _revise_title edit and close the rest as superseded, so the ledger reflects one live instruction instead of twenty.",
-        "Step 3: After two cycles, compare article_rejects.recent for weak_title against the current 2 per 14 days."
+        "Step 1: Open the evolve/* branches dated 2026-12-14 in the prior-proposal list.",
+        "Step 2: Merge the _revise_title edit and close the remaining 19 as superseded, so the ledger reflects one live instruction instead of twenty.",
+        "Step 3: After two cycles, compare article_rejects.recent weak_title entries against the current 2 per 14 days."
       ],
-      "discovered_at": "2026-12-14T10:57:34.255933+00:00"
+      "discovered_at": "2026-12-14T11:57:34.272278+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 124,
+  "last_cycle_seconds": 14,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2890,7 +2878,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-14T10:57:08.247478+00:00",
+    "checked_at": "2026-12-14T11:57:21.455890+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3698,7 +3686,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-14T10:59:11.247873+00:00",
+    "last_run": "2026-12-14T11:57:34.448554+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3708,30 +3696,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-14T10:59:11.359844+00:00",
+    "last_run": "2026-12-14T11:57:34.528010+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5019261,
-        "at": "2026-12-13T22:49:00.122148+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-13T23:50:49.440504+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-13T23:50:49.440504+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-13T23:50:49.440504+00:00",
-        "ok": true
-      },
       {
         "id": 4943931,
         "at": "2026-12-13T23:50:49.440504+00:00",
@@ -3938,11 +3906,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-14T10:59:11.359844+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-14T10:59:11.359844+00:00",
         "ok": true
@@ -3961,6 +3924,31 @@
         "id": 4996282,
         "at": "2026-12-14T10:59:11.359844+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-14T11:57:34.528010+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-14T11:57:34.528010+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-14T11:57:34.528010+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-14T11:57:34.528010+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-14T11:57:34.528010+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
@@ -3968,7 +3956,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.2
+    "oldest_check_age_hours": 12.1
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3988,7 +3976,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

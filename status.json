@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-14T00:48:47.741899+00:00",
-  "total_runs": 3241,
+  "last_run": "2026-12-14T01:48:53.049318+00:00",
+  "total_runs": 3242,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -27,7 +27,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every draft-loss cause in the prompt focus is already covered by one of 17 open, unmerged review branches, and adding an eighteenth duplicate edit only buries the fixes already waiting for the owner.",
+    "summary": "No change this cycle: the prompt focus (weak_title / 'title has ALL-CAPS word' x2) is already targeted by 10 distinct open review branches covering both prompts that produce it, and the live suggestion explicitly asks the owner to merge one and measure before a further variant is proposed.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -42,15 +42,16 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach via better prompts) \u2014 but the standing rule against repeating PRIOR PROPOSALS outranks it here",
+    "direction": "Checklist step 4 \u2014 upgrade the prompt losing the most drafts, one step per cycle (PROMPT FOCUS: weak_title=2, gate finding 'title has ALL-CAPS word' x2)",
     "evidence": [
-      "article_rejects.counts (14d window) = weak_title 2, fabricated 1 \u2014 both already have open branches (2026-12-01/03/05/09/12 title edits; 2026-11-30 fabrication example)",
-      "PROMPT FOCUS gate finding = 'title has ALL-CAPS word' x2, identical to the finding nine of the 17 open branches were written to fix",
-      "status.suggestions = the owner-action entry from 2026-12-13 asking to merge exactly one open title branch and close the overlapping older ones \u2014 still unmerged",
-      "article_daily.published = 1, reach work is publishing fine; the marginal gain of a new prompt edit before one of the existing ones is observed is zero"
+      "article_rejects.counts weak_title = 18 lifetime, 2 in the last 14 days",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "gate findings behind it: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS contains 10 branches targeting exactly this: 5 edit _revise_title (2026-12-12 x2, 2026-12-10, 2026-12-09 x2) and 5 edit the article-draft TITLE rules (2026-12-05, 2026-12-03 x2, 2026-12-01, 2026-12-09)",
+      "status.suggestions = 'Merge one open ALL-CAPS title branch and observe one cycle before any new prompt tuning'"
     ],
-    "money_path": "none \u2014 no change proposed; the receive path (payout live, backfill remaining 0) is untouched and a new prompt edit would be reach-only anyway",
-    "verify": "Next cycle after the owner merges one open title branch: article_rejects recent entries should show no new 'weak_title' with 'title has ALL-CAPS word'; the 14-day weak_title count should fall from 2 toward 0.",
+    "money_path": "reach-only: a rescued draft is one post and one tip ask that ships, but no change is proposed this cycle",
+    "verify": "N/A \u2014 no change. After the owner merges one open branch, the count to watch is article_rejects 'weak_title' with detail 'title has ALL-CAPS word' in the 14-day window.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -2860,7 +2861,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-14T00:48:48.079265+00:00",
+    "checked_at": "2026-12-14T01:48:53.716591+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3668,7 +3669,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-14T00:49:01.313045+00:00",
+    "last_run": "2026-12-14T01:49:05.906642+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3678,30 +3679,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-14T00:49:01.414280+00:00",
+    "last_run": "2026-12-14T01:49:06.102762+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4503417,
-        "at": "2026-12-13T12:57:55.644172+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-13T12:57:55.644172+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-13T13:59:39.959991+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-13T13:59:39.959991+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-13T13:59:39.959991+00:00",
@@ -3908,11 +3889,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-14T00:49:01.414280+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-14T00:49:01.414280+00:00",
         "ok": true
@@ -3931,6 +3907,31 @@
         "id": 4931682,
         "at": "2026-12-14T00:49:01.414280+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-14T01:49:06.102762+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-14T01:49:06.102762+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-14T01:49:06.102762+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2026-12-14T01:49:06.102762+00:00",
+        "ok": true
+      },
+      {
+        "id": 4925166,
+        "at": "2026-12-14T01:49:06.102762+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
@@ -3938,7 +3939,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.9
+    "oldest_check_age_hours": 11.8
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

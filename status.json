@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-14T15:57:23.652784+00:00",
-  "total_runs": 3257,
+  "last_run": "2026-12-14T16:57:28.960560+00:00",
+  "total_runs": 3258,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,67 +31,55 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the PROMPT FOCUS (weak_title, 2 drafts in 14 days, 'title has ALL-CAPS word' x2) is already saturated by 20 unmerged competing fixes to the same two prompts, and a 21st edit would add noise rather than information.",
+    "summary": "No change proposed: the named weak_title focus has already been answered by 20 distinct open review branches covering every legal fix surface (draft TITLE rules, _revise_title, deterministic rescue), so a 21st edit would repeat a dead end rather than improve reach; the blocker is review throughput, not the prompt.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one title-prompt branch, close the other 19 as superseded (unchanged, still the blocker)",
-        "description": "Every fix for the ALL-CAPS weak_title failure already exists on an open review branch. Twenty competing versions of the same instruction cannot be graded against each other; merging one and closing the rest is the only step that lets the next two cycles actually measure whether weak_title falls.",
+        "title": "Merge one title-prompt branch, close the other 19 as superseded",
+        "description": "Every available fix for the ALL-CAPS weak_title failure already exists on an open review branch. A 21st competing version cannot be measured; merging one and closing the rest is the only step that lets the next two cycles test whether weak_title falls.",
         "owner_action": "Review the evolve/* branches dated 2026-12-14 and 2026-12-12 touching bot/earning/articles.py, merge the single best edit to the TITLE rules / _revise_title prompt, and close the remaining branches as superseded.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open the evolve/* branches dated 2026-12-14 and 2026-12-12 that touch the title rules in bot/earning/articles.py.",
-          "Step 2: Pick the one that sharpens the inline ALL-CAPS rule in the draft prompt's TITLE section or _revise_title; merge it and close the other 19 as superseded so the prompt ledger tracks one live instruction.",
+          "Step 2: Pick the one edit that best sharpens the inline ALL-CAPS rule (draft TITLE section or _revise_title), merge it, and close the other 19 as superseded so the prompt ledger tracks one live instruction.",
           "Step 3: After two cycles, read article_rejects.recent in status.json \u2014 weak_title with 'title has ALL-CAPS word' should be 0."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path; PROMPT FOCUS: weak_title via article draft and title rewrite prompts",
+    "direction": "Step 4 \u2014 reach into a live receive path, via the PROMPT FOCUS on weak_title ('title has ALL-CAPS word' x2, weak_title=2 in the 14-day window)",
     "evidence": [
-      "article_rejects.counts total = 133, weak_title = 18, last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 draft(s) in 14 days; gate findings 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS lists 20 open, unmerged branches all touching bot/earning/articles.py title prompts (_revise_title and the TITLE rules in _SYSTEM)",
-      "article_interest shows problem-workaround n=17 avg=444.8 leading, so sourcing and steering are working; the loss is concentrated at one gate"
+      "article_rejects.14d = weak_title 2, detail 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS = 20 open branches, every one touching articles._SYSTEM TITLE rules or _revise_title or the ALL-CAPS handling, none merged",
+      "article_rejects.counts total = 133, of which llm_error=84 (provider failures, not a prompt-reachable cause) and weak_title lifetime is a small share",
+      "receive path verified: payout.live=true, receipt_check.known_without_footer=0, wallet.received_total_usd=0.0",
+      "backfill.skipped = 5 posts at HTTP 429 \u2014 next hourly cycle is the retry per standing policy"
     ],
-    "money_path": "reach-only (one recovered draft per affected cycle means one more post and one more tip ask)",
-    "verify": "Owner merges exactly one of the existing title-prompt branches and closes the other 19 as superseded; then article_rejects.recent over the next two cycles should show no new weak_title entries with detail 'title has ALL-CAPS word', and weak_title's 14-day loss count in the prompt ledger should fall to 0",
+    "money_path": "reach-only: a merged title fix would let two refused drafts per fortnight ship with a footer attached; no direct change to the receive path",
+    "verify": "After exactly one title-prompt branch is merged and two cycles pass, article_rejects.recent should show weak_title with 'title has ALL-CAPS word' at 0 in the window; competing unmerged branches must be closed so the ledger tracks one live instruction",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one title-prompt branch, close the other 19 as superseded (unchanged, still the blocker)",
-      "description": "Every fix for the ALL-CAPS weak_title failure already exists on an open review branch. Twenty competing versions of the same instruction cannot be graded against each other; merging one and closing the rest is the only step that lets the next two cycles actually measure whether weak_title falls.",
+      "title": "Merge one title-prompt branch, close the other 19 as superseded",
+      "description": "Every available fix for the ALL-CAPS weak_title failure already exists on an open review branch. A 21st competing version cannot be measured; merging one and closing the rest is the only step that lets the next two cycles test whether weak_title falls.",
       "owner_action": "Review the evolve/* branches dated 2026-12-14 and 2026-12-12 touching bot/earning/articles.py, merge the single best edit to the TITLE rules / _revise_title prompt, and close the remaining branches as superseded.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open the evolve/* branches dated 2026-12-14 and 2026-12-12 that touch the title rules in bot/earning/articles.py.",
-        "Step 2: Pick the one that sharpens the inline ALL-CAPS rule in the draft prompt's TITLE section or _revise_title; merge it and close the other 19 as superseded so the prompt ledger tracks one live instruction.",
+        "Step 2: Pick the one edit that best sharpens the inline ALL-CAPS rule (draft TITLE section or _revise_title), merge it, and close the other 19 as superseded so the prompt ledger tracks one live instruction.",
         "Step 3: After two cycles, read article_rejects.recent in status.json \u2014 weak_title with 'title has ALL-CAPS word' should be 0."
       ],
-      "discovered_at": "2026-12-14T13:57:33.566092+00:00"
+      "discovered_at": "2026-12-14T16:57:42.541026+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 25,
+  "last_cycle_seconds": 15,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2898,7 +2886,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-14T15:57:24.026255+00:00",
+    "checked_at": "2026-12-14T16:57:29.529716+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3706,7 +3694,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-14T15:57:48.376728+00:00",
+    "last_run": "2026-12-14T16:57:42.930784+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3716,30 +3704,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-14T15:57:48.560465+00:00",
+    "last_run": "2026-12-14T16:57:43.134034+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2026-12-14T03:51:07.404076+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-14T04:49:20.630702+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-14T04:49:20.630702+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-14T04:49:20.630702+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2026-12-14T04:49:20.630702+00:00",
@@ -3946,11 +3914,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-14T15:57:48.560465+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-14T15:57:48.560465+00:00",
         "ok": true
@@ -3968,6 +3931,31 @@
       {
         "id": 4925166,
         "at": "2026-12-14T15:57:48.560465+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-14T16:57:43.134034+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-14T16:57:43.134034+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-14T16:57:43.134034+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-14T16:57:43.134034+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-14T16:57:43.134034+00:00",
         "ok": true
       }
     ],

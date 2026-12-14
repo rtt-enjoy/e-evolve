@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-14T21:57:32.415257+00:00",
-  "total_runs": 3263,
+  "last_run": "2026-12-14T22:57:45.475933+00:00",
+  "total_runs": 3264,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,7 +32,7 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the one prompt problem the evidence names (ALL-CAPS titles losing 2 drafts in 14 days) has already been targeted by at least 12 open, unmerged proposals covering both prompts the gate grades (_SYSTEM TITLE rules and _revise_title), including deterministic rescue, concrete rewrite examples, and rule rewordings; a 13th variant would duplicate them, and no other prompt-adjacent finding clears the bar this cycle.",
+    "summary": "No change proposed: the PROMPT FOCUS (weak_title / ALL-CAPS x2) is already targeted by twelve open, unmerged review branches on exactly the same prompts (_revise_title and the _SYSTEM TITLE rules), so a thirteenth overlapping edit risks over-constraining the prompt when any one merged fix suffices.",
     "changes_applied": [],
     "suggestions": [
       {
@@ -46,15 +46,17 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path) via the PROMPT FOCUS, declined with reasons",
+    "direction": "Checklist step 4 \u2014 upgrade the prompts that write reach, one step per cycle; but the ledger and PRIOR PROPOSALS show this step is already queued for the owner's merge decision, not for another stacked edit.",
     "evidence": [
-      "article_rejects.counts: weak_title=18 lifetime, weak_title=2 in the last 14 days (window the ledger grades)",
-      "article_rejects.last = 'weak_title': gate findings 'title has ALL-CAPS word' x2",
-      "llm_error=84 and empty_draft=25 dominate the 133 rejects, and neither is caused by a prompt instruction this evolution may edit",
-      "PRIOR PROPOSALS: 12+ open branches (2026-12-01 through 2026-12-14) already edit the exact same two prompt sites for the exact same ALL-CAPS finding, none merged"
+      "article_rejects.counts: weak_title=18 lifetime, weak_title=2 in the last 14 days",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "Gate findings behind the focus: 'title has ALL-CAPS word' x2",
+      "PRIOR PROPOSALS: 19 distinct open branches, of which at least 12 (2026-12-01 through 2026-12-14) each edit articles._revise_title or the _SYSTEM TITLE ALL-CAPS rule and none is merged",
+      "status.suggestions already carries the owner action: 'Merge one of the twelve open ALL-CAPS title proposals instead of the thirteenth'",
+      "prompt-focus drafts lost are small (2 in 14 days), so the marginal value of one more prompt variant is low against the over-constraint risk"
     ],
-    "money_path": "none this cycle \u2014 declining avoids burning the review budget on a duplicate of twelve open branches",
-    "verify": "If the owner merges one of the open title-prompt branches instead, article_rejects.counts.weak_title should stop rising and the 14-day weak_title count should fall to 0 in the ledger window.",
+    "money_path": "none (maintenance/no change) \u2014 the eventual weak_title fix is reach-only: it unblocks the daily article and its tip footer, but does not touch the receive path itself.",
+    "verify": "After the owner merges exactly one open title-prompt branch, the next cycles should show article_rejects.recent with no new 'title has ALL-CAPS word' entries and the 14-day weak_title count at 0; then close the remaining title branches as superseded. A test asserting the merged instruction exists in articles._revise_title or _SYSTEM can be added to bot/tests.py at that point.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -62,13 +64,16 @@
   "last_earning": {
     "actions": [
       {
-        "platform": "dev.to",
+        "platform": "ctf-bounty",
         "success": true,
-        "title": "Your GitHub Sponsors Payout Is Stuck in Manual Review",
-        "url": "https://dev.to/robust_true_try/your-github-sponsors-payout-is-stuck-in-manual-review-26i7",
         "estimated_usd": 0.0,
-        "source_url": "https://tadhglewis.dev/github-sponsors-not-paid/",
-        "source_title": "GitHub Sponsors is still not paying thousands of dollars to open source devs"
+        "listed": 12
+      },
+      {
+        "platform": "research-feed",
+        "success": true,
+        "estimated_usd": 0.0,
+        "listed": 121
       }
     ],
     "total_usd": 0.0
@@ -87,7 +92,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 46,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2890,7 +2895,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-14T21:57:32.897747+00:00",
+    "checked_at": "2026-12-14T22:57:45.770874+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3698,35 +3703,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-14T21:58:17.828874+00:00",
+    "last_run": "2026-12-14T22:58:02.861955+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-14T21:58:17.932368+00:00",
+    "last_run": "2026-12-14T22:58:03.102824+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4959304,
-        "at": "2026-12-14T09:57:24.737376+00:00",
-        "ok": true
-      },
-      {
-        "id": 5130466,
-        "at": "2026-12-14T09:57:24.737376+00:00",
-        "ok": true
-      },
-      {
-        "id": 5060054,
-        "at": "2026-12-14T09:57:24.737376+00:00",
-        "ok": true
-      },
       {
         "id": 5027243,
         "at": "2026-12-14T10:59:11.359844+00:00",
@@ -3938,11 +3928,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-14T21:58:17.932368+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-14T21:58:17.932368+00:00",
         "ok": true
@@ -3960,6 +3945,26 @@
       {
         "id": 5119395,
         "at": "2026-12-14T21:58:17.932368+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-14T22:58:03.102824+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-14T22:58:03.102824+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-14T22:58:03.102824+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-14T22:58:03.102824+00:00",
         "ok": true
       }
     ],
@@ -3988,7 +3993,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",
@@ -4000,7 +4005,7 @@
   },
   "ctf_bounty": {
     "source": "ctftime",
-    "last_refresh_at": "2026-12-14T18:57:50.577615+00:00",
+    "last_refresh_at": "2026-12-14T22:57:56.522683+00:00",
     "last_reason": "ok",
     "fetched": 21,
     "enterable": 12,
@@ -4016,10 +4021,10 @@
         "start": "2026-12-19T12:00:00+00:00",
         "finish": "2026-12-20T12:00:00+00:00",
         "live": false,
-        "days_until_start": 4.7,
+        "days_until_start": 4.5,
         "format": "Jeopardy",
         "weight": 77.38,
-        "participants": 154,
+        "participants": 156,
         "prizes": "Open (LLM-Assisted) Division: \u2022 1st: $625 Cash + 1\u00d7 IDA Pro Expert-4 License + 1\u00d7 Binary Ninja License + 1\u00d7 Netlas Business Voucher (6 months) + 1\u00d7 Campfire Sec",
         "pays": true,
         "crypto": false,
@@ -4036,11 +4041,11 @@
         "start": "2026-12-26T01:00:00+00:00",
         "finish": "2026-12-28T04:59:59+00:00",
         "live": false,
-        "days_until_start": 11.3,
+        "days_until_start": 11.1,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 55,
-        "prizes": "MORE PRIZE POOL TBA CONFIRMED PRIZE POOL: OVER $7,400 IN RETAIL VALUE! 1st Place \u2022 5\u00d7 .xyz domains \u2022 2\u00d7 12-month SkillBit subscriptions \u2022 3\u00d7 12-month Campfire S",
+        "prizes": "MORE PRIZE POOL TBA CONFIRMED PRIZE POOL: OVER $7,400 IN ESTIMATED RETAIL VALUE! 1st Place \u2022 5\u00d7 .xyz domains \u2022 2\u00d7 12-month SkillBit subscriptions \u2022 3\u00d7 12-month ",
         "pays": true,
         "crypto": false,
         "beginner": false,
@@ -4056,7 +4061,7 @@
         "start": "2027-01-06T17:00:00+00:00",
         "finish": "2027-01-07T17:00:00+00:00",
         "live": false,
-        "days_until_start": 22.9,
+        "days_until_start": 22.8,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 0,
@@ -4076,7 +4081,7 @@
         "start": "2027-01-26T04:30:00+00:00",
         "finish": "2027-01-27T04:30:00+00:00",
         "live": false,
-        "days_until_start": 42.4,
+        "days_until_start": 42.2,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 2,
@@ -4096,10 +4101,10 @@
         "start": "2026-12-17T19:00:00+00:00",
         "finish": "2026-12-19T07:00:00+00:00",
         "live": false,
-        "days_until_start": 3.0,
+        "days_until_start": 2.8,
         "format": "Jeopardy",
         "weight": 22.9,
-        "participants": 146,
+        "participants": 152,
         "prizes": "Prizes will be announced soon.",
         "pays": false,
         "crypto": false,
@@ -4116,7 +4121,7 @@
         "start": "2026-12-27T14:00:00+00:00",
         "finish": "2026-12-28T14:00:00+00:00",
         "live": false,
-        "days_until_start": 12.8,
+        "days_until_start": 12.6,
         "format": "Jeopardy",
         "weight": 99.38,
         "participants": 0,
@@ -4136,7 +4141,7 @@
         "start": "2026-12-27T20:00:00+00:00",
         "finish": "2026-12-29T20:00:00+00:00",
         "live": false,
-        "days_until_start": 13.0,
+        "days_until_start": 12.9,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 22,
@@ -4156,7 +4161,7 @@
         "start": "2026-12-29T12:00:00+00:00",
         "finish": "2026-12-31T12:00:00+00:00",
         "live": false,
-        "days_until_start": 14.7,
+        "days_until_start": 14.5,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 47,
@@ -4176,7 +4181,7 @@
         "start": "2027-01-02T18:00:00+00:00",
         "finish": "2027-01-03T18:00:00+00:00",
         "live": false,
-        "days_until_start": 19.0,
+        "days_until_start": 18.8,
         "format": "Jeopardy",
         "weight": 25.0,
         "participants": 6,
@@ -4196,7 +4201,7 @@
         "start": "2027-01-09T00:00:00+00:00",
         "finish": "2027-01-11T00:00:00+00:00",
         "live": false,
-        "days_until_start": 25.2,
+        "days_until_start": 25.0,
         "format": "Jeopardy",
         "weight": 50.0,
         "participants": 5,
@@ -4216,7 +4221,7 @@
         "start": "2027-01-15T12:00:00+00:00",
         "finish": "2027-01-16T12:00:00+00:00",
         "live": false,
-        "days_until_start": 31.7,
+        "days_until_start": 31.5,
         "format": "Jeopardy",
         "weight": 0.0,
         "participants": 0,
@@ -4236,7 +4241,7 @@
         "start": "2027-02-05T06:30:00+00:00",
         "finish": "2027-02-07T06:30:00+00:00",
         "live": false,
-        "days_until_start": 52.5,
+        "days_until_start": 52.3,
         "format": "Jeopardy",
         "weight": 28.32,
         "participants": 2,
@@ -4287,18 +4292,18 @@
     }
   },
   "research_feed": {
-    "last_refresh_at": "2026-12-14T18:57:51.771139+00:00",
+    "last_refresh_at": "2026-12-14T22:57:57.097263+00:00",
     "last_reason": "partial",
     "failed_sources": [
       "freellm-dir"
     ],
-    "pool_total": 338,
+    "pool_total": 336,
     "source_stats": [
       {
         "source": "devpost",
         "label": "Devpost",
-        "fetched": 88,
-        "kept": 77,
+        "fetched": 86,
+        "kept": 75,
         "screened": 0,
         "duplicates": 0,
         "ok": true
@@ -4400,30 +4405,28 @@
       "devpost:32372": "2026-12-10T07:04:35+00:00",
       "devpost:32369": "2026-12-10T03:04:41+00:00",
       "devpost:32228": "2026-12-09T01:30:33+00:00",
-      "devpost:32343": "2026-12-07T17:31:21+00:00",
       "devpost:32350": "2026-12-07T23:54:50+00:00",
+      "devpost:32343": "2026-12-07T17:31:21+00:00",
       "devpost:32335": "2026-12-05T08:49:41+00:00",
-      "devpost:32337": "2026-12-05T08:49:41+00:00",
       "devpost:32334": "2026-12-05T08:49:41+00:00",
+      "devpost:32337": "2026-12-05T08:49:41+00:00",
       "devpost:32339": "2026-12-06T06:01:27+00:00",
       "devpost:31641": "2026-12-04T07:12:39+00:00",
       "devpost:32318": "2026-12-04T04:12:31+00:00",
-      "devpost:32134": "2026-12-02T18:09:07+00:00",
       "devpost:31893": "2026-12-01T17:10:16+00:00",
-      "devpost:32285": "2026-12-01T01:39:23+00:00",
       "devpost:32282": "2026-12-01T01:39:23+00:00",
+      "devpost:32285": "2026-12-01T01:39:23+00:00",
       "devpost:32267": "2026-11-29T14:32:02+00:00",
       "devpost:32265": "2026-11-29T01:12:09+00:00",
       "devpost:32261": "2026-11-28T05:47:46+00:00",
-      "devpost:32230": "2026-11-24T10:54:10+00:00",
       "devpost:32231": "2026-11-24T16:57:41+00:00",
+      "devpost:32230": "2026-11-24T10:54:10+00:00",
       "devpost:32218": "2026-11-22T20:25:04+00:00",
       "devpost:32161": "2026-11-21T05:22:50+00:00",
-      "devpost:32133": "2026-11-19T09:31:47+00:00",
       "devpost:31886": "2026-11-18T06:23:51+00:00",
       "devpost:31571": "2026-11-17T20:27:43+00:00",
-      "devpost:31905": "2026-11-15T06:41:56+00:00",
       "devpost:32141": "2026-11-15T23:50:44+00:00",
+      "devpost:31905": "2026-11-15T06:41:56+00:00",
       "devpost:32093": "2026-11-12T07:01:42+00:00",
       "devpost:32103": "2026-11-12T04:01:37+00:00",
       "devpost:32026": "2026-11-12T07:01:42+00:00",
@@ -4455,8 +4458,8 @@
       "devpost:32297": "2026-12-03T07:09:41+00:00",
       "devpost:32308": "2026-12-03T07:09:41+00:00",
       "devpost:32277": "2026-12-01T14:10:07+00:00",
-      "devpost:32255": "2026-12-07T02:16:00+00:00",
       "devpost:29914": "2026-11-28T15:54:54+00:00",
+      "devpost:32255": "2026-12-07T02:16:00+00:00",
       "devpost:30359": "2026-11-25T18:30:52+00:00",
       "devpost:32031": "2026-11-24T03:54:14+00:00",
       "devpost:32209": "2026-11-22T20:25:04+00:00",
@@ -4733,6 +4736,8 @@
       "freellm-dir:inferbase": "2026-11-16T03:50:11+00:00",
       "freellm-dir:llm-kiwi": "2026-11-16T03:50:11+00:00",
       "freellm-dir:meganova-ai": "2026-11-16T03:50:11+00:00",
+      "devpost:32134": "2026-12-02T18:09:07+00:00",
+      "devpost:32133": "2026-11-19T09:31:47+00:00",
       "devpost:32348": "2026-12-10T07:04:35+00:00",
       "devpost:32272": "2026-12-07T14:31:06+00:00",
       "superteam:the-raenest-global-bounty-writing-video-and-animation": "2026-11-12T16:16:50+00:00",
@@ -5205,7 +5210,7 @@
         "title": "Build Station: Winter Challenge | Race Updates",
         "url": "https://superteam.fun/earn/listing/build-station-winter-challenge-race-updates",
         "prize": "1,000 USDC",
-        "detail": "Superteam Vietnam \u00b7 80 entries",
+        "detail": "Superteam Vietnam \u00b7 82 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5223,7 +5228,7 @@
         "title": "Create & Earn with Transit: Share Your Trading Experience",
         "url": "https://superteam.fun/earn/listing/create-and-earn-with-transit-share-your-trading-experience",
         "prize": "1,000 USDC",
-        "detail": "Transit Finance \u00b7 539 entries",
+        "detail": "Transit Finance \u00b7 550 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5277,7 +5282,7 @@
         "title": "Build an Autonomous Capital Agent on Solana & Compete for $500 in Rewards",
         "url": "https://superteam.fun/earn/listing/build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards",
         "prize": "500 USDC",
-        "detail": "OOBE Protocol \u00b7 44 entries",
+        "detail": "OOBE Protocol \u00b7 48 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5295,7 +5300,7 @@
         "title": "Create an Engaging X Thread Introducing Anna AI Messenger",
         "url": "https://superteam.fun/earn/listing/create-an-engaging-x-thread-introducing-anna-ai-messenger-1",
         "prize": "250 USDC",
-        "detail": "Anna \u00b7 1339 entries",
+        "detail": "Anna \u00b7 1348 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",
@@ -5313,7 +5318,7 @@
         "title": "Write the Best X Thread or Article About Corium",
         "url": "https://superteam.fun/earn/listing/write-the-best-x-thread-or-article-about-corium",
         "prize": "350 USDC",
-        "detail": "Corium \u00b7 483 entries",
+        "detail": "Corium \u00b7 502 entries",
         "pays": true,
         "crypto": true,
         "kyc": "not published",

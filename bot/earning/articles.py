@@ -138,6 +138,9 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   the article does not deliver -- dev.to readers punish that in the comments.
 - Title Case The Important Words. It reads as considered, not shouted. Keep
   acronyms and product names in their real casing ("PDF", "JSON", "GitHub").
+- If you are not certain a short word is a real acronym, never write it in
+  ALL CAPS -- use Title Case instead ("Nitter", "Tron"). A non-acronym
+  ALL-CAPS word is rejected outright and the whole article is lost with it.
 - BANNED in titles: exclamation marks, "Ultimate", "Complete Guide",
   "You NEED to Know", "Amazing", "Mind-blowing", "Secrets", "Hacks",
   "Top 10 ...", "A Deep Dive Into", "Everything You Need To Know",

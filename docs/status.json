@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-14T05:49:04.304481+00:00",
-  "total_runs": 3246,
+  "last_run": "2026-12-14T06:48:58.837213+00:00",
+  "total_runs": 3247,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,66 +31,57 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the named prompt focus (weak_title, 2 drafts in 14 days) already has 18 open unmerged proposals covering every variation of this edit, and the reject tally shows the real reach loss is llm_error=84 (63%), an operational failure a prompt edit cannot touch.",
-    "changes_applied": [],
+    "summary": "One few-line edit to the draft prompt's Title Case rule in articles._SYSTEM: it encourages acronyms but never tells the model what to do with an uncertain short word, so it writes invented ALL-CAPS product names that the title gate then rejects \u2014 the exact finding ('title has ALL-CAPS word' x2) behind both weak_title losses in the window.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The TITLE rules tell the model to keep acronyms in their real casing but give no instruction for a short word it is unsure about, so it reaches for ALL CAPS when naming a trending product. The gate counts any 2+ letter non-acronym as shouting and the rewrite is graded by the same gate, so one uncertain casing choice can cost the whole draft. One sentence closes that specific gap; it replaces no rule and does not touch the gate."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Investigate the llm_error reject spike before touching title prompts",
-        "description": "84 of 133 lost drafts die in the LLM call itself, not at a gate \u2014 roughly one article of reach lost per failure window. No prompt edit can recover these; provider stability or a post-path fallback is the lever.",
-        "owner_action": "Review the llm_error details in article_rejects.recent and decide whether the post role should fail over to the already-configured atria fallback more aggressively.",
+        "title": "Investigate the llm_error reject spike before further title prompt work",
+        "description": "84 of 133 lost drafts die in the LLM call itself, an order of magnitude above weak_title; recovering even part of that is roughly one extra article of reach per failure window.",
+        "owner_action": "Read article_rejects.recent entries with code=llm_error and decide whether the post role should fall back to the configured atria provider before rejecting.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Read article_rejects.recent entries with code=llm_error and compare timestamps against llm_engine.calls.",
-          "Step 2: Decide whether llm_workflows.post fallback_provider (atria) should be tried before rejecting, or whether GLM 429/timeout behaviour is the cause."
+          "Step 2: Decide whether llm_workflows.post should try fallback_provider (atria) before recording a reject."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 upgrade the prompt losing the most drafts; declined because the evidence does not clear the bar this cycle",
+    "direction": "Checklist step 4 \u2014 upgrade the prompts that write reach, one step per cycle, aimed at the PROMPT FOCUS (weak_title, gate finding 'title has ALL-CAPS word').",
     "evidence": [
-      "article_rejects.counts (total 133): llm_error=84, empty_draft=25, weak_title=18",
-      "Drafts lost to the title prompts in the last 14 days: weak_title=2",
+      "article_rejects.counts total 133 with weak_title=18 and last='weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "Drafts lost to a prompt (last 14 days): weak_title=2",
       "Gate findings behind it: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS: 18 open branches, nearly all edits to articles.py TITLE rules / _revise_title for the same ALL-CAPS finding",
-      "article_daily.published=1 \u2014 publishing is working on the days a draft survives"
+      "_revise_title already fails when the rewrite still trips _title_problems, so a draft whose rewrite also ALL-CAPS-caps a product name is lost entirely \u2014 one post and one tip ask that never ship"
     ],
-    "money_path": "none (maintenance decision, no change made)",
-    "verify": "Next cycle's article_rejects window: if a title edit is wanted at all, merge at most one of the 18 open branches and read weak_title in the 14-day window (currently 2); expect it to fall to 0. The larger lever the owner controls is llm_error=84 \u2014 provider stability, not prompts.",
+    "money_path": "Reach-only directly; indirectly the receive path, since a lost draft is one published post and one footer ask that never existed.",
+    "verify": "article_rejects 14-day window: the 'title has ALL-CAPS word' gate finding should fall to 0 in the next cycles; weak_title lost drafts in the ledger window should stay at 0 or fall. A test asserting _title_problems passes on mixed-case product names was already in the codebase's spirit; the observable is the gate count, not a new test, since the change is prompt-only.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.41.1-20261214-064920",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 10
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Investigate the llm_error reject spike before touching title prompts",
-      "description": "84 of 133 lost drafts die in the LLM call itself, not at a gate \u2014 roughly one article of reach lost per failure window. No prompt edit can recover these; provider stability or a post-path fallback is the lever.",
-      "owner_action": "Review the llm_error details in article_rejects.recent and decide whether the post role should fail over to the already-configured atria fallback more aggressively.",
+      "title": "Investigate the llm_error reject spike before further title prompt work",
+      "description": "84 of 133 lost drafts die in the LLM call itself, an order of magnitude above weak_title; recovering even part of that is roughly one extra article of reach per failure window.",
+      "owner_action": "Read article_rejects.recent entries with code=llm_error and decide whether the post role should fall back to the configured atria provider before rejecting.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Read article_rejects.recent entries with code=llm_error and compare timestamps against llm_engine.calls.",
-        "Step 2: Decide whether llm_workflows.post fallback_provider (atria) should be tried before rejecting, or whether GLM 429/timeout behaviour is the cause."
+        "Step 2: Decide whether llm_workflows.post should try fallback_provider (atria) before recording a reject."
       ],
-      "discovered_at": "2026-12-14T05:49:21.168842+00:00"
+      "discovered_at": "2026-12-14T06:49:20.547967+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 45,
+  "last_cycle_seconds": 23,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2876,7 +2867,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-14T05:49:04.669409+00:00",
+    "checked_at": "2026-12-14T06:48:59.438493+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3316,8 +3307,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261214-064920",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 77,
     "total_views": 10413,
@@ -3684,7 +3675,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-14T05:49:28.998193+00:00",
+    "last_run": "2026-12-14T06:49:20.876533+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3694,30 +3685,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-14T04:49:20.630702+00:00",
-    "last_reason": "no_posts",
+    "last_run": "2026-12-14T06:49:20.984225+00:00",
+    "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780783,
-        "at": "2026-12-13T16:59:40.708122+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-13T17:48:43.983735+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-13T17:48:43.983735+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-13T17:48:43.983735+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-12-13T17:48:43.983735+00:00",
@@ -3924,11 +3895,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-14T04:49:20.630702+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-14T04:49:20.630702+00:00",
         "ok": true
@@ -3947,14 +3913,39 @@
         "id": 5079541,
         "at": "2026-12-14T04:49:20.630702+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-14T06:49:20.984225+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-14T06:49:20.984225+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-14T06:49:20.984225+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-14T06:49:20.984225+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-14T06:49:20.984225+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
     "covered": 50,
     "unverified": 28,
-    "coverage_complete": null,
+    "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.8
+    "oldest_check_age_hours": 13.0
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",

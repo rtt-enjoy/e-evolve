@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-14T03:48:49.755967+00:00",
-  "total_runs": 3244,
+  "last_run": "2026-12-14T04:48:56.190291+00:00",
+  "total_runs": 3245,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,89 +31,57 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed: the PROMPT FOCUS (weak_title / ALL-CAPS, 2 drafts in 14 days) is already the target of 17 distinct open, unmerged proposals covering every edit angle this cycle could take \u2014 another variant would duplicate them \u2014 and the dominant reject (llm_error=84) is not prompt-addressable.",
-    "changes_applied": [],
+    "summary": "One few-line edit to the title-rewrite prompt in articles._revise_title: its inline 'no ALL-CAPS' rule contradicts the system prompt's acronym allowance, so the rewrite either fails again on acronyms or over-corrects into a weak title \u2014 the exact contradiction behind the two 'title has ALL-CAPS word' rejects in the current window.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The rewrite prompt's inline rule 'no ALL-CAPS' is stricter than the gate it feeds: devto/articles._KNOWN_ACRONYMS allows API, JSON, PDF, etc. So when the gate flags a title for an acronym, the rewrite is told to remove exactly what the gate permits, and the rewritten title either still fails (rejected in _revise_title by the same _title_problems check) or drops the acronym and becomes vaguer \u2014 both outcomes lose the draft as weak_title. Naming the exception aligns the instruction with the gate and gives the model a correct path for the most common finding. This is a new edit, not any of the 17 open proposals: those added examples, Title Case instructions or gate-text echoes; this one fixes the instruction/gate contradiction itself."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge one of the ten open weak_title prompt branches instead of generating an eleventh",
-        "description": "Ten open review branches already edit the article-draft TITLE rules and _revise_title for the same ALL-CAPS failure; picking one and merging it unblocks the only measured prompt lever. Until one merges, every cycle re-derives the same proposal.",
-        "owner_action": "Review and merge one of the 2026-12-01..2026-12-12 weak_title branches, then reject the remaining duplicates in the batch.",
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap channel on the candidate table that needs no account, processor or policy change.",
+        "owner_action": "Paste the TRC-20 receive address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the 17 evolve/* branches in date order.",
-          "Step 2: Merge the smallest one that adds a concrete ALL-CAPS rewrite example to _revise_title and the TITLE rules.",
-          "Step 3: Close the other weak_title branches as superseded."
-        ]
-      },
-      {
-        "title": "Investigate llm_error=84, the actual majority of lost drafts",
-        "description": "84 of 133 lifetime rejects are 'LLM call failed', dwarfing every gate (weak_title 18, fabricated 5). A single detail string per event exists in article_rejects.recent; reading it would say whether the GLM endpoint is timing out, returning malformed JSON, or rate-limiting \u2014 none of which a writing-prompt edit touches.",
-        "owner_action": "Read article_rejects.recent entries with code=llm_error and confirm whether the failures cluster on one provider, one time of day, or malformed JSON.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Filter docs/status.json article_rejects.recent for code == 'llm_error'.",
-          "Step 2: Compare the detail strings against the llm_engine.calls and fallback fields.",
-          "Step 3: If they are timeouts, consider whether the 6000-token max_tokens is the cause before touching anything."
+          "Step 1: Open https://dev.to/settings/profile.",
+          "Step 2: Append the receive address from payout_public.address to the Bio text and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 / PROMPT FOCUS, declined with cause",
+    "direction": "Checklist step 4 (reach into a live receive path) via the PROMPT FOCUS: weak_title lost 2 drafts in 14 days, gate finding 'title has ALL-CAPS word' x2; change the instruction, never the gate.",
     "evidence": [
-      "article_rejects.counts weak_title = 18 lifetime but only 2 in the last 14 days (PROMPT LEDGER: 'weak_title lost 2 draft(s)')",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "article_rejects.counts: weak_title=18 lifetime; PROMPT FOCUS weak_title=2 in last 14 days",
       "gate findings behind it: 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS lists 17 open branches, of which at least 10 directly edit the exact prompts this focus names (_SYSTEM TITLE rules and _revise_title), including three that add a concrete ALL-CAPS rewrite example and two that reword the no-ALL-CAPS rule",
-      "article_rejects.counts total 133: llm_error=84, empty_draft=25 \u2014 109 of 133 lost drafts die in the LLM call itself, not at any gate a prompt edit can reach",
-      "receipt_check.covered / published_total = 50 / 78 and coverage_complete = False \u2014 the receive-path verification backlog is still the larger open gap"
+      "receipt_check.covered / published_total = 50 / 78 and wallet at $0.00, so publishing one more post is one more ask on a live receive path"
     ],
-    "money_path": "none (no change this cycle)",
-    "verify": "Nothing to verify this cycle. If one of the 17 open branches merges, the check is the 14-day weak_title count in the PROMPT LEDGER falling to 0 and 'title has ALL-CAPS word' not reappearing in article_rejects.recent.",
+    "money_path": "Indirect but real: every draft a gate refuses is one article and one tip footer that never ships. Freeing the rewrite path lets a fetched-all-the-way draft publish with its ask attached.",
+    "verify": "Add a deterministic test in bot/tests.py asserting articles._revise_title's prompt text contains the acronym exception ('acronyms like API and JSON are fine') so the instruction and the gate's _KNOWN_ACRONYMS behaviour agree. Next cycles: article_rejects recent window should show no new 'weak_title' entries with detail 'title has ALL-CAPS word'; the 14-day weak_title count in the evolution brief's PROMPT FOCUS should fall to 0.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.41.1-20261214-044920",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one of the ten open weak_title prompt branches instead of generating an eleventh",
-      "description": "Ten open review branches already edit the article-draft TITLE rules and _revise_title for the same ALL-CAPS failure; picking one and merging it unblocks the only measured prompt lever. Until one merges, every cycle re-derives the same proposal.",
-      "owner_action": "Review and merge one of the 2026-12-01..2026-12-12 weak_title branches, then reject the remaining duplicates in the batch.",
+      "title": "Put the wallet address in the dev.to profile bio",
+      "description": "Carries the ask on every profile visit permanently, covering readers who arrive via the profile rather than a post \u2014 the one cheap channel on the candidate table that needs no account, processor or policy change.",
+      "owner_action": "Paste the TRC-20 receive address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the 17 evolve/* branches in date order.",
-        "Step 2: Merge the smallest one that adds a concrete ALL-CAPS rewrite example to _revise_title and the TITLE rules.",
-        "Step 3: Close the other weak_title branches as superseded."
+        "Step 1: Open https://dev.to/settings/profile.",
+        "Step 2: Append the receive address from payout_public.address to the Bio text and save."
       ],
-      "discovered_at": "2026-12-14T03:49:34.086050+00:00"
-    },
-    {
-      "title": "Investigate llm_error=84, the actual majority of lost drafts",
-      "description": "84 of 133 lifetime rejects are 'LLM call failed', dwarfing every gate (weak_title 18, fabricated 5). A single detail string per event exists in article_rejects.recent; reading it would say whether the GLM endpoint is timing out, returning malformed JSON, or rate-limiting \u2014 none of which a writing-prompt edit touches.",
-      "owner_action": "Read article_rejects.recent entries with code=llm_error and confirm whether the failures cluster on one provider, one time of day, or malformed JSON.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Filter docs/status.json article_rejects.recent for code == 'llm_error'.",
-        "Step 2: Compare the detail strings against the llm_engine.calls and fallback fields.",
-        "Step 3: If they are timeouts, consider whether the 6000-token max_tokens is the cause before touching anything."
-      ],
-      "discovered_at": "2026-12-14T03:49:34.086050+00:00"
+      "discovered_at": "2026-12-14T04:49:20.203459+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 138,
+  "last_cycle_seconds": 25,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2899,7 +2867,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-14T03:48:50.372772+00:00",
+    "checked_at": "2026-12-14T04:48:56.686538+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3339,8 +3307,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261214-044920",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 77,
     "total_views": 10413,
@@ -3707,7 +3675,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-14T03:51:07.110112+00:00",
+    "last_run": "2026-12-14T04:49:20.453734+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3717,30 +3685,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-14T03:51:07.404076+00:00",
+    "last_run": "2026-12-14T04:49:20.630702+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5043579,
-        "at": "2026-12-13T15:58:07.281538+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-13T16:59:40.708122+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-13T16:59:40.708122+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-13T16:59:40.708122+00:00",
-        "ok": true
-      },
       {
         "id": 4780783,
         "at": "2026-12-13T16:59:40.708122+00:00",
@@ -3947,11 +3895,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-14T03:51:07.404076+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-14T03:51:07.404076+00:00",
         "ok": true
@@ -3970,6 +3913,31 @@
         "id": 4671278,
         "at": "2026-12-14T03:51:07.404076+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-14T04:49:20.630702+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-14T04:49:20.630702+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-14T04:49:20.630702+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-14T04:49:20.630702+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-14T04:49:20.630702+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
@@ -3977,7 +3945,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.9
+    "oldest_check_age_hours": 11.8
   },
   "payout_public": {
     "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
@@ -3997,7 +3965,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import articles, devto, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -194,6 +194,11 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 			f"the niche -- cover all of them, angled for this reader."
 		)
 
+	# Same measured audience evidence the article path writes with. Appended
+	# to the prompt, not to _SYSTEM: that constant is shared with the tone
+	# gates and must stay stable. Empty until the interest report clears the
+	# sample-size discipline, so a young account is never steered by noise.
+	prompt += articles.audience_guidance(status)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
 			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
@@ -265,9 +270,11 @@ def _pick_sources(status: dict, cfg: dict) -> list[dict]:
 		if title_key:
 			used_titles.add(title_key)
 		picked.append(item)
-		if len(picked) >= int(cfg["items_per_issue"]):
-			break
-	return picked
+	# Steer by what this account's readers have actually turned up for
+	# (archetype bonus on top of feed order) before capping. Ordering, never
+	# filtering: the cap below still fills the issue on a quiet week.
+	picked = articles.prefer_proven_archetypes(picked, status)
+	return picked[:int(cfg["items_per_issue"])]
 
 
 def _history(status: dict) -> dict:

@@ -613,6 +613,21 @@ def _audience_guidance(status: dict) -> str:
 	return "\n".join(lines)
 
 
+def audience_guidance(status: dict) -> str:
+	"""Public entry for sibling products sharing this account's editorial evidence.
+
+    The newsletter publishes under the same byline to the same readers, so it
+    should angle its digest with the same measured archetype preference the
+    article path uses, rather than re-deriving (and drifting from) it.
+    """
+	return _audience_guidance(status)
+
+
+def prefer_proven_archetypes(candidates: list, status: dict) -> list:
+	"""Public wrapper around the archetype re-ranking used by sibling products."""
+	return _prefer_proven_archetypes(candidates, status)
+
+
 def _refresh_stats(status: dict, api_key: str) -> list:
 	"""Pull this account's reach numbers into status and return the raw posts.
 

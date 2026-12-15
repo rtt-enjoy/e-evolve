@@ -599,6 +599,16 @@ def _audience_guidance(status: dict) -> str:
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
 
+	shapes = report.get("title_shapes") or []
+	if shapes:
+		best_shape = shapes[0]
+		lines.append(
+			f"- TITLE SHAPE EVIDENCE: headlines of the '{best_shape['shape']}' kind "
+			f"earn the most views here ({best_shape['avg_views']} avg over "
+			f"{best_shape['count']} posts, e.g. {best_shape['best_title']!r}). "
+			"Prefer that shape when it fits the content honestly."
+		)
+
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
 		lines.append(
@@ -628,6 +638,11 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Titles decide reach before the body is ever seen, so measure which
+	# SHAPE of headline earns views here, the way interest_report measures
+	# archetypes. Written into article_interest so one report carries the
+	# whole editorial control surface.
+	status["article_interest"]["title_shapes"] = _title_shape_report(published)
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -967,6 +982,55 @@ def _ensure_attribution(article: dict, source: dict) -> dict:
 	)
 	article["body_markdown"] = body
 	return article
+
+
+# The five headline shapes the draft prompt already teaches, with a pattern
+# that recognises each in a published title. Kept beside _SYSTEM because the
+# prompt names these exact shapes; measuring them closes the loop between
+# what we ask for and what actually earns views on this account.
+_TITLE_SHAPES = [
+	("specific-failure", re.compile(r"\b(broke|breaks|broken|fails|failed|failing|wastes|lies|slower|wrong|stops|kills|truncat\w*|silent\w*)\b", re.I)),
+	("corrected-belief", re.compile(r"\b(i was wrong|what actually|what nobody|misconception|myth|actually works?|turns out)\b", re.I)),
+	("concrete-number", re.compile(r"\b(one|two|three|four|five|six|seven|\d+)\s+\w+\s+(bugs?|mistakes?|ways?|lessons?|reasons?|rules?|fixes?)\b", re.I)),
+	("direct-question", re.compile(r"^(why|what|how|when|does|is|are|can|should)\b.*\?$", re.I)),
+	("mechanism-revealed", re.compile(r"\b(how|what happens)\s+\w+.*(actually|really)\b", re.I)),
+]
+_TITLE_SHAPE_MIN_POSTS = 3  # Principle 3j: a thin row rides on the account's sample, not its own
+
+
+def _title_shape_report(published: list) -> list:
+	"""Per headline shape: how many posts used it and what each earned in views.
+
+	Deterministic -- no LLM call, no new request. Returns [] until the account
+	has enough posts for one row to clear _TITLE_SHAPE_MIN_POSTS, so an empty
+	report can never steer the writing prompt on a lucky sample.
+	"""
+	buckets: dict[str, dict] = {}
+	for post in published if isinstance(published, list) else []:
+		title = str(post.get("title") or "").strip()
+		if not title:
+			continue
+		views = int(post.get("page_views") or 0)
+		for shape, pattern in _TITLE_SHAPES:
+			if pattern.search(title):
+				slot = buckets.setdefault(shape, {"shape": shape, "count": 0, "total_views": 0, "best_title": "", "best_views": 0})
+				slot["count"] += 1
+				slot["total_views"] += views
+				if views > slot["best_views"]:
+					slot["best_views"] = views
+					slot["best_title"] = title
+				break  # first matching shape wins; shapes are ordered by prompt priority
+	rows = []
+	for slot in buckets.values():
+		if slot["count"] < _TITLE_SHAPE_MIN_POSTS:
+			continue
+		rows.append({
+			"shape": slot["shape"],
+			"count": slot["count"],
+			"avg_views": round(slot["total_views"] / slot["count"], 1),
+			"best_title": slot["best_title"],
+		})
+	return sorted(rows, key=lambda r: -r["avg_views"])
 
 
 # Title patterns that suppress clicks on dev.to. These are not merely hype -- the

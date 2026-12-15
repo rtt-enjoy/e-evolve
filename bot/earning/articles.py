@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, source_lane, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -790,7 +790,23 @@ def _pick_source(status: dict) -> Optional[dict]:
 		)
 	except Exception as exc:
 		log.warning("[articles] trending fetch failed: %s", exc)
-		return None
+		candidates = []
+
+	# Audience-tag lane: the account's own winning tags name the subjects its
+	# readers have measurably turned up for. Merged in (not a replacement), so
+	# a thin trending feed no longer costs the day's reach slot and a thin
+	# lane costs nothing. devto_stats classifies these like any other source,
+	# so the archetype bonus applies to them identically.
+	lane = source_lane.fetch_recent(
+		list(status.get("article_stats", {}).get("winning_tags", [])),
+		exclude_urls=devto.own_post_urls(status),
+	)
+	status["article_source_lane"] = {
+		"fetched": len(lane),
+		"tags": list(status.get("article_stats", {}).get("winning_tags", []))[:4],
+	}
+	if lane:
+		candidates = list(candidates) + lane
 
 	used_urls = set(_history(status).get("source_urls", []))
 	used_titles = set(_history(status).get("source_titles", []))

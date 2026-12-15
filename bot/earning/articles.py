@@ -21,7 +21,14 @@ log = logging.getLogger(__name__)
 _PLATFORM = "dev.to"
 
 _DEFAULTS = {
-	"max_articles_per_cycle": 1,
+	# Two per day, not one. The daily cap was the binding ceiling on reach:
+	# the account's problem-workaround lane averages 421 engagement against
+	# an account-wide 134, and one slot per day starved it. Each attempt
+	# picks its own unused source and passes the same gates, so the second
+	# post is a second roll of the proven shape, not a quality cut. If a
+	# day's first attempt fails the batch stops — attempts never publish a
+	# degraded draft to hit the number.
+	"max_articles_per_cycle": 2,
 	# NOTE: articles gate on the calendar date (one per local day), not on an
 	# elapsed interval, so strategy.json's articles.min_interval_hours is not
 	# read here. It is left in the config file rather than silently honoured.

@@ -205,20 +205,23 @@ suggestion TEXT` (one cycle). Secret-readiness fields are deliberately kept out
 of the prompt: listing inactive secrets is how "enable Cerebras" got proposed
 five times.
 
-**Prompt work is the standing default for reach (owner directive,
-2026-10-19).** Every evolution attends to the prompts that write what readers
-see and upgrades them one step at a time, toward more passive income.
-`evolution._PROMPT_LEDGER` names each one (article draft, title rewrite, format
-revision, follow-up, audience guidance, `devto.VOICE`, newsletter digest) with
-the `article_rejects` codes that grade it, and `prompt_ledger()` picks the
-**prompt focus** from rejects in the last 14 days, with the gate's own findings
-behind it. Engine failures (`llm_error`, `empty_draft`) are listed apart,
-because no prompt edit moves them. When step 4 (reach) binds, the task makes
-that focus the default change. The system prompt asks for one prompt per
-cycle, a few-line edit, replacing a weak rule rather than stacking one, and the
-instruction changed, never the gate. The prompt files lead the codebase
-snapshot, because `newsletter.py` used to fall past the 200 KB budget and the
-digest prompt could not be evolved at all. See `docs/evolution.md`.
+**Prompt work is one lever, not the forced default (owner directive 2026-10-19,
+revised 2026-12-15).** `evolution._PROMPT_LEDGER` names every reader-facing
+prompt (article draft, title rewrite, format revision, follow-up, audience
+guidance, `devto.VOICE`, newsletter digest) with the `article_rejects` codes
+that grade it, and `prompt_ledger()` picks the **prompt focus** from rejects in
+the last 14 days, with the gate's own findings behind it. Engine failures
+(`llm_error`, `empty_draft`) are listed apart, because no prompt edit moves
+them. Owner directive 2026-12-15: evolution had become too simple — cycles of
+near-identical one-line prompt tweaks — so the engine is now asked to expand
+scope and be creative: propose a coherent, ambitious improvement (a feature,
+mechanism, channel, product, reach experiment, structural fix, or substantive
+prompt redesign) using up to 3 coordinated files, treat the prompt focus as
+one clue rather than the default, and check `PRIOR PROPOSALS` plus
+`RECENT MERGED PROPOSALS` so it does not circle a narrow theme. All sandbox
+limits, evidence requirements, and policy boundaries are unchanged, the
+instruction changes never the gate, and the prompt files still lead the
+codebase snapshot. See `docs/evolution.md`.
 
 `version.txt` is bumped **on the review branch only**; the running version
 changes when you merge, not when the bot proposes. A branch that is never

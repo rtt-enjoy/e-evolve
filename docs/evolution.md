@@ -50,16 +50,47 @@ lead queues no code change acts on.
    "add a secret" proposals, and a missing secret is an owner decision.
 7. **Prior proposals**: the open `evolve/*` branches, read from git refs and
    deduplicated with a repeat count and the files each one touched.
-8. **File inventory**: every editable file with its line count, with protected
+8. **Recent merged proposals**: evolution commits already on the current
+   branch (`RECENT MERGED PROPOSALS`), so the engine sees themes that have
+   landed as well as open branches and stops circling them.
+9. **File inventory**: every editable file with its line count, with protected
    files marked.
-9. **Codebase**, then the task restated last. The prompt files
-   (`articles.py`, `devto.py`, `newsletter.py`) lead the snapshot.
+10. **Codebase**, then the task restated last. The prompt files
+    (`articles.py`, `devto.py`, `newsletter.py`) lead the snapshot.
 
 The system prompt carries the known dead ends taken from those 65 proposals.
 They are duplicates of existing modules, modules nothing calls (`main.py` is
 protected, so a new product is never run), new secrets, `.github/`, loosening
 quality gates, tuning the footer before receipts exist, 429 retry loops,
-revenue estimates, and anything already proposed.
+revenue estimates, repeated narrow micro-tweaks, and anything already proposed.
+
+## Expanding scope and creativity (owner directive, 2026-12-15)
+
+The first rebuild fixed dead-end proposals, but the engine became too
+conservative: the prompt asked for "one small change", "one prompt, a few-line
+edit" and made `PROMPT FOCUS` the default when reach bound, so cycles produced
+a long run of near-identical one-line title-prompt tweaks (mostly adding
+another ALL-CAPS example). Those changed almost nothing and did not expand
+the system.
+
+The engine is now asked to be **more expansive and creative** while staying
+inside the same evidence and safety rules:
+
+- Propose a coherent, ambitious improvement that meaningfully moves the
+  binding doctrine step — a new capability, mechanism, channel, product,
+  reach experiment, structural fix, or a substantive redesign of a failing
+  prompt/rule — not a cosmetic one-line tweak.
+- Up to 3 coordinated file changes may be used for one cohesive feature when
+  that is what the idea needs (`MAX_CHANGES` and every sandbox limit are
+  unchanged).
+- The prompt ledger is a clue, not a forced default; the engine may choose
+  another lever or combine prompt and code changes.
+- `PRIOR PROPOSALS` and `RECENT MERGED PROPOSALS` are checked for repeated
+  narrow themes; if several attempts circle the same topic, the task switches
+  to a different, larger lever.
+- All existing boundaries remain: no new secrets, no `.github/`, no gate
+  softening, no revenue estimates, no social posting/trading/minting/payouts/
+  cold outreach, human-gated review branches.
 
 ## Prompt work (owner directive, 2026-10-19)
 
@@ -95,16 +126,21 @@ moves on to the next prompt. That is what makes the work gradual. On a
 snapshot without `recent`, the ledger falls back to the lifetime counts and
 says so.
 
-When the binding step is reach (step 4), the task line makes the prompt focus
-the default change. When step 1 or 2 binds, prompt work waits. The ledger is
-left out of compact prompts (`build_prompt(compact=True)`), whose small
-snapshot holds no prompt text to edit. `run()` no longer uses compact mode:
-it existed for Groq's 4 KB budget, and Groq was removed on 2026-11-04.
+When the binding step is reach (step 4), the task line now treats the prompt
+focus as one clue rather than the default and asks for the highest-leverage
+creative change, which may combine up to 3 files. When step 1 or 2 binds,
+prompt work waits, but the fix for that step should still be substantial
+rather than a cosmetic patch. The ledger is left out of compact prompts
+(`build_prompt(compact=True)`), whose small snapshot holds no prompt text to
+edit. `run()` no longer uses compact mode: it existed for Groq's 4 KB budget,
+and Groq was removed on 2026-11-04.
 
 The system prompt's rules for a prompt change:
 
-- One prompt per cycle, a few-line edit. Never rewrite a whole prompt.
-- Quote the focus count and gate findings as evidence, and name the count that
+- Prompts are one lever, not the only one or the forced default. Substantive
+  rule redesigns are allowed when the evidence shows the instruction is
+  failing; do not add one banned-word example per cycle.
+- Quote reject counts and gate findings as evidence, and name the count that
   should fall in `verify`.
 - Replace a rule that is not working instead of stacking a new one, so the
   prompts do not grow every cycle.

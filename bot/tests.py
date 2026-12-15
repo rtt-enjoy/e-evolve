@@ -6535,20 +6535,40 @@ class TestPromptLedger(unittest.TestCase):
 			self.assertIn(header, snapshot)
 			self.assertNotIn("... [truncated]", snapshot.split(header, 1)[1].split("\n=== ", 1)[0])
 
-	def test_reach_step_makes_prompt_work_the_default_task(self):
+	def test_reach_step_asks_for_creative_broader_change_not_prompt_default(self):
 		clean = {"payout": {"live": True}, "receipt_check": {"agrees_with_backfill": True},
 				 "article_rejects": {"counts": {"weak_title": 9}}}
 		prompt = evolution_module.build_prompt(clean, "", {})
 		self.assertIn("PROMPT LEDGER", prompt)
-		self.assertIn("PROMPT FOCUS is the default", prompt)
+		self.assertIn("one clue, not the default", prompt)
+		self.assertNotIn("PROMPT FOCUS is the default", prompt)
+		self.assertIn("highest-leverage creative change", prompt)
+		self.assertIn("cosmetic one-line tweak", prompt)
 		blocked = evolution_module.build_prompt({"payout": {"live": False}}, "", {})
 		self.assertIn("Prompt work waits", blocked)
 		compact = evolution_module.build_prompt(clean, "", {}, compact=True)
 		self.assertNotIn("PROMPT LEDGER", compact)
 
-	def test_system_prompt_asks_for_gradual_prompt_edits(self):
-		self.assertIn("one step per cycle", evolution_module._SYSTEM)
-		self.assertIn("never the gate", evolution_module._SYSTEM)
+	def test_system_prompt_asks_for_expansive_creative_proposals(self):
+		system = evolution_module._SYSTEM
+		self.assertIn("expand the scope and be more creative", system)
+		self.assertIn("coordinated file changes", system)
+		self.assertIn("RECENT MERGED PROPOSALS", system)
+		self.assertIn("never the gate", system)
+		self.assertIn("Never soften the rules", system)
+
+	def test_recent_merged_proposals_are_listed_and_deduplicated(self):
+		log_text = (
+			"2026-12-07 \U0001F9EC evolve v1.41.1: Add another ALL-CAPS example\n"
+			"2026-12-06 \U0001F9EC evolve v1.41.1: Add another ALL-CAPS example\n"
+			"2026-12-05 \U0001F9EC evolve v1.42.0: Build a new reach loop\n"
+		)
+		text = evolution_module.format_recent_proposals(log_text)
+		self.assertIn("RECENT MERGED PROPOSALS", text)
+		self.assertIn("- 2026-12-07 Add another ALL-CAPS example", text)
+		self.assertIn("- 2026-12-05 Build a new reach loop", text)
+		self.assertEqual(text.count("Add another ALL-CAPS example"), 1)
+		self.assertNotIn("evolve v", text)
 
 	def test_reject_keeps_the_gate_finding_dated_and_bounded(self):
 		articles_module._reject("weak_title", "too long (78 chars)")

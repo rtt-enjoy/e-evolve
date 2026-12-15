@@ -82,6 +82,10 @@ _DOCTRINE_SECTIONS = (
 # re-proposing the same idea hourly: on 2026-10-19 the 47 open branches held
 # the "health diagnostic" module four times and "add the doctrine" four times.
 _MAX_PRIOR_PROPOSALS = 30
+# Merged evolution commits already on this branch: they are no longer open
+# branches, so without this list the engine only saw unmerged proposals and
+# kept circling themes that had already landed (e.g. ALL-CAPS title examples).
+_MAX_RECENT_PROPOSALS = 15
 # A status sub-tree larger than this is summarised by name and size, not
 # dumped: code_tech_earning alone was 37 KB of the old 97 KB status dump.
 _STATUS_FIELD_MAX_BYTES = 1_500
@@ -138,8 +142,18 @@ Your output is a code proposal on a REVIEW BRANCH. A human reads the diff and
 decides whether to merge it. Dozens of earlier proposals were never merged,
 mostly because they rebuilt something that already exists, rewrote a large
 file and lost code, or went where the project has already decided not to go.
-One small, evidenced, verifiable change is worth more than three speculative
-ones. Proposing no change is a correct answer when nothing clears the bar.
+
+Owner directive 2026-12-15: expand the scope and be more creative. Recent
+cycles produced a stream of near-identical one-line prompt tweaks (mostly
+another ALL-CAPS title example) that changed almost nothing. Do not settle
+for a tiny cosmetic edit. Propose a coherent, ambitious improvement that
+meaningfully moves the binding doctrine step and expands what the system can
+do within policy: a new capability, mechanism, channel, product, reach
+experiment, structural fix, or a substantive redesign of a prompt/rule that
+is clearly failing. Use the full budget of up to 3 coordinated file changes
+for one cohesive feature when that is what the idea needs. A trivial tweak is
+not worth a review branch; "no change" is still correct when nothing
+meaningful clears the bar.
 
 How to choose the change:
 1. Read the SITUATION BRIEF. It is computed from status.json and names the
@@ -151,19 +165,29 @@ How to choose the change:
    the receive path, say "reach-only". That is allowed, but say it.
 4. Say how the reviewer confirms it worked ("verify"): a test you added to
    bot/tests.py, or a status field that should move next cycle.
-5. Find the code that causes the problem in the CODEBASE and change that code.
-   A new file is rarely the answer to a problem in an existing one.
+5. Find the root cause in the CODEBASE and change the code or instruction
+   that owns it. A new file is rarely the answer to a problem in an existing
+   one, but a new editable module is valid when an existing editable module
+   imports and calls it.
+6. Think expansively before choosing: compare the first local patch against
+   the larger creative move the evidence supports. If PRIOR PROPOSALS or
+   RECENT MERGED PROPOSALS show several attempts circling the same narrow
+   theme, do not add another variation — switch to a different, larger lever
+   (for example: a new earning/reach mechanism inside policy, a better
+   article format or follow-up flow, an analysis/feedback loop, or a
+   structural fix in an existing module).
 
-Prompts are the main lever. The PROMPT LEDGER lists every prompt that writes
-what readers see. Each draft a gate refuses is one post, and one tip ask, that
-never ships; the title and the angle decide how many readers each post gets.
-Upgrade prompts gradually, one step per cycle:
-- One prompt, a few-line edit: sharpen, replace or reorder one rule, or add
-  one concrete example. Never rewrite a whole prompt.
-- Aim at the PROMPT FOCUS. Quote its reject count and gate findings as
-  "evidence"; in "verify", name the count that should fall in the window.
-- Replace a rule that is not working instead of stacking a new one beside it.
-  A prompt that grows every cycle buries the rules that matter.
+Prompts are one lever, not the only one and not the default. The PROMPT LEDGER
+lists every prompt that writes what readers see. Each draft a gate refuses is
+one post, and one tip ask, that never ships; the title and the angle decide
+how many readers each post gets.
+- Use the PROMPT FOCUS as a clue when prompt losses are the strongest signal,
+  but you may choose another lever or combine a substantive prompt redesign
+  with code changes in one cohesive proposal.
+- Replace a rule that is not working instead of stacking another example
+  beside it. A prompt that grows every cycle buries the rules that matter.
+  If the ledger shows the same gate failing after several prompt edits, fix
+  the mechanism, not another synonym.
 - Change the instruction, never the gate. Never soften the rules against
   invented figures, bugs, endpoints or URLs to get a draft through.
 - Voice rules live once, in devto.VOICE, shared by every product.
@@ -195,6 +219,9 @@ Known dead ends. Each was proposed repeatedly and never merged:
   cycle is the retry.
 - Any revenue estimate. estimated_usd stays 0.0.
 - Anything already in PRIOR PROPOSALS. Those branches are still open.
+- Repeating a narrow micro-tweak already visible in PRIOR or RECENT MERGED
+  PROPOSALS (for example yet another ALL-CAPS title example). Pick a
+  different, more substantial idea instead.
 
 Hard rules, enforced in code (breaking one only wastes the cycle):
 - Write only under bot/, docs/, config/, requirements.txt, version.txt.
@@ -384,17 +411,28 @@ def build_prompt(status: dict[str, Any], codebase: str,
     prior = prior_proposals(limit=10 if compact else _MAX_PRIOR_PROPOSALS)
     if prior:
         parts.append(prior)
+    if not compact:
+        recent = recent_proposals()
+        if recent:
+            parts.append(recent)
     parts.append(_file_inventory())
     parts.append(f"CODEBASE:\n{codebase}")
-    if step.startswith("4") and not compact:
-        task = ("TASK: the binding step is reach, and the PROMPT FOCUS is the default "
-                "way to move it. Propose one gradual edit to the prompt it names, "
-                "unless the evidence above points more strongly elsewhere, or return "
-                "no change and say why.")
+    if step.startswith("4"):
+        task = ("TASK: the binding step is reach. Treat the PROMPT FOCUS as one clue, "
+                "not the default: choose the highest-leverage creative change the "
+                "evidence supports (a feature, mechanism, product, reach experiment, "
+                "or a substantive prompt redesign). Combine up to 3 coordinated file "
+                "changes into one cohesive proposal when needed. If PRIOR or RECENT "
+                "MERGED PROPOSALS have circled the same narrow theme, switch to a "
+                "different, larger lever. Do not return a cosmetic one-line tweak; "
+                "return no change and say why only if nothing meaningful clears the bar.")
     else:
-        task = (f"TASK: the binding step is \"{step}\". Propose the smallest change "
-                "that moves it, grounded in the evidence above, or return no change "
-                "and say why. Prompt work waits until this step is clean.")
+        task = (f"TASK: the binding step is \"{step}\". Propose a substantial, grounded "
+                "change that resolves it and expands what the system can do within "
+                "policy — the smallest patch is only right when the problem is "
+                "genuinely small. Combine up to 3 coordinated files into one cohesive "
+                "proposal when that is what the idea needs, or return no change and "
+                "say why. Prompt work waits until this step is clean.")
     parts.append(task + " Follow the system rules and the dead-end list. JSON only.")
     return "\n\n".join(parts)
 
@@ -676,6 +714,46 @@ def format_prior_proposals(log_text: str, limit: int = _MAX_PRIOR_PROPOSALS) -> 
     ]
     return ("PRIOR PROPOSALS (open review branches, none merged; do not repeat "
             f"them — {len(seen)} distinct):\n" + "\n".join(rows))
+
+
+def recent_proposals(limit: int = _MAX_RECENT_PROPOSALS) -> str:
+    """Evolution commits already merged on the current branch, newest first."""
+    try:
+        result = subprocess.run(
+            ["git", "log", "-n", "200", "--format=%cs %s", "--grep=evolve v"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=30,
+        )
+    except Exception as exc:
+        log.info("Recent proposals unavailable: %s", exc)
+        return ""
+    if result.returncode != 0:
+        return ""
+    return format_recent_proposals(result.stdout, limit)
+
+
+def format_recent_proposals(log_text: str,
+                            limit: int = _MAX_RECENT_PROPOSALS) -> str:
+    """Render merged evolution subjects so the engine can avoid repeating them."""
+    rows: list[str] = []
+    seen: set[str] = set()
+    for line in log_text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        match = re.search(r"evolve v[\d.]+:\s*(.+)$", line)
+        if not match:
+            continue
+        date = line.split(" ", 1)[0]
+        summary = match.group(1).strip()
+        if summary and summary not in seen:
+            seen.add(summary)
+            rows.append(f"- {date} {summary[:160]}")
+    if not rows:
+        return ""
+    return ("RECENT MERGED PROPOSALS (already on this branch; do not repeat these "
+            "themes — if several circle one narrow topic, switch to a larger lever):\n"
+            + "\n".join(rows[:limit]))
 
 
 def _file_inventory() -> str:

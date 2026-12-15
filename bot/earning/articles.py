@@ -116,7 +116,8 @@ Respond with ONLY a single JSON object.
 
 Schema:
 {
-  "title": "concrete, curiosity-driving title (25-70 chars)",
+  "titles": ["candidate title 1", "candidate title 2", "candidate title 3"],
+  "title": "your strongest single title (25-70 chars)",
   "description": "one-sentence summary (max 150 chars)",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
@@ -144,6 +145,9 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   and any ALL-CAPS word. These read as spam and suppress clicks here.
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
+- Fill the `titles` array with 3 DISTINCT candidates, each obeying every rule
+  above and each taking a genuinely different angle on the article. A checker
+  selects among them; `title` remains your own best single pick.
 
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.
@@ -420,6 +424,15 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	if not (data.get("title") and data.get("body_markdown")):
 		return _reject("empty_draft")
 
+	# Draft-time candidate selection: the draft call already returned several
+	# titles, so picking deterministically here costs no extra LLM call. This
+	# replaces the old single-title-then-rewrite path's most common failure --
+	# a draft whose one title shouts, and a rewrite that shouts too.
+	best = _pick_clean_title(data)
+	if best and best != data.get("title"):
+		log.info("[articles] selected candidate title over the model's pick: %r", best)
+		data["title"] = best
+
 	article = _finalize(llm, data, source, status)
 	if not article:
 		return None
@@ -511,7 +524,9 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
-		'Respond with ONLY this JSON: {"title": "..."}'
+		'Respond with ONLY this JSON: {"titles": ["candidate 1", "candidate 2"]}. '
+		"Give two distinct candidates, each obeying the rules above, so a clean "
+		"one survives checking."
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -522,15 +537,38 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None
 
-	candidate = str((out or {}).get("title", "")).strip()
-	if not candidate:
+	out = out or {}
+	candidates = []
+	first = str(out.get("title", "")).strip()
+	if first:
+		candidates.append(first)
+	if isinstance(out.get("titles"), list):
+		candidates.extend(str(t or "").strip() for t in out["titles"])
+	for candidate in candidates[:4]:
+		if candidate and not _title_problems(candidate):
+			log.info("[articles] title improved: %r", candidate)
+			return candidate
+	log.info("[articles] revised title still weak %s", candidates or "(none returned)")
+	return None
+
+
+def _pick_clean_title(data: dict) -> Optional[str]:
+	"""First title from the model's candidate list that passes the title gate.
+
+    The draft prompt asks for several candidates in one call, so choosing
+    deterministically here costs no LLM call and rescues drafts that used to
+    die when the single retry in ``_revise_title`` failed the same way as the
+    original title. Returns None when no candidate is clean; the existing
+    rewrite path still runs, and the gate itself is untouched.
+    """
+	candidates = data.get("titles")
+	if not isinstance(candidates, list):
 		return None
-	remaining = _title_problems(candidate)
-	if remaining:
-		log.info("[articles] revised title still weak %s", remaining)
-		return None
-	log.info("[articles] title improved: %r", candidate)
-	return candidate
+	for raw in candidates[:5]:
+		title = str(raw or "").strip()
+		if title and not _title_problems(title):
+			return title
+	return None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

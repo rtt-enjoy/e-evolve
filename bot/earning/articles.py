@@ -41,6 +41,10 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen roundup cadence, in days. Every N days the daily article slot
+	# publishes a themed piece linking this account's own top posts instead of
+	# betting the day on a cold trending source. 0 disables it.
+	"roundup_every_days": 14,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -245,6 +249,100 @@ actually turned up for. The subject is proven; do not re-explain it.
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
 
+# A roundup has a third job again: the subjects are proven AND already
+# published by us, so the piece must synthesise them into something a reader
+# cannot get from any one post, and send them onward to the others. It reuses
+# the same voice and gates as every other path.
+_ROUNDUP_EXTRA = """\
+
+ROUNDUP MODE -- you are writing a themed guide that draws together several
+articles already published on this account, each named below with its URL.
+- Pick the ONE concrete theme that genuinely connects the listed posts (a
+  shared tool, a shared failure mode, a shared workflow) and make the title
+  name that theme. Do not write "a roundup of my posts".
+- One `##` section per linked article, each adding NEW practitioner value --
+  what to do first, the mistake most readers would make, how two of the posts
+  fit together in practice. Do not summarise the linked post; extend it.
+- Link each listed article exactly once, inline, where a reader would want it.
+  Use the exact URL given to you. Never invent or alter a URL.
+- Write for a reader who has read none of them. Each section must stand alone.
+- Never mention views, statistics, performance, this account, or that the
+  posts were collected because they did well. The reader sees only the theme.
+- Follow every CONTENT and SOURCE-HANDLING rule as usual."""
+
+_ROUNDUP_SYSTEM = _SYSTEM + _ROUNDUP_EXTRA
+_ROUNDUP_MIN_POSTS = 3
+_ROUNDUP_TOP_N = 5
+
+
+def _roundup_due(status: dict) -> bool:
+	"""True when the roundup cadence has elapsed. 0 in config disables it."""
+	days = int(_config()["roundup_every_days"])
+	if days <= 0:
+		return False
+	last = str(_history(status).get("last_roundup_date") or "")
+	if not last:
+		return True
+	try:
+		then = datetime.strptime(last, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+	except ValueError:
+		return True
+	return datetime.now(timezone.utc) - then >= timedelta(days=days)
+
+
+def _generate_roundup(llm: Any, status: dict, published: list) -> Optional[dict]:
+	"""Write a themed guide linking this account's own top posts.
+
+	Reach-only in itself, but published through devto.publish like every other
+	path, so it carries the tip footer. Returns None on any failure -- a
+	failed roundup must fall back to the normal fresh-source path, never cost
+	the day's article.
+	"""
+	top = sorted(
+		(p for p in published if p.get("url") and p.get("title")),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)[:_ROUNDUP_TOP_N]
+	if len(top) < _ROUNDUP_MIN_POSTS:
+		return None
+
+	blocks = []
+	for post in top:
+		blocks.append(
+			f"LINKED POST TITLE: {post.get('title', '')}\n"
+			f"URL: {post.get('url', '')}\n"
+			f"WHAT IT COVERED: {post.get('description', '') or '(no summary)'}\n"
+			f"TAGS: {', '.join(post.get('tags', []) or []) or '(none)'}"
+		)
+	prompt = (
+		"Write a themed guide drawing together the articles below, following "
+		"every rule in the system prompt, including the TITLE, TAGS and ROUNDUP "
+		"rules. Link each URL exactly as given. JSON only.\n\n"
+		+ "\n\n".join(blocks)
+		+ _audience_guidance(status)
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_ROUNDUP_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_ROUNDUP_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] roundup generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		return None
+
+	# Every shared gate runs: fabrication, tone, title quality, duplicates.
+	# Attribution credits the top linked post if the model dropped its links.
+	source = {"title": top[0].get("title", ""), "url": top[0].get("url", ""), "source": "dev.to"}
+	article = _finalize(llm, data, source, status)
+	if not article:
+		return None
+	article["_source"] = source
+	article["_roundup"] = True
+	return article
+
+
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
 	return datetime.now(timezone.utc)
@@ -379,7 +477,17 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	# Prefer following up a post that readers actually showed up for. A proven
 	# subject beats a cold trending guess, and the backlink compounds reach
 	# across both posts.
-	target = _followup_target(status, os.getenv("DEV_TO_API_KEY", "").strip())
+	api_key = os.getenv("DEV_TO_API_KEY", "").strip()
+	# Reach numbers are refreshed once here and shared by the roundup and
+	# follow-up decisions, instead of each path fetching them again.
+	published = _refresh_stats(status, api_key)
+	if _roundup_due(status):
+		log.info("[articles] roundup cadence elapsed -- trying an evergreen roundup")
+		roundup = _generate_roundup(llm, status, published)
+		if roundup:
+			return roundup
+		log.info("[articles] roundup unusable -- falling back to the normal path")
+	target = _followup_target(status, api_key, published)
 	if target:
 		log.info("[articles] following up %r (%d views)",
 				 target.get("title", "")[:60], target.get("page_views", 0))
@@ -637,7 +745,7 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	return published
 
 
-def _followup_target(status: dict, api_key: str) -> Optional[dict]:
+def _followup_target(status: dict, api_key: str, published: Optional[list] = None) -> Optional[dict]:
 	"""Pick a recent high-performing post worth a deeper second article.
 
     Returns None whenever there is nothing clearly worth following up, so the
@@ -651,7 +759,8 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 	# bot learns whether its articles are read, and that lesson is needed even
 	# when follow-ups are off -- the interest report steers source selection and
 	# the writing prompt on the fresh path too.
-	published = _refresh_stats(status, api_key)
+	if published is None:
+		published = _refresh_stats(status, api_key)
 
 	if overrides.get("skip_followup"):
 		log.info("[articles] follow-up skipped by owner command")
@@ -887,6 +996,11 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+
+	# Recorded only on a successful publish, so the cadence measures shipped
+	# roundups, not attempts.
+	if article.get("_roundup"):
+		hist["last_roundup_date"] = datetime.now(timezone.utc).date().isoformat()
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

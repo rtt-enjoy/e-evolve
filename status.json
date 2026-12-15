@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-15T19:12:35.881345+00:00",
-  "total_runs": 3285,
+  "last_run": "2026-12-15T20:12:34.006262+00:00",
+  "total_runs": 3286,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -22,7 +22,8 @@
       "ctf-bounty": 0.0,
       "research-feed": 0.0,
       "code_techs": 0.0,
-      "dev.to": 0.0
+      "dev.to": 0.0,
+      "mrr-ideas": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -32,70 +33,86 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a title-shape feedback loop: the account's own published headlines are classified into the five proven shapes the draft prompt already names, their measured view performance is written to a new title_shapes status field, and the winning shape (sample-guarded like archetypes) is injected into the writing prompt's audience evidence \u2014 because titles decide feed clicks, the best post (4248 views) is 31x the account average, and every prior title lever was a micro-tweak to the rewrite prompt rather than a measurement loop.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Compute the title-shape report where the published list is already fetched (_refresh_stats), and steer the writing prompt with it (_audience_guidance). Two coordinated edits in the one module that owns the titles readers see."
-      }
-    ],
+    "summary": "No change this cycle: every major reach lever the evidence supports is already written and parked on one of 30 unmerged evolve/* branches (throughput doubling, LLM retry, archetype steering, candidate titles, evergreen roundup, SO lane, series linking, internal linking), so a 31st overlapping proposal would add review noise, not reach \u2014 the binding constraint is now the unmerged queue, not missing ideas.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Triage the 29 open evolve branches; merge the reach bundle, close the title-micro-tweak clones",
-        "description": "The binding step is reach and only 1 post/day ships, while eight months of throughput, retry, and steering mechanisms sit unmerged and at least nine near-identical title-prompt branches crowd the queue. This cycle's title-shape loop is the measurement half; the merged branches are the delivery half.",
-        "owner_action": "Review evolve/* branches and merge the throughput/retry/steering proposals; close the redundant ALL-CAPS title-wording ones.",
+        "title": "Merge the LLM-retry branch first \u2014 it rescues 63% of all lost drafts",
+        "description": "84 of 133 rejects are llm_error, more than weak_title, empty_draft and fabricated combined. No prompt edit can touch this; only the retry mechanism can, and it is already written.",
+        "owner_action": "Review and merge the 'Adds one in-cycle retry for the post-role LLM call' evolve branch.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: `git branch -r | grep evolve/` and group by theme.",
-          "Step 2: Merge the max_articles_per_cycle, LLM-retry, and archetype-steering branches; reject branches that only reword a title prompt.",
-          "Step 3: Next cycle, confirm article_daily.published and article_rejects.counts move as each merged branch's verify section predicts."
+          "Step 1: git checkout evolve/<retry-branch> and confirm it only wraps the complete_json_for_role('post', ...) call in articles.py.",
+          "Step 2: Merge; next cycle, confirm article_rejects.counts.llm_error stops dominating the tally."
+        ]
+      },
+      {
+        "title": "Merge the throughput + steering pair; close the ten title-clone branches",
+        "description": "problem-workaround earns 5x the next archetype (421.2 vs 81.2), so posting two steered articles a day is the largest live reach multiplier on the table. The ten ALL-CAPS title branches fix a loss rate of 2 drafts per 14 days and overlap each other.",
+        "owner_action": "Merge the max_articles_per_cycle-doubling and archetype-steering branches; bulk-close the near-identical title-wording branches.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: git branch -r | grep evolve/ and group by theme as suggested in last cycle's status entry.",
+          "Step 2: Merge the throughput and steering branches together; reject title branches whose diff is only a prompt synonym.",
+          "Step 3: Next cycle, confirm article_daily.published = 2 and that new posts classify as problem-workaround."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5, step 4): upgrade the prompts that write what readers see, using this account's own measured results as the control input (Principle 3j sample discipline applied to titles, not just archetypes).",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); served here by unblocking already-built reach work rather than duplicating it.",
     "evidence": [
-      "article_stats: 78 posts, avg_views=134.0, best_views=4248 \u2014 a 31x spread, so headline quality dominates reach",
-      "article_rejects.counts: weak_title=18 lifetime, last reason 'title too weak to earn a click, and the rewrite failed'; PROMPT FOCUS: weak_title lost 2 drafts in 14 days to 'title has ALL-CAPS word' after at least nine prior prompt-wording branches",
-      "article_interest measures archetypes but nothing measures which TITLE SHAPE earns the views, so the strongest reach lever has no control input",
-      "preferred_archetypes() = ['problem-workaround'] already steers angles; title shape is the un-steered half of the same decision"
+      "article_rejects.counts.total = 133, of which llm_error = 84 (63%) \u2014 and a fix ('one in-cycle retry for the post-role LLM call') already sits open in PRIOR PROPOSALS, unmerged",
+      "PROMPT FOCUS weak_title = 2 in 14 days, with 'title has ALL-CAPS word' x2 \u2014 and at least ten distinct ALL-CAPS/title-prompt fix branches (2026-12-03 through 2026-12-15) already sit open unmerged, so another prompt edit would be a clone",
+      "article_interest: problem-workaround n=18 avg_engagement=421.2 vs next-best 81.2 \u2014 the steering/cadence mechanisms that exploit this (archetype-steering, doubling max_articles_per_cycle, roundup) are all already in PRIOR PROPOSALS, unmerged",
+      "last_evolution_branch = 'evolve/1.42.0-20261215-191308', evolution_pending_review = true \u2014 the previous cycle's work is still awaiting the same human decision"
     ],
-    "money_path": "reach-only: better headlines mean more readers reaching the verified receive path in each footer; it touches no meter itself",
-    "verify": "Next cycle, status.json gains article_interest.title_shapes \u2014 a list of {shape, count, avg_views, best_title} rows computed from the live catalogue \u2014 and _audience_guidance's output (visible in any rejected-draft detail or a test import) appends a 'TITLE SHAPE EVIDENCE' line naming the shape with avg_views and its n. Add nothing to tests (tests.py is outside this branch's allowed scope); the reviewer confirms the field moves and that the preferred shape line changes as view data accrues.",
+    "money_path": "none (maintenance): the receive path is live (payout.live = true, receipt_check.known_without_footer = 0); this cycle declines to add a redundant branch so the owner's review time goes to the reach proposals that already exist, several of which multiply posts-per-day and therefore the number of tip asks shipped",
+    "verify": "No branch created. The reviewer confirms this was right by triaging the queue: after merging the retry branch, article_rejects.counts.llm_error should stop growing at ~84-per-133 pace; after merging the throughput and steering branches, article_daily.published should exceed 1 and problem-workaround's share of new posts should rise. If none of the 30 branches addresses a lever the next cycle's evidence exposes, a fresh proposal is warranted then.",
     "error": null,
-    "branch": "evolve/1.42.0-20261215-191308",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "code_techs",
+        "platform": "mrr-ideas",
         "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
+        "idea_count": 2,
+        "refused_count": 18,
+        "llm": true,
         "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
+        "url": "status.json#mrr_ideas"
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Triage the 29 open evolve branches; merge the reach bundle, close the title-micro-tweak clones",
-      "description": "The binding step is reach and only 1 post/day ships, while eight months of throughput, retry, and steering mechanisms sit unmerged and at least nine near-identical title-prompt branches crowd the queue. This cycle's title-shape loop is the measurement half; the merged branches are the delivery half.",
-      "owner_action": "Review evolve/* branches and merge the throughput/retry/steering proposals; close the redundant ALL-CAPS title-wording ones.",
+      "title": "Merge the LLM-retry branch first \u2014 it rescues 63% of all lost drafts",
+      "description": "84 of 133 rejects are llm_error, more than weak_title, empty_draft and fabricated combined. No prompt edit can touch this; only the retry mechanism can, and it is already written.",
+      "owner_action": "Review and merge the 'Adds one in-cycle retry for the post-role LLM call' evolve branch.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: `git branch -r | grep evolve/` and group by theme.",
-        "Step 2: Merge the max_articles_per_cycle, LLM-retry, and archetype-steering branches; reject branches that only reword a title prompt.",
-        "Step 3: Next cycle, confirm article_daily.published and article_rejects.counts move as each merged branch's verify section predicts."
+        "Step 1: git checkout evolve/<retry-branch> and confirm it only wraps the complete_json_for_role('post', ...) call in articles.py.",
+        "Step 2: Merge; next cycle, confirm article_rejects.counts.llm_error stops dominating the tally."
       ],
-      "discovered_at": "2026-12-15T19:13:08.778754+00:00"
+      "discovered_at": "2026-12-15T20:13:08.986500+00:00"
+    },
+    {
+      "title": "Merge the throughput + steering pair; close the ten title-clone branches",
+      "description": "problem-workaround earns 5x the next archetype (421.2 vs 81.2), so posting two steered articles a day is the largest live reach multiplier on the table. The ten ALL-CAPS title branches fix a loss rate of 2 drafts per 14 days and overlap each other.",
+      "owner_action": "Merge the max_articles_per_cycle-doubling and archetype-steering branches; bulk-close the near-identical title-wording branches.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: git branch -r | grep evolve/ and group by theme as suggested in last cycle's status entry.",
+        "Step 2: Merge the throughput and steering branches together; reject title branches whose diff is only a prompt synonym.",
+        "Step 3: Next cycle, confirm article_daily.published = 2 and that new posts classify as problem-workaround."
+      ],
+      "discovered_at": "2026-12-15T20:13:08.986500+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 127,
+  "last_cycle_seconds": 50,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2887,7 +2904,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-15T19:12:36.200035+00:00",
+    "checked_at": "2026-12-15T20:12:34.286561+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3135,7 +3152,7 @@
   },
   "mrr_ideas": {
     "enabled": true,
-    "last_refresh_at": "2026-12-13T19:48:49.276497+00:00",
+    "last_refresh_at": "2026-12-15T20:13:09.001065+00:00",
     "refresh_hours": 48,
     "constraints": [
       "Runs on GitHub Actions free tier: hourly, outbound-only, no always-on server.",
@@ -3144,43 +3161,43 @@
       "No outreach. Cold email, DMs, and social posting are refused in code.",
       "Can research, analyse, draft, and publish articles to dev.to. That is the whole surface."
     ],
-    "summary": "The single best recurring-revenue angle for this stack is a paid newsletter built directly on top of a weekly dev.to article series, because the stack's only real capabilities are research, analysis, drafting, and publishing \u2014 which is exactly what a newsletter is \u2014 and dev.to's byline is the only audience this stack can grow without outreach or inbound HTTP. The owner should narrow hard: instead of 'a dev newsletter', pick one specific niche the owner can research honestly, such as 'GitHub Actions cost and flakiness fixes for small Python projects' \u2014 a niche where an hourly outbound-only bot can genuinely surface fresh, verifiable findings (new Actions billing changes, deprecated runner labels, flaky-workflow patterns) that the owner can turn into a weekly article. Each article ends with an inbound-only invitation: a question plus, once a manual Gumroad storefront exists, a link to the ",
+    "summary": "The strongest recurring-revenue angle for a stack that can only research and publish to dev.to is a deeply niched, subscriber-supported technical newsletter where the free dev.to articles are the product preview and the paid tier is the deeper, ongoing asset \u2014 specifically, a weekly 'GitHub Actions cost & reliability teardown' brief for solo maintainers of open-source CI workflows. Every paid artifact is generated by the same pipeline that publishes free articles, the dev.to byline is the only audience this stack builds (so the niche must live on dev.to itself), and honesty is the pitch: no invented MRR, no autopilot claims, just verified-by-hand research the owner publishes weekly.",
     "ranked_ideas": [
       {
-        "name": "Paid newsletter (free tier on dev.to, paid deep-dive edition)",
-        "why_this_stack_fits": "The bot's whole surface \u2014 research, analyse, draft, publish \u2014 is newsletter production, and dev.to publishing is the only audience-builder this stack has.",
-        "narrow_niche": "GitHub Actions cost reduction and flakiness fixes for solo Python developers (not 'CI/CD' broadly, and not multi-language teams).",
-        "first_proof_artifact": "Three published dev.to articles in the niche, each containing one independently verified finding (e.g. a cache-misconfiguration that doubles billable minutes) with links/sources \u2014 before any paid product exists.",
-        "who_pays": "Solo or two-person Python shops whose Actions minutes bill over their comfort threshold \u2014 i.e. the same readers who arrive via the free articles.",
-        "monthly_price_usd": "10",
-        "runway_to_first_dollar": "6-12 weeks: 3-4 weeks to publish proof articles, then weeks of organic inbound before a reader hand-navigates to the storefront and pays.",
-        "owner_must_do_by_hand": "Open a payment account (Gumroad) and pass its government-ID verification; create the paid product listing by hand once, then keep it current via the Gumroad API; reply to reader comments on dev.to personally; verify every claim in each article independently before publishing; decide weekly what to p",
-        "discovered_at": "2026-12-13T19:48:49.276497+00:00"
+        "name": "Paid newsletter \u2014 CI cost & reliability teardown brief",
+        "why_this_stack_fits": "Research, analysis, drafting, and publishing are exactly what the stack can do; the paid tier is just a longer, structured version of what is already being published free.",
+        "narrow_niche": "Open-source maintainers whose GitHub Actions free-tier minutes are being burned by redundant or flaky CI runs (matrix-heavy Python/Node repos on Actions free tier).",
+        "first_proof_artifact": "One published dev.to teardown of a well-known OSS repo's Actions workflow showing where minutes are wasted, with the exact YAML fix \u2014 freely readable, ending with a link to the paid weekly brief. Verify the repo's public workflow data independently before writing.",
+        "who_pays": "Solo maintainers and small OSS teams who pay for Actions minutes out of pocket or a tiny team budget.",
+        "monthly_price_usd": "9",
+        "runway_to_first_dollar": "6-10 weeks (dev.to byline audience must be built article by article first \u2014 the owner has no other channel).",
+        "owner_must_do_by_hand": "Open a payment account (Gumroad, Substack, Polar or Stripe) and pass its government-ID verification by hand \u2014 none pays out in crypto. Open the storefront/product by hand; only after that can product updates go via API. There is no existing audience: the owner must write and publish every free dev.t",
+        "discovered_at": "2026-12-15T20:13:09.001065+00:00"
       },
       {
-        "name": "Notion / digital template store \u2014 CI-ops companion template, sold once as a product with periodic updates",
-        "why_this_stack_fits": "The bot can draft the artifact; dev.to articles on the same niche are the only inbound funnel to the storefront.",
-        "narrow_niche": "A Notion 'Actions cost & flakiness tracker' template for the same Python-shop audience as the newsletter \u2014 same niche, narrower artifact.",
-        "first_proof_artifact": "One published dev.to article walking through the template's method (how to log workflows, minutes, flake rate) with a screenshot set \u2014 the article is the proof, not the template.",
-        "who_pays": "Readers of the free articles who want the method pre-built rather than described.",
-        "monthly_price_usd": "15",
-        "runway_to_first_dollar": "8-16 weeks, and honestly likely slower than the newsletter; a template store with no audience converts rarely \u2014 treat this as a secondary offer behind the newsletter, not the primary bet.",
-        "owner_must_do_by_hand": "Open and ID-verify the Gumroad account; create the product page, price, and refund policy by hand; build and quality-check the template in Notion; export and attach files; handle buyer questions manually. Payout can go to the owner's own wallet address as tips if no ID-verified account is opened, bu",
-        "discovered_at": "2026-12-13T19:48:49.276497+00:00"
+        "name": "Notion / digital template store \u2014 Actions workflow audit templates",
+        "why_this_stack_fits": "The bot drafts; the owner's research pipeline naturally produces reusable artifacts (workflow checklists, cost-audit scorecards) that package cleanly as templates.",
+        "narrow_niche": "Maintainers of TypeScript/Node monorepos on GitHub Actions who want a repeatable monthly CI cost review, not a one-off article.",
+        "first_proof_artifact": "A single Notion 'CI cost audit' template (minute-budget tracker, flakiness log, fix checklist), validated in public by the teardown articles themselves \u2014 publish the audit results on dev.to and link the template at the end.",
+        "who_pays": "The same maintainer reading the teardown article who wants the checklist rather than the prose.",
+        "monthly_price_usd": "one-time $12-15, or $5/mo for a growing template library subscription",
+        "runway_to_first_dollar": "4-8 weeks, but only after at least 3-4 free teardown articles exist to make the byline credible.",
+        "owner_must_do_by_hand": "Open and ID-verify a payment account (Gumroad/Polar/Stripe) by hand; none pays crypto. Create the storefront and first product listing by hand. There is no recurring relationship automation the stack can provide: subscription renewals, refunds, and customer questions must all be handled manually by ",
+        "discovered_at": "2026-12-15T20:13:09.001065+00:00"
       }
     ],
     "validation_steps": [
-      "Write the first article to END in a specific question to readers ('What does your team spend per month on Actions minutes, and what's your flake rate?') \u2014 inbound only; readers who answer in comments are your validation cohort.",
-      "Hand-post one thread per week in communities the owner already belongs to (dev.to's own discussion tabs count; any Discord/Subreddit where the owner is already a member) asking the same question \u2014 no cold DMs, no new-account spam.",
-      "Tally the 10 most substantive public answers (comments, thread replies) with job context; if fewer than 10 people describe the cost/flakiness pain in their own words in 4 weeks, the niche is too narrow or the article angle is wrong \u2014 change the angle before building any paid product.",
-      "Offer a free draft of the first paid deep-dive to commenters who asked for it; count how many would hand over $10 for it before opening the Gumroad account."
+      "Publish a free dev.to teardown article that ends with a direct question ('What does your Actions minute bill look like this month? \u2014 reply or comment') and read every comment; comments are inbound-only contact initiated by the reader.",
+      "Post discussion threads by hand in communities the owner already belongs to (e.g., existing Discord/Slack servers, GitHub Discussions of repos they maintain) sharing the teardown and asking who struggles with minute burn \u2014 hand-posted, one community at a time, no bulk blasts.",
+      "Track which of 10+ reader comments/questions describe the same minute-burn problem before building the paid tier; if fewer than 10 distinct people surface it in 4 weeks, narrow the niche further rather than broadening it.",
+      "Offer the first paid issue free to the first handful of commenters who ask for it, and ask them by hand whether they would pay $9/month for weekly delivery \u2014 their answers, not assumptions, set the price."
     ],
     "owner_actions": [
-      "Pick the niche sentence \u2014 'GitHub Actions cost and flakiness for solo Python projects' \u2014 and commit to it in writing before publishing anything.",
-      "Publish dev.to article #1 this week with one independently verified, sourced finding and a closing question; repeat weekly for at least four weeks.",
-      "Track every substantive comment and thread reply in a spreadsheet by hand; do not pitch anything to anyone until 10 readers have described the problem unprompted.",
-      "Only after validation: open a Gumroad account by hand, pass ID verification, and set up the $10/mo paid edition and/or the $15 template as a product.",
-      "Refuse the template store as a standalone bet; keep it as an upsell to newsletter readers only."
+      "Pick the niche (Actions minute-burn for OSS maintainers) and write the first teardown article by hand; publish to dev.to under the owner's byline.",
+      "Research 5 real public repos with heavy matrix workflows; verify their workflow files and any cost claims independently before drafting.",
+      "Publish a teardown weekly for 4 weeks to build the only audience this stack can build \u2014 the dev.to byline.",
+      "Open a payment account (Gumroad recommended for later API updates) and complete its government-ID verification by hand; this is the single unavoidable manual gate for charging money.",
+      "Collect reader questions from comments and the owner's own communities; use those answers to choose between the $9/mo brief and the $12 template before building either paid artifact."
     ],
     "viable": [
       {
@@ -3327,8 +3344,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261215-191308",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 78,
     "total_views": 10453,
@@ -3695,7 +3712,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-15T19:14:41.978143+00:00",
+    "last_run": "2026-12-15T20:13:23.359680+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3705,20 +3722,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-15T19:14:42.154423+00:00",
+    "last_run": "2026-12-15T20:13:23.491732+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820198,
-        "at": "2026-12-15T04:58:20.091842+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-15T04:58:20.091842+00:00",
-        "ok": true
-      },
       {
         "id": 4943931,
         "at": "2026-12-15T04:58:20.091842+00:00",
@@ -3945,11 +3952,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-15T19:14:42.154423+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-15T19:14:42.154423+00:00",
         "ok": true
@@ -3958,6 +3960,21 @@
         "id": 4568987,
         "at": "2026-12-15T19:14:42.154423+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-15T20:13:23.491732+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-15T20:13:23.491732+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-15T20:13:23.491732+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
@@ -3965,7 +3982,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 14.3
+    "oldest_check_age_hours": 15.3
   },
   "llm_engine": {
     "main_provider": "glm",

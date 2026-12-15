@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-15T03:57:55.480703+00:00",
-  "total_runs": 3269,
+  "last_run": "2026-12-15T04:57:45.940420+00:00",
+  "total_runs": 3270,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,38 +32,41 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Widen the follow-up engine from 48h to 7 days and make follow-ups visible in status.json: the account's proven winners keep accruing readers for weeks, so a sequel to a measured hit is the cheapest reach into the receive path, and no prompt-title tweak touches that.",
+    "summary": "Extends the account's proven-archetype steering (problem-workaround, 421.2 avg engagement vs 60.4 for 'other') from the daily article into the weekly newsletter: digest stories are now re-ranked toward shapes readers demonstrably turn up for, and the digest prompt receives the same audience-evidence guidance, so every product on this byline writes into the shapes the audience prefers.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The follow-up window is a module default, not config, so widening it is the mechanism change. 48h only ever mines a post in its first two days, but reach accrues for weeks (best_views=4248 vs avg 134); a 7-day window lets the engine keep writing sequels in the proven problem-workaround shape \u2014 the highest-measured reach lever that reuses an already-cleared subject and needs no new secret or owner action."
+        "reason": "Expose the audience-evidence guidance and archetype re-ranking as public functions so the newsletter can reuse the exact measured signal instead of a drifted copy. Two thin wrappers; the private implementations and their tests are untouched."
+      },
+      {
+        "file": "bot/earning/newsletter.py",
+        "reason": "Two changes: (1) _pick_sources now re-ranks its candidates by proven archetype before applying the per-issue cap, exactly as the article path nudges source order \u2014 ordering only, never filtering below the cap, so a quiet week still fills the digest; (2) the issue prompt receives articles.audience_guidance(status), so each story's 'why it matters' section is angled toward the shape readers actually turn up for. No gate, no new secret, no publish-path change."
       }
     ],
     "suggestions": [
       {
-        "title": "Fix the retired Gemini model id in the LLM fallback config",
-        "description": "84 of 133 lifetime article rejects are llm_error, and this cycle's evolution upgrade failed on every provider because models/gemini-2.5-flash-lite now returns 404. Each such failure is one article and one tip ask that never ship; pinning a live model id in the fallback workflow recovers those drafts.",
-        "owner_action": "Update the fallback_model in the llm_workflows upgrade config (currently gemini-2.5-flash-lite) to a model id Gemini still serves, e.g. the 3.5-flash-lite the error message names.",
+        "title": "Put the receive address in the dev.to profile bio (already researched, still undone)",
+        "description": "One manual edit permanently carries the ask on every profile visit \u2014 the one cheap channel row the doctrine table says the bot cannot do and the owner has not done yet.",
+        "owner_action": "Paste the published Solana address (payout_public.address) into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the LLM workflow config for the 'upgrade' role.",
-          "Step 2: Replace models/gemini-2.5-flash-lite with models/gemini-3.5-flash-lite (or another currently served id) and save; the next hourly cycle is the retry."
+          "Step 1: Open https://dev.to/settings/profile.",
+          "Step 2: Add a short line with the address [redacted] and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (publish into the shapes readers measurably prefer). Receive path is verified (known_without_footer=0), so reach is the remaining work.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more, in the shapes readers measurably prefer (Principle 5, step 2); Principle 3j sample discipline respected via preferred_archetypes",
     "evidence": [
-      "article_stats.best_views = 4248 ('Reading Twitter Without X...') vs avg_views = 134.0 \u2014 reach is extremely top-heavy on a handful of evergreen posts",
-      "article_interest: problem-workaround n=18 avg_engagement=421.2, ~5x every other archetype; preferred_archetypes() = ['problem-workaround']",
-      "articles._DEFAULTS followup_window_hours = 48 \u2014 the sequel path only ever mines the last two days, so the 4248-view post and its archetype stopped compounding after day two",
-      "article_daily published = 1 and llm_error = 84 lifetime rejects \u2014 each lost day wastes the whole reach budget, so recycling already-proven subjects (which clear every gate deterministically) beats more cold trending attempts",
-      "20 prior open proposals all circle weak_title (2 drafts lost in 14 days); the title loop is exhausted as a lever",
-      "receive path clean: payout.live = true, receipt_check.known_without_footer = 0, backfill.remaining = 0"
+      "article_interest.archetypes: problem-workaround n=18 avg_engagement=421.2 vs 'other' n=29 avg=60.4 \u2014 the preference signal exists and is strong",
+      "preferred_archetypes() = ['problem-workaround'] is consumed only by the articles module; the newsletter prompt (_SYSTEM + run()) never sees it",
+      "newsletter last published 2026-12-11, 16 issues \u2014 a weekly product carrying the same footer but writing from unsteered, unranked source order",
+      "receipt_check.covered/published_total = 50/79 and wallet live at $0.00 \u2014 receive path verified, so reach is the remaining work",
+      "PROMPT FOCUS weak_title lost only 2 drafts in 14 days \u2014 the title prompt is not the highest-leverage lever this cycle; prior proposals (21 open) already circle it"
     ],
-    "money_path": "reach-only \u2014 more posts in the measured best archetype, each carrying the verified tip footer; no change to the receive path itself.",
-    "verify": "Python parses/imports; a test in bot/tests.py can assert articles._DEFAULTS['followup_window_hours'] == 168. Next cycles: status.article_daily gains published counts whose follow-up path fired, and status.article_daily.last_followup (new field) records {parent_id, parent_title, at}; expect followup_of to appear on published actions at roughly the 7-day cadence of proven posts instead of only within 48h of them.",
+    "money_path": "The newsletter publishes through the same devto.publish call that attaches the tip footer, so every additional reader it gains is another reader shown the receive address. Reach into the live receive path, not a new receive surface.",
+    "verify": "Next cycle: newsletter run() should log source order steered toward problem-workaround (mirroring the articles '[articles] source order steered toward' log line), and the issue body should angle its 'why it matters' sections per _ARCHETYPE_ANGLES. Longer term, article_interest rows fed by newsletter-driven article archetypes should hold or raise the problem-workaround share. No gate is touched and no reject path is added, so article_rejects.counts must show no new codes.",
     "error": null,
-    "branch": "evolve/1.42.0-20261215-035840",
+    "branch": "evolve/1.42.0-20261215-045819",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -72,19 +75,19 @@
   },
   "suggestions": [
     {
-      "title": "Fix the retired Gemini model id in the LLM fallback config",
-      "description": "84 of 133 lifetime article rejects are llm_error, and this cycle's evolution upgrade failed on every provider because models/gemini-2.5-flash-lite now returns 404. Each such failure is one article and one tip ask that never ship; pinning a live model id in the fallback workflow recovers those drafts.",
-      "owner_action": "Update the fallback_model in the llm_workflows upgrade config (currently gemini-2.5-flash-lite) to a model id Gemini still serves, e.g. the 3.5-flash-lite the error message names.",
+      "title": "Put the receive address in the dev.to profile bio (already researched, still undone)",
+      "description": "One manual edit permanently carries the ask on every profile visit \u2014 the one cheap channel row the doctrine table says the bot cannot do and the owner has not done yet.",
+      "owner_action": "Paste the published Solana address (payout_public.address) into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the LLM workflow config for the 'upgrade' role.",
-        "Step 2: Replace models/gemini-2.5-flash-lite with models/gemini-3.5-flash-lite (or another currently served id) and save; the next hourly cycle is the retry."
+        "Step 1: Open https://dev.to/settings/profile.",
+        "Step 2: Add a short line with the address [redacted] and save."
       ],
-      "discovered_at": "2026-12-15T03:58:40.851996+00:00"
+      "discovered_at": "2026-12-15T04:58:19.685867+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 46,
+  "last_cycle_seconds": 35,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2883,7 +2886,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-15T03:57:55.816533+00:00",
+    "checked_at": "2026-12-15T04:57:46.267577+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3323,7 +3326,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261215-035840",
+  "last_evolution_branch": "evolve/1.42.0-20261215-045819",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3691,7 +3694,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-15T03:58:41.084623+00:00",
+    "last_run": "2026-12-15T04:58:19.932010+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3701,30 +3704,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-15T03:58:41.262816+00:00",
+    "last_run": "2026-12-15T04:58:20.091842+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5068353,
-        "at": "2026-12-14T14:59:13.455743+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-14T14:59:13.455743+00:00",
-        "ok": true
-      },
-      {
-        "id": 4931682,
-        "at": "2026-12-14T14:59:13.455743+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-14T14:59:13.455743+00:00",
-        "ok": true
-      },
       {
         "id": 4421693,
         "at": "2026-12-14T15:57:48.560465+00:00",
@@ -3931,11 +3914,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-15T03:58:41.262816+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-15T03:58:41.262816+00:00",
         "ok": true
@@ -3953,6 +3931,31 @@
       {
         "id": 5019261,
         "at": "2026-12-15T03:58:41.262816+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-15T04:58:20.091842+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-15T04:58:20.091842+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-15T04:58:20.091842+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-15T04:58:20.091842+00:00",
+        "ok": true
+      },
+      {
+        "id": 4943931,
+        "at": "2026-12-15T04:58:20.091842+00:00",
         "ok": true
       }
     ],

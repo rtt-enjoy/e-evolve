@@ -4,4 +4,4 @@
 # (SOLANA_WALLET_ADDRESS, see bot/earning/payout.py). It is hardcoded here because
 # GitHub reads this file statically; if the address ever changes, change it here too.
 custom:
-  - https://solscan.io/account/SOLANA_WALLET_ADDRESS
+  - https://solscan.io/account/Eo6iMNX9VNAgiEv415Kj64JSpcQxhHgqP7vuDtx8Kmfg

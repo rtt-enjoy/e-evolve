@@ -224,9 +224,12 @@ saved you an afternoon, a small tip keeps it running.
 
 USDC or USDT · Solana (SPL)
 
-Set `SOLANA_WALLET_ADDRESS` to the base58 Solana receive address. It is the
-same receive address every published article carries and the repo's Sponsor
-button links to (`.github/FUNDING.yml`). Send only on Solana.
+```
+Eo6iMNX9VNAgiEv415Kj64JSpcQxhHgqP7vuDtx8Kmfg
+```
+
+This is the same receive address every published article carries and the
+repo's Sponsor button links to (`.github/FUNDING.yml`). Send only on Solana.
 
 ---
 

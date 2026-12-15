@@ -106,6 +106,39 @@ def _reject(code: str, detail: str = "") -> None:
 				f" -- {detail}" if detail else "")
 	return None
 
+
+def _call_post_llm(
+	llm: Any, prompt: str, system: str, *, attempts: int = 2, max_tokens: int = 6000,
+) -> tuple[Optional[dict], str]:
+	"""Call the post-role LLM with one in-cycle retry on failure.
+
+    llm_error (84) and empty_draft (25) are 82% of all lost drafts, and both
+    are usually transient: a provider hiccup, a timeout, or one truncated
+    JSON response. Until now the only retry was the next hourly cycle, so a
+    single bad API minute cost the whole day's article and the tip ask on it.
+    This is a mechanism fix, not a gate change -- the quality gates judge
+    whatever comes back, on the first attempt or the second, exactly as
+    before. Returns (data, "") on success, (None, reason) on failure.
+    """
+	last = ""
+	for attempt in range(max(1, attempts)):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				data = llm.complete_json_for_role("post", prompt, system=system, max_tokens=max_tokens)
+			else:
+				data = llm.complete_json(prompt, system=system, max_tokens=max_tokens)
+		except Exception as exc:
+			last = str(exc)
+			log.warning("[articles] LLM call failed (attempt %d/%d): %s",
+						attempt + 1, attempts, exc)
+			continue
+		if data and data.get("title") and data.get("body_markdown"):
+			return data, ""
+		last = "empty or unusable LLM output"
+		log.warning("[articles] LLM returned no usable article (attempt %d/%d)",
+					attempt + 1, attempts)
+	return None, last
+
 _SYSTEM = """\
 You are a senior engineer writing for a developer audience on dev.to.
 
@@ -409,16 +442,9 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
-
-	if not (data.get("title") and data.get("body_markdown")):
-		return _reject("empty_draft")
+	data, err = _call_post_llm(llm, prompt, _SYSTEM)
+	if data is None:
+		return _reject("llm_error", err)
 
 	article = _finalize(llm, data, source, status)
 	if not article:
@@ -699,18 +725,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"the system prompt, including the TITLE rules. JSON only."
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		log.warning("[articles] follow-up generation failed: %s", exc)
-		return None
-
-	if not (data.get("title") and data.get("body_markdown")):
-		log.warning("[articles] follow-up returned no usable article")
+	data, _err = _call_post_llm(llm, prompt, _FOLLOWUP_SYSTEM)
+	if data is None:
+		log.warning("[articles] follow-up generation failed after retry: %s", _err)
 		return None
 
 	article = _finalize(llm, data, source, status)

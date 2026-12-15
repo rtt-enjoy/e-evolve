@@ -81,10 +81,12 @@ def _state(status: dict) -> dict:
 
 
 def needs_footer(post: dict, cfg: dict[str, Any] | None = None) -> bool:
-	"""True when this published post has a usable body and carries no ask yet.
+	"""True when this post has no ask, or an ask naming the old address.
 
     ``has_footer`` is asked about the *live* body rather than trusting local
-    history, so a post edited by hand on dev.to is read as it actually is.
+    history, so a post edited by hand on dev.to is read as it actually is. It
+    requires the currently configured address, so a footer left over from the
+    retired wallet is treated as stale and replaced (not appended to).
     """
 	body = str(post.get("body_markdown") or "")
 	if not body.strip():
@@ -168,15 +170,15 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 			return action
 
 		payout_cfg = payout.config()
-		done = {i for i in state.get("done_ids", []) if i is not None}
-		# needs_footer reads post["body_markdown"], which devto_stats now
-		# carries through from the `me` endpoint. When that field was dropped
-		# every post looked bodyless, needs_footer returned False for all of
-		# them, and this reported "nothing to do" forever.
+		# done_ids only records history; it must not exclude a post that was
+		# footered before an address rotation. needs_footer reads the live
+		# body_markdown, so a post already carrying the configured address is
+		# skipped while a stale-address footer is refreshed in place.
+		# When body_markdown was dropped from the stats fetch every post looked
+		# bodyless and this reported "nothing to do" forever.
 		candidates = [
 			p for p in posts
 			if p.get("id") is not None
-			and p.get("id") not in done
 			and needs_footer(p, payout_cfg)
 		]
 
@@ -207,7 +209,7 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 			if result.get("success"):
 				updated += 1
 				state.setdefault("done_ids", []).append(post["id"])
-				log.info("[backfill] footer added to %s (%s views)",
+				log.info("[backfill] footer synced on %s (%s views)",
 						 str(post.get("title", ""))[:60], post.get("page_views"))
 			else:
 				state.setdefault("skipped", {})[str(post["id"])] = result.get("error", "")

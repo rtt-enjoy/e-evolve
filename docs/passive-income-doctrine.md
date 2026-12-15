@@ -250,7 +250,7 @@ One decision in it is worth recording, because the obvious implementation is
 wrong in a way that fails silently.
 
 `status["payout"]` deliberately carries **only the masked address**
-(`TFTNsf…9KbY`), because `status.json` is committed and public and a receive
+(`JBMxGR…aEYD`), because `status.json` is committed and public and a receive
 address has no business appearing in a log line or a research note. The tempting
 move is to reuse that field for the dashboard tip box. **A reader cannot pay a
 masked address.** A tip box built on it renders complete, looks finished, and
@@ -272,7 +272,7 @@ live.
 
 **The trap that nearly shipped:** `status._secret_names()` treats any env var
 whose name contains `WALLET` as a secret, which correctly catches
-`USDT_WALLET_ADDRESS` — and would have redacted the tip address to
+`SOLANA_WALLET_ADDRESS` — and would have redacted the tip address to
 `[redacted]` on its way into `docs/status.json`. The page would have rendered a
 polished tip box containing the word "redacted". `_restore_public_payout`
 exempts exactly one field, and `TestPublicAddressSurvivesRedaction` pins that

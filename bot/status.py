@@ -29,7 +29,7 @@ FEATURE_MAP: dict[str, list[str]] = {
 	"llm_atria":       ["ATRIA_API_KEY"],
 	"llm_anthropic":   ["ANTHROPIC_API_KEY"],
 	"llm_gemini":      ["GEMINI_API_KEY"],
-	"usdt_wallet":     ["USDT_WALLET_ADDRESS"],
+	"solana_wallet":   ["SOLANA_WALLET_ADDRESS"],
 }
 
 # Role purposes are local; provider + model are derived from bot/llm.py so the
@@ -121,6 +121,7 @@ def sanitize_for_git(status: dict[str, Any]) -> dict[str, Any]:
 	if not isinstance(clean, dict):
 		return {}
 
+	clean.pop("solana_wallet", None)
 	clean.pop("usdt_wallet", None)
 	clean = _restore_public_payout(status, clean)
 	return {k: v for k, v in clean.items() if not k.startswith("_")}
@@ -130,7 +131,7 @@ def _restore_public_payout(source: dict[str, Any], clean: dict[str, Any]) -> dic
 	"""Put back the one string that is *supposed* to be published.
 
     ``_secret_names`` matches any env var containing "WALLET", which catches
-    ``USDT_WALLET_ADDRESS`` -- correct for every other field, because an
+    ``SOLANA_WALLET_ADDRESS`` -- correct for every other field, because an
     address has no business appearing in a log line or a research note. But the
     dashboard tip box is the deliberate exception: redaction turns it into
     ``[redacted]``, which renders a tip box that cannot take a tip. That
@@ -182,7 +183,7 @@ def _snapshot_payout(status: dict[str, Any]) -> None:
 		status["payout"] = payout.status_snapshot()
 		# The full address, for the public dashboard's tip box. Deliberately a
 		# separate key from the masked diagnostic above, and deliberately the
-		# unmasked form: a reader cannot pay TFTNsf…9KbY, so a masked address
+		# unmasked form: a reader cannot pay JBMxGR…aEYD, so a masked address
 		# on a tip surface rebuilds the structural zero this project just
 		# closed -- a receive path that looks present and cannot receive.
 		#
@@ -224,7 +225,7 @@ def _snapshot_attribution(status: dict[str, Any]) -> None:
 
 def _snapshot_wallet(status: dict[str, Any]) -> None:
 	"""
-    Record real, on-chain earnings for USDT_WALLET_ADDRESS.
+    Record real, on-chain earnings for SOLANA_WALLET_ADDRESS.
 
     This is the only source of truth for money in this project. Earning modules
     report 0.0 because none of them actually pay (see bot/earning/articles.py);
@@ -235,17 +236,22 @@ def _snapshot_wallet(status: dict[str, Any]) -> None:
     accumulates every observed increase, so it survives a withdrawal the owner
     makes by hand — the balance drops, lifetime receipts do not.
     """
-	address = os.getenv("USDT_WALLET_ADDRESS", "").strip()
+	address = os.getenv("SOLANA_WALLET_ADDRESS", "").strip()
 	wallet = status.setdefault("wallet", _wallet_defaults())
 
 	if not address:
 		wallet["configured"] = False
-		wallet["error"] = "USDT_WALLET_ADDRESS not set"
+		wallet["error"] = "SOLANA_WALLET_ADDRESS not set"
 		return
 
+	from .earning import payout
+	if not payout.valid_solana_address(address):
+		wallet["configured"] = False
+		wallet["error"] = "SOLANA_WALLET_ADDRESS is not a valid Solana address"
+		return
 	wallet["configured"] = True
 	wallet["address_masked"] = _mask_address(address)
-	wallet["network"] = "TRC-20" if address.startswith("T") else "ERC-20"
+	wallet["network"] = "Solana"
 
 	prev_balance = float(wallet.get("confirmed_usd") or 0.0)
 	balance = _read_wallet_balance(wallet, address)
@@ -277,7 +283,7 @@ def _snapshot_wallet(status: dict[str, Any]) -> None:
 				float(wallet.get("received_total_usd") or 0.0) + new_income, 6)
 			wallet["last_received_usd"] = new_income
 			wallet["last_received_at"] = now
-			log.info("Wallet received +$%.6f USDT (balance $%.6f)", new_income, balance)
+			log.info("Wallet received +$%.6f (balance $%.6f)", new_income, balance)
 		else:
 			# Balance recovering toward a level already counted as income.
 			wallet["last_received_usd"] = 0.0
@@ -287,7 +293,8 @@ def _snapshot_wallet(status: dict[str, Any]) -> None:
 	wallet["balance_high_water_usd"] = round(
 		max(balance, float(wallet.get("balance_high_water_usd") or 0.0)), 6)
 
-	# Legacy mirrors: older dashboards and docs read these flat keys.
+	# Flat mirrors: dashboards and docs read these keys.
+	status["wallet_balance"] = wallet["confirmed_usd"]
 	status["usdt_balance"] = wallet["confirmed_usd"]
 
 
@@ -295,29 +302,27 @@ def _read_wallet_balance(wallet: dict[str, Any], address: str) -> float | None:
 	"""The spendable USD balance, recording the per-asset breakdown on the way.
 
     One chain read serves both. Fetching the balance and the breakdown
-    separately would send two identical requests to TronGrid every hour for the
+    separately would send two identical requests to the RPC every hour for the
     same data, and could report a balance and a breakdown from different reads.
 
     The breakdown matters because `confirmed_usd` is a single number: it cannot
-    distinguish "$4 of USDC" from "$4 of USDT", and it cannot show a TRX tip at
-    all, since TRX is deliberately never valued (no price feed -- see
-    bot/earning/wallet_assets.py). Without `other_assets` a TRX tip would arrive
+    distinguish "$4 of USDC" from "$4 of USDT", and it cannot show a SOL tip at
+    all, since SOL is deliberately never valued (no price feed -- see
+    bot/earning/wallet_assets.py). Without `other_assets` a SOL tip would arrive
     with nothing anywhere saying money had come in. Reporting the receipt
     without inventing a dollar value for it is the honest half of Principle 4.
     """
-	if address.startswith("T"):
-		try:
-			from .earning import wallet_assets
-			balances = wallet_assets.read_balances(address)
-		except Exception as exc:                   # pragma: no cover - defensive
-			log.debug("wallet read failed: %s", exc)
-			return None
-		if balances is None:
-			return None
-		wallet["stablecoins"] = balances["stablecoins"]
-		wallet["other_assets"] = balances["other_assets"]
-		return float(balances["usd"])
-	return _fetch_usdt_balance(address)
+	try:
+		from .earning import wallet_assets
+		balances = wallet_assets.read_balances(address)
+	except Exception as exc:                   # pragma: no cover - defensive
+		log.debug("wallet read failed: %s", exc)
+		return None
+	if balances is None:
+		return None
+	wallet["stablecoins"] = balances["stablecoins"]
+	wallet["other_assets"] = balances["other_assets"]
+	return float(balances["usd"])
 
 
 def _wallet_defaults() -> dict[str, Any]:
@@ -348,20 +353,12 @@ _ERC20_USDT = "0xdac17f958d2ee523a2206206994597c13d831ec7"
 
 def _fetch_usdt_balance(address: str) -> float | None:
 	"""
-    Live on-chain USDT balance. TRC-20 if the address starts with T, ERC-20 for
-    0x. Returns None when the balance genuinely could not be read, so callers
-    can show the last known figure instead of a false $0.
+    Live on-chain Solana stablecoin balance. Returns None when the balance
+    genuinely could not be read, so callers can show the last known figure
+    instead of a false $0.
     """
-	if address.startswith("T"):
-		# Every USD-pegged stablecoin the address can receive, not only USDT.
-		# A Tron address accepts any TRC-20, so reading one contract reported a
-		# USDC or USDD tip as $0.00 -- see bot/earning/wallet_assets.py.
-		from .earning import wallet_assets
-		return wallet_assets.fetch_usd_balance(address)
-	if address.startswith("0x"):
-		return _fetch_erc20_usdt(address)
-	log.warning("Unrecognised USDT address format: %s…", address[:6])
-	return None
+	from .earning import wallet_assets
+	return wallet_assets.fetch_usd_balance(address)
 
 
 def _fetch_trc20_usdt(address: str) -> float | None:
@@ -457,7 +454,8 @@ def _defaults() -> dict[str, Any]:
 		},
 		"suggestions":           [],
 		"errors":                [],
-		"usdt_wallet":           "",
+		"solana_wallet":         "",
+		"wallet_balance":        0.0,
 		"usdt_balance":          0.0,
 		"wallet":                _wallet_defaults(),
 	}

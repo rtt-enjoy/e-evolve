@@ -1,11 +1,12 @@
 """
 Read every stablecoin the published address can actually receive, not just USDT.
 
-The footer publishes a *Tron address*. A Tron address is not a USDT account --
-it accepts TRX and every TRC-20 token ever deployed. But ``status._fetch_usdt
-_balance`` called ``balanceOf()`` against the USDT contract and nothing else, so
-a reader who tipped USDC or USDD sent money that arrived on-chain and was
-reported as ``$0.00`` forever.
+The footer now publishes a *Solana address*. A Solana wallet can hold native
+SOL and any SPL token, so reading only one contract would miss a tip in the
+other stablecoin. The Tron reader is kept for legacy addresses/detection.
+``status._fetch_usdt_balance`` originally called ``balanceOf()`` against the
+USDT contract and nothing else, so a reader who tipped USDC or USDD sent money
+that arrived on-chain and was reported as ``$0.00`` forever.
 
 That is the Principle 1 structural zero rebuilt one layer further in. The
 receive path was live, the footer shipped, the reader paid -- and the *reader*
@@ -31,9 +32,9 @@ wallet shows up in ``other_assets`` so the owner can see a tip arrived and
 convert it by hand, and it contributes nothing to the dollar figure. Reporting a
 receipt without inventing a number for it is the honest half of Principle 4.
 
-Scored against Principle 2 this needs no new secret (TronGrid's account endpoint
-is keyless, the same host ``status.py`` already calls), no owner action, no
-policy change, and it is verified on-chain by construction.
+Scored against Principle 2 this needs no new secret (Solana's public JSON-RPC
+and TronGrid's account endpoint are keyless), no owner action, no policy
+change, and it is verified on-chain by construction.
 """
 from __future__ import annotations
 
@@ -45,6 +46,8 @@ from typing import Any, Optional
 log = logging.getLogger(__name__)
 
 _ACCOUNT_API = "https://api.trongrid.io/v1/accounts/{address}"
+_SOLANA_RPC = "https://api.mainnet-beta.solana.com"
+_SOLANA_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 _TIMEOUT = 20
 
 # USD-pegged TRC-20 tokens, counted at face value. Symbol and decimals were read
@@ -61,9 +64,17 @@ STABLECOINS: dict[str, dict[str, Any]] = {
 	"TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn": {"symbol": "USDD", "decimals": 18},
 }
 
+# USD-pegged SPL tokens on Solana, counted at face value. Mints are the
+# canonical Solana USDC and USDT contracts; both use 6 decimals.
+SOLANA_STABLECOINS: dict[str, dict[str, Any]] = {
+	"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {"symbol": "USDC", "decimals": 6},
+	"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB": {"symbol": "USDT", "decimals": 6},
+}
+
 # TRX itself, reported but never valued. 1 TRX is not 1 USD and this module
 # refuses to guess what it is.
 _SUN_PER_TRX = 1_000_000
+_LAMPORTS_PER_SOL = 1_000_000_000
 
 
 def _fetch_account(address: str, timeout: int = _TIMEOUT) -> Optional[dict]:
@@ -109,6 +120,115 @@ def read_balances(address: str, timeout: int = _TIMEOUT) -> Optional[dict[str, A
     lists everything else by symbol and amount, with no dollar figure attached,
     because valuing it would require a price feed (see the module docstring).
     """
+	from . import payout
+	if payout.valid_solana_address(address):
+		return read_solana_balances(address, timeout=timeout)
+	if payout.valid_tron_address(address):
+		return read_tron_balances(address, timeout=timeout)
+	return None
+
+
+def _fetch_solana_account(address: str, timeout: int = _TIMEOUT) -> Optional[dict]:
+	"""Read SOL lamports and SPL token accounts in one keyless JSON-RPC batch.
+
+    Returns ``None`` when the RPC could not be read or an RPC call errored, so
+    a chain outage is never shown as a zero balance. A wallet with no token
+    accounts is a real zero and returns an empty token list.
+    """
+	payload = [
+		{"jsonrpc": "2.0", "id": 1, "method": "getBalance", "params": [address]},
+		{"jsonrpc": "2.0", "id": 2, "method": "getTokenAccountsByOwner",
+		 "params": [address, {"programId": _SOLANA_TOKEN_PROGRAM},
+					{"encoding": "jsonParsed"}]},
+	]
+	try:
+		req = urllib.request.Request(
+			_SOLANA_RPC,
+			data=json.dumps(payload).encode("utf-8"),
+			headers={"Content-Type": "application/json", "Accept": "application/json"},
+		)
+		with urllib.request.urlopen(req, timeout=timeout) as resp:
+			data = json.loads(resp.read())
+	except Exception as exc:
+		log.debug("[wallet_assets] solana fetch failed: %s", exc)
+		return None
+
+	if not isinstance(data, list):
+		return None
+	by_id = {item.get("id"): item for item in data if isinstance(item, dict)}
+	balance_res = by_id.get(1)
+	token_res = by_id.get(2)
+	if not balance_res or not token_res:
+		return None
+	if balance_res.get("error") or token_res.get("error"):
+		return None
+	try:
+		lamports = int((balance_res.get("result") or {}).get("value") or 0)
+		values = (token_res.get("result") or {}).get("value")
+	except (TypeError, ValueError):
+		return None
+	if not isinstance(values, list):
+		return None
+
+	tokens: list[dict[str, Any]] = []
+	for row in values:
+		if not isinstance(row, dict):
+			continue
+		try:
+			info = row["account"]["data"]["parsed"]["info"]
+			amount_info = info["tokenAmount"]
+			tokens.append({
+				"mint": info.get("mint"),
+				"ui_amount": float(amount_info.get("uiAmount") or 0),
+			})
+		except (KeyError, TypeError, ValueError):
+			continue
+	return {"lamports": lamports, "tokens": tokens}
+
+
+def read_solana_balances(address: str,
+						 timeout: int = _TIMEOUT) -> Optional[dict[str, Any]]:
+	"""Every asset at a Solana address, split into valued stables and SOL."""
+	account = _fetch_solana_account(address, timeout=timeout)
+	if account is None:
+		return None
+
+	usd = 0.0
+	stables: dict[str, float] = {}
+	for entry in account.get("tokens") or []:
+		if not isinstance(entry, dict):
+			continue
+		token = SOLANA_STABLECOINS.get(entry.get("mint"))
+		if not token:
+			continue
+		try:
+			amount = float(entry.get("ui_amount") or 0)
+		except (TypeError, ValueError):
+			continue
+		if amount <= 0:
+			continue
+		stables[token["symbol"]] = round(
+			stables.get(token["symbol"], 0.0) + amount, 6)
+		usd += amount
+
+	other: dict[str, float] = {}
+	try:
+		sol = int(account.get("lamports") or 0) / _LAMPORTS_PER_SOL
+	except (TypeError, ValueError):
+		sol = 0.0
+	if sol > 0:
+		# Native SOL is observed but never valued in dollars (no price feed).
+		other["SOL"] = round(sol, 6)
+
+	return {
+		"usd": round(usd, 6),
+		"stablecoins": stables,
+		"other_assets": other,
+	}
+
+
+def read_tron_balances(address: str, timeout: int = _TIMEOUT) -> Optional[dict[str, Any]]:
+	"""Legacy Tron reader: TRC-20 stablecoins plus TRX."""
 	account = _fetch_account(address, timeout=timeout)
 	if account is None:
 		return None

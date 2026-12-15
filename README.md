@@ -136,7 +136,7 @@ playbook when the network is unavailable. It writes ranked suggestions only and
 does not comment on external issues. Optional outreach drafts read the public
 payment address from the environment variable named by `config/strategy.json`
 under `code_techs.outreach.crypto_address_env`, which defaults to
-`USDT_WALLET_ADDRESS`.
+`SOLANA_WALLET_ADDRESS`.
 
 ---
 
@@ -222,14 +222,11 @@ documentation files. The app reads `docs/status.json` in production.
 E-Evolve is free and MIT-licensed, with no paywall, sponsor, or tracking. If it
 saved you an afternoon, a small tip keeps it running.
 
-USDT, USDC or USDD · TRC-20 (Tron)
+USDC or USDT · Solana (SPL)
 
-```
-TFTNsfyomKrnUutRjBTGVULp19ByW29KbY
-```
-
-This is the same receive address every published article carries and the
-repo's Sponsor button links to (`.github/FUNDING.yml`). Send only on Tron.
+Set `SOLANA_WALLET_ADDRESS` to the base58 Solana receive address. It is the
+same receive address every published article carries and the repo's Sponsor
+button links to (`.github/FUNDING.yml`). Send only on Solana.
 
 ---
 

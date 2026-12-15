@@ -157,7 +157,7 @@ silently and the cycle still succeeds.
 
 | Secret                | Notes                                                  |
 |-----------------------|--------------------------------------------------------|
-| `USDT_WALLET_ADDRESS` | Receive address. Reported read-only on the dashboard.  |
+| `SOLANA_WALLET_ADDRESS` | Receive address. Reported read-only on the dashboard. |
 | `ETHERSCAN_API_KEY`   | Optional, improves ERC-20 balance lookup reliability.  |
 
 There is no withdrawal or transfer code path anywhere in the tree.

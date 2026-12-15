@@ -3,9 +3,9 @@ The link from reach to the wallet.
 
 This project had two working halves that were never connected. One publishes
 articles that people actually read -- 1838 views across 10 posts at the time
-this was written. The other polls a USDT receive address and reports the
-balance. Nothing in the published output ever mentioned that the address
-existed, so lifetime earnings after 1754 cycles were $0.00 and the comment in
+this was written. The other polls a receive address and reports the balance.
+Nothing in the published output ever mentioned that the address existed, so
+lifetime earnings after 1754 cycles were $0.00 and the comment in
 ``devto.publish`` had settled for "publishing is reach, not revenue".
 
 dev.to pays nothing, which is true. But dev.to *readers* can pay, and a receive
@@ -18,7 +18,7 @@ the first one built.
 What this is not: it is not social posting, trading, minting, or a payout. It
 adds text to an article, and article publishing is explicitly allowed policy.
 The bot never sends funds, never asks for a specific amount, and never touches
-a key -- ``USDT_WALLET_ADDRESS`` is a *receive* address and reading it is all
+a key -- ``SOLANA_WALLET_ADDRESS`` is a *receive* address and reading it is all
 this module does.
 
 Two rules hold this module together:
@@ -28,9 +28,9 @@ Two rules hold this module together:
   transposed address is gone. Determinism here is a correctness requirement,
   not a cost saving.
 - **A malformed address is never published.** This is the only irreversible
-  failure mode in the feature, so the address passes a real base58check or
-  EIP-55 validation before it reaches a reader, not a regex that a truncated
-  env var would satisfy. When validation fails the footer is omitted and the
+  failure mode in the feature, so the address passes real validation before it
+  reaches a reader: a Solana address must decode from base58 to exactly a
+  32-byte public key. When validation fails the footer is omitted and the
   article publishes without it: a post with no footer earns nothing, but a
   post with a broken address costs a reader real money.
 """
@@ -50,7 +50,7 @@ DEFAULTS: dict[str, Any] = {
 	# Opt-in. An owner who has not read the footer text should not discover it
 	# on their own byline, so this ships false and the owner turns it on.
 	"enabled": False,
-	"address_env": "USDT_WALLET_ADDRESS",
+	"address_env": "SOLANA_WALLET_ADDRESS",
 	# The heading readers see. Deliberately plain: "Support this work" asks,
 	# where "Donate now" demands, and this audience scrolls past a demand.
 	"heading": "Support this work",
@@ -97,8 +97,26 @@ def _b58decode(value: str) -> Optional[bytes]:
 	return b"\x00" * pad + raw
 
 
+def valid_solana_address(address: str) -> bool:
+	"""True for a base58-encoded 32-byte Solana public key.
+
+    Solana addresses have no embedded checksum, so the check is structural:
+    the base58 alphabet must decode to exactly 32 bytes. That still rejects
+    truncated keys, Tron/EVM addresses, and anything with the ambiguous
+    characters (0, O, I, l) that base58 excludes.
+    """
+	if not isinstance(address, str) or not 32 <= len(address) <= 44:
+		return False
+	raw = _b58decode(address)
+	return raw is not None and len(raw) == 32
+
+
 def valid_tron_address(address: str) -> bool:
-	"""True for a checksum-valid TRC-20 (Tron) address.
+	"""Legacy helper: True for a checksum-valid TRC-20 (Tron) address.
+
+    No longer accepted as the configured payout address after the Solana move;
+    kept so old footer fixtures and legacy wallet reads can still recognise a
+    Tron address during migration.
 
     The checksum is the point. A regex on ``^T[1-9A-HJ-NP-Za-km-z]{33}$`` also
     accepts an address with two characters swapped, and that address belongs to
@@ -197,7 +215,7 @@ def keccak256(data: bytes) -> bytes:
 
 
 def valid_eth_address(address: str) -> bool:
-	"""True for a well-formed ERC-20 address, checksum-verified when mixed-case.
+	"""Legacy helper: True for a well-formed ERC-20 address, checksum-verified.
 
     An all-lower or all-upper address carries no checksum to verify, so shape
     is all there is. A mixed-case one is EIP-55 encoded and the capitalisation
@@ -227,15 +245,13 @@ def resolve_address(cfg: dict[str, Any] | None = None) -> tuple[str, str]:
     there is no reason to hand a scraper a clean copy.
     """
 	cfg = cfg or config()
-	env_name = str(cfg.get("address_env") or "USDT_WALLET_ADDRESS").strip()
+	env_name = str(cfg.get("address_env") or "SOLANA_WALLET_ADDRESS").strip()
 	address = os.getenv(env_name, "").strip() if env_name else ""
 	if not address:
 		return "", ""
 
-	if valid_tron_address(address):
-		return address, "TRC-20 (Tron)"
-	if valid_eth_address(address):
-		return address, "ERC-20 (Ethereum)"
+	if valid_solana_address(address):
+		return address, "Solana (SPL)"
 
 	# Reaching here means the owner set something that is not a spendable
 	# address. Publishing it would send a reader's money nowhere, so the footer
@@ -248,77 +264,97 @@ def resolve_address(cfg: dict[str, Any] | None = None) -> tuple[str, str]:
 
 
 def mask(address: str) -> str:
-	"""``TFTNsf...9KbY``-style short form for logs and status."""
+	"""``JBMxGR...aEYD``-style short form for logs and status."""
 	if len(address) <= 10:
 		return "…"
 	return f"{address[:6]}…{address[-4:]}"
 
 
-# The stock heading. Matched even when the owner has configured a different one,
-# because a post footered under the old wording still has a footer.
+# The stock heading and the "donate" wording older posts may carry. Matched
+# when an existing footer has to be replaced after the receive address changes.
+_FOOTER_HEADING_RE = re.compile(
+	r"^#{2,3}\s*(?:support this work|donate(?:\s+[^\n]*)?)\s*$",
+	re.IGNORECASE | re.MULTILINE)
 _DEFAULT_HEADING_RE = re.compile(
 	r"^#{2,3}\s*support this work\s*$", re.IGNORECASE | re.MULTILINE)
+# A fenced address at the very end of the body: the footer format. Base58
+# covers Solana and Tron; the 0x form covers the legacy EVM format.
+_FENCED_ADDRESS_END_RE = re.compile(
+	r"```[^\n]*\n\s*(?:[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40})\s*\n```\s*\Z")
+
+
+def _strip_support_footer(text: str) -> str | None:
+	"""Return the body without its trailing support/donate footer, or None.
+
+    Only a block that ends in a fenced address is considered a footer, so
+    ordinary prose mentioning donations is left alone. Used to replace an old
+    address's footer rather than stacking a second ask beneath it.
+    """
+	matches = list(_FOOTER_HEADING_RE.finditer(text))
+	for match in reversed(matches):
+		tail = text[match.start():]
+		if not _FENCED_ADDRESS_END_RE.search(tail):
+			continue
+		# The footer must be the last section: another heading after it means
+		# this was just a heading in the article, not a trailing ask.
+		if len(re.findall(r"^#{1,3}\s", tail, re.MULTILINE)) != 1:
+			continue
+		return text[:match.start()].rstrip()
+	return None
 
 
 def has_footer(body: str, cfg: dict[str, Any] | None = None) -> bool:
-	"""True when a support footer is already present.
+	"""True when a footer carrying the *configured* address is present.
 
     Guards against a double footer on the paths that revise a body after the
     footer was added, and against the model spontaneously writing one.
 
-    Both the *configured* heading and the stock one are matched, and that
-    matters more than it looks. ``footer()`` renders ``cfg["heading"]`` while
-    this used to test only the hardcoded default, so changing
-    ``payout.heading`` in config made this blind to footers the module had
-    itself written. On the publish path that is a stale-draft nuisance. On the
-    backfill path it is a loop that appends a second footer to every published
-    post, every cycle, under the owner's byline -- so the check is tied to the
-    config the footer is actually rendered from.
-
-    The address is a fallback signal for the same reason: a body already
-    carrying the receive address does not need another copy of it, whatever
-    heading sits above it.
+    When an address is configured the address itself is required, not just a
+    heading: after an address rotation the old footer is stale and must be
+    replaced, so a heading match alone would make backfill and receipt_check
+    blind to every post still asking readers to pay the old wallet. The heading
+    remains the fallback when no valid address is configured (for example in
+    unit tests of the markdown shape).
     """
 	text = body or ""
+	cfg = cfg or config()
+	address, _ = resolve_address(cfg)
+	if address:
+		return address in text
+
 	if _DEFAULT_HEADING_RE.search(text):
 		return True
 
-	cfg = cfg or config()
 	heading = str(cfg.get("heading") or DEFAULTS["heading"]).strip()
 	if heading and re.search(
 			rf"^#{{2,3}}\s*{re.escape(heading)}\s*$", text,
 			re.IGNORECASE | re.MULTILINE):
 		return True
-
-	# Last resort: the address itself. If it is already in the body, a second
-	# footer adds nothing and risks the reader seeing two conflicting asks.
-	address, _ = resolve_address(cfg)
-	return bool(address) and address in text
+	return False
 
 
 def accepted_assets(network: str) -> str:
-	"""The tokens the ask should name, e.g. ``"USDT, USDC or USDD"``.
+	"""The tokens the ask should name, e.g. ``"USDC or USDT"``.
 
-    The footer used to say "USDT" and nothing else, which understated what the
-    address can take: a Tron address receives *any* TRC-20. A reader holding
-    USDC on Tron -- an extremely common case -- read the ask as "wrong token"
-    and left, so the footer was turning away money the wallet would have
-    accepted. That is a conversion loss sitting at the ask itself.
-
-    The list is derived from ``wallet_assets.STABLECOINS`` rather than written
-    out here, so the ask can never name an asset the balance reader does not
-    count. Naming an uncounted token would be worse than naming too few: the
-    tip would arrive and be reported as $0.00, which is the exact silent loss
-    this whole change exists to close.
+    The list is derived from the balance reader's stablecoin table for the
+    configured chain rather than written out here, so the ask can never name
+    an asset the balance reader does not count. Naming an uncounted token
+    would be worse than naming too few: the tip would arrive and be reported
+    as $0.00, which is the exact silent loss this whole change exists to close.
 
     ERC-20 keeps the plain "USDT" label, because ``_fetch_erc20_usdt`` still
     reads only the USDT contract on that chain. The ask matches the meter.
     """
-	if not network.startswith("TRC-20"):
-		return "USDT"
 	from . import wallet_assets
-	symbols = sorted({t["symbol"] for t in wallet_assets.STABLECOINS.values()})
-	# Keep USDT first: it is what the address was published as for months.
+	if network.startswith("Solana"):
+		table = wallet_assets.SOLANA_STABLECOINS
+	elif network.startswith("TRC-20"):
+		table = wallet_assets.STABLECOINS
+	else:
+		return "USDT"
+	symbols = sorted({t["symbol"] for t in table.values()})
+	# Keep USDT first where it exists: it is what the address was published
+	# as for months on Tron.
 	symbols.sort(key=lambda s: (s != "USDT", s))
 	if len(symbols) == 1:
 		return symbols[0]
@@ -367,7 +403,10 @@ def add_footer(article: dict, cfg: dict[str, Any] | None = None) -> dict:
 		body = str(article.get("body_markdown", ""))
 		if has_footer(body, cfg):
 			return article
-		article["body_markdown"] = body.rstrip() + block
+		# Replacing an older footer (e.g. the retired Tron wallet) keeps the
+		# article from carrying two conflicting payment asks.
+		base = _strip_support_footer(body)
+		article["body_markdown"] = (base if base is not None else body).rstrip() + block
 	except Exception as exc:                       # pragma: no cover - defensive
 		log.warning("[payout] footer skipped: %s", exc)
 	return article
@@ -383,7 +422,7 @@ def status_snapshot(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     """
 	cfg = cfg or config()
 	enabled = bool(cfg.get("enabled"))
-	env_name = str(cfg.get("address_env") or "USDT_WALLET_ADDRESS").strip()
+	env_name = str(cfg.get("address_env") or "SOLANA_WALLET_ADDRESS").strip()
 	raw = os.getenv(env_name, "").strip() if env_name else ""
 	address, network = resolve_address(cfg) if enabled else ("", "")
 	if not enabled:
@@ -391,7 +430,7 @@ def status_snapshot(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
 	elif not raw:
 		reason = f"{env_name} is not set"
 	elif not address:
-		reason = f"{env_name} is not a checksum-valid USDT address"
+		reason = f"{env_name} is not a valid Solana address"
 	else:
 		reason = None
 	return {
@@ -411,7 +450,7 @@ def public_snapshot(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     and stays masked, because a masked address is all the owner needs to
     recognise which wallet is configured. A dashboard tip box is not a
     diagnostic: a reader cannot pay a masked address, so publishing
-    ``TFTNsf…9KbY`` there would rebuild the exact structural zero this module
+    ``JBMxGR…aEYD`` there would rebuild the exact structural zero this module
     exists to close -- a receive path that looks present and cannot receive.
 
     The address is only exposed when ``footer()`` would already publish that

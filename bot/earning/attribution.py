@@ -9,7 +9,7 @@ It stops being acceptable the moment the receive path goes live, because the
 first tip to arrive is also the first data point this project has ever had
 about *what people pay for*, and an unattributed dollar teaches nothing.
 
-The problem is that a TRC-20 transfer carries no memo tying it to an article.
+The problem is that a Solana transfer carries no memo tying it to an article.
 Nobody tips through a tracked link; they read a post, copy an address, and send
 from a wallet the bot cannot see. So exact per-post attribution is not
 available, and pretending otherwise would be the same fabrication this project
@@ -91,7 +91,7 @@ def _defaults() -> dict[str, Any]:
 		# Says what this record is, so a later reader does not mistake it for
 		# per-post tracking the chain cannot provide.
 		"note": (
-			"Correlated context at receipt time. A TRC-20 transfer carries no "
+			"Correlated context at receipt time. A Solana transfer carries no "
 			"memo, so this records which posts were live when money landed, "
 			"not proof of which one earned it."
 		),

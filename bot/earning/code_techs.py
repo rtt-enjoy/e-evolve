@@ -192,7 +192,7 @@ _DEFAULT_CONFIG = {
 # There is deliberately no `outreach` block. This module used to render a
 # ready-to-send cold-outreach email per lead, and cold outreach is refused in
 # code. Every live draft also quoted a fabricated price and ended with
-# "Payment address (USDT_WALLET_ADDRESS): [redacted]", because status.py
+# "Payment address (SOLANA_WALLET_ADDRESS): [redacted]", because status.py
 # redacts any env name containing WALLET. Repairing it would mean widening that
 # redaction exemption to expose the receive address inside research notes for a
 # channel the bot may not use. Removed 2026-09-08 by owner decision.

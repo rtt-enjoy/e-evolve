@@ -154,7 +154,7 @@ export default function OverviewSection({ status }: { status: Status }) {
 								<CopyButton text={tip.address} label="copy" />
 							</div>
 							<div className="chips mt-3">
-								<Pill tone="neutral">{tip.asset || 'USDT'} · {tip.network || 'on-chain'}</Pill>
+								<Pill tone="neutral">{tip.asset || 'USDC or USDT'} · {tip.network || 'on-chain'}</Pill>
 							</div>
 						</Card>
 					) : (

@@ -196,7 +196,7 @@ _(none open)_
   (`payout.public_snapshot()`) plus a tip card in `OverviewSection`, reusing the
   existing `CopyButton` and `KeyValue` components.
   Two things are worth remembering. **The full address is required, not the
-  masked one** - a tip box built on `TFTNsf…9KbY` renders complete and takes
+  masked one** - a tip box built on `JBMxGR…aEYD` renders complete and takes
   nothing, rebuilding the structural zero inside the fix for it; so
   `payout_public` is a separate field from the masked diagnostic and exists only
   when the footer is already publishing that same address. And
@@ -230,7 +230,7 @@ _(none open)_
   additional reach would have moved it.
   New `bot/earning/payout.py` appends a validated `## Support this work` footer
   inside `devto.publish`, so both products carry it from one call site. No new
-  secret (`USDT_WALLET_ADDRESS` is a receive address and already configured), no
+  secret (`SOLANA_WALLET_ADDRESS` is a receive address and already configured), no
   policy change (it is article text, and article publishing is allowed), no LLM
   call (a model can transpose an address character and burned USDT does not come
   back). Address validation is a real checksum, not a shape check - a regex on

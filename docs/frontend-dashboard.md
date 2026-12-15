@@ -213,8 +213,9 @@ Duration rows (Health owns run facts).
 ## What "Earned" Means
 
 The Overview's earnings tile shows **only money confirmed on-chain** at
-`USDT_WALLET_ADDRESS` — `status.wallet.confirmed_usd`, read live from Tronscan
-(TRC-20) or Etherscan (ERC-20) each cycle by `bot/status.py:_snapshot_wallet`.
+`SOLANA_WALLET_ADDRESS` — `status.wallet.confirmed_usd`, read live from Solana
+RPC (with legacy TronGrid/Etherscan fallbacks) each cycle by
+`bot/status.py:_snapshot_wallet`.
 
 Nothing else may be rendered as revenue:
 

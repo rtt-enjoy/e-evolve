@@ -39,7 +39,7 @@ routing in `bot/llm.py`. Cerebras, Groq and OpenRouter were removed on 2026-11-0
 
 | Key                   | Required | Used by         | Notes                                                                       |
 |-----------------------|----------|-----------------|-----------------------------------------------------------------------------|
-| `USDT_WALLET_ADDRESS` | Optional | `bot/status.py` | **Receive** address. Its live on-chain balance is the only figure the dashboard reports as earned. Never used to send. |
+| `SOLANA_WALLET_ADDRESS` | Optional | `bot/status.py` | **Receive** address (base58 Solana public key). Its live on-chain balance is the only figure the dashboard reports as earned. Never used to send. |
 | `ETHERSCAN_API_KEY`   | Optional | `bot/status.py` | Improves Etherscan balance checks; free fallback token is used when absent. |
 
 ## Legacy Action Credentials

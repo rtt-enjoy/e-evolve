@@ -69,13 +69,13 @@ def update(status: dict[str, Any], actions: list[dict]) -> dict[str, Any]:
 
 	# Real money, straight from the chain. Earning modules all report 0.0
 	# because none of them pay; the only verifiable revenue is what has landed
-	# on USDT_WALLET_ADDRESS. The dashboard shows these fields as "earned" and
+	# on SOLANA_WALLET_ADDRESS. The dashboard shows these fields as "earned" and
 	# the `*_usd` totals above as unrealised activity value.
 	wallet = status.get("wallet") or {}
 	e["confirmed_usd"]        = float(wallet.get("confirmed_usd") or 0.0)
 	e["received_total_usd"]   = float(wallet.get("received_total_usd") or 0.0)
 	e["last_received_usd"]    = float(wallet.get("last_received_usd") or 0.0)
-	e["source"]               = "on-chain USDT balance"
+	e["source"]               = "on-chain Solana balance"
 
 	# Rolling history of real wallet receipts for the trend spark. Kept to the
 	# last 48 non-zero entries. This tracks money in, not articles published —

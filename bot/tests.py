@@ -2440,7 +2440,7 @@ class TestOutreachDraftIsGone(unittest.TestCase):
 	"""Cold outreach is refused in code, so the generator for it must not exist.
 
     Every live draft quoted a fabricated price ("the fixed price is $4500.00")
-    and ended "Payment address (USDT_WALLET_ADDRESS): [redacted]", because
+    and ended "Payment address (SOLANA_WALLET_ADDRESS): [redacted]", because
     status.py redacts any env name containing WALLET. Repairing it would mean
     widening that exemption to publish the receive address inside research
     notes for a channel the bot may not use.
@@ -2752,8 +2752,8 @@ class TestWalletEarnings(unittest.TestCase):
 		import bot.status as status_module
 		from bot.earning import wallet_assets
 		original_fetch = wallet_assets.read_balances
-		original_env = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+		original_env = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 		queue = list(balances)
 
 		def stub(addr, timeout=20):
@@ -2773,9 +2773,9 @@ class TestWalletEarnings(unittest.TestCase):
 		finally:
 			wallet_assets.read_balances = original_fetch
 			if original_env is None:
-				os.environ.pop("USDT_WALLET_ADDRESS", None)
+				os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 			else:
-				os.environ["USDT_WALLET_ADDRESS"] = original_env
+				os.environ["SOLANA_WALLET_ADDRESS"] = original_env
 
 	def test_articles_never_count_as_revenue(self):
 		"""dev.to pays nothing, so publishing must not move the earned figure."""
@@ -2814,8 +2814,8 @@ class TestWalletEarnings(unittest.TestCase):
 		import bot.status as status_module
 		status = self._run([0.0, 1.0])
 		blob = json.dumps(status_module.sanitize_for_git(status))
-		self.assertNotIn("TFTNsfyomKrnUutRjBTGVULp19ByW29KbY", blob)
-		self.assertIn("TFTNsf", blob)  # masked form survives
+		self.assertNotIn("JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD", blob)
+		self.assertIn("JBMxGR", blob)  # masked form survives
 
 
 class TestModelChainWalking(unittest.TestCase):
@@ -4069,39 +4069,35 @@ class TestFailedActionsLogTheirReason(unittest.TestCase):
 class TestPayoutAddressValidation(unittest.TestCase):
 	"""The address is the one irreversible thing this project publishes.
 
-    USDT sent to a mistyped address is burned -- there is no support desk and no
-    reversal. So validation is not a shape check: a regex on
-    ``^T[1-9A-HJ-NP-Za-km-z]{33}$`` happily accepts an address with two
-    characters transposed, and that address belongs to nobody. These tests pin
-    the checksum behaviour that makes a typo detectable.
+    Money sent to a mistyped address is burned -- there is no support desk and
+    no reversal. Solana addresses must base58-decode to exactly a 32-byte public
+    key; the legacy Tron checksum check remains pinned for old formats.
     """
 
-	# The project's own configured receive address. Public by nature -- it is a
-	# receive address, and it already appears masked in status.json.
-	REAL = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+	# A deterministic synthetic 32-byte Solana public key for tests.
+	REAL = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
+	TRON = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
 
 	def test_real_configured_address_is_accepted(self):
-		self.assertTrue(payout.valid_tron_address(self.REAL))
+		self.assertTrue(payout.valid_solana_address(self.REAL))
 
-	def test_transposed_characters_are_rejected(self):
-		swapped = self.REAL[:10] + self.REAL[11] + self.REAL[10] + self.REAL[12:]
-		self.assertNotEqual(swapped, self.REAL)
-		# Correct length, correct alphabet, correct prefix -- only the checksum
-		# catches this one, which is exactly the point.
-		self.assertEqual(len(swapped), 34)
-		self.assertTrue(swapped.startswith("T"))
-		self.assertFalse(payout.valid_tron_address(swapped))
-
-	def test_truncated_address_is_rejected(self):
-		self.assertFalse(payout.valid_tron_address(self.REAL[:-1]))
+	def test_solana_address_must_decode_to_32_bytes(self):
+		self.assertFalse(payout.valid_solana_address(self.REAL[:-3]))
+		self.assertFalse(payout.valid_solana_address(self.REAL + "1"))
+		self.assertFalse(payout.valid_solana_address(self.TRON))
 
 	def test_non_base58_characters_are_rejected(self):
 		# 0, O, I and l are excluded from base58 precisely to stop this.
-		self.assertFalse(payout.valid_tron_address("T0OIl" + self.REAL[5:]))
+		self.assertFalse(payout.valid_solana_address("0OIl" + self.REAL[4:]))
 
 	def test_empty_and_garbage_rejected(self):
-		for bad in ["", "   ", "not-an-address", "0x1234", "T" * 34]:
-			self.assertFalse(payout.valid_tron_address(bad), bad)
+		for bad in ["", "   ", "not-an-address", "0x1234", "T" * 34, "1" * 31]:
+			self.assertFalse(payout.valid_solana_address(bad), bad)
+
+	def test_legacy_tron_checksum_still_works(self):
+		self.assertTrue(payout.valid_tron_address(self.TRON))
+		swapped = self.TRON[:10] + self.TRON[11] + self.TRON[10] + self.TRON[12:]
+		self.assertFalse(payout.valid_tron_address(swapped))
 
 
 class TestKeccakAndEip55(unittest.TestCase):
@@ -4157,7 +4153,7 @@ class TestKeccakAndEip55(unittest.TestCase):
 class TestPayoutFooter(unittest.TestCase):
 	"""The footer is the only automated path from a reader to the wallet."""
 
-	REAL = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+	REAL = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 
 	def _cfg(self, **over):
 		cfg = dict(payout.DEFAULTS)
@@ -4165,14 +4161,14 @@ class TestPayoutFooter(unittest.TestCase):
 		return cfg
 
 	def setUp(self):
-		self._saved = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = self.REAL
+		self._saved = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = self.REAL
 
 	def tearDown(self):
 		if self._saved is None:
-			os.environ.pop("USDT_WALLET_ADDRESS", None)
+			os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 		else:
-			os.environ["USDT_WALLET_ADDRESS"] = self._saved
+			os.environ["SOLANA_WALLET_ADDRESS"] = self._saved
 
 	def test_disabled_by_default_publishes_nothing(self):
 		# Ships off: the footer goes out under the owner's byline, so they opt in.
@@ -4186,16 +4182,17 @@ class TestPayoutFooter(unittest.TestCase):
 		# Fenced, not inline: a renderer that line-wraps inline text turns an
 		# address into a mistyped address.
 		self.assertIn("\n" + self.REAL + "\n", block)
-		self.assertIn("TRC-20", block)
+		self.assertIn("Solana", block)
+		self.assertIn("USDC", block)
 
 	def test_invalid_address_omits_footer_entirely(self):
 		# Publishing a broken address costs a reader real money, so a bad env
 		# value must produce no footer -- never a partial or "best effort" one.
-		os.environ["USDT_WALLET_ADDRESS"] = self.REAL[:-2] + "xy"
+		os.environ["SOLANA_WALLET_ADDRESS"] = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
 		self.assertEqual(payout.footer(self._cfg(enabled=True)), "")
 
 	def test_unset_address_omits_footer(self):
-		os.environ.pop("USDT_WALLET_ADDRESS", None)
+		os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 		self.assertEqual(payout.footer(self._cfg(enabled=True)), "")
 
 	def test_add_footer_appends_once_not_twice(self):
@@ -4218,17 +4215,17 @@ class TestPayoutFooter(unittest.TestCase):
 		self.assertFalse(off["live"])
 		self.assertIn("disabled", off["blocked_reason"])
 
-		os.environ.pop("USDT_WALLET_ADDRESS", None)
+		os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 		unset = payout.status_snapshot(self._cfg(enabled=True))
 		self.assertFalse(unset["live"])
 		self.assertIn("not set", unset["blocked_reason"])
 
-		os.environ["USDT_WALLET_ADDRESS"] = "T" + "x" * 33
+		os.environ["SOLANA_WALLET_ADDRESS"] = "T" + "x" * 33
 		bad = payout.status_snapshot(self._cfg(enabled=True))
 		self.assertFalse(bad["live"])
-		self.assertIn("checksum-valid", bad["blocked_reason"])
+		self.assertIn("valid Solana", bad["blocked_reason"])
 
-		os.environ["USDT_WALLET_ADDRESS"] = self.REAL
+		os.environ["SOLANA_WALLET_ADDRESS"] = self.REAL
 		live = payout.status_snapshot(self._cfg(enabled=True))
 		self.assertTrue(live["live"])
 		self.assertIsNone(live["blocked_reason"])
@@ -4237,7 +4234,7 @@ class TestPayoutFooter(unittest.TestCase):
 
 	def test_snapshot_never_leaks_the_full_address(self):
 		live = payout.status_snapshot(self._cfg(enabled=True))
-		self.assertEqual(live["address_masked"], "TFTNsf…9KbY")
+		self.assertEqual(live["address_masked"], "JBMxGR…aEYD")
 
 
 class TestPayoutRunsAfterQualityGates(unittest.TestCase):
@@ -4249,19 +4246,19 @@ class TestPayoutRunsAfterQualityGates(unittest.TestCase):
     why it is appended inside ``devto.publish`` and not in ``_finalize``.
     """
 
-	REAL = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+	REAL = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 
 	def setUp(self):
-		self._saved = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = self.REAL
+		self._saved = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = self.REAL
 		self._cfg_on = dict(payout.DEFAULTS)
 		self._cfg_on["enabled"] = True
 
 	def tearDown(self):
 		if self._saved is None:
-			os.environ.pop("USDT_WALLET_ADDRESS", None)
+			os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 		else:
-			os.environ["USDT_WALLET_ADDRESS"] = self._saved
+			os.environ["SOLANA_WALLET_ADDRESS"] = self._saved
 
 	def test_gates_judge_the_draft_not_the_footer(self):
 		thin = {"body_markdown": "## One\n\n" + "word " * 20}
@@ -4316,13 +4313,13 @@ class TestPayoutPublicSnapshot(unittest.TestCase):
 
     ``status_snapshot`` is a diagnostic and stays masked -- the owner only needs
     to recognise which wallet is configured. The tip box is not a diagnostic:
-    a reader cannot pay ``TFTNsf…9KbY``, so publishing the masked form there
+    a reader cannot pay ``JBMxGR…aEYD``, so publishing the masked form there
     would rebuild the exact structural zero this module closed -- a receive
     path that looks present and cannot receive, failing silently because the
     page still looks finished.
     """
 
-	REAL = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+	REAL = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 
 	def _cfg(self, **over):
 		cfg = {"enabled": True, "address_env": "TEST_PAYOUT_ADDR",
@@ -4340,7 +4337,8 @@ class TestPayoutPublicSnapshot(unittest.TestCase):
 		# against that table rather than a frozen string.
 		self.assertEqual(snap["asset"], payout.accepted_assets(snap["network"]))
 		self.assertIn("USDT", snap["asset"])
-		self.assertIn("Tron", snap["network"])
+		self.assertIn("USDC", snap["asset"])
+		self.assertIn("Solana", snap["network"])
 
 	def test_empty_when_disabled(self):
 		"""Never advertise a path the articles are not publishing."""
@@ -4352,7 +4350,7 @@ class TestPayoutPublicSnapshot(unittest.TestCase):
         footer: a post with no ask earns nothing, but a bad address costs a
         reader real money.
         """
-		with mock.patch.dict(os.environ, {"TEST_PAYOUT_ADDR": self.REAL[:-1] + "X"}):
+		with mock.patch.dict(os.environ, {"TEST_PAYOUT_ADDR": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"}):
 			self.assertEqual(payout.public_snapshot(self._cfg()), {})
 
 	def test_empty_when_address_unset(self):
@@ -4376,24 +4374,24 @@ class TestPublicAddressSurvivesRedaction(unittest.TestCase):
 	"""``_secret_names`` matches any env var containing "WALLET".
 
     That is right everywhere else -- a receive address has no business in a log
-    line or a research note -- but it also catches ``USDT_WALLET_ADDRESS``, so
+    line or a research note -- but it also catches ``SOLANA_WALLET_ADDRESS``, so
     the tip box would publish ``[redacted]``. This was a real bug found before
     shipping: the dashboard renders a finished-looking tip box that cannot take
     a tip. These tests pin the narrow exemption and, more importantly, that it
     stays narrow.
     """
 
-	REAL = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+	REAL = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 	FAKE_KEY = "sk-ant-secretkeyvalue0123456789"
 
 	def _sanitize(self, status):
-		env = {"USDT_WALLET_ADDRESS": self.REAL, "ANTHROPIC_API_KEY": self.FAKE_KEY}
+		env = {"SOLANA_WALLET_ADDRESS": self.REAL, "ANTHROPIC_API_KEY": self.FAKE_KEY}
 		with mock.patch.dict(os.environ, env):
 			return status_mod.sanitize_for_git(status)
 
 	def test_tip_address_is_published_whole(self):
 		out = self._sanitize({"payout_public": {"address": self.REAL,
-												"network": "TRC-20 (Tron)"}})
+												"network": "Solana (SPL)"}})
 		self.assertEqual(out["payout_public"]["address"], self.REAL)
 
 	def test_address_elsewhere_is_still_redacted(self):
@@ -4421,9 +4419,9 @@ class TestPublicAddressSurvivesRedaction(unittest.TestCase):
 		self.assertNotIn(self.REAL, out["note"])
 
 	def test_masked_diagnostic_is_left_alone(self):
-		out = self._sanitize({"payout": {"address_masked": "TFTNsf…9KbY",
+		out = self._sanitize({"payout": {"address_masked": "JBMxGR…aEYD",
 										 "live": True}})
-		self.assertEqual(out["payout"]["address_masked"], "TFTNsf…9KbY")
+		self.assertEqual(out["payout"]["address_masked"], "JBMxGR…aEYD")
 
 
 class TestAttribution(unittest.TestCase):
@@ -4577,8 +4575,8 @@ class TestPublishedStatsCarryTheBody(unittest.TestCase):
 
 	def test_a_footerless_post_reaches_the_backfill_as_one(self):
 		"""End to end across the seam: fetched post -> needs_footer -> True."""
-		saved = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+		saved = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 		cfg = dict(payout.DEFAULTS)
 		cfg["enabled"] = True
 		try:
@@ -4589,9 +4587,9 @@ class TestPublishedStatsCarryTheBody(unittest.TestCase):
 			self.assertTrue(backfill.needs_footer(posts[0], cfg))
 		finally:
 			if saved is None:
-				os.environ.pop("USDT_WALLET_ADDRESS", None)
+				os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 			else:
-				os.environ["USDT_WALLET_ADDRESS"] = saved
+				os.environ["SOLANA_WALLET_ADDRESS"] = saved
 
 	def test_missing_body_still_degrades_safely(self):
 		"""A response genuinely lacking the field must not crash the loop."""
@@ -4608,19 +4606,19 @@ class TestBackfillPutsTheAskWhereTheReadersAre(unittest.TestCase):
     live posts safe enough to do unattended.
     """
 
-	REAL = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+	REAL = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 
 	def setUp(self):
-		self._saved = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = self.REAL
+		self._saved = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = self.REAL
 		self._cfg_on = dict(payout.DEFAULTS)
 		self._cfg_on["enabled"] = True
 
 	def tearDown(self):
 		if self._saved is None:
-			os.environ.pop("USDT_WALLET_ADDRESS", None)
+			os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 		else:
-			os.environ["USDT_WALLET_ADDRESS"] = self._saved
+			os.environ["SOLANA_WALLET_ADDRESS"] = self._saved
 
 	def _post(self, **over):
 		post = {"id": 1, "title": "T", "page_views": 100,
@@ -4638,6 +4636,13 @@ class TestBackfillPutsTheAskWhereTheReadersAre(unittest.TestCase):
 			{"body_markdown": "# T\n\nprose\n"}, self._cfg_on)["body_markdown"]
 		self.assertFalse(
 			backfill.needs_footer(self._post(body_markdown=body), self._cfg_on))
+
+	def test_old_address_footer_is_stale_and_needs_replacement(self):
+		old = ("# T\n\nreal prose here.\n\n## Support this work\n\n"
+			   "old note\n\nUSDT, USDC or USDD · TRC-20 (Tron)\n\n```\n"
+			   "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY\n```\n")
+		self.assertTrue(backfill.needs_footer(self._post(body_markdown=old), self._cfg_on))
+		self.assertFalse(payout.has_footer(old, self._cfg_on))
 
 	def test_front_matter_post_is_never_touched(self):
 		"""Forem re-reads title and tags from front matter on save, and clears
@@ -4657,7 +4662,7 @@ class TestBackfillPutsTheAskWhereTheReadersAre(unittest.TestCase):
 
 	# ── what it sends ───────────────────────────────────────────────────────
 
-	def _run_with(self, posts, put=None, cfg=None):
+	def _run_with(self, posts, put=None, cfg=None, status=None):
 		sent = []
 
 		class _Resp:
@@ -4676,7 +4681,7 @@ class TestBackfillPutsTheAskWhereTheReadersAre(unittest.TestCase):
 			sent.append({"url": url, "headers": headers, "json": json})
 			return (put or _Resp)()
 
-		status = {}
+		status = {} if status is None else status
 		original = devto_module.requests.put
 		try:
 			devto_module.requests.put = fake_put
@@ -4696,6 +4701,31 @@ class TestBackfillPutsTheAskWhereTheReadersAre(unittest.TestCase):
 		self.assertIn(self.REAL, body)
 		# The post's own words survive untouched -- this never rewrites prose.
 		self.assertIn("real prose here.", body)
+
+	def test_old_footer_is_replaced_without_touching_prose(self):
+		old = ("# T\n\nreal prose here.\n\n## Support this work\n\n"
+			   "old note\n\nUSDT, USDC or USDD · TRC-20 (Tron)\n\n```\n"
+			   "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY\n```\n")
+		action, sent, _ = self._run_with([self._post(body_markdown=old)])
+		self.assertTrue(action["success"])
+		body = sent[0]["json"]["article"]["body_markdown"]
+		self.assertIn("real prose here.", body)
+		self.assertIn(self.REAL, body)
+		self.assertNotIn("TFTNsfyomKrnUutRjBTGVULp19ByW29KbY", body)
+		self.assertNotIn("TRC-20", body)
+		self.assertEqual(body.count("Support this work"), 1)
+
+	def test_done_ids_do_not_block_replacing_an_old_footer(self):
+		"""Old backfill runs recorded ids when the Tron footer was current."""
+		old = ("# T\n\nreal prose here.\n\n## Support this work\n\n"
+			   "old note\n\nUSDT, USDC or USDD · TRC-20 (Tron)\n\n```\n"
+			   "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY\n```\n")
+		action, sent, _ = self._run_with(
+			[self._post(id=7, body_markdown=old)],
+			status={"backfill": {"done_ids": [7]}})
+		self.assertTrue(action["success"])
+		self.assertEqual(len(sent), 1)
+		self.assertIn(self.REAL, sent[0]["json"]["article"]["body_markdown"])
 
 	def test_sends_only_the_body_so_title_and_tags_are_not_re_asserted(self):
 		_, sent, _ = self._run_with([self._post()])
@@ -5201,7 +5231,7 @@ class TestReceiptCheckCoversTheWholeCatalogue(unittest.TestCase):
 	"""
 
 	FOOT = ("# T\n\np\n\n## Support this work\n\n```\n"
-			"TFTNsfyomKrnUutRjBTGVULp19ByW29KbY\n```\n")
+			"JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD\n```\n")
 	BARE = "# T\n\nno ask anywhere.\n"
 
 	def _posts(self, n=13):
@@ -5508,7 +5538,7 @@ class TestWalletReadsEveryStablecoin(unittest.TestCase):
         """
 		src = Path("bot/earning/wallet_assets.py").read_text(encoding="utf-8")
 		urls = re.findall(r"https?://([^/\"\s]+)", src)
-		self.assertEqual(set(urls), {"api.trongrid.io"})
+		self.assertEqual(set(urls), {"api.trongrid.io", "api.mainnet-beta.solana.com"})
 		for banned in ("coingecko", "binance", "complete_json", "llm.", "cmc"):
 			self.assertNotIn(banned, src.lower())
 
@@ -5537,33 +5567,37 @@ class TestStablecoinTipReachesEarnings(unittest.TestCase):
     tip arrives as revenue *and* triggers attribution.
     """
 
+	USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+	USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+
 	def _cycle(self, accounts):
 		import bot.status as status_module
 		from bot.earning import wallet_assets
-		original = wallet_assets._fetch_account
-		original_env = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+		original = wallet_assets._fetch_solana_account
+		original_env = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 		queue = list(accounts)
-		wallet_assets._fetch_account = lambda addr, timeout=20: queue.pop(0)
+		wallet_assets._fetch_solana_account = lambda addr, timeout=20: queue.pop(0)
 		try:
 			status = status_module._defaults()
 			for _ in accounts:
 				status_module._snapshot_wallet(status)
 			return status
 		finally:
-			wallet_assets._fetch_account = original
+			wallet_assets._fetch_solana_account = original
 			if original_env is None:
-				os.environ.pop("USDT_WALLET_ADDRESS", None)
+				os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 			else:
-				os.environ["USDT_WALLET_ADDRESS"] = original_env
+				os.environ["SOLANA_WALLET_ADDRESS"] = original_env
 
 	def test_usdc_tip_becomes_recorded_revenue(self):
 		"""Before this change the same tip left received_total_usd at 0.0."""
-		empty = {"balance": 0, "trc20": []}
-		paid = {"balance": 0,
-				"trc20": [{"TEkxiTehnzSmSe2XqrBj4w32RUN966rdz8": "7000000"}]}
+		empty = {"lamports": 0, "tokens": []}
+		paid = {"lamports": 0,
+				"tokens": [{"mint": self.USDC_MINT, "ui_amount": 7.0}]}
 		status = self._cycle([empty, paid])
 		wallet = status["wallet"]
+		self.assertEqual(wallet["network"], "Solana")
 		self.assertEqual(wallet["confirmed_usd"], 7.0)
 		self.assertEqual(wallet["received_total_usd"], 7.0)
 		self.assertEqual(wallet["last_received_usd"], 7.0)
@@ -5573,66 +5607,87 @@ class TestStablecoinTipReachesEarnings(unittest.TestCase):
         the balance reader was also invisible to the funnel measurement.
         """
 		from bot.earning import attribution
-		empty = {"balance": 0, "trc20": []}
-		paid = {"balance": 0,
-				"trc20": [{"TEkxiTehnzSmSe2XqrBj4w32RUN966rdz8": "4000000"}]}
+		empty = {"lamports": 0, "tokens": []}
+		paid = {"lamports": 0,
+				"tokens": [{"mint": self.USDC_MINT, "ui_amount": 4.0}]}
 		status = self._cycle([empty, paid])
 		record = attribution.record_receipt(status)
 		self.assertIsNotNone(record)
 		self.assertEqual(record["amount_usd"], 4.0)
 		self.assertEqual(record["confidence"], "correlated")
 
-	def test_trx_only_tip_does_not_invent_revenue(self):
-		"""A TRX tip is visible, but never as a dollar figure."""
-		empty = {"balance": 0, "trc20": []}
-		trx = {"balance": 100_000_000, "trc20": []}
-		status = self._cycle([empty, trx])
+	def test_sol_only_tip_does_not_invent_revenue(self):
+		"""A SOL tip is visible, but never as a dollar figure."""
+		empty = {"lamports": 0, "tokens": []}
+		sol = {"lamports": 100_000_000_000, "tokens": []}  # 100 SOL
+		status = self._cycle([empty, sol])
 		wallet = status["wallet"]
 		self.assertEqual(wallet["received_total_usd"], 0.0)
-		self.assertEqual(wallet["other_assets"], {"TRX": 100.0})
+		self.assertEqual(wallet["other_assets"], {"SOL": 100.0})
 
 	def test_asset_breakdown_reaches_status(self):
-		paid = {"balance": 0,
-				"trc20": [{"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t": "3000000"}]}
+		paid = {"lamports": 0,
+				"tokens": [{"mint": self.USDT_MINT, "ui_amount": 3.0}]}
 		status = self._cycle([paid])
 		self.assertEqual(status["wallet"]["stablecoins"], {"USDT": 3.0})
 
 	def test_address_still_never_persisted(self):
 		"""The receive address must stay masked in the committed status.json."""
 		import bot.status as status_module
-		paid = {"balance": 0,
-				"trc20": [{"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t": "1000000"}]}
+		paid = {"lamports": 0,
+				"tokens": [{"mint": self.USDT_MINT, "ui_amount": 1.0}]}
 		status = self._cycle([paid])
 		blob = json.dumps(status_module.sanitize_for_git(status))
-		self.assertNotIn("TFTNsfyomKrnUutRjBTGVULp19ByW29KbY", blob)
+		self.assertNotIn("JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD", blob)
 
 	def test_one_chain_read_per_cycle(self):
 		"""Balance and breakdown come from a single fetch.
 
-        Two fetches would send identical hourly requests to TronGrid, and could
+        Two fetches would send identical hourly requests to the RPC, and could
         report a balance and a breakdown taken from different reads.
         """
 		import bot.status as status_module
 		from bot.earning import wallet_assets
 		calls = []
-		original = wallet_assets._fetch_account
-		original_env = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+		original = wallet_assets._fetch_solana_account
+		original_env = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 
 		def counted(addr, timeout=20):
 			calls.append(addr)
-			return {"balance": 0, "trc20": []}
+			return {"lamports": 0, "tokens": []}
 
-		wallet_assets._fetch_account = counted
+		wallet_assets._fetch_solana_account = counted
 		try:
 			status_module._snapshot_wallet(status_module._defaults())
 		finally:
-			wallet_assets._fetch_account = original
+			wallet_assets._fetch_solana_account = original
 			if original_env is None:
-				os.environ.pop("USDT_WALLET_ADDRESS", None)
+				os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 			else:
-				os.environ["USDT_WALLET_ADDRESS"] = original_env
+				os.environ["SOLANA_WALLET_ADDRESS"] = original_env
 		self.assertEqual(len(calls), 1)
+
+	def test_solana_reader_parses_rpc_tokens(self):
+		"""One batch yields SOL plus each SPL stablecoin balance."""
+		from bot.earning import wallet_assets
+		original = wallet_assets._fetch_solana_account
+		wallet_assets._fetch_solana_account = lambda addr, timeout=20: {
+			"lamports": 2_000_000_000,
+			"tokens": [
+				{"mint": self.USDC_MINT, "ui_amount": 5.0},
+				{"mint": self.USDT_MINT, "ui_amount": 2.5},
+				{"mint": "UnknownMint0000000000000000000000000000000", "ui_amount": 9.0},
+			],
+		}
+		try:
+			result = wallet_assets.read_solana_balances(
+				"JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD")
+		finally:
+			wallet_assets._fetch_solana_account = original
+		self.assertEqual(result["usd"], 7.5)
+		self.assertEqual(result["stablecoins"], {"USDC": 5.0, "USDT": 2.5})
+		self.assertEqual(result["other_assets"], {"SOL": 2.0})
 
 
 class TestAskMatchesWhatTheWalletCounts(unittest.TestCase):
@@ -5650,30 +5705,30 @@ class TestAskMatchesWhatTheWalletCounts(unittest.TestCase):
 	def _footer(self):
 		import os
 		from bot.earning import payout
-		original = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+		original = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 		try:
 			return payout.footer({"enabled": True,
-								  "address_env": "USDT_WALLET_ADDRESS",
+								  "address_env": "SOLANA_WALLET_ADDRESS",
 								  "heading": "Support this work",
 								  "note": "n", "show_network": True})
 		finally:
 			if original is None:
-				os.environ.pop("USDT_WALLET_ADDRESS", None)
+				os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 			else:
-				os.environ["USDT_WALLET_ADDRESS"] = original
+				os.environ["SOLANA_WALLET_ADDRESS"] = original
 
 	def test_every_counted_asset_is_named_in_the_ask(self):
 		from bot.earning import wallet_assets
 		footer = self._footer()
-		for token in wallet_assets.STABLECOINS.values():
+		for token in wallet_assets.SOLANA_STABLECOINS.values():
 			self.assertIn(token["symbol"], footer)
 
 	def test_the_ask_names_no_asset_the_wallet_ignores(self):
 		"""A named-but-uncounted token would arrive and read as $0.00."""
 		from bot.earning import payout, wallet_assets
-		counted = {t["symbol"] for t in wallet_assets.STABLECOINS.values()}
-		label = payout.accepted_assets("TRC-20 (Tron)")
+		counted = {t["symbol"] for t in wallet_assets.SOLANA_STABLECOINS.values()}
+		label = payout.accepted_assets("Solana (SPL)")
 		named = {p.strip() for p in label.replace(" or ", ",").split(",")}
 		self.assertEqual(named, counted)
 
@@ -5693,24 +5748,24 @@ class TestAskMatchesWhatTheWalletCounts(unittest.TestCase):
 		"""A wrapped or annotated address is a mistyped address."""
 		footer = self._footer()
 		fenced = footer.split("```")[1].strip()
-		self.assertEqual(fenced, "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY")
+		self.assertEqual(fenced, "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD")
 
 	def test_dashboard_tip_box_names_the_same_assets(self):
 		"""The tip card and the published footer must not disagree."""
 		import os
 		from bot.earning import payout
-		original = os.environ.get("USDT_WALLET_ADDRESS")
-		os.environ["USDT_WALLET_ADDRESS"] = "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY"
+		original = os.environ.get("SOLANA_WALLET_ADDRESS")
+		os.environ["SOLANA_WALLET_ADDRESS"] = "JBMxGRCR3BbZWVg9isvuLthQLEosf9q8uZTdZpg9aEYD"
 		try:
 			public = payout.public_snapshot({
-				"enabled": True, "address_env": "USDT_WALLET_ADDRESS",
+				"enabled": True, "address_env": "SOLANA_WALLET_ADDRESS",
 				"heading": "Support this work", "note": "n"})
 		finally:
 			if original is None:
-				os.environ.pop("USDT_WALLET_ADDRESS", None)
+				os.environ.pop("SOLANA_WALLET_ADDRESS", None)
 			else:
-				os.environ["USDT_WALLET_ADDRESS"] = original
-		self.assertEqual(public["asset"], payout.accepted_assets("TRC-20 (Tron)"))
+				os.environ["SOLANA_WALLET_ADDRESS"] = original
+		self.assertEqual(public["asset"], payout.accepted_assets("Solana (SPL)"))
 
 
 class TestAtriaPrimaryWithAnthropicFallback(unittest.TestCase):

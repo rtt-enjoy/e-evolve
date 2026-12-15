@@ -140,7 +140,7 @@ export default function HealthSection({ status }: { status: Status }) {
 						title="Receive wallet"
 						hint="The only real source of earnings."
 						action={!status.wallet?.configured ? (
-							<Pill tone="warn">set USDT_WALLET_ADDRESS</Pill>
+							<Pill tone="warn">set SOLANA_WALLET_ADDRESS</Pill>
 						) : status.wallet?.stale ? (
 							<Pill tone="warn">last known · lookup failed</Pill>
 						) : (
@@ -152,7 +152,7 @@ export default function HealthSection({ status }: { status: Status }) {
 							rows={[
 								['Address', status.wallet?.address_masked || 'not configured'],
 								['Network', status.wallet?.network || '—'],
-								['Confirmed balance', money(status.wallet?.confirmed_usd ?? status.usdt_balance ?? 0)],
+								['Confirmed balance', money(status.wallet?.confirmed_usd ?? status.wallet_balance ?? 0)],
 								['Received all-time', money(status.wallet?.received_total_usd || 0)],
 								['Last received', status.wallet?.last_received_at
 									? `${money(status.wallet?.last_received_usd || 0)} · ${formatDate(status.wallet.last_received_at)}`

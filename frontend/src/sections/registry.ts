@@ -141,7 +141,7 @@ export const SECTIONS: SectionDef[] = [
 			'errors',
 			// Receive wallet: the real earnings source, rendered in full here.
 			'wallet',
-			'usdt_balance',
+			'wallet_balance',
 		],
 		always: true,
 		badge: (status) => (status.errors || []).length || null,

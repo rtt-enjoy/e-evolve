@@ -39,7 +39,7 @@ jobs:
 
       # ── Read-only wallet balance reporting (optional) ────────────────────
       # Receive address only. There is no withdrawal or transfer code path.
-      USDT_WALLET_ADDRESS:      ${{ secrets.USDT_WALLET_ADDRESS }}
+      SOLANA_WALLET_ADDRESS:    ${{ secrets.SOLANA_WALLET_ADDRESS }}
       ETHERSCAN_API_KEY:        ${{ secrets.ETHERSCAN_API_KEY }}
 
       # ── GitHub meta ──────────────────────────────────────────────────────

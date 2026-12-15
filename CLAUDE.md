@@ -610,7 +610,7 @@ in `devto.py`.
 
 Policy: this is not social posting, trading, minting, or a payout. It adds text
 to an article, and article publishing is explicitly allowed. The bot never sends
-funds and never touches a key — `USDT_WALLET_ADDRESS` is a *receive* address and
+funds and never touches a key — `SOLANA_WALLET_ADDRESS` is a *receive* address and
 reading it is all the module does. **No new secret.**
 
 - **Deterministic, never an LLM call.** A model asked to write a payment footer
@@ -663,14 +663,14 @@ and the dashboard is public, and an address has no business in a log line.
 
 `status["payout_public"]` is the deliberate exception and carries the **full**
 address, because it feeds the dashboard tip box and **a reader cannot pay a
-masked address** — a tip box built on `TFTNsf…9KbY` renders complete and takes
+masked address** — a tip box built on `JBMxGR…aEYD` renders complete and takes
 nothing, rebuilding the structural zero inside the fix for it.
 `payout.public_snapshot()` returns `{}` unless the footer is already publishing
 that same address to dev.to readers, so this never widens exposure beyond what
 every published article carries.
 
 **The trap:** `status._secret_names()` treats any env var containing `WALLET` as
-a secret, so `USDT_WALLET_ADDRESS` was redacted to `[redacted]` on its way into
+a secret, so `SOLANA_WALLET_ADDRESS` was redacted to `[redacted]` on its way into
 `docs/status.json` — a polished tip box containing the word "redacted", failing
 silently because the page still looked right. `status._restore_public_payout`
 exempts exactly that one field; `TestPublicAddressSurvivesRedaction` pins that
@@ -681,7 +681,7 @@ and that API keys are untouched. Do not widen that exemption.
 2026-10-19) puts a Sponsor button on the GitHub repo. Its `custom:` entry is a
 tronscan link to the address, so there is no Sponsors enrolment and no KYC. GitHub
 reads the file as it is, so the address is hardcoded there. If
-`USDT_WALLET_ADDRESS` ever changes, update that file too. GitHub shows the button
+`SOLANA_WALLET_ADDRESS` ever changes, update that file too. GitHub shows the button
 only when **Settings → General → Features → Sponsorships** is ticked, and that is
 an owner action.
 
@@ -1384,7 +1384,7 @@ across the ranked list.
 > **`_outreach_draft` was removed, not repaired.** It generated a ready-to-send
 > cold-outreach email per lead — for a channel this project refuses in code.
 > All 8 live drafts quoted the fabricated price (*"the fixed price is
-> $4500.00"*) and ended *"Payment address (USDT_WALLET_ADDRESS):
+> $4500.00"*) and ended *"Payment address (SOLANA_WALLET_ADDRESS):
 > [redacted]"*, because `status._secret_names()` redacts any env name
 > containing `WALLET` and only `payout_public` is exempt: a polished draft
 > whose payment line was the word "redacted", which is the silent failure
@@ -1689,7 +1689,7 @@ Tunable by owner or changed here in Codex:
   "newsletter":     { "enabled": true, "min_interval_hours": 168, "items_per_issue": 7,
                       "min_items": 4, "source_max_age_hours": 168,
                       "history_limit": 200, "min_words": 500, "niche_focus": "" },
-  "payout":         { "enabled": true, "address_env": "USDT_WALLET_ADDRESS",
+  "payout":         { "enabled": true, "address_env": "SOLANA_WALLET_ADDRESS",
                       "heading": "Support this work", "note": "...", "show_network": true },
   "backfill":       { "enabled": true, "max_per_cycle": 3, "history_limit": 200 },
   "receipt_check":  { "enabled": true, "max_per_cycle": 5, "stale_after_hours": 168,

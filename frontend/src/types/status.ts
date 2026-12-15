@@ -289,7 +289,7 @@ export type Status = {
 		present?: string[];
 	}>;
 	earnings?: {
-		/** Live on-chain USDT balance of the receive wallet. Real money. */
+		/** Live on-chain stablecoin balance of the receive wallet. Real money. */
 		confirmed_usd?: number;
 		/** Lifetime sum of observed balance increases. Survives manual withdrawals. */
 		received_total_usd?: number;
@@ -381,7 +381,7 @@ export type Status = {
 	};
 	/**
 	 * Publishing context captured when on-chain money arrived. Correlated,
-	 * never proof: a TRC-20 transfer carries no memo.
+	 * never proof: a Solana transfer carries no memo.
 	 */
 	attribution?: {
 		receipts?: Array<{
@@ -433,7 +433,7 @@ export type Status = {
 	errors?: string[];
 	last_cycle_seconds?: number;
 	github_repo?: string;
-	usdt_balance?: number;
+	wallet_balance?: number;
 	llm_workflows?: Record<string, {
 		provider?: string;
 		model?: string;

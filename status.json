@@ -6,7 +6,7 @@
     "llm_glm",
     "llm_atria",
     "llm_gemini",
-    "usdt_wallet",
+    "solana_wallet",
     "code_techs"
   ],
   "inactive_features": [
@@ -28,7 +28,7 @@
     "confirmed_usd": 0.0,
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
-    "source": "on-chain USDT balance"
+    "source": "on-chain Solana balance"
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
@@ -75,6 +75,7 @@
     "research": "glm",
     "post": "glm"
   },
+  "wallet_balance": 0.0,
   "usdt_balance": 0.0,
   "secret_readiness": {
     "llm_glm": {
@@ -113,10 +114,10 @@
       "present_count": 1,
       "required_count": 1
     },
-    "usdt_wallet": {
+    "solana_wallet": {
       "active": true,
       "present": [
-        "USDT_WALLET_ADDRESS"
+        "SOLANA_WALLET_ADDRESS"
       ],
       "missing": [],
       "present_count": 1,
@@ -2399,7 +2400,7 @@
     "GEMINI_API_KEY",
     "GH_TOKEN",
     "GLM_API_KEY",
-    "USDT_WALLET_ADDRESS"
+    "SOLANA_WALLET_ADDRESS"
   ],
   "operation_mode": "research_and_article_publishing",
   "external_action_policy": {
@@ -2866,16 +2867,16 @@
     ]
   },
   "wallet": {
-    "configured": true,
-    "address_masked": "TFTNsf\u20269KbY",
-    "network": "TRC-20",
+    "configured": false,
+    "address_masked": null,
+    "network": null,
     "confirmed_usd": 0.0,
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
     "checked_at": "2026-12-15T00:57:41.466590+00:00",
     "stale": false,
-    "error": null,
+    "error": "SOLANA_WALLET_ADDRESS not set",
     "balance_high_water_usd": 0.0,
     "stablecoins": {},
     "other_assets": {}
@@ -3654,10 +3655,10 @@
   },
   "payout": {
     "enabled": true,
-    "live": true,
-    "network": "TRC-20 (Tron)",
-    "address_masked": "TFTNsf\u20269KbY",
-    "blocked_reason": null
+    "live": false,
+    "network": null,
+    "address_masked": null,
+    "blocked_reason": "SOLANA_WALLET_ADDRESS is not set"
   },
   "backfill": {
     "done_ids": [
@@ -3952,13 +3953,6 @@
     "coverage_complete": false,
     "known_without_footer": 0,
     "oldest_check_age_hours": 13.1
-  },
-  "payout_public": {
-    "address": "TFTNsfyomKrnUutRjBTGVULp19ByW29KbY",
-    "network": "TRC-20 (Tron)",
-    "heading": "Support this work",
-    "note": "These write-ups are researched and published with no paywall, sponsor, or tracking. If one saved you an afternoon, a small tip keeps them coming.",
-    "asset": "USDT, USDC or USDD"
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -331,6 +331,12 @@ def publish(article: dict, api_key: str) -> dict:
 		}
 	}
 	
+	# A cover image widens the top of the funnel (feed and social cards). Only
+	# sent when a caller staged one; absent means Forem picks its default.
+	cover_image = str(article.get("cover_image") or "").strip()
+	if cover_image:
+		payload["article"]["cover_image"] = cover_image
+
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)
 		resp.raise_for_status()

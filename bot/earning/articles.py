@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import cover, devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -337,6 +337,11 @@ def _publish_once(
 		}], False
 
 	results = []
+
+	# Stage a cover image before publishing. Runs after every gate, so it can
+	# never change what was approved, and returns None on any failure, so it
+	# can never cost the post.
+	article["cover_image"] = cover.attach(article)
 
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)

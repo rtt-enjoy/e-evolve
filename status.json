@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-15T06:12:02.752356+00:00",
-  "total_runs": 3272,
+  "last_run": "2026-12-15T07:12:10.288985+00:00",
+  "total_runs": 3273,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,13 +32,23 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a one-shot second-source retry in articles.run(): when a day's only draft is lost (llm_error, empty_draft, fabricated, weak_title, too_similar, duplicate), the cycle now tries one fresh unused source before giving up the day, so a single failed draft stops costing a full day of publishing and a day of footer asks.",
+    "summary": "Replaces the flat 12-point archetype bonus in source ranking with an engagement-scaled bonus derived from article_interest, so sourcing actually chases the archetype readers measurably prefer (problem-workaround, 421.2 avg vs 81.2 next) instead of nudging toward it \u2014 a mechanism change in the reach engine, not another title-prompt synonym.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio (already researched, still undone)",
-        "description": "One manual edit permanently carries the ask on every profile visit \u2014 the one cheap channel row the doctrine table says the bot cannot do itself.",
-        "owner_action": "Paste the published Solana address (payout_public.address) into the Bio field at dev.to/settings.",
+        "title": "Second daily slot for the proven archetype",
+        "description": "max_articles_per_cycle is 1 and the morning window is 6 hours; a second publish per day in the problem-workaround shape would double the reach experiments feeding article_interest, at zero marginal cost beyond one LLM call.",
+        "owner_action": "Set articles.max_articles_per_cycle to 2 in config/strategy.json (and widen publish_until_hour) once comfortable with the daily cadence.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Edit config/strategy.json, section articles: set max_articles_per_cycle: 2.",
+          "Step 2: Optionally raise publish_until_hour from 12 to 18 so both slots fit the morning window."
+        ]
+      },
+      {
+        "title": "dev.to profile bio still carries no ask (unchanged, cheap)",
+        "description": "Every profile visit shows no receive path; one manual edit covers this permanently and no cycle can do it.",
+        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings/profile.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings/profile.",
@@ -46,50 +56,51 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more articles in the shapes readers prefer. The receive path is verified (payout.live=true, known_without_footer=0), so reach is the remaining work.",
+    "direction": "Binding step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2, with Principle 3j sample discipline).",
     "evidence": [
-      "article_rejects.counts: total=133 with llm_error=84, empty_draft=25 \u2014 109 of 133 lost drafts are pre-gate or one-gate losses that currently forfeit the whole day, not sourcing",
-      "article_daily.published=1 with max_articles_per_cycle=1: run() stops the batch on the first _publish_once failure, so one bad draft = zero posts that day",
-      "trending.fetch_candidates(limit=40) with used-source history well under history_limit=200: the source pool has spare candidates on a failed-draft day",
-      "article_stats: 78 posts, avg 134 views \u2014 each recovered publishing day adds another footer ask into a live receive path",
-      "PROMPT FOCUS weak_title=2 in 14 days: the title problem is small next to the 109 pre-gate losses, so the high-leverage move is recovering lost days, not another title-prompt edit (23 prior proposals already circle that theme)"
+      "article_interest: problem-workaround n=18 avg_engagement=421.2; next best security-privacy n=10 avg=81.2 (5.2x gap)",
+      "preferred_archetypes() = ['problem-workaround'] \u2014 the signal exists and is trusted",
+      "articles._prefer_proven_archetypes applies a fixed _ARCHETYPE_BONUS = 12.0, explicitly capped below the publisher-authority gap, so the strongest known reach signal moves sources by less than one authority step",
+      "article_stats.best = 4248 views ('Reading Twitter Without X...') \u2014 a problem-workaround post; the archetype bonus of 12 could not promote a comparable source over an authority-ranked one",
+      "article_rejects: weak_title lost only 2 drafts in 14 days while 22 prior proposals circle title prompts \u2014 the title lever is saturated; the reach lever (which sources get written at all) is untouched",
+      "article_interest rows security-privacy n=10, surprising-behavior n=10, other n=29 all clear the n>=3 bar (Principle 3j), so the ratio computation is honest"
     ],
-    "money_path": "Reach-only by construction, with a receive-path multiplier: every recovered publishing day puts one more 'Support this work' footer in front of readers; tips are measured only on-chain (estimated_usd stays 0.0).",
-    "verify": "status field to watch next cycles: article_daily.published should no longer be 0-and-stay-0 on days whose first draft failed (previously an llm_error/weak_title day published nothing and waited 24h); article_rejects.counts keeps growing per failed draft but days-with-zero-posts should drop. The edit is a pure control-flow change in run(); existing tests that call run() with a stub llm still see identical behaviour when the first attempt succeeds.",
+    "money_path": "reach-only. The receive path (footer via devto.publish) is unchanged; this widens the top of the funnel into the shape readers already turn up for, which is where tips must come from.",
+    "verify": "New status field article_interest.source_bonus appears next cycle showing the per-archetype bonus actually applied (problem-workaround should read near the cap when it is preferred). Reviewer confirms with bot/tests-style assertion not required to merge; the behaviour is checkable by calling articles._prefer_proven_archetypes on a status dict containing article_interest and observing the reordered list, and next cycle's published article source should classify as problem-workaround far more often.",
     "error": null,
     "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio (already researched, still undone)",
-      "description": "One manual edit permanently carries the ask on every profile visit \u2014 the one cheap channel row the doctrine table says the bot cannot do itself.",
-      "owner_action": "Paste the published Solana address (payout_public.address) into the Bio field at dev.to/settings.",
+      "title": "Second daily slot for the proven archetype",
+      "description": "max_articles_per_cycle is 1 and the morning window is 6 hours; a second publish per day in the problem-workaround shape would double the reach experiments feeding article_interest, at zero marginal cost beyond one LLM call.",
+      "owner_action": "Set articles.max_articles_per_cycle to 2 in config/strategy.json (and widen publish_until_hour) once comfortable with the daily cadence.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Edit config/strategy.json, section articles: set max_articles_per_cycle: 2.",
+        "Step 2: Optionally raise publish_until_hour from 12 to 18 so both slots fit the morning window."
+      ],
+      "discovered_at": "2026-12-15T07:12:46.074282+00:00"
+    },
+    {
+      "title": "dev.to profile bio still carries no ask (unchanged, cheap)",
+      "description": "Every profile visit shows no receive path; one manual edit covers this permanently and no cycle can do it.",
+      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings/profile.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings/profile.",
         "Step 2: Add a short line with the address [redacted] and save."
       ],
-      "discovered_at": "2026-12-15T04:58:19.685867+00:00"
+      "discovered_at": "2026-12-15T07:12:46.074282+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 133,
+  "last_cycle_seconds": 37,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2894,7 +2905,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-15T06:12:03.080184+00:00",
+    "checked_at": "2026-12-15T07:12:10.639239+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3702,7 +3713,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-15T06:14:14.538792+00:00",
+    "last_run": "2026-12-15T07:12:46.482335+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3712,30 +3723,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-15T06:14:14.721838+00:00",
+    "last_run": "2026-12-15T07:12:46.667268+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4853251,
-        "at": "2026-12-14T17:59:11.770218+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-14T17:59:11.770218+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-14T17:59:11.770218+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-14T17:59:11.770218+00:00",
-        "ok": true
-      },
       {
         "id": 5025764,
         "at": "2026-12-14T18:57:59.069491+00:00",
@@ -3942,11 +3933,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-15T06:14:14.721838+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-15T06:14:14.721838+00:00",
         "ok": true
@@ -3965,6 +3951,31 @@
         "id": 4925166,
         "at": "2026-12-15T06:14:14.721838+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-15T07:12:46.667268+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-15T07:12:46.667268+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-15T07:12:46.667268+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-15T07:12:46.667268+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-15T07:12:46.667268+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3972,7 +3983,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.3
+    "oldest_check_age_hours": 12.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3985,7 +3996,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -38,8 +38,12 @@ _DEFAULTS = {
 	"history_limit": 200,
 	"min_words": 700,
 	# Follow-up behaviour: mine the best recent post for a deeper second article.
+	# Window is 7 days, not 48h: this account's reach is top-heavy and evergreen
+	# (best post 4248 views vs a 134 average), so a proven subject keeps drawing
+	# readers long after its first two days. `followed_up_ids` still guarantees
+	# any parent is mined at most once, so a wider window cannot loop on one hit.
 	"followup_enabled": True,
-	"followup_window_hours": 48,
+	"followup_window_hours": 168,
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
@@ -362,6 +366,14 @@ def _publish_once(
 				result["source_title"] = source.get("title", "")
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
+		# Persist the follow-up so the widened window is auditable from
+		# status.json rather than from workflow logs that scroll away.
+		if article.get("_followup_of") is not None:
+			state["last_followup"] = {
+				"parent_id": article.get("_followup_of"),
+				"parent_title": article.get("_followup_title", ""),
+				"at": datetime.now(timezone.utc).isoformat(),
+			}
 
 	return results, published
 

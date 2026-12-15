@@ -9,7 +9,41 @@ import os
 import sys
 import time
 
+import requests
+
 from bot.earning import devto, devto_stats, payout
+
+
+def _update_article(article_id: int, body_markdown: str, api_key: str) -> tuple[bool, str]:
+	"""PUT one body, honouring dev.to's Retry-After on 429 instead of guessing."""
+	url = f"https://dev.to/api/articles/{int(article_id)}"
+	headers = {
+		"api-key": api_key,
+		"Content-Type": "application/json",
+		"Accept": "application/vnd.forem.api-v1+json",
+	}
+	for attempt in range(30):
+		try:
+			resp = requests.put(
+				url, headers=headers,
+				json={"article": {"body_markdown": body_markdown}},
+				timeout=30,
+			)
+		except Exception as exc:
+			time.sleep(5 * (attempt + 1))
+			continue
+		if resp.status_code < 400:
+			return True, ""
+		if resp.status_code == 429:
+			try:
+				wait = max(1, int(float(resp.headers.get("Retry-After", "30"))))
+			except (TypeError, ValueError):
+				wait = 30
+			print(f"429 {article_id}: waiting {wait}s", flush=True)
+			time.sleep(wait + 1)
+			continue
+		return False, f"{resp.status_code}: {resp.text[:200]}"
+	return False, "retry limit reached"
 
 
 def main() -> int:
@@ -55,21 +89,13 @@ def main() -> int:
 			failed.append((post_id, "footer was not rendered"))
 			continue
 
-		last_error = ""
-		for attempt in range(5):
-			result = devto.update_body(int(post_id), new_body, api_key)
-			if result.get("success"):
-				updated += 1
-				print(f"updated {post_id} ({post.get('page_views')} views)")
-				last_error = ""
-				break
-			last_error = str(result.get("error") or "update failed")
-			print(f"retry {post_id} attempt {attempt + 1}: {last_error}")
-			delay = 60 if "429" in last_error else 3 * (attempt + 1)
-			time.sleep(delay)
-		if last_error:
+		ok, last_error = _update_article(int(post_id), new_body, api_key)
+		if ok:
+			updated += 1
+			print(f"updated {post_id} ({post.get('page_views')} views)", flush=True)
+		else:
+			print(f"FAILED {post_id}: {last_error}", flush=True)
 			failed.append((post_id, last_error))
-		time.sleep(0.3)
 
 	print(
 		f"summary updated={updated} current={skipped_current} "

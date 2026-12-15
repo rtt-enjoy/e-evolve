@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-15T09:12:17.207000+00:00",
-  "total_runs": 3275,
+  "last_run": "2026-12-15T10:12:25.228971+00:00",
+  "total_runs": 3276,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,73 +32,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an audience-tag source lane: articles may now source from recent dev.to posts under this account's own proven winning tags (keyless dev.to API), so the daily slot lands on subjects the measured audience already reads, instead of whatever one generic trending feed happens to surface.",
+    "summary": "Doubles daily publishing throughput from one article to two (a reach experiment): the account's single best asset is its proven problem-workaround lane (421.2 avg engagement, best post 4,248 views), and the daily cap of 1 is the hard ceiling on how much of that lane ships; 24 prior proposals all fought the title gate while throughput stayed fixed at 7 posts/week.",
     "changes_applied": [
       {
-        "file": "bot/earning/source_lane.py",
-        "reason": "New editable module supplying a second, audience-steered source pool: recent dev.to articles under this account's own winning tags, fetched keylessly (same public endpoint code_techs already uses). articles.py imports and calls it, so it is not dead code."
-      },
-      {
         "file": "bot/earning/articles.py",
-        "reason": "Wire the audience-tag lane into source selection: merge its candidates into the pool before dedupe, and record how many it fetched so the next cycle can verify it ran. Fallback behaviour is unchanged \u2014 the trending feed still works alone when the lane returns nothing."
+        "reason": "max_articles_per_cycle is the daily throughput cap and defaults to 1. Raising the default to 2 doubles weekly output into the account's one measurably preferred archetype. The existing forced-batch loop (_publish_once per attempt, stopping on first failure) already implements multi-article days correctly and records each success against the same daily counter, so no other code change is needed. The per-attempt source pool dedupe and _record_publish both run per article, so the second post cannot duplicate the first's source or title."
       }
     ],
     "suggestions": [
       {
         "title": "dev.to profile bio still carries no ask (unchanged, cheap)",
-        "description": "Every profile visit shows no receive path; one manual edit covers this permanently and no cycle can do it.",
+        "description": "Every profile visit shows no receive path; one manual edit covers this permanently and no cycle can do it. With article output doubling, profile visits grow too.",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings/profile.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Add a short line with the address [redacted] and save."
+          "Step 2: Add a short line with the receive address and save."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish consistently into the shapes readers measurably prefer; Principle 3i \u2014 a source proposal is a reach proposal, and reach is measured here.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: 'publish more articles, in the shapes readers measurably prefer'. The receive path is verified (payout.live=true, known_without_footer=0), wallet is a real $0.00, so reach is the remaining work.",
     "evidence": [
-      "article_interest: problem-workaround n=18 avg_engagement=421.2 \u2014 5x the account average (134.0), and preferred_archetypes() returns only ['problem-workaround']",
-      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 measured subjects this audience turns up for",
-      "article_stats: best post 4248 views is a problem-workaround piece; the archetype bonus (_ARCHETYPE_BONUS=12.0) only reorders the single trending feed and cannot add sources",
-      "_pick_source returns None whenever the one feed has no unused candidate (reject 'no_source'), so a quiet feed day costs the entire daily reach slot",
-      "article_rejects.counts total=133 with llm_error=84 and weak_title=18 already have open prompt-mechanism proposals; source supply has none"
+      "article_daily = {'published': 1} every day \u2014 the cap, not the audience, binds output",
+      "article_interest: problem-workaround n=18 avg_engagement=421.2 vs account avg_views=134.0 \u2014 the preferred lane has 5x headroom but only one slot per day feeds it",
+      "article_stats: 78 posts, 10,453 views, best 4,248 \u2014 the catalogue grows one post per day while the winning shape is known",
+      "article_rejects.counts: 24 recent proposals circle weak_title/ALL-CAPS (18 lifetime rejects) while throughput was never touched \u2014 the highest-leverage untried lever",
+      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 every new post ships with a live receive path, so extra reach is fully monetizable"
     ],
-    "money_path": "reach-only: it widens the daily pipeline into the account's one proven archetype (problem-workaround, 421.2 avg engagement), where every future tip ask lands; no change to the receive path itself.",
-    "verify": "New module is deterministic and unit-testable (feed a fake JSON payload, assert filtering/exclusion). Next cycle, status['article_source_lane'] should appear with a non-negative fetched count, and 'no_source' rejects should fall when the trending feed is thin; article_interest.problem-workaround count should keep rising with new posts classified into it.",
+    "money_path": "reach-only: each additional article ships through devto.publish with the live Solana footer attached, so added readers land on a working ask. No change to the receive path itself.",
+    "verify": "Next cycle, status['article_daily']['published'] should reach 2 on a successful day (status['article_rejects']['counts']['llm_error'] may also rise, since each extra attempt can fail independently \u2014 that is expected and honest). Over the following week, article_stats.count should grow ~14 instead of ~7, and article_interest's problem-workaround row n should climb faster than before, giving attribution more surface when the first tip lands.",
     "error": null,
-    "branch": "evolve/1.42.0-20261215-091257",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261215-101302",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "dev.to profile bio still carries no ask (unchanged, cheap)",
-      "description": "Every profile visit shows no receive path; one manual edit covers this permanently and no cycle can do it.",
+      "description": "Every profile visit shows no receive path; one manual edit covers this permanently and no cycle can do it. With article output doubling, profile visits grow too.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings/profile.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings/profile.",
-        "Step 2: Add a short line with the address [redacted] and save."
+        "Step 2: Add a short line with the receive address and save."
       ],
       "discovered_at": "2026-12-15T07:12:46.074282+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 141,
+  "last_cycle_seconds": 39,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2903,7 +2888,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-15T09:12:17.610653+00:00",
+    "checked_at": "2026-12-15T10:12:25.535363+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3343,7 +3328,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261215-091257",
+  "last_evolution_branch": "evolve/1.41.1-20261215-101302",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3711,7 +3696,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-15T09:14:37.052804+00:00",
+    "last_run": "2026-12-15T10:13:03.089229+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3721,30 +3706,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-15T09:14:37.299022+00:00",
+    "last_run": "2026-12-15T10:13:03.272468+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4579420,
-        "at": "2026-12-14T20:59:20.939342+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780783,
-        "at": "2026-12-14T20:59:20.939342+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-14T21:58:17.932368+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-14T21:58:17.932368+00:00",
-        "ok": true
-      },
       {
         "id": 4662663,
         "at": "2026-12-14T21:58:17.932368+00:00",
@@ -3951,11 +3916,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-15T09:14:37.299022+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-15T09:14:37.299022+00:00",
         "ok": true
@@ -3974,6 +3934,31 @@
         "id": 4356423,
         "at": "2026-12-15T09:14:37.299022+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-15T10:13:03.272468+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-15T10:13:03.272468+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-15T10:13:03.272468+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-15T10:13:03.272468+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-15T10:13:03.272468+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3981,7 +3966,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.3
+    "oldest_check_age_hours": 12.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3994,7 +3979,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

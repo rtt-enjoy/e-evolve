@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, so_questions, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -794,6 +794,12 @@ def _pick_source(status: dict) -> Optional[dict]:
 
 	used_urls = set(_history(status).get("source_urls", []))
 	used_titles = set(_history(status).get("source_titles", []))
+
+	# Stack Overflow questions are real problems with documented workarounds --
+	# the exact shape this account's readers turn up for. They join the same
+	# pool behind the trending candidates, pass the same used-title/URL checks,
+	# and cost nothing when the API is down or returns nothing.
+	candidates = so_questions.augment(candidates, status, used_urls, used_titles)
 
 	# Re-rank by what this audience has actually read. trending ranks by
 	# publisher authority and recency, which says nothing about whether *our*

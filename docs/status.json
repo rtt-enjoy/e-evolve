@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-15T17:12:27.879619+00:00",
-  "total_runs": 3283,
+  "last_run": "2026-12-15T18:12:32.549223+00:00",
+  "total_runs": 3284,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,71 +32,55 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a periodic evergreen roundup article: every N days the daily article slot publishes a themed piece linking the account's own top-performing posts, reusing proven winners instead of betting the day on a cold trending source, with the tip footer attached by the normal publish path.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Owns the daily-article decision. Adds a third publishing mode (roundup of the account's own top posts) alongside fresh-source and follow-up, configured by roundup_every_days, wired into _generate_article, recorded in history so it runs on a real cadence."
-      }
-    ],
+    "summary": "No change this cycle: every substantial reach lever the evidence supports is already written and parked on one of 29 open evolve branches awaiting human review; adding another overlapping branch would not add reach, only reviewer load.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "dev.to profile bio still carries no ask (unchanged, cheapest owner action)",
-        "description": "A roundup explicitly sends readers between posts and toward the profile; a bio line with the receive address converts those profile visits into a permanent receive path in one manual edit no cycle can perform.",
-        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings/profile.",
+        "title": "Triage the 29 open evolve branches; merge the reach bundle, close the title-micro-tweaks",
+        "description": "Eight months of reach mechanisms (second daily post, llm_error retry, candidate titles, archetype steering, source lanes) sit unmerged while the binding step is reach and only 1 post/day ships. Merging two or three of them does more than any new branch can, and closing the redundant ALL-CAPS title-prompt variants (at least nine near-identical branches) makes the review queue readable.",
+        "owner_action": "Review evolve/ branches and merge the throughput, retry, and archetype-steering proposals; reject the redundant title-wording ones.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Add a short line with the receive address and save."
+          "Step 1: List open branches with `gh pr list --head evolve/*` (or `git branch -r | grep evolve/`).",
+          "Step 2: Merge the three that change mechanisms (max_articles_per_cycle/forced batch, post-role retry, archetype steering); close branches that only reword a title prompt.",
+          "Step 3: Confirm next cycle that article_daily.published and article_rejects.counts move as each branch's verify section predicts."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish into shapes readers measurably prefer, reusing the account's own proven subjects.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); also the standing note that a channel that is built but unreviewed is a structural zero on the reviewer's side of the loop.",
     "evidence": [
-      "article_stats.count = 78, total_views = 10453, best_views = 4248 ('Reading Twitter Without X...') \u2014 the distribution is extremely top-heavy, so the proven winners hold most of the audience",
-      "article_interest.best_archetype = 'problem-workaround' with n = 18, avg_engagement = 421.2 \u2014 subjects the account already owns are the measured preference",
-      "article_rejects.total = 133 with llm_error = 84 and empty_draft = 25 \u2014 the cold-source draft path is the fragile one; a roundup path that needs no fresh trending source sidesteps it",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 receive path verified, remaining work is reach",
-      "newsletter_daily.published = 16 \u2014 devto.publish already carries the footer on every product, so a roundup inherits a live receive path automatically"
+      "article_rejects.counts total = 133, of which llm_error = 84 and weak_title = 18 (last 14 days: weak_title = 2, both 'title has ALL-CAPS word')",
+      "PRIOR PROPOSALS list 29 open branches, including: doubled daily throughput, pillar cadence, Stack Overflow source lane, audience-tag source lane, one LLM retry for the post role, candidate-titles-at-draft-time, proven-archetype steering in articles and newsletter, evergreen roundup, series grouping, internal linking, follow-up window widening, and at least nine title-prompt edits",
+      "RECENT MERGED PROPOSALS show the last merged cycle was 2026-05-18 \u2014 no reach work from the last eight months of proposals has actually reached the branch the bot runs",
+      "article_daily published = 1 against problem-workaround avg_engagement = 421.2 (n = 18) and preferred_archetypes = ['problem-workaround']",
+      "wallet.received_total_usd = 0.0 and article_stats avg_views = 134.0, so reach is the binding constraint, exactly as the brief says"
     ],
-    "money_path": "Reach-only in itself, but every roundup is published through devto.publish, which appends the Solana tip footer after the gates \u2014 so the new reach lands on a live receive path.",
-    "verify": "Next cycle: status.article_history.last_roundup_date is set (the mechanism records it only on successful publish) and a roundup article appears in devto stats / article_daily.published = 1; if generation fails it falls back to the normal fresh-source path, so article_daily still shows a post. All existing gates apply unchanged, so article_rejects counts should move no differently than today.",
+    "money_path": "none this cycle. The right move for revenue now is not another proposal but getting the already-written ones merged: each open branch carries mechanisms (a second daily post, a retry that rescues ~84 lost llm_error drafts, archetype-steered sourcing) that each convert directly into more posts carrying the tip footer.",
+    "verify": "No diff to verify. The observable that should move after the owner triages the open branches: article_daily.published rises above 1 (throughput branch merged) and article_rejects.counts['llm_error'] growth slows sharply (retry branch merged).",
     "error": null,
-    "branch": "evolve/1.42.0-20261215-171429",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "dev.to profile bio still carries no ask (unchanged, cheapest owner action)",
-      "description": "A roundup explicitly sends readers between posts and toward the profile; a bio line with the receive address converts those profile visits into a permanent receive path in one manual edit no cycle can perform.",
-      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings/profile.",
+      "title": "Triage the 29 open evolve branches; merge the reach bundle, close the title-micro-tweaks",
+      "description": "Eight months of reach mechanisms (second daily post, llm_error retry, candidate titles, archetype steering, source lanes) sit unmerged while the binding step is reach and only 1 post/day ships. Merging two or three of them does more than any new branch can, and closing the redundant ALL-CAPS title-prompt variants (at least nine near-identical branches) makes the review queue readable.",
+      "owner_action": "Review evolve/ branches and merge the throughput, retry, and archetype-steering proposals; reject the redundant title-wording ones.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings/profile.",
-        "Step 2: Add a short line with the receive address and save."
+        "Step 1: List open branches with `gh pr list --head evolve/*` (or `git branch -r | grep evolve/`).",
+        "Step 2: Merge the three that change mechanisms (max_articles_per_cycle/forced batch, post-role retry, archetype steering); close branches that only reword a title prompt.",
+        "Step 3: Confirm next cycle that article_daily.published and article_rejects.counts move as each branch's verify section predicts."
       ],
-      "discovered_at": "2026-12-15T17:14:29.917585+00:00"
+      "discovered_at": "2026-12-15T18:12:59.043879+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 133,
+  "last_cycle_seconds": 27,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2901,7 +2885,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-15T17:12:28.113283+00:00",
+    "checked_at": "2026-12-15T18:12:32.747405+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3341,8 +3325,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261215-171429",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 78,
     "total_views": 10453,
@@ -3709,7 +3693,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-15T17:14:39.593574+00:00",
+    "last_run": "2026-12-15T18:12:59.188438+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3719,20 +3703,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-15T17:14:39.786438+00:00",
+    "last_run": "2026-12-15T18:12:59.298906+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4636715,
-        "at": "2026-12-15T03:58:41.262816+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-15T03:58:41.262816+00:00",
-        "ok": true
-      },
       {
         "id": 5019261,
         "at": "2026-12-15T03:58:41.262816+00:00",
@@ -3959,11 +3933,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-15T17:14:39.786438+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-15T17:14:39.786438+00:00",
         "ok": true
@@ -3972,6 +3941,21 @@
         "id": 4820684,
         "at": "2026-12-15T17:14:39.786438+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-15T18:12:59.298906+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-15T18:12:59.298906+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-15T18:12:59.298906+00:00",
+        "ok": true
       }
     ],
     "published_total": 78,
@@ -3979,7 +3963,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.3
+    "oldest_check_age_hours": 14.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3992,7 +3976,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

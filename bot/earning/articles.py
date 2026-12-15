@@ -725,9 +725,35 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# Group the sequel with its parent as a dev.to series. Forem renders
+	# series navigation on every post in the group, so the parent's readers
+	# -- the ones who already proved they turn up -- can reach the sequel
+	# and back without a new channel or a new ask. The name is derived from
+	# the parent's URL slug with its random suffix stripped, so it is
+	# stable, human-readable, and the same for every future part of the
+	# series. Fresh articles carry no series; this only ever fires on the
+	# follow-up path.
+	article["series"] = _series_name(target)
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
+
+
+def _series_name(target: dict) -> str:
+	"""A stable series name for a follow-up, taken from the parent's slug.
+
+    A dev.to URL ends in a short random hash (``...-1gig``); dropping the
+    final segment gives a readable, deterministic name, so parts two and
+    three of the same subject land in the same series without any state.
+    Falls back to the parent id when the URL is unusable -- a follow-up is
+    never left out of the series over a missing slug.
+    """
+	slug = str(target.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+	slug = re.sub(r"-[0-9a-z]{3,4}$", "", slug).strip("-")
+	if len(slug) >= 8:
+		return slug
+	parent_id = target.get("id")
+	return f"series-{parent_id}" if parent_id is not None else ""
 
 
 def _source_for_followup(status: dict, target: dict) -> dict:

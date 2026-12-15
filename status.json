@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-15T15:12:25.203005+00:00",
-  "total_runs": 3281,
+  "last_run": "2026-12-15T16:12:27.065057+00:00",
+  "total_runs": 3282,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,57 +32,14 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a cadence-driven 'pillar' article (bot/earning/pillar.py, scheduled from articles.run): every 14 days the bot publishes an index piece that links the account's highest-traffic posts, so search and feed traffic to one new article is routed into the proven problem-workaround catalogue, each of which already carries the tip footer.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/pillar.py",
-        "reason": "New module owning the pillar/index product: cadence check, top-post selection from the dev.to stats API, LLM prompt, local gates (no essay rules \u2014 an index legitimately lacks code blocks), title gate reuse, publish via devto.publish so the footer attaches. Imported and scheduled by articles.py, so it is not dead code. Does not import articles at module level (lazy import inside functions) to avoid a circular import."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Schedule the pillar product from articles.run, the entry point main.py already calls: after the morning-window check and before the daily article, on its own cadence and skipped when 'force articles' is used (a forced run is a manual test of the article path, not a cadence trigger). Two small edits: add the import, and insert the scheduling block. Nothing is removed."
-      }
-    ],
-    "suggestions": [
-      {
-        "title": "dev.to profile bio still carries no ask (unchanged, cheap)",
-        "description": "A pillar/index article naturally sends new readers toward the profile and the back catalogue; a bio line with the receive address converts those profile visits into a live receive path permanently, in one manual edit no cycle can perform.",
-        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings/profile.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Add a short line with the receive address and save."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified (payout.live=true, known_without_footer=0), so the remaining work is reach; this multiplies existing proven reach instead of gambling on another cold source.",
-    "evidence": [
-      "article_stats.count = 78, total_views = 10453, best_views = 4248 \u2014 reach is extremely top-heavy and concentrated in old posts",
-      "article_interest: problem-workaround n=18 avg_engagement=421.2 vs 'other' n=29 avg=60.4 \u2014 the account has a proven archetype worth concentrating",
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=18 \u2014 the cold-source pipeline loses most drafts; an index post costs one call and carries no fabrication/title-echo risk profile",
-      "article_stats.avg_views = 134.0 while best_views = 4248 \u2014 readers arrive via a few evergreen posts that new publishing does not feed",
-      "newsletter last published 2026-12-11, 16 issues \u2014 the second product is weekly; a third, low-frequency product fits the cadence",
-      "preferred_archetypes() = ['problem-workaround'] with n=18, a sound sample per Principle 3j"
-    ],
-    "money_path": "The pillar article is published through devto.publish, which attaches the tip footer after the gates, and it links readers into the highest-traffic posts \u2014 all of which carry the footer \u2014 so both the new page and the pages it feeds are live receive surfaces. Not reach-only, but receipts remain on-chain only.",
-    "verify": "New status fields written by pillar.py: status['pillar']['published_at'], 'last_title', 'last_url', 'published' count, and 'last_reason' (e.g. 'not_due', 'thin_stats', 'published'). Next cycle after merge, either published_at advances with a new dev.to URL or last_reason states exactly why not; devto.publish success is reported per post as with every article. bot/tests.py cannot be edited this cycle (file content unavailable for exact-match edits), so verification is the status field.",
-    "error": null,
-    "branch": "evolve/1.42.0-20261215-151332",
-    "proposed_version": "1.42.0"
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "changes_applied": [],
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -98,8 +55,10 @@
       "discovered_at": "2026-12-15T07:12:46.074282+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 162,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+  ],
+  "last_cycle_seconds": 305,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2904,7 +2863,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-15T15:12:25.383222+00:00",
+    "checked_at": "2026-12-15T16:12:27.341431+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3344,8 +3303,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261215-151332",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 78,
     "total_views": 10453,
@@ -3712,40 +3671,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-15T15:15:06.220350+00:00",
+    "last_run": "2026-12-15T16:17:31.357986+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 2,
-    "with_footer": 2,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 3,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-15T15:15:06.362506+00:00",
+    "last_run": "2026-12-15T16:17:31.597569+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5226047,
-        "at": "2026-12-15T01:58:57.841524+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-15T03:04:31.077754+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-15T03:04:31.077754+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-15T03:04:31.077754+00:00",
-        "ok": true
-      },
       {
         "id": 5194050,
         "at": "2026-12-15T03:04:31.077754+00:00",
@@ -3967,13 +3906,33 @@
         "ok": true
       },
       {
-        "id": 4489474,
+        "id": 5027243,
         "at": "2026-12-15T15:15:06.362506+00:00",
         "ok": true
       },
       {
-        "id": 5027243,
-        "at": "2026-12-15T15:15:06.362506+00:00",
+        "id": 4489474,
+        "at": "2026-12-15T16:17:31.597569+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-15T16:17:31.597569+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-15T16:17:31.597569+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-15T16:17:31.597569+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-15T16:17:31.597569+00:00",
         "ok": true
       }
     ],
@@ -3982,7 +3941,7 @@
     "unverified": 28,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.3
+    "oldest_check_age_hours": 13.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3994,9 +3953,7 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {
-      "glm": 2
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

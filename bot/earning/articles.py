@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, payout, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -634,7 +634,93 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	_maintain_crosslinks(status, api_key, published)
 	return published
+
+
+# How many own posts one 'Related reading' section links, and how many posts
+# get the section per cycle. One per cycle keeps the write volume inside what
+# backfill already proves safe against Forem's update rate limit, and spreads
+# the work across cycles instead of editing many live posts in one run.
+_CROSSLINK_LINKS = 3
+_CROSSLINK_PER_CYCLE = 1
+
+
+def _maintain_crosslinks(status: dict, api_key: str, published: list) -> None:
+	"""Link the highest-traffic post to other posts on this account.
+
+	The view distribution is extremely top-heavy: one evergreen post holds
+	roughly 40% of every view this account has ever earned, and that post is a
+	dead end -- a reader who finishes it has no path to anything else here.
+	The footer on it is one ask seen once; a related-reading section routes
+	the same reader to three more posts, each carrying its own ask.
+
+	Rules, mirroring backfill's discipline for live posts:
+	- Deterministic. No LLM call, no prose is rewritten -- only an appended
+	  section of real titles and real URLs read from the dev.to API itself.
+	- Each post is linked at most once ever (crosslinked_ids), so a post that
+	  already earns its traffic is never re-edited cycle after cycle.
+	- Front-matter bodies are skipped (same Forem tag-wipe risk as backfill).
+	- One post per cycle, so a throttled API costs one post's turn, not a run.
+	- Never raises: stats are an optimisation, and so is this.
+
+	Reports to status["crosslink"] so the next evolution can read whether it
+	ran, exactly as receipt_check reports the receive path.
+	"""
+	report = status.setdefault("crosslink", {"last_post_id": None, "links_added": 0, "success": None})
+	try:
+		if not api_key or not published:
+			return
+		if not payout.footer():
+			return
+		hist = _history(status)
+		done = {i for i in hist.get("crosslinked_ids", []) if i is not None}
+		candidates = [
+			p for p in published
+			if p.get("id") is not None and int(p["id"]) not in done
+			and str(p.get("body_markdown") or "").strip()
+		]
+		if not candidates:
+			report["last_reason"] = "all_linked"
+			return
+		candidates.sort(key=lambda p: int(p.get("page_views") or 0), reverse=True)
+		post = candidates[0]
+		body = str(post.get("body_markdown") or "")
+		if devto.has_front_matter(body):
+			report["last_reason"] = "front_matter_skipped"
+			bounded_append(hist.setdefault("crosslinked_ids", []), post["id"],
+			               int(_config()["history_limit"]))
+			return
+		url = str(post.get("url") or "").strip()
+		others = [
+			p for p in published
+			if p.get("id") != post.get("id")
+			and str(p.get("url") or "").strip() and str(p.get("url")) != url
+			and str(p.get("title") or "").strip()
+		]
+		if not others:
+			report["last_reason"] = "nothing_to_link"
+			return
+		others.sort(key=lambda p: int(p.get("page_views") or 0), reverse=True)
+		links = "\n".join(
+			f"- [{str(p['title']).strip()}]({str(p['url']).strip()})"
+			for p in others[:_CROSSLINK_LINKS]
+		)
+		new_body = body.rstrip() + (
+			"\n\n## Related reading\n\nIf this one was useful, these cover "
+			f"ground nearby:\n\n{links}\n"
+		)
+		result = devto.update_body(int(post["id"]), new_body, api_key)
+		if result.get("success"):
+			bounded_append(hist.setdefault("crosslinked_ids", []), post["id"],
+			               int(_config()["history_limit"]))
+		report["last_post_id"] = post["id"]
+		report["post_title"] = str(post.get("title", ""))[:120]
+		report["links_added"] = min(_CROSSLINK_LINKS, len(others))
+		report["success"] = bool(result.get("success"))
+		report["last_reason"] = "linked" if result.get("success") else "update_failed"
+	except Exception as exc:                       # pragma: no cover - defensive
+		log.warning("[articles] crosslink skipped: %s", exc)
 
 
 def _followup_target(status: dict, api_key: str) -> Optional[dict]:

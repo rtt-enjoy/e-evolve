@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, pillar, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -298,6 +298,21 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	# -- so the batch is just the single-article path run N times.
 	wanted = forced if forced else 1
 	results: list[dict] = []
+
+	# Pillar post: on its own long cadence, publish an index article routing
+	# readers into the highest-traffic posts, all of which already carry the
+	# tip footer. Runs through the same window guard above so it also goes out
+	# in the owner's morning. Never on a forced run, which tests the article
+	# path specifically. A failure here must not cost the day's article.
+	if not forced:
+		try:
+			pillar_result = pillar.maybe_publish(llm, status, devto_api_key)
+		except Exception as exc:
+			log.warning("[articles] pillar post failed: %s", exc)
+			pillar_result = None
+		if pillar_result is not None:
+			results.append(pillar_result)
+
 	for attempt in range(wanted):
 		batch, published = _publish_once(llm, status, devto_api_key, state, today)
 		results.extend(batch)

@@ -465,7 +465,18 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		if better:
 			article["title"] = better
 		else:
-			return _reject("weak_title", ", ".join(title_issues))
+			# The LLM rewrite is one cheap call, but when it fails the draft so
+			# far is a finished, fabrication-checked body dying over a headline.
+			# Prompt edits to the rewrite did not stop the recurring ALL-CAPS
+			# finding, so try the mechanism answer before discarding: a title
+			# built from the article's own headings. It passes the same gate,
+			# so it can only replace a rejection, never lower the bar.
+			better = _fallback_title(article)
+			if better:
+				log.info("[articles] rewrite failed -- using fallback title %r", better)
+				article["title"] = better
+			else:
+				return _reject("weak_title", ", ".join(title_issues))
 
 	problems = _format_problems(article["body_markdown"])
 	if problems:
@@ -491,6 +502,39 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		return _reject("duplicate", dup)
 
 	return article
+
+
+def _fallback_title(article: dict) -> Optional[str]:
+	"""Deterministic title built from the article's own section headings.
+
+	The section headings are already written (by the STRUCTURE rules) as
+	outcome statements -- "Cache the expensive call", not "Caching" -- so
+	framing one as "How to ..." restates what the body actually delivers.
+	That makes the title honest by construction: it cannot create a curiosity
+	gap the article fails to pay off, and it cannot name a technology that is
+	not in the post, because it is taken from the post.
+
+	Every candidate is judged by ``_title_problems`` exactly as an LLM title
+	would be, so this path can only ever turn a rejection into a publish.
+	Returns None when no heading yields a clean title, and the caller then
+	rejects as before.
+	"""
+	body = str(article.get("body_markdown", ""))
+	candidates: list[str] = []
+	for heading in re.findall(r"^## (.+)$", body, re.MULTILINE):
+		text = heading.strip()
+		low = text.lower()
+		if not text or "source" in low or "takeaway" in low:
+			continue
+		# Outcome-statement heading -> the one frame that restates it exactly.
+		candidates.append("How to " + text[0].lower() + text[1:])
+	for candidate in candidates:
+		if not (25 <= len(candidate) <= 70):
+			continue
+		if _title_problems(candidate):
+			continue
+		return candidate
+	return None
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T18:29:09.657926+00:00",
-  "total_runs": 3310,
+  "last_run": "2026-12-16T19:29:40.538639+00:00",
+  "total_runs": 3311,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,43 +33,41 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the current evidence supports is already parked on an open review branch, and the newest signal (2 weak_title losses, both 'title has ALL-CAPS word') is precisely the theme at least four prior proposals already fix with mechanisms; adding another variation would repeat the micro-tweak pattern the owner rejected.",
+    "summary": "No change this cycle: every substantial lever the evidence points at is already parked on an open review branch, so a new proposal would duplicate one of them.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Triage the 45 open evolve/* review branches",
-        "description": "Reach is now the binding work and the bot has already proposed the levers \u2014 deterministic title fixes, newsletter steering, follow-up widening, throughput experiments \u2014 but a proposal that is never merged earns exactly zero (Principle 1 applied to the evolution loop itself). One review pass converts parked proposals into published reach.",
-        "owner_action": "Review the open evolve/* branches and merge the title-mechanism ones first (they are the only gate actively losing drafts), then one reach experiment.",
+        "title": "Add the wallet ask to the dev.to profile bio",
+        "description": "Carries the receive path on every profile visit permanently \u2014 the one cheap channel row still unbuilt, covering readers who arrive via the byline rather than a post",
+        "owner_action": "One manual edit of the Bio field at dev.to/settings to include the published Solana address",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches: gh pr list or git branch -r | grep evolve/.",
-          "Step 2: Merge the weak_title mechanism branches first (normalizer/rescue) \u2014 they target the only recent gate loss.",
-          "Step 3: Merge at most one reach experiment per week so article_interest can attribute the effect (Principle 3j)."
+          "Step 1: Open dev.to/settings and paste the address from status.payout_public into the Bio",
+          "Step 2: Confirm the address with a 0.01 USDC self-transfer before publishing it in the bio"
         ]
       },
       {
-        "title": "Put the receive address in the dev.to profile bio (re-stated)",
-        "description": "Still the one cheap owner-only surface: 78 posts and 16 issues route readers to a profile that shows no ask, while every other no-secret, no-owner-action channel in the doctrine table is already built.",
-        "owner_action": "Paste the Solana address, or one line ('Tips: USDT/USDC on Solana to <address>'), into the Bio field at dev.to/settings once.",
+        "title": "Review and merge the saturated title/llm-retry branch queue",
+        "description": "Five branches fix the same two loss mechanisms (weak_title ALL-CAPS, llm_error retry). Merging the best of each frees future cycles to propose genuinely new levers instead of colliding with the queue",
+        "owner_action": "Pick one title-mechanism branch and one llm-retry branch, merge, and close the duplicates",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Save. The Forem API cannot write this field (users is show-only), so it cannot be automated; one edit covers every profile visit from then on."
+          "Step 1: Compare the de-shout normalizer branch against the two-candidate rewrite branch and keep one",
+          "Step 2: Merge the in-cycle post-role retry branch and close its duplicates",
+          "Step 3: Watch article_rejects.counts for two cycles to confirm the losses stop"
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5, step 2); served here by declining to add a duplicate proposal and naming what unblocks reach instead.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); step 3's channel table shows every no-secret/no-owner-action row is built",
     "evidence": [
-      "article_rejects.counts total=133: weak_title=18 lifetime but only weak_title=2 in the last 14 days, both 'title has ALL-CAPS word'",
-      "llm_error=84 is lifetime history, not the recent window (recent prompt losses = weak_title=2 only), so it does not justify a new prompt or retry change",
-      "PROMPT FOCUS gate findings 'title has ALL-CAPS word' x2 are addressed by at least four open branches (deterministic title normalizer, title-rescue, rewrite-stage rebuild, title-shape feedback loop)",
-      "45 distinct prior proposals are open, including every reach lever the evidence names: proven-archetype steering in the newsletter, follow-up window widening, internal linking, pillar/roundup posts, two-a-day throughput, source lanes, cover images, publish-slot move",
-      "article_interest best_archetype = problem-workaround (avg 424.5, n=18) and steering on it is already implemented in articles (_prefer_proven_archetypes, _audience_guidance)",
-      "receipt_check.covered/published_total = 50/79 with coverage_complete = False \u2014 the verifier is still building coverage; no receive-path defect is being reported (known_without_footer = 0)",
-      "wallet.received_total_usd = 0.0 with other_assets empty and payout.live = true: the constraint is reach volume, not the ask or the path"
+      "article_rejects.counts: llm_error=84 of 133 total rejects \u2014 the dominant loss is LLM call failure, not any prompt, and the fix (an in-cycle retry of the post-role call in articles.py) is already an open 2026-12-15 branch",
+      "PROMPT FOCUS weak_title lost only 2 drafts in 14 days ('title has ALL-CAPS word' x2) \u2014 and at least four open branches already address this exact mechanism (deterministic de-shout normalizer, two-candidate rewrite, draft-time candidates, named-failure rewrite prompt)",
+      "article_interest.preferred_archetypes = ['problem-workaround'] with n=18 \u2014 and source-ranking bonus, archetype angles in the prompt, and newsletter steering of this same signal each already sit on open branches",
+      "receipt_check.covered/published_total = 50/79 with coverage_complete False \u2014 coverage is building on its normal ceil(n/max_per_cycle) schedule; backfill.skipped shows 429s that the doctrine says the next hourly cycle resolves (no retry loops)",
+      "45 open prior proposals cover: second daily article, publish window move, localization, tag-affinity sourcing, cover images, series grouping, internal linking, title rescue on the back catalogue, comment-driven follow-ups, evergreen roundups, pillar articles, market-evidence source lanes, draft salvage, batch titles \u2014 every reach mechanism this brief could ground in these fields is drafted and awaiting review"
     ],
-    "money_path": "none this cycle \u2014 no change proposed; the receive path is live and verified-clean (known_without_footer = 0), so any merged open branch converts directly into reach on that live path",
-    "verify": "Next cycle after the owner merges or rejects the open title and reach branches: article_rejects.counts.weak_title and the 14-day weak_title tally should fall to 0; if an open reach branch merges, article_stats.total_views and article_daily.published should move",
+    "money_path": "none \u2014 no change proposed; the receive path is live (payout.live=true, known_without_footer=0) and the binding work is reach, where the review queue is already saturated",
+    "verify": "Next cycle's article_rejects delta: if an already-open retry or de-shout branch merges, llm_error and weak_title counts should stop growing; receipt_check.covered should keep rising toward 79 with no owner action needed",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -80,31 +78,31 @@
   },
   "suggestions": [
     {
-      "title": "Triage the 45 open evolve/* review branches",
-      "description": "Reach is now the binding work and the bot has already proposed the levers \u2014 deterministic title fixes, newsletter steering, follow-up widening, throughput experiments \u2014 but a proposal that is never merged earns exactly zero (Principle 1 applied to the evolution loop itself). One review pass converts parked proposals into published reach.",
-      "owner_action": "Review the open evolve/* branches and merge the title-mechanism ones first (they are the only gate actively losing drafts), then one reach experiment.",
+      "title": "Add the wallet ask to the dev.to profile bio",
+      "description": "Carries the receive path on every profile visit permanently \u2014 the one cheap channel row still unbuilt, covering readers who arrive via the byline rather than a post",
+      "owner_action": "One manual edit of the Bio field at dev.to/settings to include the published Solana address",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches: gh pr list or git branch -r | grep evolve/.",
-        "Step 2: Merge the weak_title mechanism branches first (normalizer/rescue) \u2014 they target the only recent gate loss.",
-        "Step 3: Merge at most one reach experiment per week so article_interest can attribute the effect (Principle 3j)."
+        "Step 1: Open dev.to/settings and paste the address from status.payout_public into the Bio",
+        "Step 2: Confirm the address with a 0.01 USDC self-transfer before publishing it in the bio"
       ],
-      "discovered_at": "2026-12-16T18:29:46.743591+00:00"
+      "discovered_at": "2026-12-16T19:30:10.660271+00:00"
     },
     {
-      "title": "Put the receive address in the dev.to profile bio (re-stated)",
-      "description": "Still the one cheap owner-only surface: 78 posts and 16 issues route readers to a profile that shows no ask, while every other no-secret, no-owner-action channel in the doctrine table is already built.",
-      "owner_action": "Paste the Solana address, or one line ('Tips: USDT/USDC on Solana to <address>'), into the Bio field at dev.to/settings once.",
+      "title": "Review and merge the saturated title/llm-retry branch queue",
+      "description": "Five branches fix the same two loss mechanisms (weak_title ALL-CAPS, llm_error retry). Merging the best of each frees future cycles to propose genuinely new levers instead of colliding with the queue",
+      "owner_action": "Pick one title-mechanism branch and one llm-retry branch, merge, and close the duplicates",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Save. The Forem API cannot write this field (users is show-only), so it cannot be automated; one edit covers every profile visit from then on."
+        "Step 1: Compare the de-shout normalizer branch against the two-candidate rewrite branch and keep one",
+        "Step 2: Merge the in-cycle post-role retry branch and close its duplicates",
+        "Step 3: Watch article_rejects.counts for two cycles to confirm the losses stop"
       ],
-      "discovered_at": "2026-12-16T18:29:46.743591+00:00"
+      "discovered_at": "2026-12-16T19:30:10.660271+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 38,
+  "last_cycle_seconds": 31,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2925,7 +2923,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T18:29:09.941896+00:00",
+    "checked_at": "2026-12-16T19:29:40.841643+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3733,7 +3731,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T18:29:46.983093+00:00",
+    "last_run": "2026-12-16T19:30:10.885523+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3743,30 +3741,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T18:29:47.160606+00:00",
+    "last_run": "2026-12-16T19:30:11.064976+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5043579,
-        "at": "2026-12-16T07:15:05.071168+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-16T08:18:05.477377+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-16T08:18:05.477377+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-16T08:18:05.477377+00:00",
-        "ok": true
-      },
       {
         "id": 4633220,
         "at": "2026-12-16T08:18:05.477377+00:00",
@@ -3973,11 +3951,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T18:29:47.160606+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-16T18:29:47.160606+00:00",
         "ok": true
@@ -3995,6 +3968,31 @@
       {
         "id": 4356423,
         "at": "2026-12-16T18:29:47.160606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T19:30:11.064976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-16T19:30:11.064976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-16T19:30:11.064976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-16T19:30:11.064976+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-16T19:30:11.064976+00:00",
         "ok": true
       }
     ],

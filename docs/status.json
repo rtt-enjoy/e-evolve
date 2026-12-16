@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T14:29:00.040737+00:00",
-  "total_runs": 3306,
+  "last_run": "2026-12-16T15:29:06.812225+00:00",
+  "total_runs": 3307,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,47 +33,40 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an all-time-champion follow-up lane to articles: when no post clears the 48h window, the module may (on a 21-day cadence) write a sequel to the account's biggest evergreen post, so proven traffic compounds instead of only recent posts being mined.",
-    "changes_applied": [],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more of the shapes readers measurably turn up for.",
-    "evidence": [
-      "article_stats.best_views = 4278 ('Reading Twitter Without X...') \u2014 the account's single proven asset, and it is older than followup_window_hours=48 so it is permanently invisible to the follow-up engine",
-      "article_interest.problem-workaround n=18 avg_engagement=424.5 \u2014 sequels to proven winners are exactly the shape this audience reads",
-      "backfill.remaining = 0 and payout.live = true \u2014 receive path is done; reach is the binding work",
-      "PRIOR/RECENT proposals circle titles, source lanes and cadence; the champion lane is untouched"
+    "summary": "Adds a deterministic title normalizer that de-shouts ALL-CAPS words before the weak_title gate runs, so the live failure mode ('title has ALL-CAPS word' x2 in the last 14 days) is fixed by code that repairs the draft instead of another prompt example or an LLM rewrite call.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Adds the normalizer next to the gate it feeds, and applies it at both places a title is judged: the fresh/follow-up path in _finalize and the rewrite candidate in _revise_title. The gate itself is untouched \u2014 it still runs, on the repaired title."
+      }
     ],
-    "money_path": "reach-only: the sequel funnels readers of the 4278-view post to a new post carrying the footer; the ask itself is unchanged",
-    "verify": "No new test needed for reviewer confidence, but next cycles should show: a published follow-up whose result carries followup_of set to the top post's id, article_history.followed_up_ids gaining that id (dedup prevents repeats), and article_daily.published staying 1 \u2014 all readable in status.json. A unit test in bot/tests.py can pin _champion_target: returns the max-views post when cadence is due and None when champion_at is fresh.",
+    "suggestions": [
+      {
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work. Still the one cheap owner-only channel on the table.",
+        "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
+          "Step 2: Save. The Forem API cannot write this field (users is show-only), so it cannot be automated; one edit covers every profile visit from then on."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 \u2014 reach: every draft a gate refuses is one post and one tip ask that never ships (Principle 5, step 2). Fixes the mechanism behind the prompt ledger's top live loss.",
+    "evidence": [
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "PROMPT FOCUS: weak_title lost 2 drafts; gate finding 'title has ALL-CAPS word' x2",
+      "article_rejects.counts total 133 with weak_title=18 \u2014 one of the few gates still losing drafts in the live 14-day window",
+      "article_stats.count = 78 with avg_views 135.4 \u2014 each rescued draft is a publish slot on a channel averaging real readers"
+    ],
+    "money_path": "reach-only: rescued drafts publish with the existing footer, so reach into the live receive path grows; no change to the ask itself",
+    "verify": "Next cycles: article_rejects.counts.weak_title and the 14-day window should stop accumulating 'title has ALL-CAPS word' findings; the rejected drafts now publish instead. The normalization is deterministic, so its behaviour is directly visible in any draft whose title contained a shouted word.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261216-152950",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -90,7 +83,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 197,
+  "last_cycle_seconds": 45,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2897,7 +2890,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T14:29:00.308035+00:00",
+    "checked_at": "2026-12-16T15:29:07.039265+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3337,8 +3330,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261216-152950",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
     "total_views": 10565,
@@ -3705,7 +3698,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T14:32:17.143761+00:00",
+    "last_run": "2026-12-16T15:29:51.228266+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3715,30 +3708,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T14:32:17.267064+00:00",
+    "last_run": "2026-12-16T15:29:51.445862+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4908316,
-        "at": "2026-12-16T02:16:10.566667+00:00",
-        "ok": true
-      },
-      {
-        "id": 4925166,
-        "at": "2026-12-16T02:16:10.566667+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-16T03:15:32.861440+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-16T03:15:32.861440+00:00",
-        "ok": true
-      },
       {
         "id": 4671278,
         "at": "2026-12-16T03:15:32.861440+00:00",
@@ -3945,11 +3918,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T14:32:17.267064+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-16T14:32:17.267064+00:00",
         "ok": true
@@ -3968,6 +3936,31 @@
         "id": 4503417,
         "at": "2026-12-16T14:32:17.267064+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T15:29:51.445862+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-16T15:29:51.445862+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-16T15:29:51.445862+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-16T15:29:51.445862+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-16T15:29:51.445862+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3975,7 +3968,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.3
+    "oldest_check_age_hours": 12.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3988,7 +3981,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

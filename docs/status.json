@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T09:14:27.073546+00:00",
-  "total_runs": 3300,
+  "last_run": "2026-12-16T10:14:31.351681+00:00",
+  "total_runs": 3301,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,21 +33,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a live-catalogue title-rescue mechanism: each cycle, one recent post the feed has measurably ignored (old enough to judge, below the account's typical view floor) gets its headline rewritten through the existing title gate and PUT endpoint, because on this top-heavy account (best post 4278 views vs 135.4 avg) a draft whose headline underperformed is otherwise dead forever.",
+    "summary": "Moves the daily publish slot from the KST morning window (21:00-03:00 UTC, overnight for the Americas and Europe where dev.to readership concentrates) into the UTC early-afternoon peak, and records the hour each post actually lands so the timing experiment becomes measurable against view data next cycles.",
     "changes_applied": [
       {
-        "file": "bot/earning/devto.py",
-        "reason": "The PUT endpoint exists but only ever sends body_markdown; rescuing a headline needs a title-only update so the body and tags a post earned its traffic with are never re-asserted. Same key, no new secret, mirrors update_body's safety posture (caller checks front matter, partial update leaves absent keys alone)."
+        "file": "bot/earning/articles.py",
+        "reason": "The publish window default is the mechanism that decides when every future post enters dev.to's per-tag chronological feeds. 06:00-12:00 KST is 21:00-03:00 UTC: the post goes live as the Americas sign off and Europe is asleep, so by the time the audience that reads this account (a Twitter/Nitter practitioner guide is the 4278-view best) opens dev.to, the post is already buried under the day's newer posts. Shifting the default window to 23:00-03:00 KST (14:00-18:00 UTC) publishes into the transatlantic peak. It stays a config default: the owner can override or revert it from strategy.json at any time, since load_config reads per call."
       },
       {
         "file": "bot/earning/articles.py",
-        "reason": "Owns the title machinery (_title_problems, _revise_title, _duplicate_reason, _titles_overlap) and already refreshes reach stats each cycle. Adds the rescue mechanism there so the same gates and the same rewrite stage serve both pre-publish and post-publish titles, plus the config keys and the run() call that keeps it strictly after the publish path."
+        "reason": "Records the UTC hour each post actually publishes into article_daily. Without this field the timing experiment above is unfalsifiable: view averages could not be split by publish hour, so reach work would be steering blind \u2014 the same self-reinforcing problem Principle 3j names for archetypes. One status field, no new module, written on the path that already mutates state."
       }
     ],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio (one settings edit, ever)",
-        "description": "Still the one cheap owner-only channel: every profile visit from readers of the 78 posts and 16 issues sees the receive path, permanently, with no per-post work.",
+        "title": "Put the receive address in the dev.to profile bio (still the one cheap owner-only channel)",
+        "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work \u2014 unchanged from the standing brief.",
         "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -56,19 +56,17 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel): the funnel already shows posts die at the feed stage after publish, and the title is the lever that decides that stage.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2), logged plainly as reach-only work.",
     "evidence": [
-      "article_stats.avg_views = 135.4 against article_stats.best_views = 4278 \u2014 view distribution is extremely top-heavy, so a post whose headline missed is buried permanently",
-      "article_interest.problem-workaround avg_engagement = 424.5 (n=18) vs 'other' 61.4 \u2014 the account's readers arrive via feed headlines, not profile browsing",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 title quality is the measured bottleneck, but all existing title work happens BEFORE publish; nothing repairs a headline AFTER the feed has judged it",
-      "receipt_check.known_without_footer = 0 and payout.live = true \u2014 every post already carries the ask, so extra reach on old posts flows into the live receive path",
-      "backfill.remaining = 0 \u2014 the back catalogue is footered; reach repair on it is pure upside",
-      "wallet.received_total_usd = 0.0 \u2014 the work left is reach, and this widens readership of posts that already carry the tip address"
+      "article_daily = {'date': '2026-12-16', 'published': 1, 'window': '06:00-12:00 UTC+9'} \u2014 the only publish window is 21:00-03:00 UTC",
+      "article_stats: 78 posts, avg 135.4 views \u2014 feed position at publish time is the one distribution lever per post that is still untested",
+      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 the receive path is verified, so reach is the remaining work per the checklist",
+      "best post is a Western-audience subject ('Reading Twitter Without X\u2026', 4278 views), and the current window lands while that audience is asleep"
     ],
-    "money_path": "Reach-only by mechanism, but into the verified receive path: the rescued posts already carry the footer (known_without_footer = 0), so every reader the new title wins is a reader standing in front of the tip ask.",
-    "verify": "New status fields written by bot/earning/articles.py each cycle: title_fixes.attempted, title_fixes.fixed, and title_fixes.last (e.g. 'retitled <id>: <new title>'). Next cycle the reviewer should see title_fixes.last move from 'no_candidate'/'rewrite_failed' to a 'retitled' entry with a real post id, and the dev.to post's title changed on the live site. The rewritten title passes the unchanged _title_problems gate, so no gate is loosened. No test file change is needed: the mechanism is reachable through articles.run() with a stubbed llm/devto_stats.",
+    "money_path": "reach-only",
+    "verify": "Next cycle, article_daily.window should read '23:00-03:00 UTC+9' (14:00-18:00 UTC) and each publish should set article_daily.last_published_utc_hour; over the following weeks, article_interest.avg_engagement for posts published in the new window versus the old one is the comparison \u2014 a status move, no new test file needed.",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-091546",
+    "branch": "evolve/1.42.0-20261216-101514",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -77,19 +75,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio (one settings edit, ever)",
-      "description": "Still the one cheap owner-only channel: every profile visit from readers of the 78 posts and 16 issues sees the receive path, permanently, with no per-post work.",
+      "title": "Put the receive address in the dev.to profile bio (still the one cheap owner-only channel)",
+      "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work \u2014 unchanged from the standing brief.",
       "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
         "Step 2: Save. The Forem API cannot write this field (users is show-only), so it cannot be automated; one edit covers every profile visit from then on."
       ],
-      "discovered_at": "2026-12-16T05:15:11.626772+00:00"
+      "discovered_at": "2026-12-16T10:15:14.529178+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 80,
+  "last_cycle_seconds": 44,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2897,7 +2895,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T09:14:27.233035+00:00",
+    "checked_at": "2026-12-16T10:14:31.592539+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3337,7 +3335,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-091546",
+  "last_evolution_branch": "evolve/1.42.0-20261216-101514",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3705,7 +3703,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T09:15:46.720123+00:00",
+    "last_run": "2026-12-16T10:15:14.707274+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3715,30 +3713,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T09:15:46.839795+00:00",
+    "last_run": "2026-12-16T10:15:14.804649+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820684,
-        "at": "2026-12-15T17:14:39.786438+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-15T18:12:59.298906+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-15T18:12:59.298906+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-15T19:14:42.154423+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-15T19:14:42.154423+00:00",
@@ -3945,11 +3923,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T09:15:46.839795+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-16T09:15:46.839795+00:00",
         "ok": true
@@ -3968,6 +3941,31 @@
         "id": 5119395,
         "at": "2026-12-16T09:15:46.839795+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T10:15:14.804649+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-16T10:15:14.804649+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-16T10:15:14.804649+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-16T10:15:14.804649+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-16T10:15:14.804649+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3975,7 +3973,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 16.0
+    "oldest_check_age_hours": 15.0
   },
   "llm_engine": {
     "main_provider": "glm",

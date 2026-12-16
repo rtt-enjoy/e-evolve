@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T04:14:22.039316+00:00",
-  "total_runs": 3295,
+  "last_run": "2026-12-16T05:14:27.176988+00:00",
+  "total_runs": 3296,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,80 +33,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic draft-salvage stage in articles: before a draft is written off as empty_draft, alternate JSON keys the model actually returns (body/article/markdown, headline, tag_list) are coerced, and a missing title is derived from the body's first heading \u2014 recovering drafts that today are discarded whole, the second-largest measured leak after llm_error.",
+    "summary": "Adds a deterministic 'From this blog' section to every weekly newsletter digest, linking the account's single best-performing article, so the product with a recurring audience (16 issues) funnels readers into the proven post that already carries the tip footer.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "The empty_draft reject discards any response lacking exactly title+body_markdown. Models on this role also return the article under other keys or omit the title while delivering a complete body. A deterministic coercion stage in _generate_article recovers those drafts without an extra LLM call and without touching any gate."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The newsletter is the only other product with a recurring audience, and every issue currently spends its reach entirely on outbound links. This edit makes the issue also link inward to the account's best-performing article \u2014 deterministic, no LLM call, appended after the gates like the support footer, recorded in state so status.json shows it happened."
       }
     ],
     "suggestions": [
       {
-        "title": "One more hour of LLM-error forensics in the workflow log",
-        "description": "llm_error has cost 84 drafts, more than every title issue combined, but articles.py only sees the exception string. If the raw provider response is logged once by the LLM layer, the next evolution could tell apart parse failures from timeouts and fix the actual cause instead of guessing.",
-        "owner_action": "Confirm whether the LLM client logs the raw response body (or first 500 characters) before raising; if not, one small logging addition in the LLM client would make the 84-draft leak diagnosable.",
+        "title": "Put the receive address in the dev.to profile bio (one settings edit, ever)",
+        "description": "Carries the ask on every profile visit permanently \u2014 every reader who clicks the byline on any of the 78 posts or 16 issues sees the receive path, with no per-post work. The doctrine's channel table already marks this as the one cheap owner-only exception.",
+        "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: In the post-role path of the LLM client, log the first ~500 characters of any non-200 response or unparseable body before raising.",
-          "Step 2: Let one article cycle run; the detail will surface in article_rejects.recent and the workflow log."
+          "Step 1: Open https://dev.to/settings, edit the profile Bio.",
+          "Step 2: Save. The API cannot write this field (users is show-only in Forem routes), so it cannot be automated; one edit covers every profile visit from then on."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): every draft a gate refuses is one post and one tip ask that never ships.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2). Receive path is verified (payout.live=true, known_without_footer=0); the work left is reach, and the evidence says reach is extremely top-heavy.",
     "evidence": [
-      "article_rejects.counts: empty_draft=25 of 133 lifetime rejects (second-largest cause after llm_error=84)",
-      "article_daily.published = 1 against max_articles_per_cycle = 1: each lost draft is a whole lost publishing day",
-      "article_stats.count = 78 and avg_views = 135.4: every recovered post is ~135 views of additional reach on a live footer",
-      "llm serving = glm, live = True: the failures are shape, not availability, so a deterministic fix in articles.py can act on them"
+      "article_stats.best_views = 4278 out of total_views = 10565 \u2014 one post holds ~40% of all reach ever earned",
+      "article_stats.avg_views = 135.4 \u2014 a new daily article adds ~135 views, while the existing winner holds 4278",
+      "newsletter_daily.published = 16, last published 2026-12-11 \u2014 a weekly product with its own recurring audience that currently links only OUTBOUND to external sources, never inward to the account's own proven content",
+      "article_stats.best_title = 'Reading Twitter Without X...' (problem-workaround, the archetype preferred_archetypes() ranks first, n=18 avg=424.5)",
+      "newsletter is published through devto.publish, so the footer is on every issue \u2014 readers are already being asked, but never shown the strongest thing to read next"
     ],
-    "money_path": "reach-only: recovered drafts publish through the existing footer-bearing devto.publish path, widening the ask's audience; no change to the receive path itself.",
-    "verify": "New status field article_salvages.count should be > 0 within a few cycles, and article_rejects.counts.empty_draft should stop growing at its current pace; the salvaged drafts still pass every existing gate (fabricated, weak_title, duplicate) unchanged.",
+    "money_path": "Reach-only on its own: no new ask is added. It routes the newsletter's recurring readers to the article that already carries the tip footer and holds 40% of all historical reach, widening the top of the funnel into the existing receive path rather than adding a new one.",
+    "verify": "bot/earning/newsletter.py gains _feature_own_best(); the section is appended after every gate has run (same ordering as the payout footer), so no gate is touched and no draft is lost. Next issue (due ~2026-12-18): status['newsletter_daily']['last_featured_post_url'] should equal article_stats.best_url (the Nitter post URL), and the published issue should end with a '## From this blog' section linking it. Confirm receipt_check still reports known_without_footer = 0.",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-041523",
+    "branch": "evolve/1.42.0-20261216-051511",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 12
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "One more hour of LLM-error forensics in the workflow log",
-      "description": "llm_error has cost 84 drafts, more than every title issue combined, but articles.py only sees the exception string. If the raw provider response is logged once by the LLM layer, the next evolution could tell apart parse failures from timeouts and fix the actual cause instead of guessing.",
-      "owner_action": "Confirm whether the LLM client logs the raw response body (or first 500 characters) before raising; if not, one small logging addition in the LLM client would make the 84-draft leak diagnosable.",
+      "title": "Put the receive address in the dev.to profile bio (one settings edit, ever)",
+      "description": "Carries the ask on every profile visit permanently \u2014 every reader who clicks the byline on any of the 78 posts or 16 issues sees the receive path, with no per-post work. The doctrine's channel table already marks this as the one cheap owner-only exception.",
+      "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: In the post-role path of the LLM client, log the first ~500 characters of any non-200 response or unparseable body before raising.",
-        "Step 2: Let one article cycle run; the detail will surface in article_rejects.recent and the workflow log."
+        "Step 1: Open https://dev.to/settings, edit the profile Bio.",
+        "Step 2: Save. The API cannot write this field (users is show-only in Forem routes), so it cannot be automated; one edit covers every profile visit from then on."
       ],
-      "discovered_at": "2026-12-16T04:15:23.652628+00:00"
+      "discovered_at": "2026-12-16T05:15:11.626772+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 171,
+  "last_cycle_seconds": 46,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2914,7 +2892,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T04:14:22.294083+00:00",
+    "checked_at": "2026-12-16T05:14:27.482773+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3354,7 +3332,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-041523",
+  "last_evolution_branch": "evolve/1.42.0-20261216-051511",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3722,7 +3700,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T04:17:12.987412+00:00",
+    "last_run": "2026-12-16T05:15:11.880250+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3732,20 +3710,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-16T04:17:13.121551+00:00",
+    "last_run": "2026-12-16T05:15:12.061197+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5079541,
-        "at": "2026-12-15T10:13:03.272468+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-15T11:13:05.931878+00:00",
-        "ok": true
-      },
       {
         "id": 4579420,
         "at": "2026-12-15T11:13:05.931878+00:00",
@@ -3972,11 +3940,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T04:17:13.121551+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-16T04:17:13.121551+00:00",
         "ok": true
@@ -3985,6 +3948,21 @@
         "id": 4859277,
         "at": "2026-12-16T04:17:13.121551+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T05:15:12.061197+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-16T05:15:12.061197+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-16T05:15:12.061197+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3992,7 +3970,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 18.1
+    "oldest_check_age_hours": 18.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4005,7 +3983,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

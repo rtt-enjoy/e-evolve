@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T17:29:13.875628+00:00",
-  "total_runs": 3309,
+  "last_run": "2026-12-16T18:29:09.657926+00:00",
+  "total_runs": 3310,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,18 +33,24 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Extends the account's measured audience-evidence steering (problem-workaround, 424.5 avg engagement) into the weekly newsletter, which currently picks and frames its stories on publisher authority alone, so the account's second product writes for a shape the audience has repeatedly not shown up for.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The digest shares articles' audience and byline but was never given the audience-evidence steering articles has. Three coordinated edits: import devto_stats; rank digest source candidates with a small proven-archetype bonus (capped well below trending's authority gap, mirroring articles._ARCHETYPE_BONUS so it breaks ties rather than overturning credibility); and append one measured-audience framing instruction to the issue prompt so stories that genuinely fit the account's best-performing shape are framed that way. Instruction, not gate \u2014 nothing is loosened and no fabrication rule is touched."
-      }
-    ],
+    "summary": "No change this cycle: every lever the current evidence supports is already parked on an open review branch, and the newest signal (2 weak_title losses, both 'title has ALL-CAPS word') is precisely the theme at least four prior proposals already fix with mechanisms; adding another variation would repeat the micro-tweak pattern the owner rejected.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap owner-only surface: 78 posts and 16 issues route readers to a profile that shows no ask. One manual edit covers every profile visit permanently and needs no account, processor or policy change.",
-        "owner_action": "Paste the Solana address (or one line: 'Tips: USDT/USDC on Solana to <address>') into the Bio field at dev.to/settings once.",
+        "title": "Triage the 45 open evolve/* review branches",
+        "description": "Reach is now the binding work and the bot has already proposed the levers \u2014 deterministic title fixes, newsletter steering, follow-up widening, throughput experiments \u2014 but a proposal that is never merged earns exactly zero (Principle 1 applied to the evolution loop itself). One review pass converts parked proposals into published reach.",
+        "owner_action": "Review the open evolve/* branches and merge the title-mechanism ones first (they are the only gate actively losing drafts), then one reach experiment.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches: gh pr list or git branch -r | grep evolve/.",
+          "Step 2: Merge the weak_title mechanism branches first (normalizer/rescue) \u2014 they target the only recent gate loss.",
+          "Step 3: Merge at most one reach experiment per week so article_interest can attribute the effect (Principle 3j)."
+        ]
+      },
+      {
+        "title": "Put the receive address in the dev.to profile bio (re-stated)",
+        "description": "Still the one cheap owner-only surface: 78 posts and 16 issues route readers to a profile that shows no ask, while every other no-secret, no-owner-action channel in the doctrine table is already built.",
+        "owner_action": "Paste the Solana address, or one line ('Tips: USDT/USDC on Solana to <address>'), into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
@@ -52,61 +58,53 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path, Principle 5 step 2) \u2014 publish consistently into the shapes the audience measurably prefers; Principle 3j discipline respected by reading only preferred_archetypes() rows with n >= 3.",
+    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5, step 2); served here by declining to add a duplicate proposal and naming what unblocks reach instead.",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=18 avg_engagement=424.5 vs 'other' n=29 avg=61.4 \u2014 a ~7x measured gap on the same audience",
-      "newsletter_daily.last_published_at = 2026-12-11T08:32:24 (16 issues): every issue competes for the same readers, but newsletter._pick_sources ranks by trending score only and _SYSTEM has no audience evidence, unlike articles._audience_guidance()",
-      "newsletter._SYSTEM ends at 'No promotional fluff...' with no archetype steering while articles has a proven steering block \u2014 the steering exists in the codebase but was never wired into the second product",
-      "receipt_check.covered/published_total = 50/79, coverage_complete = False \u2014 the receive path itself is verified live (payout.live = true), so the binding work is reach"
+      "article_rejects.counts total=133: weak_title=18 lifetime but only weak_title=2 in the last 14 days, both 'title has ALL-CAPS word'",
+      "llm_error=84 is lifetime history, not the recent window (recent prompt losses = weak_title=2 only), so it does not justify a new prompt or retry change",
+      "PROMPT FOCUS gate findings 'title has ALL-CAPS word' x2 are addressed by at least four open branches (deterministic title normalizer, title-rescue, rewrite-stage rebuild, title-shape feedback loop)",
+      "45 distinct prior proposals are open, including every reach lever the evidence names: proven-archetype steering in the newsletter, follow-up window widening, internal linking, pillar/roundup posts, two-a-day throughput, source lanes, cover images, publish-slot move",
+      "article_interest best_archetype = problem-workaround (avg 424.5, n=18) and steering on it is already implemented in articles (_prefer_proven_archetypes, _audience_guidance)",
+      "receipt_check.covered/published_total = 50/79 with coverage_complete = False \u2014 the verifier is still building coverage; no receive-path defect is being reported (known_without_footer = 0)",
+      "wallet.received_total_usd = 0.0 with other_assets empty and payout.live = true: the constraint is reach volume, not the ask or the path"
     ],
-    "money_path": "reach-only (stated plainly): every digest section already carries the footer via devto.publish, so this widens the audience the existing ask is shown to; no new money mechanism",
-    "verify": "Next newsletter issue (due ~2026-12-18): status.newsletter_daily.last_title should read as a problem/outcome-framed digest headline rather than a neutral news roundup, and the article_interest.best_archetype row should keep growing rather than decaying; no new reject code appears in article_rejects. imports verified by the module importing cleanly (devto_stats already exports classify and preferred_archetypes, used identically by articles.py).",
+    "money_path": "none this cycle \u2014 no change proposed; the receive path is live and verified-clean (known_without_footer = 0), so any merged open branch converts directly into reach on that live path",
+    "verify": "Next cycle after the owner merges or rejects the open title and reach branches: article_rejects.counts.weak_title and the 14-day weak_title tally should fall to 0; if an open reach branch merges, article_stats.total_views and article_daily.published should move",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-173003",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap owner-only surface: 78 posts and 16 issues route readers to a profile that shows no ask. One manual edit covers every profile visit permanently and needs no account, processor or policy change.",
-      "owner_action": "Paste the Solana address (or one line: 'Tips: USDT/USDC on Solana to <address>') into the Bio field at dev.to/settings once.",
+      "title": "Triage the 45 open evolve/* review branches",
+      "description": "Reach is now the binding work and the bot has already proposed the levers \u2014 deterministic title fixes, newsletter steering, follow-up widening, throughput experiments \u2014 but a proposal that is never merged earns exactly zero (Principle 1 applied to the evolution loop itself). One review pass converts parked proposals into published reach.",
+      "owner_action": "Review the open evolve/* branches and merge the title-mechanism ones first (they are the only gate actively losing drafts), then one reach experiment.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches: gh pr list or git branch -r | grep evolve/.",
+        "Step 2: Merge the weak_title mechanism branches first (normalizer/rescue) \u2014 they target the only recent gate loss.",
+        "Step 3: Merge at most one reach experiment per week so article_interest can attribute the effect (Principle 3j)."
+      ],
+      "discovered_at": "2026-12-16T18:29:46.743591+00:00"
+    },
+    {
+      "title": "Put the receive address in the dev.to profile bio (re-stated)",
+      "description": "Still the one cheap owner-only surface: 78 posts and 16 issues route readers to a profile that shows no ask, while every other no-secret, no-owner-action channel in the doctrine table is already built.",
+      "owner_action": "Paste the Solana address, or one line ('Tips: USDT/USDC on Solana to <address>'), into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
         "Step 2: Save. The Forem API cannot write this field (users is show-only), so it cannot be automated; one edit covers every profile visit from then on."
       ],
-      "discovered_at": "2026-12-16T12:29:33.772440+00:00"
+      "discovered_at": "2026-12-16T18:29:46.743591+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 193,
+  "last_cycle_seconds": 38,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2927,7 +2925,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T17:29:14.171064+00:00",
+    "checked_at": "2026-12-16T18:29:09.941896+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3367,8 +3365,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-173003",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 78,
     "total_views": 10565,
@@ -3735,7 +3733,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T17:32:26.062847+00:00",
+    "last_run": "2026-12-16T18:29:46.983093+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3745,30 +3743,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T17:32:26.253566+00:00",
+    "last_run": "2026-12-16T18:29:47.160606+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5079541,
-        "at": "2026-12-16T06:15:47.110562+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-16T07:15:05.071168+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-16T07:15:05.071168+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-16T07:15:05.071168+00:00",
-        "ok": true
-      },
       {
         "id": 5043579,
         "at": "2026-12-16T07:15:05.071168+00:00",
@@ -3975,11 +3953,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T17:32:26.253566+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-16T17:32:26.253566+00:00",
         "ok": true
@@ -3998,6 +3971,31 @@
         "id": 4859277,
         "at": "2026-12-16T17:32:26.253566+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T18:29:47.160606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-16T18:29:47.160606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-16T18:29:47.160606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-16T18:29:47.160606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-16T18:29:47.160606+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -4005,7 +4003,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4018,7 +4016,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T06:14:22.968307+00:00",
-  "total_runs": 3297,
+  "last_run": "2026-12-16T07:14:21.506705+00:00",
+  "total_runs": 3298,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Turns the account's one proven traffic asset into a distribution mechanism: a proven post may now be followed up more than once (depth ladder), and every follow-up is back-linked from the parent post's live body, so the 4,278-view article routes its existing readers to each new piece instead of only the sequel pointing backwards.",
+    "summary": "Adds a measured winning-tag affinity bonus to article source selection: the account's own article_stats.winning_tags (twitter, selfhosting, privacy, nginx, infosec, computervision) \u2014 the signal behind its only proven 4,278-view hit \u2014 currently steer nothing in the trending pool, so sources are ranked on publisher authority plus archetype alone while the account's strongest measured reach signal goes unused.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Adds the follow-up depth-ladder config (max follow-ups per proven post, minimum days between them) and records when each parent was followed up, so the exclusion set in _followup_target can admit a second follow-up of a top performer after the interval instead of blocking it forever."
+        "reason": "This is the function that decides which trending source today's article is written from, and it ignores the account's only measured subject signal (winning_tags). Adding a capped tag-affinity bonus there steers the whole daily pipeline toward proven subjects without touching any gate."
       }
     ],
     "suggestions": [
@@ -52,18 +52,19 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more of what readers measurably prefer, and route the audience the account already has toward it.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish into the shapes and subjects readers measurably prefer (Principle 5, step 2), with article_interest and winning_tags as control inputs once the receive path is verified (it is).",
     "evidence": [
-      "article_stats.best_views = 4278 (best post alone is ~40% of all 10,565 views; distribution is top-heavy)",
-      "article_stats.avg_views = 135.4 \u2014 new posts reach ~135 readers each, while the top post holds thousands of recurring evergreen readers",
-      "articles._followup_target() builds done = {ids} from followed_up_ids and excludes them permanently, so a proven subject can be mined exactly once (history_limit: 200, followup_min_views: 40, followup_window_hours: 48)",
-      "articles._ensure_backlink() only links child\u2192parent; nothing points the parent's readers at the sequel",
-      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 every post a reader lands on already carries the ask, so extra routed traffic enters the receive path"
+      "article_stats.winning_tags = [twitter, selfhosting, privacy, nginx, infosec, computervision]",
+      "article_stats.best_views = 4278 on 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a winning-tag subject",
+      "article_interest.preferred archetype problem-workaround n=18 avg_engagement=424.5 already gets a source bonus (_ARCHETYPE_BONUS), but tag affinity gets none",
+      "articles._prefer_proven_archetypes ranks candidates only on item score + archetype bonus; winning_tags is read only as a tag-boost on already-written drafts (_boost_tags), never at source-selection time where the subject is decided",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the binding constraint is reach, per the brief",
+      "article_rejects llm_error=84 dominates the tally but the in-cycle retry mechanism is already an open prior proposal; the unworked, evidence-backed lever is source steering"
     ],
-    "money_path": "reach-only into a live receive path: the parent post's existing readers are funneled to the follow-up, which carries the validated footer (known_without_footer = 0), so any reader who follows the link reaches a way to pay. No new money mechanism is claimed.",
-    "verify": "Next cycle after merge, status.article_history.followed_up_at should exist (dict of parent id -> ISO timestamp) once a follow-up publishes; the parent post's live body on dev.to gains a '## Related' section linking the follow-up URL (body-only PUT, front-matter guarded \u2014 readable via the same unauthenticated API receipt_check uses); and a parent already followed up once may be targeted again after followup_repeat_after_days instead of being excluded forever.",
+    "money_path": "Reach into the live receive path: better-subject-matched sources publish into the subjects this audience demonstrably turns up for, each carrying the footer. Not a new rail; it widens the top of the existing funnel.",
+    "verify": "Deterministic: bot/earning/articles.py._prefer_proven_archetypes, given two candidates with equal trending score where only one's title/summary names a winning tag, must order the tag-matching one first \u2014 the reviewer can call the pure function directly. In the next cycle's logs, the existing line '[articles] source order steered toward ...' now also reports the tag-affinity hits applied, and status.article_stats should start accumulating posts whose tags overlap winning_tags.",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-061546",
+    "branch": "evolve/1.42.0-20261216-071504",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -84,7 +85,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 85,
+  "last_cycle_seconds": 44,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2892,7 +2893,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T06:14:23.214309+00:00",
+    "checked_at": "2026-12-16T07:14:21.735258+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3332,7 +3333,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-061546",
+  "last_evolution_branch": "evolve/1.42.0-20261216-071504",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3700,7 +3701,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T06:15:46.968388+00:00",
+    "last_run": "2026-12-16T07:15:04.854965+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3710,30 +3711,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T06:15:47.110562+00:00",
+    "last_run": "2026-12-16T07:15:05.071168+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4368781,
-        "at": "2026-12-15T13:17:40.915567+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-15T13:17:40.915567+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-15T14:13:51.630393+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-15T14:13:51.630393+00:00",
-        "ok": true
-      },
       {
         "id": 5130466,
         "at": "2026-12-15T14:13:51.630393+00:00",
@@ -3940,11 +3921,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T06:15:47.110562+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-16T06:15:47.110562+00:00",
         "ok": true
@@ -3962,6 +3938,31 @@
       {
         "id": 5079541,
         "at": "2026-12-16T06:15:47.110562+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T07:15:05.071168+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-16T07:15:05.071168+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-16T07:15:05.071168+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-16T07:15:05.071168+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-16T07:15:05.071168+00:00",
         "ok": true
       }
     ],

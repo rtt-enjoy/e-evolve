@@ -458,6 +458,9 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 	# The title decides whether the body is ever read, so a weak one is worth a
 	# retry of its own. Retitling is one cheap call and does not touch the body.
+	# Shouted words are repaired first: a caps typo should not cost a rewrite
+	# call (or the draft, when that call fails) over something deterministic.
+	article["title"] = _normalize_title(article.get("title", ""))
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
@@ -525,6 +528,7 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 	candidate = str((out or {}).get("title", "")).strip()
 	if not candidate:
 		return None
+	candidate = _normalize_title(candidate)
 	remaining = _title_problems(candidate)
 	if remaining:
 		log.info("[articles] revised title still weak %s", remaining)
@@ -1016,6 +1020,28 @@ def _shouted_words(text: str) -> list[str]:
 		word for word in re.findall(r"\b[A-Z]{2,}\b", text)
 		if word.upper() not in _KNOWN_ACRONYMS
 	]
+
+
+def _normalize_title(title: str) -> str:
+	"""De-shout a title deterministically, before the weak_title gate sees it.
+
+    The gate is right that an ALL-CAPS word reads as spam, but the loss was
+    avoidable: the word is almost always a real technology the model wrote in
+    caps ("DOCKER", "KUBERNETES"). Rewriting the title costs an LLM call that
+    itself fails sometimes, and the rewrite loses the original phrasing.
+    Known acronyms keep their caps; every other shouted word becomes Title
+    Case. This repairs the draft rather than judging it, the same way
+    ``devto.normalize`` repairs markdown artifacts before the format gate.
+    """
+	text = str(title or "").strip()
+	if not text:
+		return text
+	shouted = _shouted_words(text)
+	if not shouted:
+		return text
+	for word in shouted:
+		text = re.sub(rf"\b{re.escape(word)}\b", word.capitalize(), text)
+	return text
 
 
 def _title_problems(title: str, cfg: dict | None = None) -> list[str]:

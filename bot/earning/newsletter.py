@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, devto_stats, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -181,6 +181,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		"voice rule in the system prompt. Use each URL exactly as written. "
 		"JSON only.\n\n"
 		+ "\n\n".join(_format_item(i, item) for i, item in enumerate(items, 1))
+		+ _audience_angle(status)
 	)
 
 	# Angle the issue for one audience when the owner has chosen one. Appended to
@@ -248,6 +249,13 @@ def _pick_sources(status: dict, cfg: dict) -> list[dict]:
 		log.warning("[newsletter] trending fetch failed: %s", exc)
 		return []
 
+	# The digest serves the same readers as the daily article, so its story
+	# order is nudged toward the shapes this account's readers have measurably
+	# turned up for. A bonus on top of the trending score, never a filter, and
+	# smaller than articles' bonus: the digest still leads with the week's
+	# biggest stories, this only breaks ties between comparable ones.
+	candidates = _prefer_proven_archetypes(candidates, status)
+
 	hist = _history(status)
 	used_urls = set(hist.get("source_urls", []))
 	used_titles = set(hist.get("source_titles", []))
@@ -268,6 +276,82 @@ def _pick_sources(status: dict, cfg: dict) -> list[dict]:
 		if len(picked) >= int(cfg["items_per_issue"]):
 			break
 	return picked
+
+
+# Framing hints for the shapes this audience has actually shown up for,
+# written as digest instructions (an outcome in the section heading and the
+# "why it matters" sentences), not essay angles. Kept local: the digest has a
+# different job from a full article, and reaching into articles' prompt
+# builder would couple two products that must stay independently publishable.
+_ANGLE_HINTS = {
+	"problem-workaround": (
+		"open that section on the concrete problem the story creates for a "
+		"developer and the working escape route it points to"
+	),
+	"myth-correction": (
+		"open that section on the belief the story corrects and what is "
+		"actually true"
+	),
+	"surprising-behavior": (
+		"open that section on the behaviour that would surprise a working "
+		"engineer, and the mechanism behind it"
+	),
+	"security-privacy": (
+		"open that section on what an attacker or observer can actually do, "
+		"and the specific change that closes it"
+	),
+}
+
+
+def _audience_angle(status: dict) -> str:
+	"""One measured-audience framing instruction, or '' when there is no signal.
+
+    Mirrors articles._audience_guidance in spirit but sized for a digest: the
+    leading archetype only, applied to framing rather than structure. Empty
+    until devto_stats.preferred_archetypes says the sample means anything, so
+    a quiet account is never steered by noise.
+	"""
+	report = status.get("article_interest") or {}
+	preferred = devto_stats.preferred_archetypes(report)
+	if not preferred:
+		return ""
+	hint = _ANGLE_HINTS.get(preferred[0])
+	if not hint:
+		return ""
+	return (
+		"\n\nAudience evidence: on this account, '"
+		+ preferred[0]
+		+ "' stories earn the most engagement by a wide margin. When a story "
+		"below genuinely fits that shape, "
+		+ hint
+		+ ", in the heading and the why-it-matters sentences. Never distort a "
+		"story to fit the shape, and never mention this evidence, the account, "
+		"or its statistics."
+	)
+
+
+def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
+	"""Re-rank digest candidates with a small proven-interest bonus.
+
+    Same shape and the same guardrails as articles._prefer_proven_archetypes:
+    archetype match is a tiebreak on top of the trending score, capped well
+    below the gap between a reputable publisher and an open feed, and inert
+    until the interest report clears devto_stats' own sample threshold.
+	"""
+	report = status.get("article_interest") or {}
+	preferred = devto_stats.preferred_archetypes(report)
+	if not preferred:
+		return candidates
+	bonus = {name: 6.0 - i * 2.0 for i, name in enumerate(preferred)}
+	ordered = sorted(
+		candidates,
+		key=lambda item: -(
+			float(item.get("score", 0))
+			+ bonus.get(devto_stats.classify(item.get("title", "")), 0.0)
+		),
+	)
+	log.info("[newsletter] source order steered toward %s", ", ".join(preferred))
+	return ordered
 
 
 def _history(status: dict) -> dict:

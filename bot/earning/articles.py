@@ -543,6 +543,15 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 _ARCHETYPE_BONUS = 12.0
 _ARCHETYPE_BONUS_STEP = 4.0
 
+# How much a proven winning tag is worth when ranking sources, per distinct tag
+# named in the candidate (capped at 2 tags). Deliberately smaller than the
+# archetype bonus, which is itself smaller than the authority gap between an
+# edited publisher and an open tag feed -- so measured tag affinity is the
+# weakest of the three signals and can only break ties, never overturn a
+# credible source for a keyword match on a junk feed item.
+_TAG_BONUS = 8.0
+_TAG_HITS_CAP = 2
+
 _ARCHETYPE_ANGLES = {
 	"problem-workaround": (
 		"Frame it as a concrete thing that breaks and the way out. Name the "
@@ -846,7 +855,14 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
     """
 	report = status.get("article_interest") or {}
 	preferred = devto_stats.preferred_archetypes(report)
-	if not preferred:
+	# Tags are the account's second measured signal, and the sharper one for
+	# subjects: winning_tags comes from which posts actually drew readers (the
+	# 4,278-view Nitter piece was a twitter/selfhosting/privacy subject), while
+	# the archetype only classifies the writing shape. Steering sources by tag
+	# aims the whole article at a subject this audience has already walked in
+	# for, instead of nudging the angle of an arbitrary subject.
+	tags = [str(t).lower() for t in (status.get("article_stats", {}).get("winning_tags") or [])]
+	if not preferred and not tags:
 		return candidates
 
 	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
@@ -854,10 +870,16 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
-		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
+		base = float(item.get("score", 0)) + bonus.get(kind, 0.0)
+		if tags:
+			text = f"{item.get('title', '')} {item.get('summary', '')}".lower()
+			hits = sum(1 for t in tags if re.search(rf"\b{re.escape(t)}\b", text))
+			base += _TAG_BONUS * min(hits, _TAG_HITS_CAP)
+		return -base
 
 	ordered = sorted(candidates, key=key)
-	log.info("[articles] source order steered toward %s", ", ".join(preferred))
+	log.info("[articles] source order steered toward %s (tag affinity: %s)",
+			 ", ".join(preferred) or "(none)", ", ".join(tags) or "none")
 	return ordered
 
 

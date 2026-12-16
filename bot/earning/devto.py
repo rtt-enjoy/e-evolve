@@ -301,6 +301,44 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+# Large dev.to tags that actually carry feed traffic. A post needs at least one
+# of these or it is only discoverable by direct link. Moved here from articles
+# so the guarantee is applied at the one call site every product converges on.
+_REACH_TAGS = {
+	"programming", "python", "javascript", "webdev", "ai", "devops", "tutorial",
+	"beginners", "opensource", "react", "node", "typescript", "career",
+	"productivity", "computerscience", "coding", "database", "docker", "aws",
+	"security", "testing", "rust", "go", "linux", "git", "machinelearning",
+	"datascience", "cloud", "performance", "architecture", "llm",
+}
+
+
+def ensure_reach_tags(article: dict, preferred: list[str] | None = None) -> dict:
+	"""Guarantee the post lands in at least one high-traffic dev.to tag.
+
+	dev.to distributes almost entirely by tag. A technically perfect article
+	tagged only with niche slugs reaches nobody, which is the single cheapest
+	reach bug to fix. ``preferred`` is what has actually worked on this account
+	(articles passes its winning tags); the newsletter passes nothing and gets
+	the broadest fallback. Runs inside ``publish`` so every product inherits it.
+	"""
+	preferred = [str(t) for t in (preferred or [])]
+	clean: list[str] = []
+	for tag in article.get("tags") or []:
+		slug = re.sub(r"[^a-z0-9]", "", str(tag).lower())
+		if slug and slug not in clean:
+			clean.append(slug)
+
+	if not any(t in _REACH_TAGS for t in clean):
+		boost = next((t for t in preferred if t in _REACH_TAGS), "programming")
+		# Drop the weakest (last) tag rather than exceed dev.to's 4-tag limit.
+		clean = [boost] + clean[:3]
+		log.info("[devto] added high-traffic tag %r for reach", boost)
+
+	article["tags"] = clean[:4] or ["programming", "python"]
+	return article
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
@@ -316,6 +354,9 @@ def publish(article: dict, api_key: str) -> dict:
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.
 	article["title"] = fix_title_casing(article.get("title", "")) or "Untitled"
+	# Same one-place guarantee for distribution: every product under this byline
+	# lands in at least one high-traffic tag, whatever the model emitted.
+	article = ensure_reach_tags(article, article.get("_preferred_tags") or [])
 	url = "https://dev.to/api/articles"
 	headers = {
 		"api-key": api_key,

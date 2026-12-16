@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import articles, devto, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -193,6 +193,12 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 			f"that audience, say why in that section. Do not drop a story to fit "
 			f"the niche -- cover all of them, angled for this reader."
 		)
+
+	# The same measured audience evidence the daily article writes to, applied
+	# to each story's angle and the digest title. No-op until the interest
+	# report is backed by enough posts to be a signal. The guidance itself
+	# forbids mentioning the account or its statistics in the output.
+	prompt += articles._audience_guidance(status)
 
 	try:
 		if hasattr(llm, "complete_json_for_role"):

@@ -485,6 +485,8 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
 	article["tags"] = _boost_tags(article.get("tags", []), preferred)
+	# Carried to devto.publish, which re-asserts the guarantee for every product.
+	article["_preferred_tags"] = preferred
 
 	dup = _duplicate_reason(article, status)
 	if dup:
@@ -1060,39 +1062,15 @@ def _title_problems(title: str, cfg: dict | None = None) -> list[str]:
 	return problems
 
 
-# Large dev.to tags that actually carry feed traffic. A post needs at least one
-# of these or it is only discoverable by direct link.
-_HIGH_TRAFFIC_TAGS = {
-	"programming", "python", "javascript", "webdev", "ai", "devops", "tutorial",
-	"beginners", "opensource", "react", "node", "typescript", "career",
-	"productivity", "computerscience", "coding", "database", "docker", "aws",
-	"security", "testing", "rust", "go", "linux", "git", "machinelearning",
-	"datascience", "cloud", "performance", "architecture", "llm",
-}
+# The high-traffic tag table and the boost now live in devto.ensure_reach_tags,
+# applied inside devto.publish -- the one call site both products converge on --
+# so the newsletter inherits the same guarantee instead of a second copy.
+_HIGH_TRAFFIC_TAGS = devto._REACH_TAGS
 
 
 def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
-	"""Guarantee the post lands in at least one high-traffic tag.
-
-    dev.to distributes almost entirely by tag. A technically perfect article
-    tagged only with niche slugs reaches nobody, which is the single cheapest
-    reach bug to fix. ``preferred`` comes from what has actually worked on this
-    account, so the account's own history wins over the static list.
-    """
-	clean: list[str] = []
-	for tag in tags:
-		slug = re.sub(r"[^a-z0-9]", "", str(tag).lower())
-		if slug and slug not in clean:
-			clean.append(slug)
-
-	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
-		# Prefer a tag proven on this account, else fall back to the broadest one.
-		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")
-		# Drop the weakest (last) tag rather than exceeding dev.to's 4-tag limit.
-		clean = [boost] + clean[:3]
-		log.info("[articles] added high-traffic tag %r for reach", boost)
-
-	return clean[:4] or ["programming", "python"]
+	"""Guarantee the post lands in at least one high-traffic tag. Delegates."""
+	return devto.ensure_reach_tags({"tags": tags}, preferred)["tags"]
 
 
 def _format_problems(body: str, cfg: dict | None = None) -> list[str]:

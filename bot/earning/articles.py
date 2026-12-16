@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, localize, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -244,6 +244,74 @@ actually turned up for. The subject is proven; do not re-explain it.
 
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
+_LOCALIZE_EXTRA = """\
+
+LOCALIZATION MODE -- you are translating one of my own earlier articles so it
+can reach readers in another language.
+- Translate faithfully. Do not add facts, examples, or figures that are not in
+  the original, and do not drop sections.
+- Keep all code, code comments, identifiers, flags, and error messages in
+  English -- code is read in English everywhere. Translate the prose around it.
+- Keep every URL exactly as written.
+- Keep acronyms and product names in their real casing (PDF, JSON, GitHub).
+- Write the title fresh in the target language following the TITLE rules: same
+  length limits, same banned-word rules, and the same curiosity gap as the
+  original. Do not translate the original title word for word.
+- The article must read as originally written in the target language, not as a
+  translation: natural idiom, correct register, no calques.
+- Keep the `## Source` section crediting the original external source, with
+  its link line unchanged."""
+
+_LOCALIZE_SYSTEM = _SYSTEM + _LOCALIZE_EXTRA
+
+
+def _generate_localized(llm: Any, status: dict) -> Optional[dict]:
+	"""Occasionally translate a proven winner into another language.
+
+    The account's traffic is extremely top-heavy -- one post holds roughly
+    40% of all lifetime views -- so a faithful translation of a proven
+    article is a higher-confidence reach bet than a fresh take on a cold
+    trending source. It runs on its own cadence, passes the same gates as
+    everything else, and always falls through to the normal path on failure.
+    """
+	api_key = os.getenv("DEV_TO_API_KEY", "").strip()
+	target = localize.pick_target(status, api_key)
+	if not target:
+		return None
+	lang = target["_lang"]
+	log.info("[articles] translating %r into %s",
+			 target.get("title", "")[:60], lang)
+	prompt = localize.user_prompt(target, lang)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_LOCALIZE_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_LOCALIZE_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] localization call failed: %s", exc)
+		return localize.record_skip(status, target, f"llm_error: {str(exc)[:120]}")
+
+	if not (data.get("title") and data.get("body_markdown")):
+		log.warning("[articles] localization returned no usable article")
+		return localize.record_skip(status, target, "empty_draft")
+
+	# The translation credits the original external source, exactly as the
+	# first publication did.
+	source = {
+		"title": target.get("title", ""),
+		"url": target.get("url", ""),
+		"source": "dev.to",
+		"summary": target.get("description", ""),
+	}
+	article = _finalize(llm, data, source, status)
+	if not article:
+		return localize.record_skip(status, target, "gate_rejected")
+
+	article["_source"] = source
+	article["_localized_of"] = target.get("id")
+	localize.record_done(status, target, lang)
+	return article
+
 
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
@@ -388,6 +456,13 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+
+	# On its own cadence, translate the account's proven winner into the next
+	# target language instead of gambling the slot on a cold trending source.
+	# Any failure falls through exactly like a failed follow-up.
+	localized = _generate_localized(llm, status)
+	if localized:
+		return localized
 
 	source = _pick_source(status)
 	if not source:

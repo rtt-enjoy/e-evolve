@@ -5217,3 +5217,7 @@ Autonomous earnings generated every hourly cycle.
 - [ok] **ctf-bounty** action recorded
 - [ok] **research-feed** action recorded
 - [ok] **code_techs**: [Code-tech queue refreshed (68 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)
+
+### 2026-12-16 21:30 UTC
+
+- [ok] **dev.to**: [Your Forgotten Subdomain Is the AI Attacker's Way In](https://dev.to/robust_true_try/your-forgotten-subdomain-is-the-ai-attackers-way-in-4jo5) (est. $0.00)

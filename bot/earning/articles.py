@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +41,12 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# How many follow-ups one proven post may receive, and the minimum days
+	# between them. A post that drew thousands of readers is worth a second,
+	# deeper piece weeks later once the first sequel has settled; the interval
+	# stops the same winner being mined every cycle.
+	"followup_max_per_post": 2,
+	"followup_repeat_after_days": 21,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -363,6 +369,12 @@ def _publish_once(
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
 
+	# The sequel is live; now route the parent post's existing readers to it.
+	# Runs after the publish is recorded, so a failure here can cost nothing
+	# that was already gained.
+	if published and article.get("_followup_of") is not None:
+		_backlink_parent(article, devto_api_key)
+
 	return results, published
 
 
@@ -662,16 +674,35 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		return None
 
 	hist = _history(status)
-	done = {i for i in hist.get("followed_up_ids", []) if i is not None}
+	# A proven post may be followed up more than once (followup_max_per_post),
+	# but never twice in a row and never more often than
+	# followup_repeat_after_days. Everything at its cap, and everything
+	# followed up too recently, is excluded from this cycle's pick.
+	counts: dict[int, int] = {}
+	for i in hist.get("followed_up_ids", []):
+		if i is not None:
+			counts[i] = counts.get(i, 0) + 1
+	cap = max(1, int(cfg.get("followup_max_per_post", 1)))
+	min_days = max(1, int(cfg.get("followup_repeat_after_days", 21)))
+	last_at = hist.get("followed_up_at", {})
+	now = datetime.now(timezone.utc)
+	excluded = set()
+	for pid, n in counts.items():
+		if n >= cap:
+			excluded.add(pid)
+			continue
+		last = parse_dt(last_at.get(str(pid), ""))
+		if last and (now - last).days < min_days:
+			excluded.add(pid)
 	# 'force followup' drops the view threshold so the owner can follow up a
-	# post that has not yet cleared it. The already-followed-up guard still
-	# applies, so this cannot produce the same sequel twice.
+	# post that has not yet cleared it. The cap and interval guards still
+	# apply, so this cannot produce the same sequel twice in quick succession.
 	forced = bool(overrides.get("force_followup"))
 	best = devto_stats.top_performer(
 		published,
 		within_hours=int(cfg["followup_window_hours"]),
 		min_views=1 if forced else int(cfg["followup_min_views"]),
-		exclude_ids=done,
+		exclude_ids=excluded,
 	)
 	if not best:
 		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
@@ -725,6 +756,11 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# Kept so the publish step can add the reverse link on the parent post:
+	# the sequel points back at the parent, and the parent's body gains a
+	# '## Related' line pointing its existing readers at the sequel.
+	article["_parent_url"] = str(target.get("url", ""))
+	article["_parent_body"] = str(target.get("body_markdown", ""))
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
@@ -778,6 +814,40 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	else:
 		article["body_markdown"] = body[:idx] + note + body[idx:]
 	return article
+
+
+def _backlink_parent(article: dict, api_key: str) -> None:
+	"""Append a '## Related' line to the parent post linking the sequel.
+
+	The follow-up already links the parent (``_ensure_backlink``), but that
+	only serves readers who found the sequel first. The parent is the post
+	with the audience -- on this account one post holds ~40% of all views --
+	so the traffic-routing link has to point the other way. Body-only edit
+	via ``devto.update_body`` with the same safety guards backfill applies:
+	a front-matter body or a body we do not hold is never touched, and the
+	edit is skipped outright if the link is somehow already present. Never
+	raises: the sequel is already published, so this must cost nothing.
+	"""
+	url = str(article.get("_parent_url") or "").strip()
+	parent_id = article.get("_followup_of")
+	if not url or parent_id is None or not api_key:
+		return
+	body = str(article.get("_parent_body") or "")
+	if not body.strip() or devto.has_front_matter(body) or url in body:
+		return
+	title = str(article.get("title", "")).strip() or "my follow-up post"
+	new_body = body.rstrip() + (
+		"\n\n## Related\n\n"
+		f"I wrote a follow-up to this post: [{title}]({url}).\n"
+	)
+	try:
+		result = devto.update_body(int(parent_id), new_body, api_key)
+		if result.get("success"):
+			log.info("[articles] parent post now links the follow-up: %s", url)
+		else:
+			log.info("[articles] parent backlink skipped: %s", result.get("error", ""))
+	except Exception as exc:
+		log.info("[articles] parent backlink failed: %s", exc)
 
 
 def _pick_source(status: dict) -> Optional[dict]:
@@ -887,6 +957,8 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+		hist.setdefault("followed_up_at", {})[str(parent_id)] = (
+			datetime.now(timezone.utc).isoformat())
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

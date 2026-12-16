@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T11:14:35.521070+00:00",
-  "total_runs": 3302,
+  "last_run": "2026-12-16T12:14:37.205437+00:00",
+  "total_runs": 3303,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a market-evidence source lane to the daily article: every 7 days the article slot may draw its source from the community rows the code_techs queue already researched (Ask HN threads and Reddit posts where developers report what they built and how it earns), instead of only the trending feeds \u2014 a new source pool built from output the system already fetches, with no new secret and the existing receive-path footer on every post it ships.",
+    "summary": "Fixes the recurring weak_title loss with a mechanism instead of another prompt edit: devto.normalize now deterministically de-shouts ALL-CAPS words in the title before any gate sees the draft, so drafts stop dying to 'title has ALL-CAPS word'.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Owner of the daily article slot and its source selection. The lane must live here because only articles.run() is called by bot/main.py (which cannot be edited), so a new module would be dead code. Three coordinated edits: config keys, a lane-aware source pick, the lane implementation, and the cadence stamp recorded on publish."
+        "file": "bot/earning/devto.py",
+        "reason": "The one place all published paths converge on the title already. Five prompt edits to the TITLE rules have not stopped the model from writing an occasional ALL-CAPS word, and each loss is a whole article discarded. A deterministic repair \u2014 the same philosophy normalize already applies to headings and fences \u2014 fixes the title at no LLM cost and lets the gate keep judging the repaired draft instead of being bypassed. Uses the same acronym-preservation infrastructure fix_title_casing already has."
       }
     ],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio (still the one cheap owner-only channel)",
-        "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work \u2014 unchanged from the standing brief.",
+        "title": "Put the receive address in the dev.to profile bio (unchanged, still the one cheap owner-only channel)",
+        "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work.",
         "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -52,62 +52,39 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles by widening the source pool the publish slot can draw from (Principle 3i: a source proposal is a reach proposal).",
+    "direction": "Checklist step 4 (reach) \u2014 the prompt ledger names weak_title as the prompt losing drafts, and the gate finding behind both recent losses is 'title has ALL-CAPS word' after multiple prompt edits to that exact rule already failed.",
     "evidence": [
-      "article_rejects.counts total = 133, of which no_source-style lost days compound with llm_error=84 \u2014 the single-slot, single-pool design loses whole days to one pool",
-      "article_stats.count = 78 with avg_views 135.4 \u2014 reach is the remaining work now that payout.live = true and backfill.remaining = 0",
-      "status.code_tech_earning holds ~85 KB of already-fetched market evidence (HN/Reddit rows with real titles, URLs and summaries) that no publishing product consumes",
-      "newsletter last published 2026-12-11, article_daily published = 1 \u2014 the daily slot is the only recurring reach surface, and it depends entirely on trending.fetch_candidates",
-      "best post 'Reading Twitter Without X' = 4278 views of 10565 total \u2014 one proven subject class, but sourcing never revisits community-reported problem stories outside trending feeds"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "PROMPT FOCUS: weak_title lost 2 draft(s); gate finding: 'title has ALL-CAPS word' x2",
+      "article_rejects.counts: weak_title = 18 lifetime losses, all after at least five prior prompt-side edits to the title rules",
+      "article_stats.count = 78, avg_views = 135.4 \u2014 every draft a gate refuses is one post and one tip ask that never ships",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the binding work is reach, and weak_title is the gate costing posts"
     ],
-    "money_path": "Reach-only directly, money enters through the existing receive path: every article published via devto.publish carries the tip footer, so each additional post that ships is another surface with the ask on it. No new receive mechanism.",
-    "verify": "Next cycles: article_history.market_lane_at appears in status once a market-lane article publishes, then again ~7 days later; devto.publish results show articles whose source_title/source_url come from code_tech_earning.opportunities rows (source field 'hacker-news'/'reddit:...') with the footer attached (receipt_check.covered keeps rising). No new reject codes appear; article_rejects.counts does not grow from this lane. bot/tests.py is outside this change set, so reviewer confirmation is the two status fields above.",
+    "money_path": "reach-only: more drafts survive the title gate, so more posts (each carrying the footer ask) ship into the problem-workaround shape readers prefer. No change to the receive path itself.",
+    "verify": "Mechanism check now: the new devto tests-reachable function maps 'How NGINX and Your DATABASE CONFIG Betray You' to a Title Case title with acronyms preserved, and devto.normalize applies it, so _title_problems never sees a shouting draft. Field check next cycle: article_rejects.recent should show no new entries with detail 'title has ALL-CAPS word', and article_rejects.counts.weak_title should stop growing on that finding.",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-111639",
+    "branch": "evolve/1.42.0-20261216-121515",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio (still the one cheap owner-only channel)",
-      "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work \u2014 unchanged from the standing brief.",
+      "title": "Put the receive address in the dev.to profile bio (unchanged, still the one cheap owner-only channel)",
+      "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work.",
       "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
         "Step 2: Save. The Forem API cannot write this field (users is show-only), so it cannot be automated; one edit covers every profile visit from then on."
       ],
-      "discovered_at": "2026-12-16T10:15:14.529178+00:00"
+      "discovered_at": "2026-12-16T12:15:15.342218+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 229,
+  "last_cycle_seconds": 39,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2914,7 +2891,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T11:14:35.921951+00:00",
+    "checked_at": "2026-12-16T12:14:37.475134+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3354,7 +3331,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-111639",
+  "last_evolution_branch": "evolve/1.42.0-20261216-121515",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3722,7 +3699,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T11:18:23.903595+00:00",
+    "last_run": "2026-12-16T12:15:15.620067+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3732,30 +3709,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T11:18:24.091401+00:00",
+    "last_run": "2026-12-16T12:15:15.771215+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4985893,
-        "at": "2026-12-15T21:15:11.383792+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-15T22:15:01.554282+00:00",
-        "ok": true
-      },
-      {
-        "id": 5226047,
-        "at": "2026-12-15T22:15:01.554282+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-15T23:13:25.474006+00:00",
-        "ok": true
-      },
       {
         "id": 5217583,
         "at": "2026-12-15T23:13:25.474006+00:00",
@@ -3962,11 +3919,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T11:18:24.091401+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-16T11:18:24.091401+00:00",
         "ok": true
@@ -3985,6 +3937,31 @@
         "id": 4619528,
         "at": "2026-12-16T11:18:24.091401+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T12:15:15.771215+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-16T12:15:15.771215+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-16T12:15:15.771215+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-16T12:15:15.771215+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-16T12:15:15.771215+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3992,7 +3969,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 14.1
+    "oldest_check_age_hours": 13.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4005,7 +3982,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

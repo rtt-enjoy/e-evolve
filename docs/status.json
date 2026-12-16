@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T15:29:06.812225+00:00",
-  "total_runs": 3307,
+  "last_run": "2026-12-16T16:29:08.310860+00:00",
+  "total_runs": 3308,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,18 +33,13 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic title normalizer that de-shouts ALL-CAPS words before the weak_title gate runs, so the live failure mode ('title has ALL-CAPS word' x2 in the last 14 days) is fixed by code that repairs the draft instead of another prompt example or an LLM rewrite call.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Adds the normalizer next to the gate it feeds, and applies it at both places a title is judged: the fresh/follow-up path in _finalize and the rewrite candidate in _revise_title. The gate itself is untouched \u2014 it still runs, on the repaired title."
-      }
-    ],
+    "summary": "Adds an evergreen follow-up lane: when the follow-up cadence is due, the article slot writes a sequel to the account's all-time top post instead of only mining yesterday's 48h winner, so the one proven traffic asset compounds instead of being mined once.",
+    "changes_applied": [],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work. Still the one cheap owner-only channel on the table.",
-        "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
+        "description": "Still the one cheap owner-only channel: 78 posts and 16 issues keep sending readers to the profile, which currently shows no ask. One manual edit covers every profile visit permanently and needs no account, processor or policy change.",
+        "owner_action": "Paste the Solana address (or a one-line 'Tips: USDT/USDC on Solana to <address>') into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
@@ -52,17 +47,17 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach: every draft a gate refuses is one post and one tip ask that never ships (Principle 5, step 2). Fixes the mechanism behind the prompt ledger's top live loss.",
+    "direction": "Checklist step 4 / doctrine Principle 5 step 2 \u2014 reach into the live receive path by publishing into the shape readers measurably prefer.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 drafts; gate finding 'title has ALL-CAPS word' x2",
-      "article_rejects.counts total 133 with weak_title=18 \u2014 one of the few gates still losing drafts in the live 14-day window",
-      "article_stats.count = 78 with avg_views 135.4 \u2014 each rescued draft is a publish slot on a channel averaging real readers"
+      "article_stats.best_views = 4278 vs avg_views = 135.4 \u2014 the account's reach is concentrated in one evergreen post, and the current follow-up window (followup_window_hours = 48) can follow it up at most once, ever",
+      "article_interest.preferred archetype problem-workaround n=18 avg_engagement=424.5 \u2014 the best post is exactly this shape, so a sequel to it is writing into the proven preference",
+      "article_daily.published = 1 per day \u2014 the daily slot is the only throughput, and it currently spends non-window days on cold trending guesses when no 48h winner exists",
+      "payout.live = true with wallet.received_total_usd = 0.0 \u2014 the receive path is verified; the binding work is reach"
     ],
-    "money_path": "reach-only: rescued drafts publish with the existing footer, so reach into the live receive path grows; no change to the ask itself",
-    "verify": "Next cycles: article_rejects.counts.weak_title and the 14-day window should stop accumulating 'title has ALL-CAPS word' findings; the rejected drafts now publish instead. The normalization is deterministic, so its behaviour is directly visible in any draft whose title contained a shouted word.",
+    "money_path": "reach-only into the live receive path: the sequel carries the tip footer like every post, and the inline backlink sends readers of the sequel to the already-footered top post \u2014 but no dollar figure is estimated anywhere.",
+    "verify": "Next cycle after the evergreen cadence comes due (configurable evergreen_interval_days, default 14): status.article_history should gain evergreen_followup_urls containing the best_url, evergreen_last_at should be stamped, and the published article should be a sequel whose result carries followup_of-style linkage and whose body links the Nitter post. _evergreen_target returns None cleanly when views < evergreen_min_views or the URL is already followed up, so a test can pin the three guard branches; the behaviour is also observable purely from the new history fields in status.json.",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-152950",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -72,8 +67,8 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Every profile visit from readers of the 78 posts and 16 issues sees the receive path permanently, with no per-post work. Still the one cheap owner-only channel on the table.",
-      "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
+      "description": "Still the one cheap owner-only channel: 78 posts and 16 issues keep sending readers to the profile, which currently shows no ask. One manual edit covers every profile visit permanently and needs no account, processor or policy change.",
+      "owner_action": "Paste the Solana address (or a one-line 'Tips: USDT/USDC on Solana to <address>') into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
@@ -83,7 +78,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 45,
+  "last_cycle_seconds": 62,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2890,7 +2885,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T15:29:07.039265+00:00",
+    "checked_at": "2026-12-16T16:29:08.587350+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3330,8 +3325,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-152950",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 78,
     "total_views": 10565,
@@ -3698,7 +3693,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T15:29:51.228266+00:00",
+    "last_run": "2026-12-16T16:30:09.964132+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3708,30 +3703,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T15:29:51.445862+00:00",
+    "last_run": "2026-12-16T16:30:10.077135+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2026-12-16T03:15:32.861440+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-16T04:17:13.121551+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-16T04:17:13.121551+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-12-16T05:15:12.061197+00:00",
-        "ok": true
-      },
       {
         "id": 4727685,
         "at": "2026-12-16T05:15:12.061197+00:00",
@@ -3938,11 +3913,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T15:29:51.445862+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-16T15:29:51.445862+00:00",
         "ok": true
@@ -3961,6 +3931,31 @@
         "id": 5200499,
         "at": "2026-12-16T15:29:51.445862+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T16:30:10.077135+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-16T16:30:10.077135+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-16T16:30:10.077135+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-16T16:30:10.077135+00:00",
+        "ok": true
+      },
+      {
+        "id": 4925166,
+        "at": "2026-12-16T16:30:10.077135+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3968,7 +3963,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.2
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",

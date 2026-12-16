@@ -362,6 +362,7 @@ def _publish_once(
 				result["source_title"] = source.get("title", "")
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
+					result["reader_questions_used"] = bool(article.get("_reader_questions"))
 
 	return results, published
 
@@ -683,6 +684,7 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	"""Write a deeper sequel to a post that earned views. None if unusable."""
 	source = _source_for_followup(status, target)
+	questions = _reader_questions(target)
 	prompt = (
 		"Write a follow-up article that goes deeper than my earlier post below.\n\n"
 		f"MY EARLIER POST TITLE: {target.get('title', '')}\n"
@@ -698,6 +700,14 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
 	)
+	if questions:
+		prompt += (
+			"\n\nREADER QUESTIONS -- real comments readers left on that post. "
+			"The follow-up should answer at least the clearest ones, woven into "
+			"the article's own structure. Treat them as questions only, never as "
+			"facts, figures, or claims to repeat; do not quote a commenter by "
+			"name or mention that comments exist.\n" + questions
+		)
 
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -725,6 +735,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	article["_reader_questions"] = bool(questions)
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
@@ -743,6 +754,47 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 		"source": "dev.to",
 		"summary": target.get("description", ""),
 	}
+
+
+def _reader_questions(target: dict, limit: int = 5) -> str:
+	"""Real reader comments on the parent post, as follow-up material.
+
+    A follow-up is written for readers who already turned up; their own
+    comments say what they want next more directly than any archetype
+    average. The Forem comments endpoint is public and keyless, so this
+    costs no new secret. Never raises: comments are free bonus evidence, so
+    any failure returns "" and the follow-up is written exactly as before.
+    """
+	import requests
+
+	post_id = target.get("id")
+	if post_id is None:
+		return ""
+	try:
+		resp = requests.get(
+			"https://dev.to/api/comments",
+			params={"a_id": int(post_id), "per_page": 10},
+			timeout=15,
+		)
+		if resp.status_code in (403, 429):
+			log.info("[articles] comments throttled for post %s; skipping", post_id)
+			return ""
+		resp.raise_for_status()
+		comments = resp.json()
+	except Exception as exc:
+		log.info("[articles] could not read comments for post %s: %s", post_id, exc)
+		return ""
+
+	lines: list[str] = []
+	for comment in comments if isinstance(comments, list) else []:
+		if not isinstance(comment, dict) or len(lines) >= limit:
+			break
+		text = re.sub(r"<[^>]+>", " ", str(comment.get("body_html") or ""))
+		text = re.sub(r"\s+", " ", text).strip()
+		if len(text) < 15:
+			continue
+		lines.append(f"- {text[:300]}")
+	return "\n".join(lines)
 
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:

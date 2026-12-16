@@ -338,6 +338,11 @@ def _publish_once(
 
 	results = []
 
+	# Cross-promotion runs after every gate has approved the draft and before
+	# the footer is attached, so the gates never judge these links and the
+	# footer still lands last, exactly as designed in devto.publish.
+	article = _append_further_reading(article, status)
+
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)
@@ -612,6 +617,91 @@ def _audience_guidance(status: dict) -> str:
 	)
 	return "\n".join(lines)
 
+# How many of the account's best posts to keep for cross-promotion, and how
+# many links one article carries. Small on purpose: three links reads as
+# editorial, ten reads as a link farm, and dev.to readers punish the latter.
+_FURTHER_READING_LIMIT = 3
+_TOP_POSTS_LIMIT = 12
+
+
+def _record_top_posts(status: dict, published: list) -> None:
+	"""Keep a compact reach index of the account's best posts.
+
+    ``devto_stats`` reports aggregate numbers, but cross-promotion needs
+    per-post URLs and tags, which otherwise exist only inside one API response
+    and vanish at the end of the call. Stored in ``article_history`` so it is
+    committed with status, costs no extra request, and survives a cycle where
+    the stats fetch fails.
+    """
+	ranked = sorted(
+		(p for p in published if p.get("id") is not None and p.get("url")),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)
+	top = [
+		{
+			"id": p["id"],
+			"title": str(p.get("title", "")),
+			"url": str(p.get("url", "")),
+			"tags": [str(t) for t in (p.get("tags") or [])][:4],
+			"page_views": int(p.get("page_views") or 0),
+		}
+		for p in ranked[:_TOP_POSTS_LIMIT]
+	]
+	if top:
+		_history(status)["top_posts"] = top
+
+
+def _append_further_reading(article: dict, status: dict) -> dict:
+	"""Route each new article's readers to the account's proven posts.
+
+    The view distribution is extremely top-heavy: one post holds ~40% of the
+    account's lifetime views, and every published post already carries the tip
+    footer. A deterministic 'Further reading' section, appended after the
+    quality gates, sends each new article's fresh readers toward the posts most
+    likely to hold them -- preferring posts that share a tag with the new one,
+    then the highest-traffic ones. Deterministic and LLM-free for the same
+    reason backfill is: nothing downstream can degrade a live post.
+
+    Skipped on follow-ups, which already carry an inline link to their parent
+    and should not accumulate a link list on top of it.
+    """
+	if article.get("_followup_of") is not None:
+		return article
+	top = _history(status).get("top_posts") or []
+	if not top:
+		return article
+
+	tags = {str(t) for t in (article.get("tags") or [])}
+	self_urls = {
+		str(article.get("_source", {}).get("url", "")),
+		str(article.get("url", "")),
+	}
+
+	def rank(p):
+		shared = len(tags & {str(t) for t in (p.get("tags") or [])})
+		return (-shared, -int(p.get("page_views") or 0))
+
+	picked, seen = [], set(self_urls)
+	for p in sorted(top, key=rank):
+		link = str(p.get("url", ""))
+		if not link or link in seen:
+			continue
+		seen.add(link)
+		picked.append(f"- [{p.get('title', 'an earlier post')}]({link})")
+		if len(picked) >= _FURTHER_READING_LIMIT:
+			break
+	if not picked:
+		return article
+	article["body_markdown"] = (
+		str(article.get("body_markdown", "")).rstrip()
+		+ "\n\n## Further reading\n\n"
+		+ "\n".join(picked)
+		+ "\n"
+	)
+	log.info("[articles] appended %d further-reading link(s)", len(picked))
+	return article
+
 
 def _refresh_stats(status: dict, api_key: str) -> list:
 	"""Pull this account's reach numbers into status and return the raw posts.
@@ -634,6 +724,7 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	_record_top_posts(status, published)
 	return published
 
 

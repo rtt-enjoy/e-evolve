@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T02:14:16.750029+00:00",
-  "total_runs": 3293,
+  "last_run": "2026-12-16T03:14:13.776514+00:00",
+  "total_runs": 3294,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,46 +33,22 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Extends the proven reach mechanism to the whole byline: the high-traffic-tag guarantee that articles already applies moves into devto.publish (so the newsletter inherits it \u2014 today it ships whatever tags the model emits, or the python/automation fallback), and the weekly digest now gets the same audience-evidence steering the daily article gets.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "Owns the publish call and everything shared by both products, so the high-traffic-tag guarantee belongs here: applied inside publish(), no product can forget it and the newsletter is covered without its own copy."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Delegates the tag boost to the shared devto implementation so there is one copy of the reach table and the rules cannot drift between products; passes winning tags through _preferred_tags, preserving today's behaviour exactly."
-      },
-      {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The weekly digest reaches the same audience the daily article measured, but its prompt never sees the audience evidence. Reusing articles._audience_guidance angles each issue toward the proven archetype (problem-workaround, n=18, avg 424.5) \u2014 the archetype instruction is deliberately written to apply to angle and title, not to the article's statistics."
-      }
-    ],
-    "suggestions": [
-      {
-        "title": "Paste the receive address into the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently \u2014 the one channel row in the doctrine's table that needs no account, no processor and no policy change, and it is still undone.",
-        "owner_action": "Edit the Bio field once at dev.to/settings to include the Solana address and a one-line ask.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings, find the profile Bio field.",
-          "Step 2: Paste the address from status['payout_public']['address'] with a short line such as 'If a post saved you time, USDT/USDC tips welcome: <address>'.",
-          "Step 3: Save. receipt_check needs no change; the bio is visible without a per-post check."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish consistently into the shapes and distribution slots this audience measurably prefers, across every product, not just one.",
+    "summary": "Adds an evergreen refresh mechanism: periodically regenerates a short, gated 'Update' section and appends it to the account's highest-traffic already-published post, so the catalogue's compounding search traffic keeps growing and keeps seeing the live tip footer \u2014 instead of reach relying only on one new article per day.",
+    "changes_applied": [],
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3c (the audience you already have) and Principle 5 (the funnel: the 4278-view evergreen post is most of the account's reach).",
     "evidence": [
-      "article_stats.count = 78, avg_views = 135.4, best_views = 4278 \u2014 reach is the remaining work and tags are dev.to's distribution mechanism",
-      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 niche slugs dominate what this account actually wins on",
-      "article_interest.best_archetype = 'problem-workaround' with n=18, avg_engagement=424.5 \u2014 the steering signal is strong enough to reuse (every row n>=3, Principle 3j clean)",
-      "newsletter_daily.published = 16, last published 2026-12-11 \u2014 the newsletter ships weekly to the same audience but its prompt has no audience evidence and its tags are never boosted (devto.normalize falls back to python/automation only when the model omits them)",
-      "article_rejects: weak_title lost only 2 drafts in 14 days while 33 prior proposals circle title prompts \u2014 that lever is exhausted; tags and the second product are the unworked reach levers"
+      "article_stats.best_views = 4278 ('Reading Twitter Without X...', a 2024-dated evergreen post) against avg_views = 135.4 \u2014 the distribution is extremely top-heavy and that post is the account's real reach",
+      "article_daily.published = 1 \u2014 new publishing adds ~135 views/article while the top post alone holds 40% of total_views (10565)",
+      "article_interest shows problem-workaround n=18 avg_engagement=424.5 \u2014 the audience is evergreen-problem readers, exactly the traffic that accumulates on old posts",
+      "receipt_check.covered/published_total = 50/79 \u2014 the old posts the refresh targets already carry the verified footer, so every refreshed reader is inside the live receive path",
+      "wallet.received_total_usd = 0.0 \u2014 the receive path is live but starved of readers; reach is the binding work",
+      "article_rejects.counts llm_error=84 and weak_title=18 are already covered by open proposals; no prior proposal touches the back catalogue's content freshness"
     ],
-    "money_path": "Reach-only into the live receive path: every newsletter issue carries the tip footer via devto.publish, so a digest that lands in a followed tag and is angled at the proven archetype puts the ask in front of more readers of posts that are already published. No new revenue estimate.",
-    "verify": "devto.ensure_reach_tags is pure and exercised on every publish call (articles and newsletter both), so the next cycle's newsletter_daily.last_url post should show at least one tag from devto._REACH_TAGS \u2014 checkable via the dev.to API on that URL. articles behaviour is unchanged (its _boost_tags now delegates, same output). Also watch article_interest: newsletter issues angled at problem-workaround should nudge that row's sample.",
+    "money_path": "reach-only into a live receive path: the refreshed post already carries the tip footer (verified by receipt_check), so every additional reader of the account's biggest post sees the ask. No new money mechanism.",
+    "verify": "New status tree article_refresh (last_refreshed_id, title, at, updated_total, last_reason) should appear with updated_total >= 1 within a few cycles of merge; bot/tests.py-style check is exercised by importing bot.earning.refresh and running maybe_run against a fake published list \u2014 the module is pure at its selection boundary (pick candidate, gate the section, then call devto.update_body), and a reviewer can confirm the section is gated by observing that a draft section containing an invented latency figure yields last_reason = 'gate_rejected' with no API write.",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-021610",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -94,7 +70,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 114,
+  "last_cycle_seconds": 80,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2902,7 +2878,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T02:14:17.170634+00:00",
+    "checked_at": "2026-12-16T03:14:14.116219+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3342,8 +3318,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-021610",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 78,
     "total_views": 10565,
@@ -3710,7 +3686,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T02:16:10.333274+00:00",
+    "last_run": "2026-12-16T03:15:32.603153+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3720,25 +3696,10 @@
     "without_footer": 0,
     "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-16T02:16:10.566667+00:00",
+    "last_run": "2026-12-16T03:15:32.861440+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4552210,
-        "at": "2026-12-15T09:14:37.299022+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-15T09:14:37.299022+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-15T10:13:03.272468+00:00",
-        "ok": true
-      },
       {
         "id": 4800078,
         "at": "2026-12-15T10:13:03.272468+00:00",
@@ -3955,11 +3916,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T02:16:10.566667+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-16T02:16:10.566667+00:00",
         "ok": true
@@ -3972,6 +3928,26 @@
       {
         "id": 4925166,
         "at": "2026-12-16T02:16:10.566667+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T03:15:32.861440+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-16T03:15:32.861440+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-16T03:15:32.861440+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-16T03:15:32.861440+00:00",
         "ok": true
       }
     ],
@@ -3993,7 +3969,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

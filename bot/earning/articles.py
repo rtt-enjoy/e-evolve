@@ -418,7 +418,13 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		return _reject("llm_error", str(exc))
 
 	if not (data.get("title") and data.get("body_markdown")):
-		return _reject("empty_draft")
+		# Recover shape failures deterministically before giving up. A draft
+		# that merely arrived under different keys, or with the title left in
+		# the body's first heading, is a complete article being thrown away --
+		# and each discarded draft is a whole lost publishing day. The gates
+		# below still judge whatever survives this, so nothing weakens.
+		if not _salvage_draft(data, status):
+			return _reject("empty_draft")
 
 	article = _finalize(llm, data, source, status)
 	if not article:
@@ -429,6 +435,75 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	article["_source"] = source
 	return article
+
+
+# Keys the post-role model has been observed using instead of the schema's
+# own. Checked in order; the first one holding a real article body wins.
+_ALT_BODY_KEYS = ("article", "content", "markdown", "text", "post")
+_ALT_TITLE_KEYS = ("headline", "subject")
+_ALT_TAGS_KEYS = ("tag_list", "tag", "keywords")
+# A body under 200 words under an alternate key is a summary or an error
+# message, not the article -- accepting it would smuggle a thin draft past
+# the word-count gate's spirit before _format_problems ever sees it.
+_SALVAGE_MIN_WORDS = 200
+
+
+def _salvage_draft(data: dict, status: dict) -> bool:
+	"""Coerce a near-miss LLM response into the expected shape. True when usable.
+
+	Deterministic and free: no LLM call, no gate touched. Handles the three
+	observed empty_draft shapes -- the article under a different key, the
+	title left as the body's first heading, and tags under tag_list. Returns
+	False when there is genuinely no article here, and the caller rejects.
+	"""
+	if not str(data.get("body_markdown") or "").strip():
+		for key in _ALT_BODY_KEYS:
+			value = str(data.get(key) or "").strip()
+			if len(value.split()) >= _SALVAGE_MIN_WORDS:
+				data["body_markdown"] = value
+				break
+
+	if not str(data.get("title") or "").strip():
+		for key in _ALT_TITLE_KEYS:
+			value = str(data.get(key) or "").strip()
+			if value:
+				data["title"] = value[:100]
+				break
+	if not str(data.get("title") or "").strip():
+		# dev.to renders its own title heading; the model frequently leaves the
+		# headline as the body's first '# '/'## ' line. Take it, then demote it
+		# so the published body does not duplicate the title (devto.normalize
+		# would demote a '# ' anyway, but only after the title gate reads it).
+		body = str(data.get("body_markdown") or "")
+		for line in body.splitlines():
+			line = line.strip()
+			match = re.match(r"^#{1,3} (.+)$", line)
+			if match:
+				candidate = match.group(1).strip()
+				if candidate and len(candidate) >= 8:
+					data["title"] = candidate[:100]
+					data["body_markdown"] = body.replace(line, "", 1).lstrip()
+					break
+
+	if not data.get("tags"):
+		for key in _ALT_TAGS_KEYS:
+			value = data.get(key)
+			if isinstance(value, list) and value:
+				data["tags"] = value
+				break
+
+	if not (str(data.get("title") or "").strip()
+			and str(data.get("body_markdown") or "").strip()):
+		return False
+
+	# Count the recovery so its effect is visible in status.json rather than
+	# invisible next to a stall in the empty_draft tally.
+	from datetime import datetime, timezone
+	rec = status.setdefault("article_salvages", {})
+	rec["count"] = int(rec.get("count", 0)) + 1
+	rec["last_at"] = datetime.now(timezone.utc).isoformat()
+	log.info("[articles] salvaged a draft the schema check would have discarded")
+	return True
 
 
 def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict]:

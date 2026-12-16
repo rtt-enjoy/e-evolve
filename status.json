@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-15T23:12:44.578502+00:00",
-  "total_runs": 3289,
+  "last_run": "2026-12-16T00:12:44.909727+00:00",
+  "total_runs": 3290,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Fixes the weak_title loss with a mechanism, not another prompt edit: when the LLM title rewrite fails, articles now tries a deterministic title built from the article's own headings before discarding the draft.",
+    "summary": "New reader-comment feedback loop: follow-up articles are now written to answer the real questions readers left in the comments of the proven post, instead of guessing which 'deeper' angle to take \u2014 closing the loop between what the audience asks and what gets published next.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "This file owns both the title gate result and the rewrite that fails. The ledger shows the ALL-CAPS finding persisted through many prompt edits to _SYSTEM and _revise_title, so the instruction is not the fixable part. The mechanism gap is that a failed rewrite is terminal: a finished, gate-clean body is thrown away over 70 characters of headline. This adds a deterministic fallback title built from the article's own headings \u2014 honest by construction (it cannot promise what the body does not deliver, so the curiosity-gap rule holds) and judged by the same _title_problems gate, so it can only replace a rejection, never lower the bar. The gate is untouched."
+        "reason": "Follow-up articles currently guess the 'deeper' angle from nothing. The parent post's public comment thread is free, keyless, measured evidence of what its readers actually want next; this wires the top reader comments into the follow-up prompt and reports whether they were used, giving the follow-up lane the same evidence-driven steering the fresh-source lane gets from article_interest."
       }
     ],
     "suggestions": [
@@ -52,18 +52,17 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish more articles in the shapes readers prefer; Principle 3j-adjacent prompt-ledger discipline (fix the mechanism, not another synonym).",
+    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5): publish more of what readers measurably want; follow-ups already target proven subjects, and comments are the direct measurement of what those readers want next.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 draft(s); gate finding 'title has ALL-CAPS word' x2",
-      "Ten prior proposals edited the title prompts/_revise_title and none merged; the gate finding did not change \u2014 the prompt lever is exhausted for this failure",
-      "article_stats.count = 78, avg_views = 135.4 \u2014 every lost draft is one post and one footer ask that never ships",
-      "preferred_archetypes() = ['problem-workaround'] (n=18, avg 424.5) \u2014 the funnel works when posts actually publish"
+      "article_interest.problem-workaround = n=18, avg_engagement=424.5 \u2014 the account's proven shape is the follow-up shape, but the follow-up angle is currently a generic 'go deeper' instruction",
+      "article_rejects.last = 'weak_title' with only 2 losses in 14 days \u2014 the title prompts are no longer the biggest lever, so a narrow title edit would repeat the 32 circled prior proposals",
+      "article_stats.best_views = 4278 on one evergreen post \u2014 that post's own comment thread is the highest-signal free reach data the system has and is currently read by nothing",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the only remaining work is reach, and comments are reach intelligence with no new secret and no owner action"
     ],
-    "money_path": "reach-only directly, but it is reach into the live receive path: a draft rescued at this gate becomes a published post carrying the tip footer, so it widens the top of the funnel that Principle 5 measures",
-    "verify": "bot/tests.py-adjacent check: the new _fallback_title is a pure function and can be exercised directly (headings like '## Cache the expensive call' yield a title that passes _title_problems; headings like '## Source' or an ALL-CAPS heading yield None). Next cycle, article_rejects.recent should stop showing weak_title entries whose detail is the ALL-CAPS finding when the draft body was healthy, and article_daily.published should not lose days to this gate.",
+    "money_path": "reach-only into the live receive path: the follow-up is published through devto.publish, so the tip footer rides on it as on every post; better-aimed follow-ups raise the readers the ask reaches",
+    "verify": "New function is deterministic and error-tolerant; next cycle where a follow-up publishes, the earnings-log action for it carries reader_questions_used (true when the parent post had readable comments), and the follow-up prompt visibly includes a READER QUESTIONS block in workflow logs. A unit-style check in bot/tests.py is possible: _reader_questions(status, {'id': 1, 'url': '...'}) with requests monkeypatched returns a non-empty question string, and with a 403 returns ''.",
     "error": null,
-    "branch": "evolve/1.42.0-20261215-231324",
+    "branch": "evolve/1.42.0-20261216-001321",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -84,7 +83,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 42,
+  "last_cycle_seconds": 38,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2885,7 +2884,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-15T23:12:44.913891+00:00",
+    "checked_at": "2026-12-16T00:12:46.205493+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3325,7 +3324,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261215-231324",
+  "last_evolution_branch": "evolve/1.42.0-20261216-001321",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3693,35 +3692,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-15T23:13:25.221606+00:00",
+    "last_run": "2026-12-16T00:13:21.765421+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-15T23:13:25.474006+00:00",
+    "last_run": "2026-12-16T00:13:21.931645+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4925166,
-        "at": "2026-12-15T06:14:14.721838+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-15T07:12:46.667268+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-15T07:12:46.667268+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-15T07:12:46.667268+00:00",
@@ -3933,11 +3917,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-15T23:13:25.474006+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-15T23:13:25.474006+00:00",
         "ok": true
@@ -3955,6 +3934,26 @@
       {
         "id": 4943931,
         "at": "2026-12-15T23:13:25.474006+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T00:13:21.931645+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-16T00:13:21.931645+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-16T00:13:21.931645+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-16T00:13:21.931645+00:00",
         "ok": true
       }
     ],

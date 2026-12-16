@@ -31,8 +31,18 @@ _DEFAULTS = {
 	# so nothing depends on tzdata being installed on the runner. Set until <=
 	# from to lift the restriction. `force articles N` ignores the window.
 	"publish_utc_offset_hours": 9,
-	"publish_from_hour": 6,
-	"publish_until_hour": 12,
+	# Publish into dev.to's peak reader hours, not the owner's morning. The
+	# old 06:00-12:00 KST window is 21:00-03:00 UTC: the post entered the
+	# per-tag chronological feed as the Americas signed off and Europe was
+	# asleep, so by the time the audience this account actually has (its
+	# best post is a Western-audience practitioner guide) opened dev.to, the
+	# post was already below that day's newer posts. 23:00-03:00 KST is
+	# 14:00-18:00 UTC — late-morning Europe and mid-morning US East. The
+	# wrap (until < from) is already supported by _in_window. Reach-only
+	# experiment: article_daily.last_published_utc_hour records what each
+	# post actually landed at, so view data can confirm or refute it.
+	"publish_from_hour": 23,
+	"publish_until_hour": 3,
 	"source_max_age_hours": 24,
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,
@@ -352,6 +362,11 @@ def _publish_once(
 		carried = state.get("published", 0) if state.get("date") == today else 0
 		state["date"] = today
 		state["published"] = carried + 1
+		# The hour this post actually entered the feed, in UTC. The window
+		# label says when publishing is *allowed*; this says when it
+		# *happened*, which is what any future timing-versus-views comparison
+		# must read.
+		state["last_published_utc_hour"] = _clock().hour
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
 		_record_publish(status, article)

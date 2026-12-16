@@ -138,6 +138,10 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   the article does not deliver -- dev.to readers punish that in the comments.
 - Title Case The Important Words. It reads as considered, not shouted. Keep
   acronyms and product names in their real casing ("PDF", "JSON", "GitHub").
+- A word written in ALL CAPS is rejected unless it is a universally recognised
+  acronym (JSON, API, SQL, HTTP, AWS). Other abbreviations -- K8S, LTS, GNU,
+  product names -- go in normal casing or are spelled out. Never use capital
+  letters for emphasis; Title Case carries the emphasis instead.
 - BANNED in titles: exclamation marks, "Ultimate", "Complete Guide",
   "You NEED to Know", "Amazing", "Mind-blowing", "Secrets", "Hacks",
   "Top 10 ...", "A Deep Dive Into", "Everything You Need To Know",
@@ -510,8 +514,17 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		"Follow the TITLE rules in the system prompt exactly: "
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
-		"ALL-CAPS, no colon-subtitle padding.\n\n"
-		'Respond with ONLY this JSON: {"title": "..."}'
+		"colon-subtitle padding.\n\n"
+		"CAPITALISATION is the most common rejection here: a word written in ALL "
+		"CAPS is rejected unless it is a universally recognised acronym (JSON, API, "
+		"SQL, HTTP). Abbreviations that are not acronyms -- K8S, LTS, GNU, NITTER -- "
+		"must be written in normal casing or spelled out.\n\n"
+		"For calibration, the best-performing headline this account has ever "
+		"published is: 'Reading Twitter Without X: A Practical Guide to Nitter "
+		"Alternatives in 2024'. Aim for that register: concrete subject, plain "
+		"casing, a clear promise.\n\n"
+		'Respond with ONLY this JSON, two distinct candidates, the stronger first: '
+		'{"titles": ["...", "..."]}'
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -522,15 +535,22 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None
 
-	candidate = str((out or {}).get("title", "")).strip()
-	if not candidate:
-		return None
-	remaining = _title_problems(candidate)
-	if remaining:
-		log.info("[articles] revised title still weak %s", remaining)
-		return None
-	log.info("[articles] title improved: %r", candidate)
-	return candidate
+	# Two candidates, first one the gate accepts wins. A single candidate that
+	# trips any rule threw away a draft whose body had already passed the
+	# fabrication gate -- the most expensive way to lose a publishable post.
+	candidates = (out or {}).get("titles")
+	if not isinstance(candidates, list) or not candidates:
+		solo = str((out or {}).get("title", "")).strip()
+		candidates = [solo] if solo else []
+	for candidate in (str(c).strip() for c in candidates):
+		if not candidate:
+			continue
+		if _title_problems(candidate):
+			continue
+		log.info("[articles] title improved: %r", candidate)
+		return candidate
+	log.info("[articles] no revised title cleared the gate (%d candidate(s))", len(candidates))
+	return None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

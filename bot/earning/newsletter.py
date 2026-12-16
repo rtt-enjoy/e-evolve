@@ -138,9 +138,12 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	featured = _feature_own_best(status, issue)
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
+	if featured:
+		result["featured_post_url"] = featured
 
 	if result.get("success"):
 		now = datetime.now(timezone.utc)
@@ -150,6 +153,8 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["last_item_count"] = len(items)
 		state["last_title"] = issue.get("title", "")
 		state["last_url"] = result.get("url", "")
+		if featured:
+			state["last_featured_post_url"] = featured
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
 		_record_issue(status, items, int(cfg["history_limit"]))
@@ -222,6 +227,35 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	issue["_items"] = items
 	return issue
+
+
+def _feature_own_best(status: dict[str, Any], issue: dict) -> str:
+	"""Link this account's best-performing post at the end of the digest.
+
+    Appended AFTER every gate has run, for the same reason the support footer
+    is attached inside ``devto.publish``: the section adds a heading the
+    digest gates know nothing about, and the gates should judge what the
+    model wrote, not what this deterministic step adds. No LLM call -- the
+    link is read from ``article_stats``, which ``articles._refresh_stats``
+    already fetches every cycle.
+
+    Reach-only on its own, but the post it links is the one carrying the tip
+    footer and the account's proven audience interest, so it points the
+    newsletter's recurring readers at the receive path's strongest surface.
+    Returns the URL, or "" when there is nothing worth linking.
+    """
+	stats = status.get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	title = str(stats.get("best_title") or "").strip()
+	body = str(issue.get("body_markdown") or "")
+	if not url or not title or url in body:
+		return ""
+	issue["body_markdown"] = body.rstrip() + (
+		"\n\n## From this blog\n\n"
+		"If one of the stories above touched ground you deal with daily, the "
+		f"deepest write-up here goes further: [{title}]({url}).\n"
+	)
+	return url
 
 
 def _format_item(index: int, item: dict) -> str:

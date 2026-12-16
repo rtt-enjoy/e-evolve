@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-16T05:14:27.176988+00:00",
-  "total_runs": 3296,
+  "last_run": "2026-12-16T06:14:22.968307+00:00",
+  "total_runs": 3297,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic 'From this blog' section to every weekly newsletter digest, linking the account's single best-performing article, so the product with a recurring audience (16 issues) funnels readers into the proven post that already carries the tip footer.",
+    "summary": "Turns the account's one proven traffic asset into a distribution mechanism: a proven post may now be followed up more than once (depth ladder), and every follow-up is back-linked from the parent post's live body, so the 4,278-view article routes its existing readers to each new piece instead of only the sequel pointing backwards.",
     "changes_applied": [
       {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The newsletter is the only other product with a recurring audience, and every issue currently spends its reach entirely on outbound links. This edit makes the issue also link inward to the account's best-performing article \u2014 deterministic, no LLM call, appended after the gates like the support footer, recorded in state so status.json shows it happened."
+        "file": "bot/earning/articles.py",
+        "reason": "Adds the follow-up depth-ladder config (max follow-ups per proven post, minimum days between them) and records when each parent was followed up, so the exclusion set in _followup_target can admit a second follow-up of a top performer after the interval instead of blocking it forever."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio (one settings edit, ever)",
-        "description": "Carries the ask on every profile visit permanently \u2014 every reader who clicks the byline on any of the 78 posts or 16 issues sees the receive path, with no per-post work. The doctrine's channel table already marks this as the one cheap owner-only exception.",
+        "description": "Carries the ask on every profile visit permanently \u2014 every reader who clicks the byline on any of the 78 posts or 16 issues sees the receive path, with no per-post work. Still the one cheap owner-only exception in the channel table.",
         "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -52,18 +52,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2). Receive path is verified (payout.live=true, known_without_footer=0); the work left is reach, and the evidence says reach is extremely top-heavy.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more of what readers measurably prefer, and route the audience the account already has toward it.",
     "evidence": [
-      "article_stats.best_views = 4278 out of total_views = 10565 \u2014 one post holds ~40% of all reach ever earned",
-      "article_stats.avg_views = 135.4 \u2014 a new daily article adds ~135 views, while the existing winner holds 4278",
-      "newsletter_daily.published = 16, last published 2026-12-11 \u2014 a weekly product with its own recurring audience that currently links only OUTBOUND to external sources, never inward to the account's own proven content",
-      "article_stats.best_title = 'Reading Twitter Without X...' (problem-workaround, the archetype preferred_archetypes() ranks first, n=18 avg=424.5)",
-      "newsletter is published through devto.publish, so the footer is on every issue \u2014 readers are already being asked, but never shown the strongest thing to read next"
+      "article_stats.best_views = 4278 (best post alone is ~40% of all 10,565 views; distribution is top-heavy)",
+      "article_stats.avg_views = 135.4 \u2014 new posts reach ~135 readers each, while the top post holds thousands of recurring evergreen readers",
+      "articles._followup_target() builds done = {ids} from followed_up_ids and excludes them permanently, so a proven subject can be mined exactly once (history_limit: 200, followup_min_views: 40, followup_window_hours: 48)",
+      "articles._ensure_backlink() only links child\u2192parent; nothing points the parent's readers at the sequel",
+      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 every post a reader lands on already carries the ask, so extra routed traffic enters the receive path"
     ],
-    "money_path": "Reach-only on its own: no new ask is added. It routes the newsletter's recurring readers to the article that already carries the tip footer and holds 40% of all historical reach, widening the top of the funnel into the existing receive path rather than adding a new one.",
-    "verify": "bot/earning/newsletter.py gains _feature_own_best(); the section is appended after every gate has run (same ordering as the payout footer), so no gate is touched and no draft is lost. Next issue (due ~2026-12-18): status['newsletter_daily']['last_featured_post_url'] should equal article_stats.best_url (the Nitter post URL), and the published issue should end with a '## From this blog' section linking it. Confirm receipt_check still reports known_without_footer = 0.",
+    "money_path": "reach-only into a live receive path: the parent post's existing readers are funneled to the follow-up, which carries the validated footer (known_without_footer = 0), so any reader who follows the link reaches a way to pay. No new money mechanism is claimed.",
+    "verify": "Next cycle after merge, status.article_history.followed_up_at should exist (dict of parent id -> ISO timestamp) once a follow-up publishes; the parent post's live body on dev.to gains a '## Related' section linking the follow-up URL (body-only PUT, front-matter guarded \u2014 readable via the same unauthenticated API receipt_check uses); and a parent already followed up once may be targeted again after followup_repeat_after_days instead of being excluded forever.",
     "error": null,
-    "branch": "evolve/1.42.0-20261216-051511",
+    "branch": "evolve/1.42.0-20261216-061546",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -73,7 +73,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio (one settings edit, ever)",
-      "description": "Carries the ask on every profile visit permanently \u2014 every reader who clicks the byline on any of the 78 posts or 16 issues sees the receive path, with no per-post work. The doctrine's channel table already marks this as the one cheap owner-only exception.",
+      "description": "Carries the ask on every profile visit permanently \u2014 every reader who clicks the byline on any of the 78 posts or 16 issues sees the receive path, with no per-post work. Still the one cheap owner-only exception in the channel table.",
       "owner_action": "Paste the Solana address (or a short 'Tips: USDT/USDC on Solana to <address>' line) into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -84,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 46,
+  "last_cycle_seconds": 85,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2892,7 +2892,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-16T05:14:27.482773+00:00",
+    "checked_at": "2026-12-16T06:14:23.214309+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3332,7 +3332,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261216-051511",
+  "last_evolution_branch": "evolve/1.42.0-20261216-061546",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 78,
@@ -3700,40 +3700,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-16T05:15:11.880250+00:00",
+    "last_run": "2026-12-16T06:15:46.968388+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-16T05:15:12.061197+00:00",
+    "last_run": "2026-12-16T06:15:47.110562+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4579420,
-        "at": "2026-12-15T11:13:05.931878+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-15T12:15:11.422906+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-15T12:15:11.422906+00:00",
-        "ok": true
-      },
-      {
-        "id": 5043579,
-        "at": "2026-12-15T12:15:11.422906+00:00",
-        "ok": true
-      },
       {
         "id": 4368781,
         "at": "2026-12-15T13:17:40.915567+00:00",
@@ -3950,11 +3930,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-16T05:15:12.061197+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-16T05:15:12.061197+00:00",
         "ok": true
@@ -3963,6 +3938,31 @@
         "id": 4727685,
         "at": "2026-12-16T05:15:12.061197+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-16T06:15:47.110562+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-16T06:15:47.110562+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-16T06:15:47.110562+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-16T06:15:47.110562+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-16T06:15:47.110562+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3970,7 +3970,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 18.0
+    "oldest_check_age_hours": 17.0
   },
   "llm_engine": {
     "main_provider": "glm",

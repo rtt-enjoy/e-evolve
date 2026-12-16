@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
 
@@ -34,6 +34,14 @@ _DEFAULTS = {
 	"publish_from_hour": 6,
 	"publish_until_hour": 12,
 	"source_max_age_hours": 24,
+	# Market-evidence lane: every N days, the daily article may be sourced from
+	# the community rows the code_techs queue already fetched (Ask HN threads,
+	# Reddit posts where developers report what they built and how it earns).
+	# That queue is research this project already paid for and no publishing
+	# product reads it. 0 disables the lane. The lane is a second pool, never a
+	# replacement: when nothing in it is eligible, the trending path runs.
+	"market_lane_days": 7,
+	"market_lane_min_score": 55,
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,
 	"min_words": 700,
@@ -389,7 +397,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
-	source = _pick_source(status)
+	source = _market_lane_source(status) or _pick_source(status)
 	if not source:
 		return _reject("no_source")
 
@@ -780,6 +788,67 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	return article
 
 
+def _market_lane_source(status: dict) -> Optional[dict]:
+	"""Source one article every ``market_lane_days`` from already-researched market evidence.
+
+    ``code_techs`` collects community rows -- Ask HN threads and Reddit posts
+    where developers describe, in their own words, a real problem and what
+    they built or earned around it. That is real source material with a real
+    URL to credit, fetched by a module this file already shares status with,
+    so using it costs no request and no new secret. All existing gates run on
+    the draft exactly as they do for a trending source, and the same
+    duplicate detection excludes anything already used.
+
+    Returns None whenever the lane is not due or holds nothing eligible, so
+    the trending path is never starved by it. The cadence stamp is written on
+    successful publish (see ``_record_publish``), so a cycle that fails a
+    gate does not consume the lane.
+    """
+	cfg = _config()
+	days = int(cfg.get("market_lane_days", 7) or 0)
+	if days <= 0:
+		return None
+	hist = _history(status)
+	if hours_until_due(hist, "market_lane_at", days * 24) > 0:
+		return None
+
+	min_score = int(cfg.get("market_lane_min_score", 55) or 0)
+	rows = [r for r in ((status.get("code_tech_earning") or {}).get("opportunities") or [])
+			if isinstance(r, dict) and int(r.get("score") or 0) >= min_score]
+	used_urls = set(hist.get("source_urls", []))
+	used_titles = set(hist.get("source_titles", []))
+
+	for row in sorted(rows, key=lambda r: int(r.get("score") or 0), reverse=True):
+		url = str(row.get("url", "")).strip()
+		title = str(row.get("title", "")).strip()
+		# Internal playbook rows carry no fetchable source; the lane needs a
+		# real, creditable URL the attribution and gates can point at.
+		if not url or not title or not str(url).startswith("http"):
+			continue
+		url_key = trending._canonical_url(url)
+		title_key = trending.normalize_title(title)
+		if url_key and url_key in used_urls:
+			continue
+		if title_key and title_key in used_titles:
+			continue
+		summary = str(row.get("reason", "") or "").strip()
+		item = {
+			"title": title,
+			"url": url,
+			"source": str(row.get("source", "market-evidence")),
+			"summary": summary,
+		}
+		# A thin reason line is not enough to write from. The same reader the
+		# trending path uses fills the body text; a failed read keeps the
+			# summary, exactly as _pick_source behaves, so the row stays eligible
+		# for a later cycle rather than producing a thin draft.
+		if len(summary.split()) < 80:
+			item["summary"] = trending.fetch_source_text(item) or summary
+		log.info("[articles] market-evidence lane: %s (%s)", title[:70], item["source"])
+		return item
+	return None
+
+
 def _pick_source(status: dict) -> Optional[dict]:
 	"""Return the best trending candidate that has not been used before."""
 	try:
@@ -887,6 +956,14 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+
+	# Stamp the market-evidence lane only on a successful publish, so a cycle
+	# that lost its draft to a gate does not consume the lane's slot.
+	if (source.get("_lane") == "market") or (
+		str(source.get("source", "")).startswith("reddit:")
+		or str(source.get("source", "")) in ("hacker-news",)
+	):
+		hist["market_lane_at"] = datetime.now(timezone.utc).isoformat()
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

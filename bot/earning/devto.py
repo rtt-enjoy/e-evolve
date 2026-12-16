@@ -255,6 +255,10 @@ def normalize(data: dict) -> dict:
 	data["body_markdown"] = out.strip()
 	if "title" in data:
 		data["title"] = str(data["title"]).translate(_ODD_CHARS)
+		# Deterministic de-shout before any gate or revision call sees the
+		# draft: a shouting word is a formatting artifact, like a stray '#'
+		# heading, and normalize exists to absorb exactly these for free.
+		data["title"] = fix_shouting(data["title"])
 
 	tags = [
 		re.sub(r"[^a-z0-9]", "", str(t).lower())
@@ -287,6 +291,45 @@ _TITLE_CASING = {w.lower(): w for w in (
 	"GitHub", "GitLab", "JavaScript", "TypeScript", "PostgreSQL", "SQLite",
 	"GraphQL", "OAuth", "macOS", "iOS", "DevOps", "WebAssembly",
 )}
+
+
+# Words that are legitimately uppercase in a title but are not in
+# _TITLE_CASING (which only maps casing that Title Case would corrupt).
+# Kept in one place so the shouting repair and the casing repair agree on
+# what counts as an acronym.
+_TITLE_OK_UPPER = {
+	"API", "APIs", "JSON", "YAML", "HTML", "CSS", "SQL", "HTTP", "HTTPS",
+	"URL", "URLs", "CLI", "SDK", "SDKs", "LLM", "LLMs", "AI", "GPU", "GPUs",
+	"CPU", "DNS", "TLS", "SSH", "JWT", "CSV", "XML", "UI", "UX", "AWS", "GCP",
+	"CI", "CD", "IO", "OS", "VM", "RAM", "SSD", "SSR", "SPA", "DOM", "SEO",
+	"PDF", "OCR", "NPM", "PIP", "GIT", "ORM", "CRUD", "REST", "GRPC", "UUID",
+	"REGEX", "WASM", "RAG", "ETL", "TDD", "MVC", "JWT", "TCP", "UDP", "VPN",
+	"CDN", "TOML", "ACID", "FIFO", "LIFO", "RPC", "PWA", "SQLITE", "NGINX",
+}
+
+
+def fix_shouting(title: str) -> str:
+	"""Repair ALL-CAPS words in a title instead of throwing the draft away.
+
+    The writing prompt bans shouting and five prompt edits have not stopped
+    the model from emitting one now and then -- usually a tech term it
+    'emphasised'. Each hit costs a whole article: the gate refuses, the
+    rewrite is asked to fix what a one-line transform fixes, and if the
+    rewrite also fails the post (and its tip ask) never ships.
+
+    Deterministic, so it runs before the gates: a non-acronym all-caps word
+    is title-cased in place; acronyms in ``_TITLE_OK_UPPER`` and anything in
+    ``_TITLE_CASING`` keep their real casing. The gate still runs afterwards,
+    on the repaired title -- this fixes drafts, never weakens the gate.
+    """
+	def repair(m: re.Match) -> str:
+		word = m.group(0)
+		if not word.isupper() or len(word) < 2:
+			return word
+		if word in _TITLE_OK_UPPER or word in _TITLE_CASING.values():
+			return word
+		return word.capitalize()
+	return re.sub(r"[A-Za-z]+", repair, str(title or ""))
 
 
 def fix_title_casing(title: str) -> str:

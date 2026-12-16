@@ -424,3 +424,38 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
 	except Exception as exc:
 		log.warning("[devto] update %s failed: %s", article_id, exc)
 		return {"success": False, "error": str(exc)[:200]}
+
+
+def update_title(article_id: int, title: str, api_key: str) -> dict:
+	"""Replace only the title of one already-published article.
+
+    Same PUT endpoint and same key as ``update_body``; only ``title`` is sent,
+    so the body, tags and description a post earned its traffic with are left
+    alone. Forem preserves ``published_at`` on update, so this repairs reach
+    on a post the feed already ranked rather than re-promoting it. The caller
+    is responsible for having checked ``has_front_matter`` first, for the same
+    reason ``update_body`` is: a front-matter block would override the title
+    sent here.
+    """
+	url = f"https://dev.to/api/articles/{int(article_id)}"
+	try:
+		resp = requests.put(
+			url,
+			headers={
+				"api-key": api_key,
+				"Content-Type": "application/json",
+				"Accept": "application/vnd.forem.api-v1+json",
+			},
+			json={"article": {"title": fix_title_casing(title)[:80]}},
+			timeout=30,
+		)
+		resp.raise_for_status()
+		try:
+			data = resp.json() if resp.content else {}
+		except Exception:
+			data = {}
+		log.info("[devto] title updated on %s", article_id)
+		return {"success": True, "url": str(data.get("url") or "")}
+	except Exception as exc:
+		log.warning("[devto] title update %s failed: %s", article_id, exc)
+		return {"success": False, "error": str(exc)[:200]}

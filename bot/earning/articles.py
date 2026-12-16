@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -37,6 +37,14 @@ _DEFAULTS = {
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,
 	"min_words": 700,
+	# Title rescue on the live catalogue. A post is judged by the feed in its
+	# first days; one whose headline drew almost no views stays buried forever.
+	# One recent ignored post per cycle gets a gated headline rewrite.
+	"title_fix_enabled": True,
+	"title_fix_min_age_hours": 48,
+	"title_fix_max_age_hours": 336,
+	"title_fix_max_views": 60,
+	"title_fix_max_per_cycle": 1,
 	# Follow-up behaviour: mine the best recent post for a deeper second article.
 	"followup_enabled": True,
 	"followup_window_hours": 48,
@@ -309,6 +317,10 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 				log.info("[articles] forced batch stopped after %d of %d", attempt, wanted)
 			break
 
+	# Reach repair on the live catalogue: one recent post the feed ignored
+	# gets its headline rewritten (see _optimize_weak_titles). Runs after the
+	# publish path so it can never cost today's article.
+	results.extend(_optimize_weak_titles(llm, status, devto_api_key))
 	return results
 
 
@@ -1168,6 +1180,103 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
+
+
+def _optimize_weak_titles(llm: Any, status: dict, api_key: str) -> list[dict]:
+	"""Give one recent, ignored post a second chance at the feed via its title.
+
+    The view distribution on this account is extremely top-heavy -- one post
+    holds most of the lifetime reads -- so a draft whose headline underperformed
+    in its first days is otherwise dead permanently: dev.to's feed surfaces a
+    post early, then stops. The title is the one lever that changes who the
+    feed shows a published post to, and editing it does not change
+    ``published_at``, so this is reach repair, not a re-promotion.
+
+    The rewrite goes through the same deterministic gate as a fresh title
+    (_title_problems via _revise_title) plus the duplicate and overlap checks.
+    Any failure here is recorded in status and swallowed: this must never cost
+    the day's article. Bounded to one post per cycle.
+	"""
+	state = status.setdefault("title_fixes", {
+		"attempted": 0, "fixed": 0, "fixed_ids": [], "last": None,
+	})
+	cfg = _config()
+	if not cfg.get("title_fix_enabled") or not llm or not api_key:
+		return []
+	try:
+		posts = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.warning("[articles] title rescue skipped: %s", exc)
+		return []
+	if not posts:
+		return []
+
+	now = _clock()
+	lo = timedelta(hours=int(cfg["title_fix_min_age_hours"]))
+	hi = timedelta(hours=int(cfg["title_fix_max_age_hours"]))
+	max_views = int(cfg["title_fix_max_views"])
+	fixed_ids = {i for i in state.get("fixed_ids", []) if i is not None}
+
+	candidates = []
+	for post in posts:
+		pid = post.get("id")
+		if pid is None or pid in fixed_ids:
+			continue
+		published = parse_dt(post.get("published_at"))
+		if published is None:
+			continue
+		age = now - published
+		if not (lo <= age <= hi):
+			continue
+		if int(post.get("page_views") or 0) >= max_views:
+			continue
+		# A front-matter body would override the title we send (see update_body).
+		if devto.has_front_matter(str(post.get("body_markdown") or "")):
+			continue
+		candidates.append(post)
+	if not candidates:
+		state["last"] = "no_candidate"
+		return []
+	# The most-read of the ignored posts first: it has the most to regain.
+	candidates.sort(key=lambda p: int(p.get("page_views") or 0), reverse=True)
+	post = candidates[: max(1, int(cfg["title_fix_max_per_cycle"]))][0]
+
+	problems = _title_problems(post.get("title", ""))
+	problems.append(
+		"the published post drew almost no feed clicks; the headline is not "
+		"earning its subject"
+	)
+	better = _revise_title(llm, post, problems)
+	state["attempted"] = int(state.get("attempted", 0)) + 1
+	if not better:
+		state["last"] = "rewrite_failed"
+		return []
+	if _titles_overlap(better, post.get("title", "")):
+		state["last"] = "too_close_to_old_title"
+		return []
+	dup = _duplicate_reason({"title": better}, status)
+	if dup:
+		state["last"] = f"duplicate: {dup[:80]}"
+		return []
+
+	result = devto.update_title(int(post["id"]), better, api_key)
+	if not result.get("success"):
+		state["last"] = result.get("error", "update failed")
+		return []
+	state["fixed"] = int(state.get("fixed", 0)) + 1
+	state.setdefault("fixed_ids", []).append(post["id"])
+	del state["fixed_ids"][:-50]
+	state["last"] = f"retitled {post.get('id')}: {better}"
+	log.info("[articles] title rescue: %r -> %r (%s views before)",
+			 str(post.get("title", ""))[:50], better[:60], post.get("page_views"))
+	return [{
+		"platform": "dev.to-title-fix",
+		"success": True,
+		"title": better,
+		"url": post.get("url", ""),
+		# The footer is already on this post; the fix only widens who sees it.
+		"estimated_usd": 0.0,
+	}]
 
 
 

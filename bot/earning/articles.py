@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
 
@@ -887,6 +887,10 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+	# The legacy lane's own cadence stamp. Only a legacy sequel sets it, so
+	# ordinary 48h follow-ups never push the next one further out.
+	if article.get("_legacy_followup"):
+		hist["last_legacy_followup_at"] = datetime.now(timezone.utc).isoformat()
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

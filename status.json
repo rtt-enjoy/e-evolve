@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T07:28:17.300335+00:00",
-  "total_runs": 3324,
+  "last_run": "2026-12-17T08:28:19.315475+00:00",
+  "total_runs": 3325,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,12 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Redesigns the title pipeline from rules-only to evidence-driven: both the article draft prompt and the title-rewrite prompt now receive the account's actually measured top-viewed headlines as exemplars, because six prior mechanical attempts to stop weak_title losses left the model with prohibitions but no concrete example of what earns clicks on THIS account.",
-    "changes_applied": [],
+    "summary": "Reworks the two surfaces a reader sees before and while deciding to stay \u2014 the feed-card description and the article opening \u2014 into a cohesive 'front-of-feed packaging' change: a substantive redesign of the draft prompt's description rules (currently an afterthought one-liner), a deterministic hook derived when the model omits one, and a deterministic TL;DR block built from the Key takeaways so skimming readers get the payoff immediately.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Single cohesive change in the module that owns what readers see: (1) upgrade the description from an ignored one-liner to a ruled feed-card hook in _SYSTEM, (2) insert a DESCRIPTION rules block beside the TITLE and TAGS rules the model already follows, and (3) add a deterministic _package_for_feed stage at the end of _finalize \u2014 after every gate \u2014 that prepends a '## TL;DR' built verbatim from the model's own Key-takeaways bullets (no invented content, no LLM call) and derives a concrete card description from the opening paragraph when the model left it empty. Runs after the gates by design, exactly like the footer, so gates still judge only what the model wrote."
+      }
+    ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently.",
+        "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently, and it complements the packaging work by converting the profile visits the feed already generates.",
         "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -47,51 +52,28 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; the PROMPT LEDGER names weak_title (gate finding 'title has ALL-CAPS word') as the prompt losing drafts; Principle 5, measure the funnel.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers prefer. The view distribution (best 4288 of 10605 total) shows one post captured ~40% of all reach, so CTR in the feed and above-the-fold payoff are the highest-leverage surfaces left; this serves Principle 5, step 2.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "article_rejects total = 133 drafts lost, each a lost post and a lost tip ask",
-      "article_stats.best_views = 4288 ('Reading Twitter Without X...') \u2014 a measured example of a headline that earns clicks here exists and is never shown to the model",
-      "article_interest.archetypes carry best_title per proven archetype (problem-workaround n=18 avg=425.6) \u2014 measured exemplars ranked by real engagement",
-      "prior proposals 2026-12-15..16 tried title-shape loops, two-candidate rewrites, normalizers, de-shouting, and draft-time candidates; all unmerged, gate still failing"
+      "article_stats: 79 posts, 10605 views, best_views = 4288 \u2014 one headline/card won 40% of the account's lifetime reach; the median post earns ~134, so the variance lives in the packaging, not the body",
+      "_SYSTEM schema line for description is only 'one-sentence summary (max 150 chars)' \u2014 the field that renders as the dev.to feed and social-card text gets no quality instruction, unlike TITLE which gets fifteen lines",
+      "no gate and no instruction covers an empty or summary-flat description; devto.publish falls back to the first 150 chars of the title when it is missing",
+      "PROMPT FOCUS weak_title lost only 2 drafts in 14 days and prior/open proposals already cover title mechanics from five angles \u2014 the title lever is saturated; the description and opening are untouched",
+      "preferred_archetypes = ['problem-workaround'] (425.6 avg) already steers subject choice; what does not yet exist is anything that improves what a reader sees in the 2 seconds before the click and the first 10 seconds after it"
     ],
-    "money_path": "Reach into the live receive path: fewer weak_title rejects means more posts (and more footer asks) published; every recovered draft carries the tip address after the gates.",
-    "verify": "New helper _title_exemplars() is pure and inspectable in review; next cycles should show article_rejects.counts.weak_title no longer growing from 'ALL-CAPS' findings while weak_title detail lines cite the exemplar instruction, and article_daily.published staying at 1 on more days than the recent reject streak. No gate is touched.",
+    "money_path": "reach-only \u2014 more feed clicks and fewer first-screen bounces put more readers in front of the footer that payout.add_footer already attaches after the gates; no change to the receive path itself",
+    "verify": "Deterministic half is verifiable by inspection of the diff: every published article body should open with '## TL;DR' right after the lede, and no publish should ship an empty description. Statistically, watch status.article_interest/problem-workaround avg_views and article_stats.avg_views over the next ~10 published posts; if packaging is the binding constraint, avg_views for the new cohort should move above the current 134.2 baseline. No gate thresholds change, so article_rejects counts should stay flat except for the model's own variance.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261217-082947",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently.",
+      "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently, and it complements the packaging work by converting the profile visits the feed already generates.",
       "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -102,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 163,
+  "last_cycle_seconds": 89,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2913,7 +2895,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T07:28:17.548075+00:00",
+    "checked_at": "2026-12-17T08:28:19.635721+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3353,8 +3335,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261217-082947",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10605,
@@ -3721,7 +3703,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T07:30:59.944174+00:00",
+    "last_run": "2026-12-17T08:29:47.836915+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3731,20 +3713,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T07:31:00.109896+00:00",
+    "last_run": "2026-12-17T08:29:48.015406+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4937139,
-        "at": "2026-12-16T16:30:10.077135+00:00",
-        "ok": true
-      },
-      {
-        "id": 4925166,
-        "at": "2026-12-16T16:30:10.077135+00:00",
-        "ok": true
-      },
       {
         "id": 4848276,
         "at": "2026-12-16T17:32:26.253566+00:00",
@@ -3971,11 +3943,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T07:31:00.109896+00:00",
-        "ok": true
-      },
-      {
         "id": 4720062,
         "at": "2026-12-17T07:31:00.109896+00:00",
         "ok": true
@@ -3983,6 +3950,21 @@
       {
         "id": 4931682,
         "at": "2026-12-17T07:31:00.109896+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T08:29:48.015406+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-17T08:29:48.015406+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-17T08:29:48.015406+00:00",
         "ok": true
       }
     ],
@@ -4004,7 +3986,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

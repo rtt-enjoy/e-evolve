@@ -548,7 +548,14 @@ _ARCHETYPE_ANGLES = {
 		"Frame it as a concrete thing that breaks and the way out. Name the "
 		"failure in the title. Readers of this account turn up for a specific "
 		"broken situation plus a working escape route. Use a failure the source "
-		"describes or that is well documented; never invent one to fit this shape."
+		"describes or that is well documented; never invent one to fit this shape. "
+		"Build the article on this section spine, with your own headings for the "
+		"subject at hand: open on the broken situation the reader recognises; a "
+		"'##' section on why the obvious fix does not hold (a real tradeoff, never "
+		"an invented bug); one '##' section per step of the workaround, each with "
+		"runnable code and why it is written that way; a '##' section on the edge "
+		"cases that still bite; then '## Key takeaways'. The failure must appear "
+		"in the title and in the first paragraph."
 	),
 	"myth-correction": (
 		"Frame it as a belief the reader probably holds that turns out to be "
@@ -596,7 +603,10 @@ def _audience_guidance(status: dict) -> str:
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
-		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
+		lead = (
+			"earns the most engagement here -- follow the writing shape that angle "
+			"spells out, section for section, not merely its topic"
+		) if rank == 0 else "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
 
 	weak = str(report.get("worst_archetype", ""))

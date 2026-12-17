@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T05:28:04.551103+00:00",
-  "total_runs": 3322,
+  "last_run": "2026-12-17T06:28:04.560120+00:00",
+  "total_runs": 3323,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,32 +33,37 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a slow-cadence 'classic' follow-up lane that periodically mines the account's all-time top performer \u2014 the evergreen search asset holding 40% of all reach (4288 of 10605 views) \u2014 for a problem-workaround sequel that backlinks into it, instead of only ever following posts from the last 48 hours.",
-    "changes_applied": [],
+    "summary": "Adds a legacy follow-up lane: on a 14-day cadence the follow-up engine may now target the account's all-time top performer (not just posts from the last 48h), turning the single biggest measured traffic asset into a backlink to fresh work.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Two coordinated edits to the same module: the publish record must stamp the legacy cadence (so the lane fires at most once per 14 days, never every cycle), and it imports hours_until_due for the cadence check."
+      }
+    ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "One manual edit carries the tip ask on every profile visit forever \u2014 the one cheap channel row the bot cannot reach (Forem's users API is show-only).",
+        "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently. Re-surfaced because it remains undone and is a two-minute owner action.",
         "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings and copy the address [redacted] into the Bio field (optionally prefixed 'Tips: USDT/USDC on Solana \u2014').",
-          "Step 2: Save; receipt_check needs no change \u2014 coverage of the bio surface is observational, and every article and newsletter footer already carries the same address."
+          "Step 1: Open dev.to/settings and paste the address from payout_public into the Bio field, prefixed 'Tips: USDT/USDC on Solana \u2014'.",
+          "Step 2: Save. No bot change needed; the article and newsletter footers already carry the same address."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); publish into the shapes and subjects readers measurably prefer",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish more articles in the shapes readers measurably prefer.",
     "evidence": [
-      "article_stats: 79 posts, 10605 total views, best 4288 ('Reading Twitter Without X...', a problem-workaround) \u2014 one evergreen post holds 40% of all lifetime reach",
-      "article_interest: problem-workaround n=18 avg_engagement=425.6, the only archetype preferred_archetypes() returns",
-      "followup config: followup_window_hours=48, followup_min_views=40 \u2014 the follow-up engine can only ever look back two days, so the account's biggest asset is structurally unfollowable",
-      "article_rejects.counts weak_title=18 with gate finding 'title has ALL-CAPS word' x2 \u2014 the title theme already has multiple open review branches, so a different reach lever is chosen",
-      "avg_views=134.2 across the account, so the winner outperforms the average post by ~32x and its search traffic accrues daily"
+      "article_stats.best_views = 4288 ('Reading Twitter Without X...') out of total_views = 10605 \u2014 one evergreen post holds ~40% of all reach, and it sits outside the 48h follow-up window forever",
+      "article_stats.avg_views = 134.2 \u2014 the average post reaches almost nothing; a backlink from the top post is the cheapest way to lift it",
+      "articles._DEFAULTS followup_window_hours = 48: the follow-up engine structurally can never revisit a proven evergreen winner",
+      "article_interest.preferred_archetypes = ['problem-workaround'] with n=18, avg_engagement 425.6 \u2014 a sequel is written in the proven shape, so the lane steers itself correctly",
+      "receipt_check.covered/published_total = 50/79 with known_without_footer = 0 \u2014 the receive path is live on the catalogue, so the binding work is reach"
     ],
-    "money_path": "reach-only: the sequel is published through devto.publish, which attaches the validated tip footer after the gates; no estimate is made and revenue stays the on-chain balance",
-    "verify": "New status state: article_history.classic_followup_at (ISO stamp) is written the first time a classic sequel publishes, and the published result carries followup_of pointing at the all-time top post's id. Next cycle, read article_history.classic_followup_at; within 21 days a published article whose followup_of is id of the 4288-view post should appear in article_history. The lane is deterministic (no LLM call for selection), so presence or absence of the stamp is directly attributable to this code.",
+    "money_path": "reach-only: more readers arrive via the backlink from the account's highest-traffic post, and every reader lands on a page already carrying the verified tip footer.",
+    "verify": "Next cycles: article_daily should show a follow-up whose parent is the all-time top post, at most once per 14 days; article_history.last_legacy_followup_at appears in status once the first legacy sequel publishes. The sequel carries the same footer and gates as every post, so receipt_check coverage keeps growing with one more high-visibility page.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261217-062910",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -68,18 +73,18 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "One manual edit carries the tip ask on every profile visit forever \u2014 the one cheap channel row the bot cannot reach (Forem's users API is show-only).",
+      "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently. Re-surfaced because it remains undone and is a two-minute owner action.",
       "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings and copy the address [redacted] into the Bio field (optionally prefixed 'Tips: USDT/USDC on Solana \u2014').",
-        "Step 2: Save; receipt_check needs no change \u2014 coverage of the bio surface is observational, and every article and newsletter footer already carries the same address."
+        "Step 1: Open dev.to/settings and paste the address from payout_public into the Bio field, prefixed 'Tips: USDT/USDC on Solana \u2014'.",
+        "Step 2: Save. No bot change needed; the article and newsletter footers already carry the same address."
       ],
       "discovered_at": "2026-12-17T05:29:06.355536+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 62,
+  "last_cycle_seconds": 67,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2821,7 +2826,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T05:28:04.829640+00:00",
+    "checked_at": "2026-12-17T06:28:04.881012+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3261,8 +3266,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261217-062910",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10605,
@@ -3629,35 +3634,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T05:29:06.541747+00:00",
+    "last_run": "2026-12-17T06:29:10.915259+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-17T05:29:06.651594+00:00",
+    "last_run": "2026-12-17T06:29:11.120680+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-16T15:29:51.445862+00:00",
-        "ok": true
-      },
-      {
-        "id": 4931682,
-        "at": "2026-12-16T15:29:51.445862+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-16T15:29:51.445862+00:00",
-        "ok": true
-      },
       {
         "id": 5025764,
         "at": "2026-12-16T16:30:10.077135+00:00",
@@ -3879,11 +3869,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T05:29:06.651594+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-17T05:29:06.651594+00:00",
         "ok": true
@@ -3891,6 +3876,26 @@
       {
         "id": 4562180,
         "at": "2026-12-17T05:29:06.651594+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T06:29:11.120680+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-17T06:29:11.120680+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-17T06:29:11.120680+00:00",
+        "ok": true
+      },
+      {
+        "id": 5019261,
+        "at": "2026-12-17T06:29:11.120680+00:00",
         "ok": true
       }
     ],

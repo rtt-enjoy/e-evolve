@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T18:37:25.273991+00:00",
-  "total_runs": 3336,
+  "last_run": "2026-12-17T19:37:42.826592+00:00",
+  "total_runs": 3337,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,21 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Puts follow-up articles into a dev.to Series (Forem's native grouping): sequels to proven winners become a browsable multi-part series page that a passing reader can binge, converting the account's one proven asset pattern (problem-workaround follow-ups) into a navigation surface \u2014 instead of another attempt at the ALL-CAPS weak_title fix, which three prior open branches already circle.",
+    "summary": "Adds a weekly reader-question source lane: once every 7 days the daily article is written as a researched answer to a real, recently-active Stack Overflow question (keyless public tag feeds), because the account's best post (4,288 views) and its measured winner (problem-workaround, avg 425.6 vs 62.9 next-best) are both exactly that shape, and news feeds never supply the questions readers actually ask.",
     "changes_applied": [
       {
-        "file": "bot/earning/devto.py",
-        "reason": "publish() builds the Forem payload from a fixed set of fields; add the optional Forem 'series' attribute so any product can group posts. Absent means unchanged behaviour, so articles and newsletter are unaffected until they set it."
-      },
-      {
         "file": "bot/earning/articles.py",
-        "reason": "Set series on the follow-up path only: a sequel to a proven winner is exactly the multi-part story Forem series pages exist for, and grouping them turns the account's best-performing subjects into a browsable surface. Fresh articles and the newsletter stay standalone."
+        "reason": "The module that owns article sourcing and the daily publish. Adds the weekly question lane as a source picker with its own cadence stamp, reusing the existing history/duplicate machinery, the existing _SYSTEM source-handling rules, and the existing gates \u2014 no gate or publish path changes."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt channel; series pages drive profile visits too, and one manual edit carries the ask on every profile view permanently.",
+        "description": "Still the one cheap unbuilt channel; question-shaped posts pull search traffic whose readers see the profile, and one manual edit carries the ask on every profile view permanently.",
         "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -57,17 +53,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): widen what each published reader can do; series pages keep a reader who lands on one post flowing to the next, where the footer ask waits.",
+    "direction": "Checklist step 4 / Principle 5 step 2: publish more articles in the shapes readers measurably prefer; Principle 3i \u2014 a source proposal is a reach proposal",
     "evidence": [
-      "article_stats.best_views = 4288 with follow-ups now a live lane \u2014 each sequel is an orphan in the feed with no 'read part 1' surface except the single inline backlink",
-      "article_interest.preferred = problem-workaround (n=18, avg 410 views) \u2014 the archetype most likely to earn sequels",
-      "PROMPT FOCUS weak_title = 2 losses in 14 days, finding 'title has ALL-CAPS word' x2 \u2014 but PRIOR PROPOSALS already contain a title normalizer, a two-candidate rewrite stage, and a root-cause prompt fix; a fourth title variation fails the anti-circling rule",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the gap is reach, and series navigation is the unbuilt reach surface with no new secret and no owner action"
+      "article_interest: problem-workaround n=18 avg_engagement=425.6 vs next-best security-privacy n=9 avg=92.4",
+      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' at 4288 views \u2014 a direct answer to a question practitioners type into search",
+      "devto_stats.preferred_archetypes() = ['problem-workaround'] \u2014 the steering signal already demands this shape",
+      "article_rejects.counts: weak_title=18 lifetime but only 2 in the last 14 days, both 'title has ALL-CAPS word' \u2014 the title pipeline is already heavily reworked by open proposals, so the remaining reach lever is sourcing, not titles",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the work is reach, and every article published carries the live footer"
     ],
-    "money_path": "reach-only: a reader who lands on a sequel via the series page or the series tag reaches the existing footer on each post; no new receive mechanism is created and no gate is touched.",
-    "verify": "Review the two diffs (devto.publish forwards article['series'] into the Forem payload only when set; articles sets it on the follow-up path only, never on fresh articles). Verify mechanically in the next cycle's article_history: the publish result for a follow-up carries series = 'practical-deep-dives' while fresh publishes carry none; then confirm on dev.to that the sequel appears under the same series page as its parent.",
+    "money_path": "Reach into the live receive path: every article from this lane publishes through devto.publish with the Solana tip footer; the lane only changes what the article answers, not where the ask lives.",
+    "verify": "After merge, status should gain an article_question_lane field (last_at within 7 days, last_title naming a Stack Overflow question) on cycles when the lane is due, and article_history should record the question URL as a source; a reviewer can also confirm bot/earning/articles.py imports cleanly and that on a 'force articles 1' run the sourced source is either a trending story (lane not due) or a stackoverflow.com question (lane due).",
     "error": null,
-    "branch": "evolve/1.42.0-20261217-183755",
+    "branch": "evolve/1.42.0-20261217-193842",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -77,7 +74,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap unbuilt channel; series pages drive profile visits too, and one manual edit carries the ask on every profile view permanently.",
+      "description": "Still the one cheap unbuilt channel; question-shaped posts pull search traffic whose readers see the profile, and one manual edit carries the ask on every profile view permanently.",
       "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -89,7 +86,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 31,
+  "last_cycle_seconds": 60,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2900,7 +2897,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T18:37:25.436108+00:00",
+    "checked_at": "2026-12-17T19:37:43.160008+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3340,7 +3337,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261217-183755",
+  "last_evolution_branch": "evolve/1.42.0-20261217-193842",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
@@ -3708,40 +3705,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T18:37:55.642825+00:00",
+    "last_run": "2026-12-17T19:38:42.493332+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-17T18:37:55.797327+00:00",
+    "last_run": "2026-12-17T19:38:42.683067+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-12-16T22:46:52.585002+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-16T23:48:33.613601+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-16T23:48:33.613601+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-17T00:46:52.319610+00:00",
-        "ok": true
-      },
       {
         "id": 4619528,
         "at": "2026-12-17T00:46:52.319610+00:00",
@@ -3958,11 +3935,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T18:37:55.797327+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-17T18:37:55.797327+00:00",
         "ok": true
@@ -3971,6 +3943,31 @@
         "id": 5060054,
         "at": "2026-12-17T18:37:55.797327+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T19:38:42.683067+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-17T19:38:42.683067+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-17T19:38:42.683067+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-17T19:38:42.683067+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-17T19:38:42.683067+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3978,7 +3975,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 19.9
+    "oldest_check_age_hours": 18.9
   },
   "llm_engine": {
     "main_provider": "glm",

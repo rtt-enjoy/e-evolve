@@ -366,6 +366,53 @@ def _publish_once(
 	return results, published
 
 
+def _llm_json_with_retry(llm: Any, prompt: str, system: str) -> Optional[dict]:
+	"""One article LLM call, retried once on transient failure.
+
+	The lifetime reject tally is dominated by two codes that no prompt edit can
+	fix: llm_error (84) and empty_draft (25), against weak_title (18). The
+	provider is healthy across those failures, so they are per-call transients —
+	a dropped connection, a truncated JSON body, a momentary 5xx. A draft lost
+to either code is a post and a tip ask that never ships, and the hourly cycle
+is the only retry the current code allows. One immediate retry recovers the
+transient slice of those losses at the cost of one extra free-tier call, and
+	cannot soften any gate: whatever comes back runs the same _finalize path as
+	a first-attempt draft. A second consecutive failure returns None and the
+	caller records the same reject code as before, so status.json is unchanged
+	for the case this does not fix.
+	"""
+	call = (
+		lambda p: llm.complete_json_for_role("post", p, system=system, max_tokens=6000)
+		if hasattr(llm, "complete_json_for_role")
+		else lambda p: llm.complete_json(p, system=system, max_tokens=6000)
+	)
+	try:
+		data = call(prompt)
+	except Exception as first:
+		log.warning("[articles] LLM call failed (%s) -- retrying once", str(first)[:120])
+		try:
+			data = call(prompt)
+		except Exception as exc:
+			log.warning("[articles] LLM retry also failed: %s", str(exc)[:120])
+			raise
+	if isinstance(data, dict) and data.get("title") and data.get("body_markdown"):
+		return data
+	# Empty or shapeless output: one explicit re-ask. A bare repeat tends to
+	# produce the same truncation, so the retry prompt says exactly what was
+	# missing.
+	missing = [
+		k for k in ("title", "body_markdown")
+		if not (isinstance(data, dict) and data.get(k))
+	] or ["a valid JSON object"]
+	log.info("[articles] LLM returned unusable output (missing %s) -- retrying once", ", ".join(missing))
+	return call(
+		prompt
+		+ "\n\nIMPORTANT: your previous response was unusable because it lacked: "
+		+ ", ".join(missing)
+		+ ". Respond again with the complete JSON object, every field populated."
+	)
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -410,14 +457,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+		data = _llm_json_with_retry(llm, prompt, _SYSTEM)
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
-	if not (data.get("title") and data.get("body_markdown")):
+	if not (isinstance(data, dict) and data.get("title") and data.get("body_markdown")):
 		return _reject("empty_draft")
 
 	article = _finalize(llm, data, source, status)
@@ -700,16 +744,12 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+		data = _llm_json_with_retry(llm, prompt, _FOLLOWUP_SYSTEM)
 	except Exception as exc:
 		log.warning("[articles] follow-up generation failed: %s", exc)
 		return None
 
-	if not (data.get("title") and data.get("body_markdown")):
+	if not (isinstance(data, dict) and data.get("title") and data.get("body_markdown")):
 		log.warning("[articles] follow-up returned no usable article")
 		return None
 

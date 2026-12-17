@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T01:46:17.145275+00:00",
-  "total_runs": 3318,
+  "last_run": "2026-12-17T02:28:01.711538+00:00",
+  "total_runs": 3319,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,45 +33,42 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the evidence supports is already an open review branch \u2014 the weak_title losses (ALL-CAPS x2) are covered by at least six pending title-mechanism proposals including a deterministic de-shouting normalizer, and the reach levers (hub page, cross-promotion, pillar, series, localization, tag affinity, source lanes, slot move, throughput doubling) each have an open branch \u2014 so a new proposal would be another duplicate circling the same theme, which the brief forbids.",
-    "changes_applied": [],
-    "suggestions": [
+    "summary": "Fixes the root cause of the recurring weak_title/ALL-CAPS losses: the draft prompt orders Title Case while the title gate (and the title-rewrite prompt) punish ALL-CAPS, so the model is steered into shouting and the rewrite inherits the same contradiction from the shared system prompt \u2014 the casing instruction is replaced with sentence case in both places, changing the instruction rather than the gate.",
+    "changes_applied": [
       {
-        "title": "Merge one of the pending title-mechanism branches instead of accumulating more",
-        "description": "Six open branches attack the same weak_title loss; each unmerged branch is a duplicate of the others and the 14-day loss count (2) is too small to justify another variant. Reviewing and merging one \u2014 preferably the deterministic de-shouting normalizer, which costs no LLM call \u2014 closes the loop and lets the next cycle's reject data grade it.",
-        "owner_action": "Review and merge one title-mechanism branch (suggested: the 2026-12-16 deterministic title normalizer), then close the other overlapping title branches.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open the evolve/* branch from 2026-12-16 titled 'deterministic title normalizer that de-shouts ALL-CAPS words'",
-          "Step 2: Check it de-shouts before _revise_title runs (so the rewrite call is not spent on a fixable defect) and keeps acronym casing",
-          "Step 3: Merge that one and close the remaining title-theme branches as superseded"
-        ]
+        "file": "bot/earning/articles.py",
+        "reason": "Replaces the failing Title Case instruction in _SYSTEM \u2014 the instruction every writing and title-rewrite call shares \u2014 with a sentence-case rule that cannot produce an ALL-CAPS word the gate must reject. The Title Case rule is the mechanism behind both 'title has ALL-CAPS word' findings: Title Case invites the model to capitalise a word emphatically, and any word outside _KNOWN_ACRONYMS then kills the draft. Instruction changed, gate untouched."
       },
       {
-        "title": "Put the wallet address in the dev.to profile bio (repeated \u2014 still the one cheap owner-only channel)",
-        "description": "79 articles and 16 newsletter issues all route readers to a profile that shows no ask; one manual edit covers every profile visit permanently with no code and no maintenance.",
-        "owner_action": "Edit the Bio field at https://dev.to/settings to include the receive address and a one-line ask, then save.",
+        "file": "bot/earning/articles.py",
+        "reason": "Aligns the title-rewrite prompt with the new rule. _revise_title runs with _SYSTEM as its system prompt, so before this change it told the model 'Title Case' (via _SYSTEM) and 'no ALL-CAPS' at once \u2014 which is why both rewrite attempts failed and the whole draft was lost. Now it names sentence case explicitly and drops the contradictory framing."
+      }
+    ],
+    "suggestions": [
+      {
+        "title": "Put the wallet ask in the dev.to profile bio",
+        "description": "Carries the receive path on every profile visit permanently \u2014 the one cheap channel row in the doctrine table that needs no account, no processor and no policy change, and covers readers who arrive via the profile rather than a post",
+        "owner_action": "One manual edit at dev.to/settings: paste the Solana address from status['payout_public'] into the Bio field (about two minutes)",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Sign in at dev.to and open https://dev.to/settings",
-          "Step 2: Paste a short bio with the Solana address and payout_public.note framing",
-          "Step 3: Save \u2014 receipt_check and the wallet reader need no change to observe resulting tips"
+          "Step 1: Open dev.to/settings and edit the profile Bio.",
+          "Step 2: Paste the address from docs/status.json payout_public.address (Solana, USDT/USDC) and save \u2014 no API route can do this (Forem users endpoint is show-only, confirmed in the doctrine channel table)."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; PROMPT FOCUS weak_title",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the prompt ledger's PROMPT FOCUS is weak_title, with gate findings 'title has ALL-CAPS word' x2 in the last 14 days and article_rejects.last = weak_title.",
     "evidence": [
-      "article_rejects.counts.weak_title = 18 lifetime but only 2 in the last 14 days, gate finding 'title has ALL-CAPS word' x2",
-      "article_interest.problem-workaround n=18 avg_engagement=425.6, preferred_archetypes() = ['problem-workaround'] \u2014 steering already active",
-      "article_stats: 79 posts, 10605 views, best 4288 \u2014 reach is accumulating normally at ~1 post/day",
-      "receipt_check.covered / published_total = 50 / 79 with coverage_complete False \u2014 verification backlog, not a receive-path defect",
-      "47 distinct prior proposals are open, including: deterministic title normalizer, two-candidate title rewrite, title-shape feedback loop, title-rescue mechanism, fix in devto.py, draft-time salvage \u2014 all attacking this exact loss"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "article_rejects.counts: weak_title = 18 lifetime, 2 in the last 14 days, both 'title has ALL-CAPS word'",
+      "PROMPT FOCUS names article draft (_SYSTEM) and title rewrite (_revise_title) as the two prompts producing these losses",
+      "_SYSTEM (current code) instructs 'Title Case The Important Words' while _TITLE_BANNED rejects any ALL-CAPS word, and _revise_title sends _SYSTEM as its system prompt while asking for 'no ALL-CAPS' \u2014 a direct contradiction",
+      "each refused draft is one post and one tip ask that never ships (doctrine Principle 5)"
     ],
-    "money_path": "none this cycle \u2014 declining to add a duplicate branch is maintenance of the review process itself",
-    "verify": "Next cycle's article_rejects recent window: if the pending title-normalizer or rewrite proposals merge, weak_title should stay at or near 0; if one lands, its ALL-CAPS finding should stop appearing in the gate findings",
+    "money_path": "reach-only by itself: a passing title is one more article and one more tip footer reaching dev.to's feed; the receive path (payout footer via devto.publish) is untouched and already live",
+    "verify": "Next cycles: article_rejects.counts.weak_title and the 'title has ALL-CAPS word' findings in article_rejects.recent should stop growing (2 in the last 14 days now), and no draft should die at the rewrite stage with that finding; article_daily.published should stay at 1 on days when sourcing and the LLM are healthy, instead of losing the day to weak_title",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.41.1-20261217-022903",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -79,32 +76,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge one of the pending title-mechanism branches instead of accumulating more",
-      "description": "Six open branches attack the same weak_title loss; each unmerged branch is a duplicate of the others and the 14-day loss count (2) is too small to justify another variant. Reviewing and merging one \u2014 preferably the deterministic de-shouting normalizer, which costs no LLM call \u2014 closes the loop and lets the next cycle's reject data grade it.",
-      "owner_action": "Review and merge one title-mechanism branch (suggested: the 2026-12-16 deterministic title normalizer), then close the other overlapping title branches.",
+      "title": "Put the wallet ask in the dev.to profile bio",
+      "description": "Carries the receive path on every profile visit permanently \u2014 the one cheap channel row in the doctrine table that needs no account, no processor and no policy change, and covers readers who arrive via the profile rather than a post",
+      "owner_action": "One manual edit at dev.to/settings: paste the Solana address from status['payout_public'] into the Bio field (about two minutes)",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the evolve/* branch from 2026-12-16 titled 'deterministic title normalizer that de-shouts ALL-CAPS words'",
-        "Step 2: Check it de-shouts before _revise_title runs (so the rewrite call is not spent on a fixable defect) and keeps acronym casing",
-        "Step 3: Merge that one and close the remaining title-theme branches as superseded"
+        "Step 1: Open dev.to/settings and edit the profile Bio.",
+        "Step 2: Paste the address from docs/status.json payout_public.address (Solana, USDT/USDC) and save \u2014 no API route can do this (Forem users endpoint is show-only, confirmed in the doctrine channel table)."
       ],
-      "discovered_at": "2026-12-17T01:47:55.474815+00:00"
-    },
-    {
-      "title": "Put the wallet address in the dev.to profile bio (repeated \u2014 still the one cheap owner-only channel)",
-      "description": "79 articles and 16 newsletter issues all route readers to a profile that shows no ask; one manual edit covers every profile visit permanently with no code and no maintenance.",
-      "owner_action": "Edit the Bio field at https://dev.to/settings to include the receive address and a one-line ask, then save.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Sign in at dev.to and open https://dev.to/settings",
-        "Step 2: Paste a short bio with the Solana address and payout_public.note framing",
-        "Step 3: Save \u2014 receipt_check and the wallet reader need no change to observe resulting tips"
-      ],
-      "discovered_at": "2026-12-17T01:47:55.474815+00:00"
+      "discovered_at": "2026-12-17T02:29:03.229047+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 99,
+  "last_cycle_seconds": 62,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2921,7 +2905,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T01:46:17.420989+00:00",
+    "checked_at": "2026-12-17T02:28:01.970471+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3361,8 +3345,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261217-022903",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10605,
@@ -3729,25 +3713,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T01:47:55.694438+00:00",
+    "last_run": "2026-12-17T02:29:03.416263+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 2,
+    "with_footer": 2,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 3,
     "missing": [],
-    "last_run": "2026-12-17T01:47:55.898611+00:00",
+    "last_run": "2026-12-17T02:29:03.547682+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5217583,
-        "at": "2026-12-16T13:30:18.035553+00:00",
-        "ok": true
-      },
       {
         "id": 5019261,
         "at": "2026-12-16T13:30:18.035553+00:00",
@@ -3979,11 +3958,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T01:47:55.898611+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-17T01:47:55.898611+00:00",
         "ok": true
@@ -3992,6 +3966,16 @@
         "id": 4985893,
         "at": "2026-12-17T01:47:55.898611+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T02:29:03.547682+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-17T02:29:03.547682+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3999,7 +3983,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.3
+    "oldest_check_age_hours": 13.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4012,7 +3996,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

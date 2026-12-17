@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T15:54:55.160370+00:00",
-  "total_runs": 3333,
+  "last_run": "2026-12-17T16:37:25.877332+00:00",
+  "total_runs": 3334,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,39 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
+    "summary": "Adds a multi-part series lane to the article product: once the account has a proven mega-hit (the Nitter post, 4288 views), the article slot periodically publishes a numbered next part on that proven subject, interlinked with the parent and prior parts \u2014 compounding the one measured traffic asset instead of starting cold from trending every day.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Wires the series URL through the publish path and history, and records the follow-up of the series state inside _publish_once so the part counter advances only after a real publish \u2014 the same record-before-return discipline the daily cap already uses."
+      }
+    ],
+    "suggestions": [
+      {
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Still the one cheap unbuilt channel: a single manual edit carries the ask on every profile visit permanently, which matters more as series and follow-ups drive readers to the account page.",
+        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open https://dev.to/settings and edit the profile Bio.",
+          "Step 2: paste the address from status.payout_public.address with a one-line note.",
+          "Step 3: save; the next receipt_check cycle observes it through the public API."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of the shape readers measurably prefer, reusing output already proven to draw an audience.",
+    "evidence": [
+      "article_stats.best_views = 4288 ('Reading Twitter Without X...') \u2014 one post holds ~40% of all 10605 views, an evergreen subject the audience demonstrably wants",
+      "article_interest.archetypes[0] = problem-workaround, count=18, avg_engagement=425.6 \u2014 the winning shape is exactly what a part-2/part-3 of a proven workaround is",
+      "article_rejects.counts.llm_error = 84 of 133 total rejects \u2014 the daily cold-start trending path fails most often, so lanes that reuse proven subjects and reuse the working follow-up machinery are the resilient way to add reach",
+      "weak_title lost only 2 drafts in 14 days \u2014 the title prompt is not the binding loss, so another prompt edit is the wrong lever",
+      "receipt_check.covered/published_total = 50/79 and wallet received_total_usd = 0.0 \u2014 the receive path is live, so reach is the remaining work"
+    ],
+    "money_path": "Reach into the existing live receive path: each series part is published through the same devto.publish call that attaches the validated tip footer, so new readers on a proven subject arrive on a page that carries the ask.",
+    "verify": "Next cycles should show a new status['article_series'] state (parent_id, parts_published incrementing past 1, last_part_at) and article_daily.published increments on a series day; the series path reuses _finalize and the existing gates, so any reject still lands in article_rejects with a code. A reviewer can also grep the published post body for the interlink block to the parent URL.",
+    "error": null,
+    "branch": "evolve/1.42.0-20261217-163821",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -46,7 +74,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one cheap channel the channel table still defers: a single manual edit carries the ask on every profile visit permanently, covering readers who arrive via the account page rather than a post.",
+      "description": "Still the one cheap unbuilt channel: a single manual edit carries the ask on every profile visit permanently, which matters more as series and follow-ups drive readers to the account page.",
       "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -57,10 +85,8 @@
       "discovered_at": "2026-12-17T12:55:25.384559+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 305,
+  "errors": [],
+  "last_cycle_seconds": 56,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2871,7 +2897,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T15:54:55.463557+00:00",
+    "checked_at": "2026-12-17T16:37:26.162804+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3311,8 +3337,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261217-163821",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10605,
@@ -3679,30 +3705,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T15:59:59.354169+00:00",
+    "last_run": "2026-12-17T16:38:21.822549+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 2,
-    "with_footer": 2,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 3,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T15:59:59.483247+00:00",
+    "last_run": "2026-12-17T16:38:21.953757+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4971614,
-        "at": "2026-12-16T21:46:33.580033+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-16T21:46:33.580033+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-16T21:46:33.580033+00:00",
@@ -3934,13 +3950,23 @@
         "ok": true
       },
       {
-        "id": 4489474,
+        "id": 4826008,
         "at": "2026-12-17T15:59:59.483247+00:00",
         "ok": true
       },
       {
-        "id": 4826008,
-        "at": "2026-12-17T15:59:59.483247+00:00",
+        "id": 4489474,
+        "at": "2026-12-17T16:38:21.953757+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-17T16:38:21.953757+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-17T16:38:21.953757+00:00",
         "ok": true
       }
     ],
@@ -3949,7 +3975,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 18.2
+    "oldest_check_age_hours": 18.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3961,7 +3987,9 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {},
+    "calls": {
+      "glm": 1
+    },
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T11:54:40.737978+00:00",
-  "total_runs": 3329,
+  "last_run": "2026-12-17T12:54:44.858789+00:00",
+  "total_runs": 3330,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,44 +33,37 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every evidence-backed reach lever the situation names is already an open, unmerged proposal \u2014 the binding constraint is now review capacity, not idea supply, and a 52nd variation would add a duplicate branch rather than reach.",
-    "changes_applied": [],
+    "summary": "Adds a one-shot deterministic retry to the article LLM call in bot/earning/articles.py, targeting the two reject buckets that actually lose the most drafts (llm_error=84, empty_draft=25 of 133 total) \u2014 a mechanism fix on the largest loss, not another title/archetype variation.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Adds _llm_json_with_retry: one retry of the same call after a transport exception, and one retry with an explicit non-empty instruction after an empty/unusable JSON body. Both retries run before any gate and cannot bypass one \u2014 a second failure records the same reject code as before, so status reporting is unchanged. This is a mechanism fix on the largest reject buckets, in the module that owns them."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge or close the 51 open evolve/* branches",
-        "description": "The evidence-backed reach improvements (problem-workaround steering, title mechanisms, follow-up lanes, newsletter cadence) are already written and parked. Merging the coherent ones converts parked work into published reach; closing the near-duplicates frees review capacity so future cycles can propose genuinely new levers instead of variations.",
-        "owner_action": "Walk the open evolve/* branches, merge those that survive review, and close the rest so the ledger stops steering cycles toward saturated themes.",
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently; already researched as the one cheap owner-only channel, and it covers readers who arrive via the profile rather than a post.",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the published Solana address.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, follow-ups, newsletter, cross-promotion).",
-          "Step 2: Merge at most one per theme \u2014 several are near-duplicates of each other \u2014 and close the remainder unmerged.",
-          "Step 3: Let one cycle run per merge so status.json isolates each change's effect on article_interest and rejects."
-        ]
-      },
-      {
-        "title": "Keep the profile-bio suggestion alive \u2014 it is still the cheapest uncovered ask",
-        "description": "The bio row remains the one channel that covers every profile visit permanently with no account and no per-unit cost; follow-up and digest traffic routes readers to the profile, so the ask would sit where returning readers already look.",
-        "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings and paste the address shown in status payout_public into the Bio field.",
-          "Step 2: Save. Article and newsletter footers already carry the same address, so this only adds coverage, not a new ask to maintain."
+          "Step 1: open https://dev.to/settings, paste the wallet address into the Bio field, save.",
+          "Step 2: no further action \u2014 receipt_check already observes published surfaces and profile visitors see the ask on every subsequent visit."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); checking whether any unclaimed lever clears the bar before spending a review branch.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: every draft lost before publication is one post and one tip ask that never ships; llm_error and empty_draft are 109 of 133 lifetime rejects, an order of magnitude more than weak_title (18).",
     "evidence": [
-      "article_rejects.counts weak_title=18 lifetime but only weak_title=2 in the last 14 days (PROMPT FOCUS), with llm_error=84 dominating lifetime losses \u2014 titles are no longer the active loss",
-      "preferred_archetypes() = ['problem-workaround'] and article_interest already shows problem-workaround n=18 avg=425.6 vs other n=30 avg=59.4 \u2014 the measured-winner steering the doctrine asks for is in place",
-      "51 distinct open review branches (PRIOR PROPOSALS) already cover: problem-workaround steering, title normalization, title-rescue, two-candidate rewrite, follow-up window widening, legacy follow-up lane, twice-weekly newsletter, cross-promotion, hub page, pillar, evergreen roundup, localization, tag affinity, cover images, series grouping, two-a-day throughput, market-evidence lane, comment feedback, draft salvage, publish-slot move",
-      "receipt_check.covered/published_total = 50/79 and known_without_footer = 0 \u2014 the receive path is verified and widening, so step 1 is clean",
-      "article_daily published=1 on 2026-12-17 \u2014 publishing itself is healthy; the daily mechanism is not failing"
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=18 \u2014 the LLM-transport/output failures outnumber every prompt-side cause combined",
+      "llm_engine: serving=glm, live=True, disabled_reason=None, calls={'glm': 1} \u2014 the provider is healthy this cycle, so the 84 lifetime errors are transient per-call failures, not a dead provider",
+      "weak_title lost only 2 drafts in the last 14 days and ALL-CAPS title fixes have been proposed at least three times already (2026-12-15, 2026-12-16 x2, 2026-12-17) \u2014 that theme is exhausted",
+      "payout.live=true, backfill.remaining=0 \u2014 the receive path is clean, so a recovered draft converts directly into reach with the footer attached by devto.publish"
     ],
-    "money_path": "none \u2014 no change proposed. Every dollar enters via the footer already live on all posts (known_without_footer=0); reach gains accrue to that ask.",
-    "verify": "Nothing to verify this cycle. The verifier for the current state is the owner: merging (or closing) the open evolve/* branches. Next status snapshot should show receipt_check.covered rising toward 79 and, once any reach branch merges, article_interest and article_stats moving.",
+    "money_path": "Each draft recovered from a transient LLM failure becomes one published article carrying the Solana tip footer (attached in devto.publish after the gates), so a recovered draft is a live receive-path surface that would otherwise never exist.",
+    "verify": "Next cycles: article_rejects.counts.llm_error and .empty_draft should grow far more slowly than their historical rate (84 and 25 lifetime vs 18 weak_title); a new 'retried_llm' info line appears in logs on each recovery. No gate is touched \u2014 the retry still passes every gate before publishing.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261217-125525",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -78,31 +71,19 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge or close the 51 open evolve/* branches",
-      "description": "The evidence-backed reach improvements (problem-workaround steering, title mechanisms, follow-up lanes, newsletter cadence) are already written and parked. Merging the coherent ones converts parked work into published reach; closing the near-duplicates frees review capacity so future cycles can propose genuinely new levers instead of variations.",
-      "owner_action": "Walk the open evolve/* branches, merge those that survive review, and close the rest so the ledger stops steering cycles toward saturated themes.",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "Carries the ask on every profile visit permanently; already researched as the one cheap owner-only channel, and it covers readers who arrive via the profile rather than a post.",
+      "owner_action": "Edit the Bio field once at dev.to/settings to include the published Solana address.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, follow-ups, newsletter, cross-promotion).",
-        "Step 2: Merge at most one per theme \u2014 several are near-duplicates of each other \u2014 and close the remainder unmerged.",
-        "Step 3: Let one cycle run per merge so status.json isolates each change's effect on article_interest and rejects."
+        "Step 1: open https://dev.to/settings, paste the wallet address into the Bio field, save.",
+        "Step 2: no further action \u2014 receipt_check already observes published surfaces and profile visitors see the ask on every subsequent visit."
       ],
-      "discovered_at": "2026-12-17T11:55:07.168537+00:00"
-    },
-    {
-      "title": "Keep the profile-bio suggestion alive \u2014 it is still the cheapest uncovered ask",
-      "description": "The bio row remains the one channel that covers every profile visit permanently with no account and no per-unit cost; follow-up and digest traffic routes readers to the profile, so the ask would sit where returning readers already look.",
-      "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings and paste the address shown in status payout_public into the Bio field.",
-        "Step 2: Save. Article and newsletter footers already carry the same address, so this only adds coverage, not a new ask to maintain."
-      ],
-      "discovered_at": "2026-12-17T09:56:41.632020+00:00"
+      "discovered_at": "2026-12-17T12:55:25.384559+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 28,
+  "last_cycle_seconds": 42,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2921,7 +2902,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T11:54:41.069577+00:00",
+    "checked_at": "2026-12-17T12:54:45.116118+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3361,8 +3342,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261217-125525",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10605,
@@ -3729,30 +3710,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T11:55:07.418345+00:00",
+    "last_run": "2026-12-17T12:55:25.588945+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T11:55:07.788027+00:00",
+    "last_run": "2026-12-17T12:55:25.800379+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5079541,
-        "at": "2026-12-16T19:30:11.064976+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-16T20:32:32.281770+00:00",
-        "ok": true
-      },
       {
         "id": 5050733,
         "at": "2026-12-16T20:32:32.281770+00:00",
@@ -3974,11 +3945,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T11:55:07.788027+00:00",
-        "ok": true
-      },
-      {
         "id": 4671278,
         "at": "2026-12-17T11:55:07.788027+00:00",
         "ok": true
@@ -3991,6 +3957,21 @@
       {
         "id": 4552210,
         "at": "2026-12-17T11:55:07.788027+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T12:55:25.800379+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-17T12:55:25.800379+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-17T12:55:25.800379+00:00",
         "ok": true
       }
     ],

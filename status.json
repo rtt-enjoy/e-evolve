@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T03:28:08.710714+00:00",
-  "total_runs": 3320,
+  "last_run": "2026-12-17T04:28:08.617258+00:00",
+  "total_runs": 3321,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,56 +33,96 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "summary": "No change this cycle: the only prompt loss still live in the 14-day window (weak_title, 'title has ALL-CAPS word' x2) already has three open unmerged branches attacking its root cause, and every larger reach lever the evidence supports has an open branch too \u2014 a fourth overlapping proposal would add review noise, not reach.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
-  },
-  "last_earning": {
-    "actions": [
+    "suggestions": [
       {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
+        "title": "Merge the open weak_title root-cause branch instead of accumulating more",
+        "description": "The two ALL-CAPS losses in 14 days are already covered by at least three open branches (root-cause prompt rewrite, deterministic de-shout normalizer, candidate titles). Each open branch is a post and an ask per day that never ships; merging one closes the prompt-focus item and lets the next evolution measure real results instead of re-deriving the fix",
+        "owner_action": "Review and merge one of the open 2026-12-16/17 bot/earning/articles.py title branches, then close the overlapping ones",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the review branches from 2026-12-16 and 2026-12-17 touching bot/earning/articles.py titles.",
+          "Step 2: Merge the most complete one (root-cause prompt fix plus deterministic normalization), close the rest, and let article_rejects.counts.weak_title over the next 14 days judge it."
+        ]
       },
       {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
+        "title": "Merge the in-cycle post-role LLM retry branch",
+        "description": "llm_error is 84 of 133 lifetime draft losses \u2014 84 posts and 84 tip asks that never shipped, more than every quality gate combined. A retry branch for the post role is already sitting unmerged; merging it addresses the largest funnel leak, not the cosmetic one",
+        "owner_action": "Review and merge the 2026-12-15 'one in-cycle retry for the post-role LLM call' branch",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the 2026-12-15 retry proposal for bot/earning/articles.py.",
+          "Step 2: Merge it; verify article_rejects.counts.llm_error stops growing at its current rate over the next two weeks."
+        ]
       },
       {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "title": "Put the wallet ask in the dev.to profile bio (re-flagged)",
+        "description": "Still the one unbuilt channel row needing no account, no processor and no policy change \u2014 it carries the receive path on every profile visit permanently, including readers arriving via the newsletter and comment sections rather than a post",
+        "owner_action": "One manual edit at dev.to/settings: paste the Solana address from status['payout_public'] into the Bio field (~2 minutes)",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open dev.to/settings and edit the profile Bio.",
+          "Step 2: Paste the address from docs/status.json payout_public.address (Eo6iMN\u2026Kmfg, Solana, USDT/USDC) and save \u2014 Forem's users API is show-only, so the bot cannot do this (doctrine channel table, confirmed 2026-09-15)."
+        ]
       }
     ],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; PROMPT FOCUS (weak_title) and the llm_error bulk reject",
+    "evidence": [
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days, gate finding 'title has ALL-CAPS word' x2",
+      "article_rejects.counts lifetime: llm_error=84 of 133 total \u2014 the single biggest draft loss, not weak_title",
+      "article_interest: problem-workaround n=18 avg=425.6 vs next archetype 92.4 \u2014 steering already in code and working",
+      "receipt_check.covered/published_total = 50/79, known_without_footer = 0 \u2014 receive path verified, so reach is the only work",
+      "47 prior proposals are open and unmerged; they already cover: the ALL-CAPS root-cause prompt fix, the deterministic title normalizer/de-shout, draft-time candidate titles, the in-cycle LLM retry for the post role, draft salvage, throughput doubling, cross-promotion, tag affinity, source lanes, localization, series, cover images, hub page, and the byline-wide high-traffic-tag guarantee"
+    ],
+    "money_path": "none this cycle \u2014 no new change; the open branches that would move reach (title mechanism, LLM retry) each attach the tip footer on everything they let ship",
+    "verify": "No diff to verify. Next cycle should show article_rejects.counts.weak_title flat or falling and, once the owner merges the open retry branch, a falling llm_error count; the standing signals to keep reading are article_daily.published, article_stats.avg_views, and receipt_check.covered/published_total",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.0"
+  },
+  "last_earning": {
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Carries the receive path on every profile visit permanently \u2014 the one cheap channel row in the doctrine table that needs no account, no processor and no policy change, and covers readers who arrive via the profile rather than a post",
-      "owner_action": "One manual edit at dev.to/settings: paste the Solana address from status['payout_public'] into the Bio field (about two minutes)",
+      "title": "Merge the open weak_title root-cause branch instead of accumulating more",
+      "description": "The two ALL-CAPS losses in 14 days are already covered by at least three open branches (root-cause prompt rewrite, deterministic de-shout normalizer, candidate titles). Each open branch is a post and an ask per day that never ships; merging one closes the prompt-focus item and lets the next evolution measure real results instead of re-deriving the fix",
+      "owner_action": "Review and merge one of the open 2026-12-16/17 bot/earning/articles.py title branches, then close the overlapping ones",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the review branches from 2026-12-16 and 2026-12-17 touching bot/earning/articles.py titles.",
+        "Step 2: Merge the most complete one (root-cause prompt fix plus deterministic normalization), close the rest, and let article_rejects.counts.weak_title over the next 14 days judge it."
+      ],
+      "discovered_at": "2026-12-17T04:28:58.191339+00:00"
+    },
+    {
+      "title": "Merge the in-cycle post-role LLM retry branch",
+      "description": "llm_error is 84 of 133 lifetime draft losses \u2014 84 posts and 84 tip asks that never shipped, more than every quality gate combined. A retry branch for the post role is already sitting unmerged; merging it addresses the largest funnel leak, not the cosmetic one",
+      "owner_action": "Review and merge the 2026-12-15 'one in-cycle retry for the post-role LLM call' branch",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the 2026-12-15 retry proposal for bot/earning/articles.py.",
+        "Step 2: Merge it; verify article_rejects.counts.llm_error stops growing at its current rate over the next two weeks."
+      ],
+      "discovered_at": "2026-12-17T04:28:58.191339+00:00"
+    },
+    {
+      "title": "Put the wallet ask in the dev.to profile bio (re-flagged)",
+      "description": "Still the one unbuilt channel row needing no account, no processor and no policy change \u2014 it carries the receive path on every profile visit permanently, including readers arriving via the newsletter and comment sections rather than a post",
+      "owner_action": "One manual edit at dev.to/settings: paste the Solana address from status['payout_public'] into the Bio field (~2 minutes)",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the address from docs/status.json payout_public.address (Solana, USDT/USDC) and save \u2014 no API route can do this (Forem users endpoint is show-only, confirmed in the doctrine channel table)."
+        "Step 2: Paste the address from docs/status.json payout_public.address (Eo6iMN\u2026Kmfg, Solana, USDT/USDC) and save \u2014 Forem's users API is show-only, so the bot cannot do this (doctrine channel table, confirmed 2026-09-15)."
       ],
-      "discovered_at": "2026-12-17T02:29:03.229047+00:00"
+      "discovered_at": "2026-12-17T04:28:58.191339+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 632,
+  "errors": [],
+  "last_cycle_seconds": 50,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2824,7 +2864,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T03:28:09.092081+00:00",
+    "checked_at": "2026-12-17T04:28:08.837601+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3632,30 +3672,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T03:38:40.328282+00:00",
+    "last_run": "2026-12-17T04:28:58.309916+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T03:38:40.535753+00:00",
+    "last_run": "2026-12-17T04:28:58.405700+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5178663,
-        "at": "2026-12-16T14:32:17.267064+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-16T14:32:17.267064+00:00",
-        "ok": true
-      },
       {
         "id": 4503417,
         "at": "2026-12-16T14:32:17.267064+00:00",
@@ -3877,11 +3907,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T03:38:40.535753+00:00",
-        "ok": true
-      },
-      {
         "id": 5217583,
         "at": "2026-12-17T03:38:40.535753+00:00",
         "ok": true
@@ -3895,6 +3920,21 @@
         "id": 5226047,
         "at": "2026-12-17T03:38:40.535753+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T04:28:58.405700+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-17T04:28:58.405700+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-17T04:28:58.405700+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3902,7 +3942,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.1
+    "oldest_check_age_hours": 13.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3915,7 +3955,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "atria": 1
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

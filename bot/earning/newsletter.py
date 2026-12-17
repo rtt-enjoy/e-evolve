@@ -32,7 +32,16 @@ _PLATFORM = "dev.to-newsletter"
 
 _DEFAULTS = {
 	"enabled": True,
-	"min_interval_hours": 168,
+	# Twice weekly, not weekly. The digest is the second surface that carries
+	# the receive footer, and the trending pool (40 candidates per fetch
+	# against 7 featured per issue) holds several times what one issue per
+	# week consumes, so the second issue draws fresh stories the first did
+	# not use — _pick_sources dedupes on URL and title, never re-featuring.
+	# A thin pool degrades safely: below min_items the issue is skipped and
+	# the next cycle retries, so the faster cadence cannot ship a recycled
+	# or padded digest. Owner can revert by setting min_interval_hours in
+	# config/strategy.json; config is read per call.
+	"min_interval_hours": 84,
 	"items_per_issue": 7,
 	"min_items": 4,
 	"source_max_age_hours": 168,

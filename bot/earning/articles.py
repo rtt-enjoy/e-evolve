@@ -117,7 +117,7 @@ Respond with ONLY a single JSON object.
 Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
-  "description": "one-sentence summary (max 150 chars)",
+  "description": "feed-card hook, max 150 chars (see DESCRIPTION rules)",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
 }
@@ -152,6 +152,14 @@ TAGS -- tags are how dev.to distributes the post, so treat them as reach, not la
   beginners, opensource, react, node, typescript, career, productivity).
 - Then one or two specific tags matching the real subject.
 - Lowercase, letters and digits only, no spaces, no punctuation.
+
+DESCRIPTION -- this text is the dev.to feed card and the social-card caption;
+along with the title it decides whether the body is ever opened:
+- Max 150 characters. State the concrete outcome or the problem solved, not a
+  summary of the piece. "How to stop a retry loop hammering a dead API" earns a
+  click; "An article about retry strategies" does not.
+- Name the technology and the payoff. No "In this article", no "A look at".
+- Do not repeat the title verbatim; add what the title does not say.
 
 """ + devto.VOICE + """
 
@@ -490,6 +498,47 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	if dup:
 		return _reject("duplicate", dup)
 
+	return _package_for_feed(article)
+
+
+_TLDR_BULLETS = 3
+
+
+def _package_for_feed(article: dict) -> dict:
+	"""Front-load the payoff for the reader who clicked and the one deciding to.
+
+	Two deterministic touches, applied after every gate so they still judge only
+	what the model wrote -- the same ordering discipline as the publish footer.
+
+	1. A '## TL;DR' right after the lede, built from the model's own Key
+	   takeaways. dev.to readers skim; the top-heavy view distribution on this
+	   account (one post holds 40% of all views) is decided in the first screen,
+	   and re-showing the payoff there costs no LLM call and invents nothing.
+	2. A concrete card description when the model left one empty. dev.to renders
+	   the feed card from this field; an empty one falls back to a title echo and
+	   wastes the second impression every post gets.
+	"""
+	body = str(article.get("body_markdown", ""))
+	if "## TL;DR" not in body:
+		m = re.search(r"## Key takeaways\n\n((?:- .+\n?)+)", body)
+		if m:
+			bullets = [line for line in m.group(1).split("\n") if line.strip()]
+			tldr = "## TL;DR\n\n" + "\n".join(bullets[:_TLDR_BULLETS]) + "\n\n"
+			idx = body.find("\n\n## ")
+			if idx != -1:
+				article["body_markdown"] = body[:idx] + "\n\n" + tldr + body[idx + 2:]
+			else:
+				article["body_markdown"] = tldr + body
+		desc = str(article.get("description", "")).strip()
+		if not desc:
+			prose = devto.strip_code_blocks(str(article.get("body_markdown", "")))
+			first = next(
+				(p.strip() for p in re.split(r"\n\s*\n", prose)
+				 if p.strip() and not p.strip().startswith(("#", "-", ">", "```"))),
+				"",
+			)
+			if first:
+				article["description"] = first[:147] + "..." if len(first) > 150 else first
 	return article
 
 

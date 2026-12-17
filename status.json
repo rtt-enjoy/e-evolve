@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T09:28:17.902258+00:00",
-  "total_runs": 3326,
+  "last_run": "2026-12-17T09:54:42.620049+00:00",
+  "total_runs": 3327,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,47 +33,37 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Widens the follow-up selector window from 48 hours to 10 days so sequels are written on the account's proven mid-life winners instead of defaulting to a cold trending guess most mornings \u2014 the follow-up engine already publishes into the measured-best shape (problem-workaround) on subjects readers turned up for, but it can currently only see two days of them.",
+    "summary": "Doubles the newsletter from a weekly to a twice-weekly cadence: it is the second proven publishing surface that already carries the receive footer, the article lane is saturated with open proposals, and the digest pool (40 fresh candidates per trending fetch against 7 used per issue) supports two issues a week without repeating a story.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "The follow-up engine is the highest-conviction reach lever on the account: it writes into problem-workaround (avg 425.6 vs 92.4 for the next shape) about a subject the audience already proved it reads, and each sequel backlinks the winner. But its selector window (48h) is shorter than how this audience behaves \u2014 the best post ever (4288 views) is evergreen search traffic that accrues for weeks, and avg engagement of 425.6 comes from posts spread over days, not two. Widening the window to 240h lets the engine see and mine mid-life winners instead of silently falling back to a cold trending guess on most mornings. This is a mechanism widening in the module that owns the selector, not a prompt edit; it does not soften any gate and does not change the daily volume."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The cadence lives in this module's DEFAULTS: min_interval_hours = 168 ships one digest per week while the footer-bearing issue is the account's second publishing surface. Halving it to 84 doubles the surface at zero marginal cost \u2014 no new secret, no owner action, same publish path, same gates. The dedupe in _pick_sources already guarantees the second weekly issue draws only stories the first did not feature, and the existing min_items guard means a thin pool degrades to 'publish nothing this slot' rather than a recycled digest, so the faster cadence can never lower issue quality."
       }
     ],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently, and follow-up traffic sends new readers to the profile, not just the feed.",
+        "title": "Keep the profile-bio suggestion alive \u2014 it is still the cheapest uncovered ask",
+        "description": "The bio row remains the one channel that covers every profile visit permanently with no account and no per-unit cost; follow-up and digest traffic routes readers to the profile, so the ask would sit where returning readers already look.",
         "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings and paste the address from payout_public into the Bio field.",
-          "Step 2: Save. Article and newsletter footers already carry the same address."
-        ]
-      },
-      {
-        "title": "Pick a niche_focus for the weekly digest",
-        "description": "newsletter.niche_focus is wired and unused; setting it (e.g. 'developers running self-hosted services') angles every digest for the audience the best post already proved exists, at zero extra cost per issue.",
-        "owner_action": "Set \"newsletter\": {\"niche_focus\": \"...\"} in config/strategy.json.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open config/strategy.json and add a niche_focus string under the newsletter section.",
-          "Step 2: The next weekly issue picks it up automatically \u2014 no restart, config is read per call."
+          "Step 1: Open dev.to/settings and paste the address shown in status payout_public into the Bio field.",
+          "Step 2: Save. Article and newsletter footers already carry the same address, so this only adds coverage, not a new ask to maintain."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2; Principle 3c \u2014 reach the audience the catalogue already has).",
+    "direction": "Checklist step 3/4 \u2014 a new channel run scored on Principle 2 (no new secret, no owner action, within policy), serving the binding step: reach into a live receive path by publishing more into formats readers already receive.",
     "evidence": [
-      "article_interest: problem-workaround n=18 avg_engagement=425.6, next-best archetype 92.4 \u2014 the preferred shape is unambiguous",
-      "article_stats: best_views=4288 ('Reading Twitter Without X...'), an evergreen winner the follow-up engine can never mine again once it passes 48h old",
-      "articles._DEFAULTS: followup_window_hours=48, followup_min_views=40 \u2014 the selector window is shorter than the tail life of this account's traffic, which is evergreen search (one post = 40% of all views)",
-      "article_daily: published=1 \u2014 on most days the follow-up path returns None ('no post cleared 40 views in 48h') and the day goes to a cold trending source",
-      "receipt_check.covered/published_total = 50/79 and payout.live=true \u2014 every new post ships with the ask, so additional reach converts into receive-path surface"
+      "newsletter_daily.published = 16 with min_interval_hours effectively 168 \u2014 the digest ships once a week while the receive path is live on every issue",
+      "newsletter_daily.last_item_count = 7, and _pick_sources draws from trending.fetch_candidates(limit=40) with a 168h window \u2014 roughly 5-6x more fresh eligible stories per week than one issue consumes",
+      "article_rejects.counts total = 133 with llm_error = 84 \u2014 the article lane's losses sit in protected LLM plumbing (an in-cycle retry proposal is already open), so the marginal reach this cycle is better spent on a second publishing surface",
+      "article_daily.published = 1 \u2014 the daily article slot is capped and every expansion of it already has an open review branch",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the constraint is reach, per the brief"
     ],
-    "money_path": "Reach-only: no receive-path code changes; every follow-up article is published through devto.publish, so it carries the validated Solana footer like the rest of the catalogue, and traffic it wins lands on a live ask.",
-    "verify": "Mechanism: articles._DEFAULTS['followup_window_hours'] changes from 48 to 240, and _followup_target's 'no post cleared' log now says 240h. Observable: within the next few cycles a result dict with followup_of set should appear for a post whose published age exceeds 48h but is under 10 days and above 40 views, and article_history.followed_up_ids grows; article_daily.published stays at 1 per day, so this is strictly a shape upgrade of the same slot, not extra volume. A reviewer can also confirm in bot/tests.py that _followup_target accepts a target older than 48h when followup_window_hours=240.",
+    "money_path": "Every digest issue is published through devto.publish, which attaches the Solana footer after the gates, so each added issue is a new live ask to the digest's existing readership \u2014 reach multiplied directly into the receive path, not reach-only.",
+    "verify": "Next cycles: status newsletter_daily.published should climb from 16 roughly every 3-4 days instead of every ~7 (two issues per 7 days), with newsletter_daily.last_item_count staying at or above min_items (4) \u2014 if the pool cannot feed the faster cadence, the existing min_items guard publishes nothing and the field shows it, which is itself the honest read on the experiment. No gate is touched and no prompt changes.",
     "error": null,
-    "branch": "evolve/1.42.0-20261217-092931",
+    "branch": "evolve/1.42.0-20261217-095641",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -82,30 +72,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap channel row the bot cannot reach; every profile visit sees the ask permanently, and follow-up traffic sends new readers to the profile, not just the feed.",
+      "title": "Keep the profile-bio suggestion alive \u2014 it is still the cheapest uncovered ask",
+      "description": "The bio row remains the one channel that covers every profile visit permanently with no account and no per-unit cost; follow-up and digest traffic routes readers to the profile, so the ask would sit where returning readers already look.",
       "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings and paste the address from payout_public into the Bio field.",
-        "Step 2: Save. Article and newsletter footers already carry the same address."
+        "Step 1: Open dev.to/settings and paste the address shown in status payout_public into the Bio field.",
+        "Step 2: Save. Article and newsletter footers already carry the same address, so this only adds coverage, not a new ask to maintain."
       ],
-      "discovered_at": "2026-12-17T05:29:06.355536+00:00"
-    },
-    {
-      "title": "Pick a niche_focus for the weekly digest",
-      "description": "newsletter.niche_focus is wired and unused; setting it (e.g. 'developers running self-hosted services') angles every digest for the audience the best post already proved exists, at zero extra cost per issue.",
-      "owner_action": "Set \"newsletter\": {\"niche_focus\": \"...\"} in config/strategy.json.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open config/strategy.json and add a niche_focus string under the newsletter section.",
-        "Step 2: The next weekly issue picks it up automatically \u2014 no restart, config is read per call."
-      ],
-      "discovered_at": "2026-12-17T09:29:31.961694+00:00"
+      "discovered_at": "2026-12-17T09:56:41.632020+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 75,
+  "last_cycle_seconds": 120,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2916,7 +2895,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T09:28:18.290264+00:00",
+    "checked_at": "2026-12-17T09:54:43.018074+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3356,7 +3335,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261217-092931",
+  "last_evolution_branch": "evolve/1.42.0-20261217-095641",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
@@ -3724,30 +3703,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T09:29:32.225962+00:00",
+    "last_run": "2026-12-17T09:56:41.960669+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T09:29:32.490966+00:00",
+    "last_run": "2026-12-17T09:56:42.164859+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4391849,
-        "at": "2026-12-16T18:29:47.160606+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-16T18:29:47.160606+00:00",
-        "ok": true
-      },
       {
         "id": 4552210,
         "at": "2026-12-16T18:29:47.160606+00:00",
@@ -3964,11 +3933,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T09:29:32.490966+00:00",
-        "ok": true
-      },
-      {
         "id": 4937139,
         "at": "2026-12-17T09:29:32.490966+00:00",
         "ok": true
@@ -3987,6 +3951,21 @@
         "id": 4925166,
         "at": "2026-12-17T09:29:32.490966+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T09:56:42.164859+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-17T09:56:42.164859+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-17T09:56:42.164859+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3994,7 +3973,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 15.0
+    "oldest_check_age_hours": 15.4
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4007,7 +3986,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

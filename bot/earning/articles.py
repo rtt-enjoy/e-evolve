@@ -462,6 +462,16 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
 		better = _revise_title(llm, article, title_issues)
+		if not better:
+			# The rewrite call failed the gate too. Before discarding a body that
+			# has already passed every other gate, try a title built from the
+			# article's own headings -- deterministic, free, and judged by the
+			# same _title_problems the original failed, so the gate is untouched.
+			better = _salvage_title(article)
+			if better:
+				tally = status.setdefault("article_rejects", {})
+				tally["titles_salvaged"] = int(tally.get("titles_salvaged", 0)) + 1
+				log.info("[articles] title salvaged from headings: %r", better)
 		if better:
 			article["title"] = better
 		else:
@@ -491,6 +501,37 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		return _reject("duplicate", dup)
 
 	return article
+
+
+def _salvage_title(article: dict) -> Optional[str]:
+	"""Build a gate-passing title from the article's own content, no LLM call.
+
+	The last line of defence before a fully vetted draft is discarded over its
+	headline. The body has already cleared fabrication, tone and format at this
+	point in ``_finalize``; losing ~700 words of verified article because one
+	rewrite call also failed costs a post and a tip ask. The article's own
+	headings are the best deterministic source: they are already written in the
+	outcome-stating, sentence-case style the structure rules mandate, so a
+	candidate drawn from them usually passes the same gate the original title
+	failed. Anything that still fails ``_title_problems`` is discarded -- this
+	never softens the gate, it only finds a draft that clears it.
+	"""
+	body = str(article.get("body_markdown", ""))
+	candidates = [h.strip() for h in re.findall(r"^#{2,3} (.+)$", body, re.MULTILINE)]
+	bullet = re.search(r"^## Key takeaways\s*\n\n- (.+)$", body, re.MULTILINE)
+	if bullet:
+		candidates.append(bullet.group(1).strip())
+	for raw in candidates:
+		text = raw.rstrip(". ")
+		# Colon subtitles are a gate finding, not a repairable one: drop the
+		# candidate rather than truncating it into something vague.
+		if ":" in text or not text:
+			continue
+		text = text[0].upper() + text[1:]
+		text = devto.fix_title_casing(text)
+		if not _title_problems(text):
+			return text
+	return None
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:

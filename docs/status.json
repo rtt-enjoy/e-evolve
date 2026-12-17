@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T04:28:08.617258+00:00",
-  "total_runs": 3321,
+  "last_run": "2026-12-17T05:28:04.551103+00:00",
+  "total_runs": 3322,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,54 +33,33 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the only prompt loss still live in the 14-day window (weak_title, 'title has ALL-CAPS word' x2) already has three open unmerged branches attacking its root cause, and every larger reach lever the evidence supports has an open branch too \u2014 a fourth overlapping proposal would add review noise, not reach.",
+    "summary": "Adds a slow-cadence 'classic' follow-up lane that periodically mines the account's all-time top performer \u2014 the evergreen search asset holding 40% of all reach (4288 of 10605 views) \u2014 for a problem-workaround sequel that backlinks into it, instead of only ever following posts from the last 48 hours.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge the open weak_title root-cause branch instead of accumulating more",
-        "description": "The two ALL-CAPS losses in 14 days are already covered by at least three open branches (root-cause prompt rewrite, deterministic de-shout normalizer, candidate titles). Each open branch is a post and an ask per day that never ships; merging one closes the prompt-focus item and lets the next evolution measure real results instead of re-deriving the fix",
-        "owner_action": "Review and merge one of the open 2026-12-16/17 bot/earning/articles.py title branches, then close the overlapping ones",
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "One manual edit carries the tip ask on every profile visit forever \u2014 the one cheap channel row the bot cannot reach (Forem's users API is show-only).",
+        "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the review branches from 2026-12-16 and 2026-12-17 touching bot/earning/articles.py titles.",
-          "Step 2: Merge the most complete one (root-cause prompt fix plus deterministic normalization), close the rest, and let article_rejects.counts.weak_title over the next 14 days judge it."
-        ]
-      },
-      {
-        "title": "Merge the in-cycle post-role LLM retry branch",
-        "description": "llm_error is 84 of 133 lifetime draft losses \u2014 84 posts and 84 tip asks that never shipped, more than every quality gate combined. A retry branch for the post role is already sitting unmerged; merging it addresses the largest funnel leak, not the cosmetic one",
-        "owner_action": "Review and merge the 2026-12-15 'one in-cycle retry for the post-role LLM call' branch",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open the 2026-12-15 retry proposal for bot/earning/articles.py.",
-          "Step 2: Merge it; verify article_rejects.counts.llm_error stops growing at its current rate over the next two weeks."
-        ]
-      },
-      {
-        "title": "Put the wallet ask in the dev.to profile bio (re-flagged)",
-        "description": "Still the one unbuilt channel row needing no account, no processor and no policy change \u2014 it carries the receive path on every profile visit permanently, including readers arriving via the newsletter and comment sections rather than a post",
-        "owner_action": "One manual edit at dev.to/settings: paste the Solana address from status['payout_public'] into the Bio field (~2 minutes)",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the address from docs/status.json payout_public.address (Eo6iMN\u2026Kmfg, Solana, USDT/USDC) and save \u2014 Forem's users API is show-only, so the bot cannot do this (doctrine channel table, confirmed 2026-09-15)."
+          "Step 1: Open dev.to/settings and copy the address [redacted] into the Bio field (optionally prefixed 'Tips: USDT/USDC on Solana \u2014').",
+          "Step 2: Save; receipt_check needs no change \u2014 coverage of the bio surface is observational, and every article and newsletter footer already carries the same address."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; PROMPT FOCUS (weak_title) and the llm_error bulk reject",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); publish into the shapes and subjects readers measurably prefer",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days, gate finding 'title has ALL-CAPS word' x2",
-      "article_rejects.counts lifetime: llm_error=84 of 133 total \u2014 the single biggest draft loss, not weak_title",
-      "article_interest: problem-workaround n=18 avg=425.6 vs next archetype 92.4 \u2014 steering already in code and working",
-      "receipt_check.covered/published_total = 50/79, known_without_footer = 0 \u2014 receive path verified, so reach is the only work",
-      "47 prior proposals are open and unmerged; they already cover: the ALL-CAPS root-cause prompt fix, the deterministic title normalizer/de-shout, draft-time candidate titles, the in-cycle LLM retry for the post role, draft salvage, throughput doubling, cross-promotion, tag affinity, source lanes, localization, series, cover images, hub page, and the byline-wide high-traffic-tag guarantee"
+      "article_stats: 79 posts, 10605 total views, best 4288 ('Reading Twitter Without X...', a problem-workaround) \u2014 one evergreen post holds 40% of all lifetime reach",
+      "article_interest: problem-workaround n=18 avg_engagement=425.6, the only archetype preferred_archetypes() returns",
+      "followup config: followup_window_hours=48, followup_min_views=40 \u2014 the follow-up engine can only ever look back two days, so the account's biggest asset is structurally unfollowable",
+      "article_rejects.counts weak_title=18 with gate finding 'title has ALL-CAPS word' x2 \u2014 the title theme already has multiple open review branches, so a different reach lever is chosen",
+      "avg_views=134.2 across the account, so the winner outperforms the average post by ~32x and its search traffic accrues daily"
     ],
-    "money_path": "none this cycle \u2014 no new change; the open branches that would move reach (title mechanism, LLM retry) each attach the tip footer on everything they let ship",
-    "verify": "No diff to verify. Next cycle should show article_rejects.counts.weak_title flat or falling and, once the owner merges the open retry branch, a falling llm_error count; the standing signals to keep reading are article_daily.published, article_stats.avg_views, and receipt_check.covered/published_total",
+    "money_path": "reach-only: the sequel is published through devto.publish, which attaches the validated tip footer after the gates; no estimate is made and revenue stays the on-chain balance",
+    "verify": "New status state: article_history.classic_followup_at (ISO stamp) is written the first time a classic sequel publishes, and the published result carries followup_of pointing at the all-time top post's id. Next cycle, read article_history.classic_followup_at; within 21 days a published article whose followup_of is id of the 4288-view post should appear in article_history. The lane is deterministic (no LLM call for selection), so presence or absence of the stamp is directly attributable to this code.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -88,41 +67,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge the open weak_title root-cause branch instead of accumulating more",
-      "description": "The two ALL-CAPS losses in 14 days are already covered by at least three open branches (root-cause prompt rewrite, deterministic de-shout normalizer, candidate titles). Each open branch is a post and an ask per day that never ships; merging one closes the prompt-focus item and lets the next evolution measure real results instead of re-deriving the fix",
-      "owner_action": "Review and merge one of the open 2026-12-16/17 bot/earning/articles.py title branches, then close the overlapping ones",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "One manual edit carries the tip ask on every profile visit forever \u2014 the one cheap channel row the bot cannot reach (Forem's users API is show-only).",
+      "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the review branches from 2026-12-16 and 2026-12-17 touching bot/earning/articles.py titles.",
-        "Step 2: Merge the most complete one (root-cause prompt fix plus deterministic normalization), close the rest, and let article_rejects.counts.weak_title over the next 14 days judge it."
+        "Step 1: Open dev.to/settings and copy the address [redacted] into the Bio field (optionally prefixed 'Tips: USDT/USDC on Solana \u2014').",
+        "Step 2: Save; receipt_check needs no change \u2014 coverage of the bio surface is observational, and every article and newsletter footer already carries the same address."
       ],
-      "discovered_at": "2026-12-17T04:28:58.191339+00:00"
-    },
-    {
-      "title": "Merge the in-cycle post-role LLM retry branch",
-      "description": "llm_error is 84 of 133 lifetime draft losses \u2014 84 posts and 84 tip asks that never shipped, more than every quality gate combined. A retry branch for the post role is already sitting unmerged; merging it addresses the largest funnel leak, not the cosmetic one",
-      "owner_action": "Review and merge the 2026-12-15 'one in-cycle retry for the post-role LLM call' branch",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open the 2026-12-15 retry proposal for bot/earning/articles.py.",
-        "Step 2: Merge it; verify article_rejects.counts.llm_error stops growing at its current rate over the next two weeks."
-      ],
-      "discovered_at": "2026-12-17T04:28:58.191339+00:00"
-    },
-    {
-      "title": "Put the wallet ask in the dev.to profile bio (re-flagged)",
-      "description": "Still the one unbuilt channel row needing no account, no processor and no policy change \u2014 it carries the receive path on every profile visit permanently, including readers arriving via the newsletter and comment sections rather than a post",
-      "owner_action": "One manual edit at dev.to/settings: paste the Solana address from status['payout_public'] into the Bio field (~2 minutes)",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the address from docs/status.json payout_public.address (Eo6iMN\u2026Kmfg, Solana, USDT/USDC) and save \u2014 Forem's users API is show-only, so the bot cannot do this (doctrine channel table, confirmed 2026-09-15)."
-      ],
-      "discovered_at": "2026-12-17T04:28:58.191339+00:00"
+      "discovered_at": "2026-12-17T05:29:06.355536+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 50,
+  "last_cycle_seconds": 62,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2864,7 +2821,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T04:28:08.837601+00:00",
+    "checked_at": "2026-12-17T05:28:04.829640+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3672,7 +3629,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T04:28:58.309916+00:00",
+    "last_run": "2026-12-17T05:29:06.541747+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3682,20 +3639,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T04:28:58.405700+00:00",
+    "last_run": "2026-12-17T05:29:06.651594+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4503417,
-        "at": "2026-12-16T14:32:17.267064+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-16T15:29:51.445862+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-16T15:29:51.445862+00:00",
@@ -3922,11 +3869,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T04:28:58.405700+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-17T04:28:58.405700+00:00",
         "ok": true
@@ -3935,6 +3877,21 @@
         "id": 5194050,
         "at": "2026-12-17T04:28:58.405700+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T05:29:06.651594+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-17T05:29:06.651594+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-17T05:29:06.651594+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3942,7 +3899,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.9
+    "oldest_check_age_hours": 14.0
   },
   "llm_engine": {
     "main_provider": "glm",

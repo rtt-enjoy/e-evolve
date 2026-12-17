@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T10:54:37.644926+00:00",
-  "total_runs": 3328,
+  "last_run": "2026-12-17T11:54:40.737978+00:00",
+  "total_runs": 3329,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,14 +33,20 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Turns the account's one measured winner (problem-workaround, avg 425.6 vs 92.4 for the next archetype, and the single best post at 4288 views = 40% of all views) from a one-line prompt hint into a concrete section spine the model must build on, so the shape readers demonstrably prefer is reproduced structurally, not just named.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The steering prompt for the winning archetype currently describes the angle in two sentences. Evidence shows it is the only archetype this audience rewards, so it gets a concrete section spine the model can follow section-for-section, in the same style the prompt already teaches (outcome-stated headings, code per step). This upgrades the instruction behind the preferred shape rather than stacking another title example beside failing ones."
-      }
-    ],
+    "summary": "No change this cycle: every evidence-backed reach lever the situation names is already an open, unmerged proposal \u2014 the binding constraint is now review capacity, not idea supply, and a 52nd variation would add a duplicate branch rather than reach.",
+    "changes_applied": [],
     "suggestions": [
+      {
+        "title": "Review and merge or close the 51 open evolve/* branches",
+        "description": "The evidence-backed reach improvements (problem-workaround steering, title mechanisms, follow-up lanes, newsletter cadence) are already written and parked. Merging the coherent ones converts parked work into published reach; closing the near-duplicates frees review capacity so future cycles can propose genuinely new levers instead of variations.",
+        "owner_action": "Walk the open evolve/* branches, merge those that survive review, and close the rest so the ledger stops steering cycles toward saturated themes.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, follow-ups, newsletter, cross-promotion).",
+          "Step 2: Merge at most one per theme \u2014 several are near-duplicates of each other \u2014 and close the remainder unmerged.",
+          "Step 3: Let one cycle run per merge so status.json isolates each change's effect on article_interest and rejects."
+        ]
+      },
       {
         "title": "Keep the profile-bio suggestion alive \u2014 it is still the cheapest uncovered ask",
         "description": "The bio row remains the one channel that covers every profile visit permanently with no account and no per-unit cost; follow-up and digest traffic routes readers to the profile, so the ask would sit where returning readers already look.",
@@ -52,47 +58,37 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path, Principle 5): publish more articles, in the shapes readers measurably prefer",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); checking whether any unclaimed lever clears the bar before spending a review branch.",
     "evidence": [
-      "article_interest.archetypes[0] = problem-workaround n=18 avg_engagement=425.6 (next best security-privacy 92.4)",
-      "article_stats.best_views = 4288 out of 10605 total views (40% of all reach is one problem-workaround guide)",
-      "devto_stats.preferred_archetypes() = ['problem-workaround'] \u2014 the only proven shape, yet it accounts for just 18 of 79 posts",
-      "article_rejects.counts shows weak_title=18 and prior prompt micro-edits never merged; the mechanism fix is making the proven angle carry a concrete, reproducible structure instead of another title rule"
+      "article_rejects.counts weak_title=18 lifetime but only weak_title=2 in the last 14 days (PROMPT FOCUS), with llm_error=84 dominating lifetime losses \u2014 titles are no longer the active loss",
+      "preferred_archetypes() = ['problem-workaround'] and article_interest already shows problem-workaround n=18 avg=425.6 vs other n=30 avg=59.4 \u2014 the measured-winner steering the doctrine asks for is in place",
+      "51 distinct open review branches (PRIOR PROPOSALS) already cover: problem-workaround steering, title normalization, title-rescue, two-candidate rewrite, follow-up window widening, legacy follow-up lane, twice-weekly newsletter, cross-promotion, hub page, pillar, evergreen roundup, localization, tag affinity, cover images, series grouping, two-a-day throughput, market-evidence lane, comment feedback, draft salvage, publish-slot move",
+      "receipt_check.covered/published_total = 50/79 and known_without_footer = 0 \u2014 the receive path is verified and widening, so step 1 is clean",
+      "article_daily published=1 on 2026-12-17 \u2014 publishing itself is healthy; the daily mechanism is not failing"
     ],
-    "money_path": "reach-only: more articles in the shape this audience demonstrably reads, each carrying the existing footer into the verified receive path",
-    "verify": "Next cycle: article_interest problem-workaround row should grow (n>18) while its avg_engagement stays above the account mean (134.2); weak_title and fabricated counts in article_rejects must not rise, since this widens the prompt, not the gates. A reviewer can also read the published post's heading outline and confirm it follows the problem/why-fixes-fail/steps/edge-cases spine.",
+    "money_path": "none \u2014 no change proposed. Every dollar enters via the footer already live on all posts (known_without_footer=0); reach gains accrue to that ask.",
+    "verify": "Nothing to verify this cycle. The verifier for the current state is the owner: merging (or closing) the open evolve/* branches. Next status snapshot should show receipt_check.covered rising toward 79 and, once any reach branch merges, article_interest and article_stats moving.",
     "error": null,
-    "branch": "evolve/1.41.1-20261217-105516",
-    "proposed_version": "1.41.1"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
+    {
+      "title": "Review and merge or close the 51 open evolve/* branches",
+      "description": "The evidence-backed reach improvements (problem-workaround steering, title mechanisms, follow-up lanes, newsletter cadence) are already written and parked. Merging the coherent ones converts parked work into published reach; closing the near-duplicates frees review capacity so future cycles can propose genuinely new levers instead of variations.",
+      "owner_action": "Walk the open evolve/* branches, merge those that survive review, and close the rest so the ledger stops steering cycles toward saturated themes.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, follow-ups, newsletter, cross-promotion).",
+        "Step 2: Merge at most one per theme \u2014 several are near-duplicates of each other \u2014 and close the remainder unmerged.",
+        "Step 3: Let one cycle run per merge so status.json isolates each change's effect on article_interest and rejects."
+      ],
+      "discovered_at": "2026-12-17T11:55:07.168537+00:00"
+    },
     {
       "title": "Keep the profile-bio suggestion alive \u2014 it is still the cheapest uncovered ask",
       "description": "The bio row remains the one channel that covers every profile visit permanently with no account and no per-unit cost; follow-up and digest traffic routes readers to the profile, so the ask would sit where returning readers already look.",
@@ -106,7 +102,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 141,
+  "last_cycle_seconds": 28,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2925,7 +2921,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T10:54:38.098200+00:00",
+    "checked_at": "2026-12-17T11:54:41.069577+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3365,8 +3361,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261217-105516",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 79,
     "total_views": 10605,
@@ -3733,35 +3729,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T10:56:58.045259+00:00",
+    "last_run": "2026-12-17T11:55:07.418345+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-17T10:56:58.170719+00:00",
+    "last_run": "2026-12-17T11:55:07.788027+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4579420,
-        "at": "2026-12-16T19:30:11.064976+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-16T19:30:11.064976+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-16T19:30:11.064976+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2026-12-16T19:30:11.064976+00:00",
@@ -3983,11 +3964,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T10:56:58.170719+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-17T10:56:58.170719+00:00",
         "ok": true
@@ -3996,6 +3972,26 @@
         "id": 4727685,
         "at": "2026-12-17T10:56:58.170719+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T11:55:07.788027+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-17T11:55:07.788027+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-17T11:55:07.788027+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-17T11:55:07.788027+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -4003,7 +3999,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 15.4
+    "oldest_check_age_hours": 16.4
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4016,7 +4012,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

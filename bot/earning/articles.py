@@ -625,6 +625,18 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 		return []
 	status["article_stats"] = devto_stats.summarize(published)
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
+	# Compact catalogue for the public articles hub (dashboard._write_articles_hub).
+	# Plain title/url/views only: the hub is a link index, not a data export, and
+	# a bounded list keeps status.json from growing without end.
+	status["article_catalog"] = [
+		{
+			"title": str(p.get("title", ""))[:160],
+			"url": str(p.get("url", "")),
+			"views": int(p.get("page_views") or 0),
+		}
+		for p in published
+		if p.get("url")
+	][:100]
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)

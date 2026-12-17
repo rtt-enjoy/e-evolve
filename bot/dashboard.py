@@ -12,6 +12,7 @@ GitHub Pages still has a helpful index.html.
 """
 from __future__ import annotations
 
+import html
 import json
 import logging
 import os
@@ -105,6 +106,8 @@ def write_html(status: dict[str, Any]) -> None:
 			encoding="utf-8",
 		)
 
+	_write_articles_hub(public_status)
+
 	if not _HTML_FILE.exists():
 		_HTML_FILE.write_text(_fallback_index(), encoding="utf-8")
 
@@ -136,3 +139,59 @@ def _fallback_index() -> str:
 </body>
 </html>
 """
+
+
+_ARTICLES_HUB_FILE = Path("docs/articles.html")
+
+
+def _write_articles_hub(public_status: dict[str, Any]) -> None:
+	"""Publish a static index of every dev.to article to GitHub Pages.
+
+	The Pages site already serves this repo, so search traffic that lands here
+	can reach posts it would never find through the dev.to feed -- most of the
+	catalogue is evergreen and the view distribution is top-heavy, so surfacing
+	old posts is most of the reach. The receive ask (payout_public, already
+	published on the dashboard tip card) travels on the same page, which makes
+	this a receive surface as well as reach; the articles themselves never
+	mention it and the footer path is untouched.
+
+	Deterministic, no LLM call, never raises: an empty or missing catalogue
+	means no hub is written this cycle and nothing else is affected.
+	"""
+	try:
+		catalog = public_status.get("article_catalog") or []
+		if not catalog:
+			return
+		rows = sorted(
+			catalog, key=lambda r: int(r.get("views") or 0), reverse=True
+		)[:100]
+		items = "\n".join(
+			f'<li><a href="{html.escape(str(r.get("url", "")), quote=True)}">'
+			f'{html.escape(str(r.get("title", "")))}</a></li>'
+			for r in rows
+		)
+		pay = public_status.get("payout_public") or {}
+		address = html.escape(str(pay.get("address", "")), quote=True)
+		asset = html.escape(str(pay.get("asset", "")))
+		note = html.escape(str(pay.get("note", "")))
+		_ARTICLES_HUB_FILE.write_text(
+			"<!doctype html>\n<html lang=\"en\">\n<head>\n"
+			"  <meta charset=\"utf-8\">\n"
+			"  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+			"  <title>Every article</title>\n"
+			"  <style>body{margin:0;font-family:system-ui,sans-serif;background:#0b0f14;"
+			"color:#e5edf7}main{max-width:760px;margin:8vh auto;padding:0 24px}"
+			"a{color:#6aa6ff}li{margin:.4em 0}code{background:#17202c;padding:2px 6px;"
+			"border-radius:6px}</style>\n</head>\n<body>\n<main>\n"
+			"  <h1>Every article</h1>\n"
+			f"  <p>{note}</p>\n"
+			f"  <p>Tip in {asset} to "
+			f"<code>{address}</code> if one saved you an afternoon.</p>\n"
+			"  <ol>\n"
+			f"{items}\n"
+			"  </ol>\n</main>\n</body>\n</html>\n",
+			encoding="utf-8",
+		)
+		log.info("articles hub written -> %s (%d links)", _ARTICLES_HUB_FILE, len(rows))
+	except Exception as exc:                       # pragma: no cover - defensive
+		log.warning("[dashboard] articles hub skipped: %s", exc)

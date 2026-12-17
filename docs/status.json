@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T00:46:04.420997+00:00",
-  "total_runs": 3317,
+  "last_run": "2026-12-17T01:46:17.145275+00:00",
+  "total_runs": 3318,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,31 +33,45 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Opens a new reach-plus-receive surface: a static 'every article' hub page published to the repo's GitHub Pages each cycle, linked from the domain search traffic already lands on, carrying the same public receive ask the dashboard tip card already blesses \u2014 instead of another title-prompt tweak.",
-    "changes_applied": [
+    "summary": "No change this cycle: every lever the evidence supports is already an open review branch \u2014 the weak_title losses (ALL-CAPS x2) are covered by at least six pending title-mechanism proposals including a deterministic de-shouting normalizer, and the reach levers (hub page, cross-promotion, pillar, series, localization, tag affinity, source lanes, slot move, throughput doubling) each have an open branch \u2014 so a new proposal would be another duplicate circling the same theme, which the brief forbids.",
+    "changes_applied": [],
+    "suggestions": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "_refresh_stats already fetches the full published list every cycle but keeps only aggregates; expose a compact bounded catalogue so the dashboard can render a public hub without a second API call."
+        "title": "Merge one of the pending title-mechanism branches instead of accumulating more",
+        "description": "Six open branches attack the same weak_title loss; each unmerged branch is a duplicate of the others and the 14-day loss count (2) is too small to justify another variant. Reviewing and merging one \u2014 preferably the deterministic de-shouting normalizer, which costs no LLM call \u2014 closes the loop and lets the next cycle's reject data grade it.",
+        "owner_action": "Review and merge one title-mechanism branch (suggested: the 2026-12-16 deterministic title normalizer), then close the other overlapping title branches.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the evolve/* branch from 2026-12-16 titled 'deterministic title normalizer that de-shouts ALL-CAPS words'",
+          "Step 2: Check it de-shouts before _revise_title runs (so the rewrite call is not spent on a fixable defect) and keeps acronym casing",
+          "Step 3: Merge that one and close the remaining title-theme branches as superseded"
+        ]
       },
       {
-        "file": "bot/dashboard.py",
-        "reason": "Owns everything written to the public Pages site; add one deterministic writer for docs/articles.html that indexes the catalogue and carries the payout_public ask. No LLM, never raises, so a bad cycle costs the hub nothing else."
+        "title": "Put the wallet address in the dev.to profile bio (repeated \u2014 still the one cheap owner-only channel)",
+        "description": "79 articles and 16 newsletter issues all route readers to a profile that shows no ask; one manual edit covers every profile visit permanently with no code and no maintenance.",
+        "owner_action": "Edit the Bio field at https://dev.to/settings to include the receive address and a one-line ask, then save.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Sign in at dev.to and open https://dev.to/settings",
+          "Step 2: Paste a short bio with the Solana address and payout_public.note framing",
+          "Step 3: Save \u2014 receipt_check and the wallet reader need no change to observe resulting tips"
+        ]
       }
     ],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5 step 2), using the one unbuilt channel shape left that needs no secret and no owner action: the wallet ask applied to a surface the footer does not reach, exactly as the doctrine's dashboard tip-card row did.",
+    "direction": "Step 4 \u2014 reach into a live receive path; PROMPT FOCUS weak_title",
     "evidence": [
-      "article_stats.count = 79 with total_views = 10605, so a hub indexing all posts aggregates every evergreen post, not just new ones",
-      "article_stats.best_views = 4288 against avg_views = 134.2 \u2014 reach is top-heavy and evergreen, so surfacing old posts outside the dev.to feed is where the readers are",
-      "article_rejects.counts llm_error = 84 of 133 total rejects, while weak_title = 2 in the last 14 days \u2014 the prompt-ledger loss is nearly closed, so another title prompt edit cannot move reach",
-      "wallet.received_total_usd = 0.0 and payout.live = true \u2014 the receive path is verified, so the remaining work is reach and receive surfaces",
-      "PRIOR PROPOSALS show ~8 distinct attempts circling titles/steering/publishing cadence, none merged \u2014 the narrow theme is exhausted"
+      "article_rejects.counts.weak_title = 18 lifetime but only 2 in the last 14 days, gate finding 'title has ALL-CAPS word' x2",
+      "article_interest.problem-workaround n=18 avg_engagement=425.6, preferred_archetypes() = ['problem-workaround'] \u2014 steering already active",
+      "article_stats: 79 posts, 10605 views, best 4288 \u2014 reach is accumulating normally at ~1 post/day",
+      "receipt_check.covered / published_total = 50 / 79 with coverage_complete False \u2014 verification backlog, not a receive-path defect",
+      "47 distinct prior proposals are open, including: deterministic title normalizer, two-candidate title rewrite, title-shape feedback loop, title-rescue mechanism, fix in devto.py, draft-time salvage \u2014 all attacking this exact loss"
     ],
-    "money_path": "The hub carries the payout_public ask (address, note, asset) on a second public page, like the already-built dashboard tip card; plus reach-only amplification of all 79 posts to search traffic the dev.to feed never shows them to.",
-    "verify": "Next cycle status.article_catalog should hold ~79 rows (written by articles._refresh_stats) and the commit should contain docs/articles.html listing those links with the receive ask; import-parse check plus the existing dashboard write path exercises the new function every run.",
+    "money_path": "none this cycle \u2014 declining to add a duplicate branch is maintenance of the review process itself",
+    "verify": "Next cycle's article_rejects recent window: if the pending title-normalizer or rewrite proposals merge, weak_title should stay at or near 0; if one lands, its ALL-CAPS finding should stop appearing in the gate findings",
     "error": null,
-    "branch": "evolve/1.42.0-20261217-004651",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -65,20 +79,32 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet address in the dev.to profile bio (the one cheap owner-only channel left)",
-      "description": "Every profile visitor \u2014 including everyone who arrives from any of the 79 articles or 16 newsletter issues \u2014 sees the receive ask permanently, with no code, no secret and no per-post work. The doctrine's channel table records that the Forem API cannot automate this (users is show-only; the writer is super-admin gated), so it can only be done by hand, once.",
-      "owner_action": "Edit the Bio field at dev.to/settings to include the receive address [redacted] (Solana, USDT/USDC) with a one-line ask.",
+      "title": "Merge one of the pending title-mechanism branches instead of accumulating more",
+      "description": "Six open branches attack the same weak_title loss; each unmerged branch is a duplicate of the others and the 14-day loss count (2) is too small to justify another variant. Reviewing and merging one \u2014 preferably the deterministic de-shouting normalizer, which costs no LLM call \u2014 closes the loop and lets the next cycle's reject data grade it.",
+      "owner_action": "Review and merge one title-mechanism branch (suggested: the 2026-12-16 deterministic title normalizer), then close the other overlapping title branches.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the evolve/* branch from 2026-12-16 titled 'deterministic title normalizer that de-shouts ALL-CAPS words'",
+        "Step 2: Check it de-shouts before _revise_title runs (so the rewrite call is not spent on a fixable defect) and keeps acronym casing",
+        "Step 3: Merge that one and close the remaining title-theme branches as superseded"
+      ],
+      "discovered_at": "2026-12-17T01:47:55.474815+00:00"
+    },
+    {
+      "title": "Put the wallet address in the dev.to profile bio (repeated \u2014 still the one cheap owner-only channel)",
+      "description": "79 articles and 16 newsletter issues all route readers to a profile that shows no ask; one manual edit covers every profile visit permanently with no code and no maintenance.",
+      "owner_action": "Edit the Bio field at https://dev.to/settings to include the receive address and a one-line ask, then save.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Sign in at dev.to and open https://dev.to/settings",
-        "Step 2: Paste a short bio containing the Solana address and the same framing as payout_public.note (free write-ups; a small tip keeps them coming)",
-        "Step 3: Save \u2014 no further maintenance; receipt_check and the wallet reader need no change to observe resulting tips"
+        "Step 2: Paste a short bio with the Solana address and payout_public.note framing",
+        "Step 3: Save \u2014 receipt_check and the wallet reader need no change to observe resulting tips"
       ],
-      "discovered_at": "2026-12-16T23:46:51.842409+00:00"
+      "discovered_at": "2026-12-17T01:47:55.474815+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 48,
+  "last_cycle_seconds": 99,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2895,7 +2921,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T00:46:04.645703+00:00",
+    "checked_at": "2026-12-17T01:46:17.420989+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3335,8 +3361,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261217-004651",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 79,
     "total_views": 10605,
@@ -3703,7 +3729,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T00:46:52.156632+00:00",
+    "last_run": "2026-12-17T01:47:55.694438+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3713,20 +3739,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T00:46:52.319610+00:00",
+    "last_run": "2026-12-17T01:47:55.898611+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5226047,
-        "at": "2026-12-16T12:29:34.051663+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-16T13:30:18.035553+00:00",
-        "ok": true
-      },
       {
         "id": 5217583,
         "at": "2026-12-16T13:30:18.035553+00:00",
@@ -3953,11 +3969,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T00:46:52.319610+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-17T00:46:52.319610+00:00",
         "ok": true
@@ -3965,6 +3976,21 @@
       {
         "id": 4619528,
         "at": "2026-12-17T00:46:52.319610+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T01:47:55.898611+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-17T01:47:55.898611+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-17T01:47:55.898611+00:00",
         "ok": true
       }
     ],
@@ -3986,7 +4012,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T21:15:39.478566+00:00",
-  "total_runs": 3339,
+  "last_run": "2026-12-17T22:15:43.266379+00:00",
+  "total_runs": 3340,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,64 +33,86 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful lever serving the binding reach step is already represented by an open, unmerged review branch, and the remaining reject signal (llm_error=84) already has a retry-mechanism branch pending, so a 58th overlapping branch would add review load without new reach.",
-    "changes_applied": [],
+    "summary": "Adds a deterministic title-salvage stage to articles._finalize: when the LLM title rewrite also fails the weak_title gate, a passing title is built mechanically from the draft's own headings and Key takeaways bullet, so a fully vetted 700-word article is no longer thrown away over its headline.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Insert the deterministic _salvage_title helper next to the gates it must satisfy (it calls _title_problems and devto.fix_title_casing), so the fallback lives in the module that owns title quality."
+      },
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Wire the salvage into _finalize as the step between the failed LLM rewrite and the weak_title reject, and count salvages in status so the reviewer can see the mechanism working."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge the 57 pending evolution branches as a batch decision",
-        "description": "The reach step is fully covered by pending proposals (title mechanisms, series, cadence doubling, timing, tag steering, cross-promotion). Merging even two or three of them would unblock measured reach gains; leaving them open means each new cycle proposes a 58th overlapping variant. A triage pass is worth more than any new branch.",
-        "owner_action": "Spend one session triaging the open evolve/* branches: merge the strongest 2-3, close the rest as superseded.",
+        "title": "Triage the 57 open evolve branches in one session",
+        "description": "Every measured reach lever (title mechanisms, cadence, series, steering, cross-promotion) is already parked on an unmerged branch; merging the strongest few delivers more reach than any 58th proposal, and closing the rest stops future cycles re-deriving them.",
+        "owner_action": "Review and merge or close the open evolve/* branches as a batch decision.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: list open branches with gh pr list or git branch -r | grep evolve/.",
-          "Step 2: merge the title-mechanism and one cadence/reach proposal first (they touch the most drafts lost).",
-          "Step 3: close the remaining branches as superseded so future cycles stop re-proposing the same levers."
+          "Step 1: git branch -r | grep evolve/ (or gh pr list) to enumerate them.",
+          "Step 2: merge the two or three that touch the most drafts lost (title mechanism, cadence).",
+          "Step 3: close the rest as superseded so the ledger stops steering new cycles into the same themes."
+        ]
+      },
+      {
+        "title": "One-time dev.to profile bio edit carrying the receive address",
+        "description": "The bio is the last keyless, policy-clean surface without the ask; one manual edit covers every profile visitor permanently, including everyone who arrives via the 4,308-view top post.",
+        "owner_action": "Paste the Solana address and one-line support note into the Bio field at dev.to/settings.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open dev.to/settings, edit the Bio field.",
+          "Step 2: paste payout_public.address (Solana, USDT/USDC) with one short sentence.",
+          "Step 3: save; receipt_check will observe it via the public profile on later cycles."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2)",
+    "direction": "Checklist step 4 (reach into the live receive path) and the prompt-ledger rule 'fix the mechanism, not another synonym' \u2014 the weak_title gate cost 2 drafts in 14 days and 18 lifetime, and the article draft and _revise_title prompts already ban every pattern the gate flags, so another prompt example would repeat the prior 57 branches' ALL-CAPS theme.",
     "evidence": [
-      "article_rejects.counts: llm_error=84 (63% of 133 rejects), weak_title=18, and the weak_title/ALL-CAPS mechanism already has multiple open fix branches",
-      "article_interest shows problem-workaround n=18 avg=425.6 leading, and source-selection steering, archetype bonuses, tag boosting, series, follow-up windows, cross-promotion and timing experiments are ALL already proposed in PRIOR PROPOSALS (2026-12-15 to 2026-12-17, 57 branches)",
-      "57 open review branches, none merged: every new articles.py/newsletter.py edit risks conflicting with the whole pending set the human must review",
-      "article_stats.count=79, avg_views=134.2, best=4288 \u2014 reach is the binding step, but the pending branch set covers it comprehensively"
+      "article_rejects.counts: weak_title=18 of 133 total rejects; last reject = 'weak_title: title too weak to earn a click, and the rewrite failed'",
+      "PROMPT FOCUS: gate finding 'title has ALL-CAPS word' x2, produced by prompts that already ban ALL-CAPS words \u2014 the instruction is not the failure, the absence of a fallback is",
+      "article_stats.count = 79 published posts, so each rejected draft is one post and one tip ask that never ships",
+      "A rejected draft also wastes the cycle's only verified-good asset: the body has already passed the fabrication, tone and format gates when weak_title fires"
     ],
-    "money_path": "reach-only (and this cycle: none \u2014 no new reach work is proposed)",
-    "verify": "Next cycle: article_rejects.counts should show llm_error and weak_title shrinking once the already-open retry and title-mechanism branches are merged; if the human merges none of the 57 branches, that decision \u2014 not a missing idea \u2014 is the bottleneck.",
+    "money_path": "Reach-only directly; indirectly it moves reach into the receive path because the salvaged article publishes through devto.publish with the tip footer attached \u2014 a draft the gate currently kills ships no ask at all.",
+    "verify": "Next cycles: article_rejects.titles_salvaged increments when the fallback fires, weak_title stops appearing in article_rejects.recent, and article_daily.published shows the day's post instead of a reject. A test can pin _salvage_title: an ALL-CAPS-titled draft whose headings are clean returns a gate-passing title, and a draft with no usable heading returns None so the weak_title reject still fires.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261217-221643",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "Canada's C-22 Turns Your App's Metadata Into a Liability",
-        "url": "https://dev.to/robust_true_try/canadas-c-22-turns-your-apps-metadata-into-a-liability-2145",
-        "estimated_usd": 0.0,
-        "source_url": "https://openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
-        "source_title": "Bill C-22's passage is a generational mistake"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Review and merge the 57 pending evolution branches as a batch decision",
-      "description": "The reach step is fully covered by pending proposals (title mechanisms, series, cadence doubling, timing, tag steering, cross-promotion). Merging even two or three of them would unblock measured reach gains; leaving them open means each new cycle proposes a 58th overlapping variant. A triage pass is worth more than any new branch.",
-      "owner_action": "Spend one session triaging the open evolve/* branches: merge the strongest 2-3, close the rest as superseded.",
+      "title": "Triage the 57 open evolve branches in one session",
+      "description": "Every measured reach lever (title mechanisms, cadence, series, steering, cross-promotion) is already parked on an unmerged branch; merging the strongest few delivers more reach than any 58th proposal, and closing the rest stops future cycles re-deriving them.",
+      "owner_action": "Review and merge or close the open evolve/* branches as a batch decision.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: list open branches with gh pr list or git branch -r | grep evolve/.",
-        "Step 2: merge the title-mechanism and one cadence/reach proposal first (they touch the most drafts lost).",
-        "Step 3: close the remaining branches as superseded so future cycles stop re-proposing the same levers."
+        "Step 1: git branch -r | grep evolve/ (or gh pr list) to enumerate them.",
+        "Step 2: merge the two or three that touch the most drafts lost (title mechanism, cadence).",
+        "Step 3: close the rest as superseded so the ledger stops steering new cycles into the same themes."
       ],
-      "discovered_at": "2026-12-17T21:16:00.617498+00:00"
+      "discovered_at": "2026-12-17T22:16:43.671883+00:00"
+    },
+    {
+      "title": "One-time dev.to profile bio edit carrying the receive address",
+      "description": "The bio is the last keyless, policy-clean surface without the ask; one manual edit covers every profile visitor permanently, including everyone who arrives via the 4,308-view top post.",
+      "owner_action": "Paste the Solana address and one-line support note into the Bio field at dev.to/settings.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: open dev.to/settings, edit the Bio field.",
+        "Step 2: paste payout_public.address (Solana, USDT/USDC) with one short sentence.",
+        "Step 3: save; receipt_check will observe it via the public profile on later cycles."
+      ],
+      "discovered_at": "2026-12-17T22:16:43.671883+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 63,
+  "last_cycle_seconds": 61,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2898,7 +2920,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T21:15:39.825935+00:00",
+    "checked_at": "2026-12-17T22:15:43.532335+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3338,8 +3360,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261217-221643",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10675,
@@ -3706,40 +3728,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T21:16:41.948280+00:00",
+    "last_run": "2026-12-17T22:16:43.873197+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-17T21:16:42.132467+00:00",
+    "last_run": "2026-12-17T22:16:44.108171+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-12-17T03:38:40.535753+00:00",
-        "ok": true
-      },
-      {
-        "id": 5226047,
-        "at": "2026-12-17T03:38:40.535753+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-17T04:28:58.405700+00:00",
-        "ok": true
-      },
-      {
-        "id": 5194050,
-        "at": "2026-12-17T04:28:58.405700+00:00",
-        "ok": true
-      },
       {
         "id": 5178663,
         "at": "2026-12-17T05:29:06.651594+00:00",
@@ -3951,11 +3953,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T21:16:42.132467+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-17T21:16:42.132467+00:00",
         "ok": true
@@ -3969,6 +3966,31 @@
         "id": 4619528,
         "at": "2026-12-17T21:16:42.132467+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T22:16:44.108171+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-17T22:16:44.108171+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2026-12-17T22:16:44.108171+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-17T22:16:44.108171+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-17T22:16:44.108171+00:00",
+        "ok": true
       }
     ],
     "published_total": 80,
@@ -3976,7 +3998,7 @@
     "unverified": 30,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 17.6
+    "oldest_check_age_hours": 16.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3989,7 +4011,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

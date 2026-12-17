@@ -13,7 +13,10 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+import requests
+import xml.etree.ElementTree as ET
+
+from . import _shared, devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -389,7 +392,12 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
-	source = _pick_source(status)
+	# The question lane takes the slot on its own cadence (see
+	# _pick_question_source); when it is not due, or returns nothing usable,
+	# the trending pipeline runs exactly as before.
+	source = _pick_question_source(status)
+	if not source:
+		source = _pick_source(status)
 	if not source:
 		return _reject("no_source")
 
@@ -827,6 +835,101 @@ def _pick_source(status: dict) -> Optional[dict]:
 			# eligible exactly as it was.
 			item["summary"] = trending.fetch_source_text(item)
 		return item
+	return None
+
+
+# Reader questions as a source lane. The account's best post (4,288 views) is
+# a practical guide answering a question practitioners actually search for,
+# and the measured winner here is problem-workaround (avg engagement 425.6
+# against 92.4 for the next shape). Trending feeds supply news angles; they do
+# not supply the concrete questions readers are asking this week. Public Stack
+# Overflow tag feeds do, keylessly, and a well-researched answer to a real,
+# recently-active question is the strongest problem-workaround raw material
+# there is. The lane runs once every 7 days so it supplements the trending
+# pipeline without replacing it. Nothing here touches the gates or the footer:
+# the picked source flows through the same prompt, fabrication checks, title
+# gate and devto.publish path as any trending source.
+_QUESTION_FEEDS = [
+	"https://stackoverflow.com/feeds/tag?tagnames={tag}&sort=activity",
+]
+_QUESTION_TAGS = ["python", "docker", "nginx", "postgresql", "git"]
+_QUESTION_LANE_DAYS = 7
+_QUESTION_MAX_AGE_DAYS = 30
+
+
+def _question_lane_due(status: dict) -> bool:
+	"""True when the weekly question lane may take today's article slot."""
+	last = _shared.parse_dt((status.get("article_question_lane") or {}).get("last_at"))
+	if last is None:
+		return True
+	return datetime.now(timezone.utc) - last >= timedelta(days=_QUESTION_LANE_DAYS)
+
+
+def _pick_question_source(status: dict) -> Optional[dict]:
+	"""A fresh, unused, recently-active Stack Overflow question as today's source.
+
+    Reads the public, keyless tag feeds (Atom), skips questions already used
+    via the same history keys the trending picker uses, and stamps the lane in
+    status only when it actually returns a source, so a feed outage never
+    wedge the cadence. Returns None on any failure, which falls through to the
+    normal trending path. Never raises.
+    """
+	if not _question_lane_due(status):
+		return None
+	hist = _history(status)
+	used_urls = set(hist.get("source_urls", []))
+	used_titles = set(hist.get("source_titles", []))
+	now = datetime.now(timezone.utc)
+	for tag in _QUESTION_TAGS:
+		for pattern in _QUESTION_FEEDS:
+			try:
+				resp = requests.get(
+					pattern.format(tag=tag), timeout=20,
+					headers={
+						"Accept": "application/atom+xml, application/xml",
+						"User-Agent": "e-evolve-article-sourcing",
+					},
+				)
+				if resp.status_code != 200:
+					continue
+				root = ET.fromstring(resp.text)
+			except Exception as exc:
+				log.info("[articles] question feed %s failed: %s", tag, exc)
+				continue
+			for entry in root.iter("entry"):
+				title = _shared.xml_text(entry, "title")
+				link = ""
+				for el in entry.findall("{*}link"):
+					href = str(el.attrib.get("href", "")).strip()
+					if href:
+						link = href
+						break
+				stamp = _shared.parse_dt(_shared.xml_text(entry, "updated"))
+				if not title or not link or stamp is None:
+					continue
+				if now - stamp > timedelta(days=_QUESTION_MAX_AGE_DAYS):
+					continue
+				url_key = trending._canonical_url(link)
+				title_key = trending.normalize_title(title)
+				if url_key and url_key in used_urls:
+					continue
+				if title_key and title_key in used_titles:
+					continue
+				source = {
+					"title": title,
+					"url": link,
+					"source": "stackoverflow",
+					"summary": _shared.strip_html(
+						_shared.xml_text(entry, "summary"))[:1200],
+				}
+				status["article_question_lane"] = {
+					"last_at": now.isoformat(),
+					"last_title": title,
+					"last_url": link,
+					"tag": tag,
+				}
+				log.info("[articles] question lane source: %s", title[:70])
+				return source
 	return None
 
 

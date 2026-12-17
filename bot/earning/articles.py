@@ -725,6 +725,11 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# One stable series for every sequel, so the follow-up lane accumulates a
+	# single browsable multi-part page instead of scattered orphans. The name
+	# is fixed on purpose: a series per parent would leave one post on each
+	# page, which is no grouping at all.
+	article["series"] = "practical-deep-dives"
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article

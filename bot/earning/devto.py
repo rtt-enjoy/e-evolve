@@ -321,15 +321,20 @@ def publish(article: dict, api_key: str) -> dict:
 		"api-key": api_key,
 		"Content-Type": "application/json",
 	}
-	payload = {
-		"article": {
-			"title": article.get("title", "Untitled")[:80],
-			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
-			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
-		}
+	inner = {
+		"title": article.get("title", "Untitled")[:80],
+		"body_markdown": article.get("body_markdown", ""),
+		"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+		"published": True,
+		"tags": article.get("tags", ["python", "automation"])[:4],
 	}
+	# Forem's native series grouping. A non-empty 'series' field puts the post
+	# on that series page, giving a reader who lands on one part a path to the
+	# next. Absent or empty means no change: most posts are standalone.
+	series = str(article.get("series") or "").strip()
+	if series:
+		inner["series"] = series
+	payload = {"article": inner}
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)

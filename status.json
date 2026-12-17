@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T20:37:29.965139+00:00",
-  "total_runs": 3338,
+  "last_run": "2026-12-17T21:15:39.478566+00:00",
+  "total_runs": 3339,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,88 +33,64 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen-refresh lane to the article product: every 14 days the highest-traffic older post gets a dated, gate-checked '## Update' section pointing today's search readers at what to re-check, so the account's proven back-catalogue traffic keeps landing on a live receive path instead of aging out.",
+    "summary": "No change this cycle: every meaningful lever serving the binding reach step is already represented by an open, unmerged review branch, and the remaining reject signal (llm_error=84) already has a retry-mechanism branch pending, so a 58th overlapping branch would add review load without new reach.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Evergreen search traffic sends readers to profile pages as well as posts; one manual edit carries the ask on every profile view permanently and needs no account beyond the one already publishing.",
-        "owner_action": "Paste the Solana address into the Bio field once at dev.to/settings.",
+        "title": "Review and merge the 57 pending evolution branches as a batch decision",
+        "description": "The reach step is fully covered by pending proposals (title mechanisms, series, cadence doubling, timing, tag steering, cross-promotion). Merging even two or three of them would unblock measured reach gains; leaving them open means each new cycle proposes a 58th overlapping variant. A triage pass is worth more than any new branch.",
+        "owner_action": "Spend one session triaging the open evolve/* branches: merge the strongest 2-3, close the rest as superseded.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: paste the address from status.payout_public.address with a one-line note.",
-          "Step 3: save; receipt_check observes public pages each cycle."
+          "Step 1: list open branches with gh pr list or git branch -r | grep evolve/.",
+          "Step 2: merge the title-mechanism and one cadence/reach proposal first (they touch the most drafts lost).",
+          "Step 3: close the remaining branches as superseded so future cycles stop re-proposing the same levers."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): serve the readers the account already has, on the shapes it measurably wins with.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2)",
     "evidence": [
-      "article_stats.count = 79, avg_views = 134.2, best_views = 4288 \u2014 'Reading Twitter Without X ... 2024', i.e. the single largest audience sits on an aging post",
-      "receipt_check.covered / published_total = 50 / 79, coverage_complete = False \u2014 back-catalogue posts carry the footer but nothing refreshes their content",
-      "article_rejects.counts.total = 133 with llm_error = 84 \u2014 new-draft volume is expensive and flaky, while the back catalogue already holds proven reach at zero marginal draft cost",
-      "prior proposals circle new-draft levers (series, cadence, title rescue, reader questions); no proposal touches refreshing proven posts",
-      "devto.update_body and devto.has_front_matter already exist and are exercised by backfill \u2014 no new API surface"
+      "article_rejects.counts: llm_error=84 (63% of 133 rejects), weak_title=18, and the weak_title/ALL-CAPS mechanism already has multiple open fix branches",
+      "article_interest shows problem-workaround n=18 avg=425.6 leading, and source-selection steering, archetype bonuses, tag boosting, series, follow-up windows, cross-promotion and timing experiments are ALL already proposed in PRIOR PROPOSALS (2026-12-15 to 2026-12-17, 57 branches)",
+      "57 open review branches, none merged: every new articles.py/newsletter.py edit risks conflicting with the whole pending set the human must review",
+      "article_stats.count=79, avg_views=134.2, best=4288 \u2014 reach is the binding step, but the pending branch set covers it comprehensively"
     ],
-    "money_path": "reach-only into the live receive path: the refreshed post already carries the tip footer (verified by receipt_check), so renewed search traffic lands on an ask that exists. No new ask, no estimate.",
-    "verify": "Next cycles: status article actions include a 'dev.to-evergreen' result at most once per 14 days, article_history.evergreen_at / evergreen_ids are set, and the updated post shows the '## Update' section on its live body. The section passes devto.fabrication_problems and devto.tone_problems before any update_body call, and posts with front matter or without body_markdown are skipped, so it cannot degrade a live post the way backfill's guards already prevent.",
+    "money_path": "reach-only (and this cycle: none \u2014 no new reach work is proposed)",
+    "verify": "Next cycle: article_rejects.counts should show llm_error and weak_title shrinking once the already-open retry and title-mechanism branches are merged; if the human merges none of the 57 branches, that decision \u2014 not a missing idea \u2014 is the bottleneck.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.42.0"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "dev.to",
         "success": true,
+        "title": "Canada's C-22 Turns Your App's Metadata Into a Liability",
+        "url": "https://dev.to/robust_true_try/canadas-c-22-turns-your-apps-metadata-into-a-liability-2145",
         "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "mrr-ideas",
-        "success": true,
-        "idea_count": 2,
-        "refused_count": 18,
-        "llm": true,
-        "estimated_usd": 0.0,
-        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
-        "url": "status.json#mrr_ideas"
+        "source_url": "https://openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
+        "source_title": "Bill C-22's passage is a generational mistake"
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Evergreen search traffic sends readers to profile pages as well as posts; one manual edit carries the ask on every profile view permanently and needs no account beyond the one already publishing.",
-      "owner_action": "Paste the Solana address into the Bio field once at dev.to/settings.",
+      "title": "Review and merge the 57 pending evolution branches as a batch decision",
+      "description": "The reach step is fully covered by pending proposals (title mechanisms, series, cadence doubling, timing, tag steering, cross-promotion). Merging even two or three of them would unblock measured reach gains; leaving them open means each new cycle proposes a 58th overlapping variant. A triage pass is worth more than any new branch.",
+      "owner_action": "Spend one session triaging the open evolve/* branches: merge the strongest 2-3, close the rest as superseded.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: paste the address from status.payout_public.address with a one-line note.",
-        "Step 3: save; receipt_check observes public pages each cycle."
+        "Step 1: list open branches with gh pr list or git branch -r | grep evolve/.",
+        "Step 2: merge the title-mechanism and one cadence/reach proposal first (they touch the most drafts lost).",
+        "Step 3: close the remaining branches as superseded so future cycles stop re-proposing the same levers."
       ],
-      "discovered_at": "2026-12-17T12:55:25.384559+00:00"
+      "discovered_at": "2026-12-17T21:16:00.617498+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 181,
+  "last_cycle_seconds": 63,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -205,7 +181,7 @@
     }
   },
   "article_daily": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "published": 1,
     "window": "06:00-12:00 UTC+9"
   },
@@ -2578,7 +2554,8 @@
       "safe-c-project.github.io",
       "tadhglewis.dev/github-sponsors-not-paid",
       "jonathannen.com/principles-of-loop-engineering",
-      "krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt"
+      "krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt",
+      "openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake"
     ],
     "source_titles": [
       "born hobby programming community llm usage",
@@ -2699,7 +2676,8 @@
       "memory safe c c checked compile time",
       "github sponsor still paying thousand dollar open source devs",
       "principl loop engineering",
-      "ai attack tool making margin call tech debt"
+      "ai attack tool making margin call tech debt",
+      "bill c 22 s passage generational mistake"
     ],
     "titles": [
       "keeping hobby project human practical adding llms losing community trust",
@@ -2820,7 +2798,8 @@
       "dangling pointer fix safe c flag first",
       "github sponsor payout stuck manual review",
       "two ai agent keep undoing each other s work",
-      "forgotten subdomain ai attacker s way"
+      "forgotten subdomain ai attacker s way",
+      "canada s c 22 turn app s metadata liability"
     ],
     "followed_up_ids": [
       4489474,
@@ -2830,7 +2809,7 @@
       5178663
     ],
     "own_urls": [
-      "https://dev.to/robust_true_try/when-two-ai-agents-keep-undoing-each-others-work-13i2",
+      "https://dev.to/robust_true_try/your-forgotten-subdomain-is-the-ai-attackers-way-in-4jo5",
       "https://dev.to/robust_true_try/your-github-sponsors-payout-is-stuck-in-manual-review-26i7",
       "https://dev.to/robust_true_try/your-dangling-pointer-fixes-that-safe-c-flags-first-4pok",
       "https://dev.to/robust_true_try/your-ai-agents-search-results-are-rigged-against-you-55kd",
@@ -2919,7 +2898,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T20:37:30.153223+00:00",
+    "checked_at": "2026-12-17T21:15:39.825935+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3363,10 +3342,10 @@
   "evolution_pending_review": false,
   "article_stats": {
     "count": 79,
-    "total_views": 10605,
-    "avg_views": 134.2,
+    "total_views": 10675,
+    "avg_views": 135.1,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
-    "best_views": 4288,
+    "best_views": 4308,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
     "winning_tags": [
       "twitter",
@@ -3382,15 +3361,15 @@
       {
         "archetype": "problem-workaround",
         "count": 18,
-        "avg_engagement": 425.6,
-        "avg_views": 410.3,
+        "avg_engagement": 427.3,
+        "avg_views": 412.0,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
       },
       {
         "archetype": "security-privacy",
-        "count": 9,
-        "avg_engagement": 92.4,
-        "avg_views": 92.4,
+        "count": 10,
+        "avg_engagement": 85.2,
+        "avg_views": 85.2,
         "best_title": "Check Your NGINX HTTP/2 Config Before Attackers Do"
       },
       {
@@ -3403,8 +3382,8 @@
       {
         "archetype": "build-tutorial",
         "count": 4,
-        "avg_engagement": 74.5,
-        "avg_views": 74.5,
+        "avg_engagement": 77.0,
+        "avg_views": 77.0,
         "best_title": "Build a Fast, Local LLM Inference Pipeline with DeepSeek Harness"
       },
       {
@@ -3416,16 +3395,16 @@
       },
       {
         "archetype": "other",
-        "count": 30,
-        "avg_engagement": 59.4,
-        "avg_views": 40.2,
+        "count": 29,
+        "avg_engagement": 61.4,
+        "avg_views": 41.6,
         "best_title": "Your AI Agent Can't See What It Clicks"
       },
       {
         "archetype": "engineering-culture",
         "count": 4,
-        "avg_engagement": 38.8,
-        "avg_views": 26.2,
+        "avg_engagement": 41.2,
+        "avg_views": 28.8,
         "best_title": "AI Code Feels Done Until You Refactor It"
       }
     ],
@@ -3727,35 +3706,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T20:40:30.273749+00:00",
+    "last_run": "2026-12-17T21:16:41.948280+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-17T20:40:30.379526+00:00",
+    "last_run": "2026-12-17T21:16:42.132467+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4985893,
-        "at": "2026-12-17T01:47:55.898611+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-17T02:29:03.547682+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-17T03:38:40.535753+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-17T03:38:40.535753+00:00",
@@ -3977,11 +3941,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T20:40:30.379526+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-17T20:40:30.379526+00:00",
         "ok": true
@@ -3990,14 +3949,34 @@
         "id": 5068353,
         "at": "2026-12-17T20:40:30.379526+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T21:16:42.132467+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-17T21:16:42.132467+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-17T21:16:42.132467+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-17T21:16:42.132467+00:00",
+        "ok": true
       }
     ],
-    "published_total": 79,
+    "published_total": 80,
     "covered": 50,
-    "unverified": 29,
+    "unverified": 30,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 18.9
+    "oldest_check_age_hours": 17.6
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -21,8 +21,14 @@ log = logging.getLogger(__name__)
 _PLATFORM = "dev.to"
 
 _DEFAULTS = {
-	"max_articles_per_cycle": 1,
-	# NOTE: articles gate on the calendar date (one per local day), not on an
+	# Two posts per local day. The window spans several hourly cycles and each
+	# cycle re-checks the day's count, so the second slot publishes from a
+	# later cycle with its own unused source, its own gates and its own footer.
+	# An attempt that fails the gates costs only its cycle: the batch loop
+	# stops on the first failure, so a bad morning still publishes one post or
+	# none, never a thin one. Owner config can still override this down to 1.
+	"max_articles_per_cycle": 2,
+	# NOTE: articles gate on the calendar date (per local day), not on an
 	# elapsed interval, so strategy.json's articles.min_interval_hours is not
 	# read here. It is left in the config file rather than silently honoured.
 	# The article goes out in the owner's morning: only cycles whose local hour

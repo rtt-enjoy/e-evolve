@@ -245,6 +245,78 @@ actually turned up for. The subject is proven; do not re-explain it.
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
 
+def _timing_hour(cfg: dict, status: dict, today: str) -> int:
+	"""Which local hour today's article should go out at.
+
+    The window was a convention, not a measurement: 06:00-12:00 KST is
+    overnight for the US and Europe, where most dev.to traffic lives, and
+    every post historically published at the window's first hourly cycle.
+    This rotates the slot deterministically across the window (one hour per
+    day, so every hour earns real samples), records each post's hour beside
+    its eventual views, and once any hour has two samples, locks onto the
+    best average on non-exploration days. Every third day keeps rotating, so
+    the locked choice stays honest against a changing audience.
+    """
+	start = int(cfg["publish_from_hour"])
+	end = int(cfg["publish_until_hour"])
+	span = max(1, end - start)
+	try:
+		ordinal = datetime.strptime(today, "%Y-%m-%d").date().toordinal()
+	except ValueError:
+		ordinal = 0
+	reach = status.get("hour_reach") or {}
+	pref = status.get("preferred_hour")
+	has_pref_sample = pref is not None and any(
+		int(h) == int(pref) and int((r or {}).get("n", 0)) >= 2
+		for h, r in reach.items()
+	)
+	if has_pref_sample and ordinal % 3:
+		return int(pref)
+	return start + (ordinal % span)
+
+
+def _publish_timing_record(status: dict, hour: int, urls: list[str]) -> None:
+	"""Remember which local hour each published post went out at."""
+	slot = status.setdefault("article_timing", {})
+	for url in urls:
+		if url:
+			slot[str(url)] = {"hour": int(hour), "counted": False}
+	# Bounded: only the most recent posts need a hour stamp.
+	for key in list(slot)[:-60]:
+		del slot[key]
+
+
+def _record_timing_views(status: dict, published: list) -> None:
+	"""Fold fetched view counts into per-hour reach, then pick the best hour.
+
+    Each URL is counted exactly once (``counted`` guard), so lifetime views
+    accumulate without double-counting on later refreshes. ``preferred_hour``
+    is only set when at least one hour has two samples -- a single post per
+    hour is the account's sample, not the hour's (Principle 3j).
+    """
+	timing = status.get("article_timing") or {}
+	if not timing:
+		return
+	reach = status.setdefault("hour_reach", {})
+	for post in published if isinstance(published, list) else []:
+		if not isinstance(post, dict):
+			continue
+		rec = timing.get(str(post.get("url", "")))
+		if not rec or rec.get("counted"):
+			continue
+		bucket = reach.setdefault(str(rec.get("hour")), {"n": 0, "views": 0})
+		bucket["n"] = int(bucket.get("n", 0)) + 1
+		bucket["views"] = int(bucket.get("views", 0)) + int(post.get("page_views") or 0)
+		rec["counted"] = True
+	ranked = [
+		(int(h), r) for h, r in reach.items()
+		if int((r or {}).get("n", 0)) >= 2
+	]
+	if ranked:
+		best = max(ranked, key=lambda hr: hr[1]["views"] / hr[1]["n"])
+		status["preferred_hour"] = best[0]
+
+
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
 	return datetime.now(timezone.utc)
@@ -287,9 +359,13 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			return []
 	if forced:
 		log.info("[articles] daily cap and morning window bypassed by 'force articles' command")
-	elif not _in_window(cfg, local.hour):
-		log.info("[articles] outside the morning window (%s) — waiting", state["window"])
-		return []
+	else:
+		# One measured hour per day inside the window, not always its start.
+		slot_hour = _timing_hour(cfg, status, today)
+		if local.hour != slot_hour:
+			log.info("[articles] timing slot today is %02d:00 local (%s) — waiting",
+					 slot_hour, state["window"])
+			return []
 
 	# `force articles N` is documented as "publish N articles now". commands.py
 	# already parses and clamps N to 1-5 and logs it, but this only ever
@@ -301,6 +377,13 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	for attempt in range(wanted):
 		batch, published = _publish_once(llm, status, devto_api_key, state, today)
 		results.extend(batch)
+		if published:
+			# Stamp the hour this post went out at, joined to its URL so the
+			# next stats refresh can attribute views to the slot.
+			_publish_timing_record(
+				status, local.hour,
+				[r.get("url", "") for r in batch if r.get("success")],
+			)
 		if not published:
 			# Stop the batch on the first failure. Sources are consumed from one
 			# pool, so once a cycle cannot produce an article the remaining
@@ -652,6 +735,9 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 	# when follow-ups are off -- the interest report steers source selection and
 	# the writing prompt on the fresh path too.
 	published = _refresh_stats(status, api_key)
+	# Reach numbers are in; fold the newest view counts into the timing
+	# experiment before anything else, so it steers even on follow-up days.
+	_record_timing_views(status, published)
 
 	if overrides.get("skip_followup"):
 		log.info("[articles] follow-up skipped by owner command")

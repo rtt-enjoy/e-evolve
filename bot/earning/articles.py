@@ -354,7 +354,11 @@ def _publish_once(
 		state["published"] = carried + 1
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
+		for result in results:
+			if result.get("success") and result.get("url"):
+				article["_published_url"] = result["url"]
 		_record_publish(status, article)
+		_record_series_url(status, article)
 		source = article.get("_source") or {}
 		for result in results:
 			if result.get("success"):

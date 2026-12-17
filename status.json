@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-17T17:37:35.815901+00:00",
-  "total_runs": 3335,
+  "last_run": "2026-12-17T18:37:25.273991+00:00",
+  "total_runs": 3336,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Doubles the article product from one to two posts per local day, letting the second slot ride the already-built archetype steering, tag boosting, and follow-up lane \u2014 the binding step asks to publish more articles into the shape readers measurably prefer (problem-workaround, 425.6 avg vs 134.2 account average), and the existing machinery already makes each extra post a second tip surface at zero marginal cost.",
+    "summary": "Puts follow-up articles into a dev.to Series (Forem's native grouping): sequels to proven winners become a browsable multi-part series page that a passing reader can binge, converting the account's one proven asset pattern (problem-workaround follow-ups) into a navigation surface \u2014 instead of another attempt at the ALL-CAPS weak_title fix, which three prior open branches already circle.",
     "changes_applied": [
       {
+        "file": "bot/earning/devto.py",
+        "reason": "publish() builds the Forem payload from a fixed set of fields; add the optional Forem 'series' attribute so any product can group posts. Absent means unchanged behaviour, so articles and newsletter are unaffected until they set it."
+      },
+      {
         "file": "bot/earning/articles.py",
-        "reason": "Raise max_articles_per_cycle from 1 to 2 in _DEFAULTS. The per-cycle cap check in run() already re-evaluates on every hourly cycle inside the morning window, so the second post publishes from a later cycle the same morning with its own fresh source, its own gates, and its own footer. The batch loop's stop-on-first-failure keeps a failing cycle from burning LLM calls, so the change degrades to exactly today's behaviour on a bad day."
+        "reason": "Set series on the follow-up path only: a sequel to a proven winner is exactly the multi-part story Forem series pages exist for, and grouping them turns the account's best-performing subjects into a browsable surface. Fresh articles and the newsletter stay standalone."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt channel; with two posts per day driving more profile visits, one manual edit carries the ask on every profile view permanently.",
+        "description": "Still the one cheap unbuilt channel; series pages drive profile visits too, and one manual edit carries the ask on every profile view permanently.",
         "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -53,50 +57,27 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish consistently into the shapes the audience measurably prefers (Principle 5).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): widen what each published reader can do; series pages keep a reader who lands on one post flowing to the next, where the footer ask waits.",
     "evidence": [
-      "article_stats.avg_views = 134.2 over 79 posts \u2014 reach per post is the bottleneck, wallet is real $0.00 so reach is all that is left",
-      "article_interest: problem-workaround n=18 avg_engagement=425.6 vs every other archetype under 100 \u2014 the preferred shape is measured and stable",
-      "article_daily = {'published': 1, 'window': '06:00-12:00 UTC+9'} \u2014 the publish window spans ~6 hourly cycles but the product stops after one post, leaving 5 capable cycles idle",
-      "run() already supports a batch (forced batches iterate attempts and stop on first failure), so the second slot needs no new mechanism, no new secret, and no new file"
+      "article_stats.best_views = 4288 with follow-ups now a live lane \u2014 each sequel is an orphan in the feed with no 'read part 1' surface except the single inline backlink",
+      "article_interest.preferred = problem-workaround (n=18, avg 410 views) \u2014 the archetype most likely to earn sequels",
+      "PROMPT FOCUS weak_title = 2 losses in 14 days, finding 'title has ALL-CAPS word' x2 \u2014 but PRIOR PROPOSALS already contain a title normalizer, a two-candidate rewrite stage, and a root-cause prompt fix; a fourth title variation fails the anti-circling rule",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the gap is reach, and series navigation is the unbuilt reach surface with no new secret and no owner action"
     ],
-    "money_path": "Each additional published post carries the tip footer, so the second daily article doubles the daily tip surfaces into the account's best-performing shape; money still enters only via the on-chain address.",
-    "verify": "A test is not added (tests.py is out of budget this cycle); the reviewer confirms next cycle from status: article_daily.published should read 2 on days where two cycles inside the 06:00-12:00 window each clear the gates, and article_history should show two new titles per day; on days where the first attempt fails, published stays 1 and nothing degrades.",
+    "money_path": "reach-only: a reader who lands on a sequel via the series page or the series tag reaches the existing footer on each post; no new receive mechanism is created and no gate is touched.",
+    "verify": "Review the two diffs (devto.publish forwards article['series'] into the Forem payload only when set; articles sets it on the follow-up path only, never on fresh articles). Verify mechanically in the next cycle's article_history: the publish result for a follow-up carries series = 'practical-deep-dives' while fresh publishes carry none; then confirm on dev.to that the sequel appears under the same series page as its parent.",
     "error": null,
-    "branch": "evolve/1.42.0-20261217-173816",
+    "branch": "evolve/1.42.0-20261217-183755",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap unbuilt channel; with two posts per day driving more profile visits, one manual edit carries the ask on every profile view permanently.",
+      "description": "Still the one cheap unbuilt channel; series pages drive profile visits too, and one manual edit carries the ask on every profile view permanently.",
       "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -108,7 +89,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 142,
+  "last_cycle_seconds": 31,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2919,7 +2900,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-17T17:37:36.067060+00:00",
+    "checked_at": "2026-12-17T18:37:25.436108+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3359,7 +3340,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261217-173816",
+  "last_evolution_branch": "evolve/1.42.0-20261217-183755",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
@@ -3727,30 +3708,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-17T17:39:56.581018+00:00",
+    "last_run": "2026-12-17T18:37:55.642825+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-17T17:39:56.757671+00:00",
+    "last_run": "2026-12-17T18:37:55.797327+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4636715,
-        "at": "2026-12-16T22:46:52.585002+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-16T22:46:52.585002+00:00",
-        "ok": true
-      },
       {
         "id": 4996282,
         "at": "2026-12-16T22:46:52.585002+00:00",
@@ -3972,11 +3943,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-17T17:39:56.757671+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-17T17:39:56.757671+00:00",
         "ok": true
@@ -3990,6 +3956,21 @@
         "id": 5130466,
         "at": "2026-12-17T17:39:56.757671+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-17T18:37:55.797327+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-17T18:37:55.797327+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-17T18:37:55.797327+00:00",
+        "ok": true
       }
     ],
     "published_total": 79,
@@ -3997,7 +3978,7 @@
     "unverified": 29,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 18.9
+    "oldest_check_age_hours": 19.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4010,7 +3991,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

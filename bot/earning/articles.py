@@ -39,7 +39,13 @@ _DEFAULTS = {
 	"min_words": 700,
 	# Follow-up behaviour: mine the best recent post for a deeper second article.
 	"followup_enabled": True,
-	"followup_window_hours": 48,
+	# 240h, not 48h: this account's traffic is evergreen search, so a winner
+	# keeps clearing the view threshold for days after publish. At 48h the
+	# selector usually found nothing and the day defaulted to a cold trending
+	# guess, throwing away the proven-subject path the interest report says
+	# performs best (problem-workaround, avg 425.6 engagement). The owner can
+	# still tighten it in strategy.json.
+	"followup_window_hours": 240,
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,

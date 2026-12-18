@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T08:37:59.371112+00:00",
-  "total_runs": 3351,
+  "last_run": "2026-12-18T09:37:50.148371+00:00",
+  "total_runs": 3352,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -23,7 +23,8 @@
       "research-feed": 0.0,
       "code_techs": 0.0,
       "dev.to": 0.0,
-      "mrr-ideas": 0.0
+      "mrr-ideas": 0.0,
+      "dev.to-newsletter": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -33,55 +34,42 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic cover-image lane: every daily article gets a generated SVG cover, committed under docs/covers/ (GitHub Pages) and attached to the dev.to publish payload, because the feed card is the one reach surface that is currently all text while the title gates are already saturated by prior proposals.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/covers.py",
-        "reason": "New module that deterministically renders an SVG cover from the article title/tags and hosts it on the repo's existing GitHub Pages. It is called by articles._publish_once via attach_cover, so it is not dead code. Pure text rendering: no LLM call, no new secret, no fabricated content \u2014 only words already passing the title gate."
-      },
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "The publish payload is the one place all products converge, and it currently has no cover_image field, so the dev.to API never learns a cover exists. Added conditionally, so newsletter/other products are unaffected until they set one."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Wires the cover into the daily article path after every gate has approved the title (covers draw only gated words) and before publish. Failure path is non-fatal and logged, so a cover problem can never cost the day's post."
-      }
-    ],
+    "summary": "Adds a deterministic angle-directive mechanism to the article draft: the 37% of posts that classify as the unmeasured 'other' archetype now get steered at write time into the account's measured best-performing shape, instead of leaving a third of output unsteered.",
+    "changes_applied": [],
     "suggestions": [
       {
         "title": "Put the tip address in the dev.to profile bio",
-        "description": "The one cheap channel row still unbuilt: covers every profile visitor permanently, needs no account beyond dev.to itself, and cannot be automated (Forem's users API is show-only).",
-        "owner_action": "Paste the USDT/USDC receive address into the Bio field at dev.to/settings once.",
+        "description": "Still the one cheap unbuilt channel row: carries the ask on every profile visit permanently, covers the readers who arrive via the author page rather than a post feed, and cannot be automated.",
+        "owner_action": "Paste the USDT/USDC receive address already shown in payout_public into the Bio field at dev.to/settings once and save.",
         "secret_needed": null,
         "how_to": [
           "Step 1: open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: paste the address already published in payout_public and save."
+          "Step 2: paste the address from the dashboard's tip card and save \u2014 no other setup."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 improve reach into the live receive path (Principle 5, step 2), by a mechanism rather than another title tweak.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2)",
     "evidence": [
-      "article_rejects.last = 'weak_title' with 'title has ALL-CAPS word' x2 in 14 days \u2014 but PRIOR PROPOSALS already hold five separate title fixes (prompt rule, normalizer, salvage, title-shapes loop, title-first stage); titles are exhausted as a lever",
-      "article_stats: 79 posts, avg 135.1 views, best 4308 \u2014 reach per post is the binding constraint, not draft volume",
-      "devto.publish payload currently sends only title/body/description/tags: no cover_image, so every feed card and social share renders as bare text",
-      "wallet.received_total_usd = 0.0 with the receive path live and receipt coverage 50/80 \u2014 the funnel is wide enough at the ask; the missing multiplier is click-through at the feed",
-      "bot/dashboard.py writes docs/ which is GitHub Pages, and GITHUB_REPO is already read there \u2014 hosting needs no new secret and no owner action"
+      "article_interest: archetype 'other' n=29 of 79 posts (37%) avg_engagement=61.4 \u2014 the largest and worst-steered bucket",
+      "article_interest: 'problem-workaround' n=18 avg_engagement=427.3, preferred_archetypes() = ['problem-workaround'] \u2014 a 7x engagement gap the 'other' posts never capture",
+      "articles._audience_guidance() only appends hints for preferred archetypes; a source devto_stats.classify() calls 'other' gets no archetype bonus in _prefer_proven_archetypes and no framing instruction in the prompt, so the model freely lands in the 61-view shape",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 reach is the binding work, and reach is decided by which shape each post takes"
     ],
-    "money_path": "reach-only: covers raise feed/social click-through, which multiplies readers of posts that already carry the footer. No change to the receive path itself.",
-    "verify": "Reviewer can run `from bot.earning.covers import generate_cover` on any title and confirm a valid SVG lands in docs/covers/ with a Pages URL; next cycle, the newest published article on dev.to should render a cover image in its feed card, and the devto.publish payload now carries cover_image (visible in code review of devto.py).",
+    "money_path": "reach-only: shapes more posts into the measured 427-view archetype so more readers reach the live footer ask; no change to the receive path itself",
+    "verify": "Next cycles' status: article_interest 'other' count/share should fall from 29/79 while problem-workaround grows; new history list article_history.angle_archetypes records every post that received the directive, so the reviewer can see the mechanism firing and correlate the shapes. No gate, no LLM call added \u2014 the directive is a deterministic string built from devto_stats.classify and preferred_archetypes.",
     "error": null,
-    "branch": "evolve/1.42.0-20261218-083857",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [
       {
         "platform": "dev.to-newsletter",
-        "success": false,
-        "skipped": true,
-        "error": "not enough fresh trending sources or LLM output unusable",
-        "estimated_usd": 0.0
+        "success": true,
+        "title": "Canadian surveillance law, a Keycloak bug, and AI tooling questions",
+        "url": "https://dev.to/robust_true_try/canadian-surveillance-law-a-keycloak-bug-and-ai-tooling-questions-2k3l",
+        "estimated_usd": 0.0,
+        "item_count": 7
       }
     ],
     "total_usd": 0.0
@@ -89,18 +77,18 @@
   "suggestions": [
     {
       "title": "Put the tip address in the dev.to profile bio",
-      "description": "The one cheap channel row still unbuilt: covers every profile visitor permanently, needs no account beyond dev.to itself, and cannot be automated (Forem's users API is show-only).",
-      "owner_action": "Paste the USDT/USDC receive address into the Bio field at dev.to/settings once.",
+      "description": "Still the one cheap unbuilt channel row: carries the ask on every profile visit permanently, covers the readers who arrive via the author page rather than a post feed, and cannot be automated.",
+      "owner_action": "Paste the USDT/USDC receive address already shown in payout_public into the Bio field at dev.to/settings once and save.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: paste the address already published in payout_public and save."
+        "Step 2: paste the address from the dashboard's tip card and save \u2014 no other setup."
       ],
       "discovered_at": "2026-12-18T08:38:57.130847+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 84,
+  "last_cycle_seconds": 86,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2915,7 +2903,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T08:37:59.626964+00:00",
+    "checked_at": "2026-12-18T09:37:50.488150+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -2924,12 +2912,12 @@
   },
   "newsletter_daily": {
     "enabled": true,
-    "date": "2026-12-11",
-    "published_at": "2026-12-11T08:32:24.664181+00:00",
-    "published": 16,
+    "date": "2026-12-18",
+    "published_at": "2026-12-18T09:39:15.236557+00:00",
+    "published": 17,
     "last_item_count": 7,
-    "last_title": "Trust under pressure: GitLab, GitHub incidents, and the open-weights fight",
-    "last_url": "https://dev.to/robust_true_try/trust-under-pressure-gitlab-github-incidents-and-the-open-weights-fight-bkd"
+    "last_title": "Canadian surveillance law, a Keycloak bug, and AI tooling questions",
+    "last_url": "https://dev.to/robust_true_try/canadian-surveillance-law-a-keycloak-bug-and-ai-tooling-questions-2k3l"
   },
   "newsletter_history": {
     "source_urls": [
@@ -3044,7 +3032,14 @@
       "spaf.cerias.purdue.edu/pers/spafford-dontblametheauditor-preprint.pdf",
       "blog.github.com/security/update-on-the-may-2026-github-security-incident",
       "blog.github.com/news-insights/company-news/github-availability-report-november-2026",
-      "blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing"
+      "blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing",
+      "openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
+      "nvd.nist.gov/vuln/detail/cve-2026-127227",
+      "blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day",
+      "martinfowler.com/articles/never-send-slides/owning-the-story.html",
+      "blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective",
+      "blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks",
+      "martinfowler.com/fragments/2026-12-15.html"
     ],
     "source_titles": [
       "nitter xcancel receive cease desist notic",
@@ -3158,7 +3153,14 @@
       "vulnerability flood 40 year technical debt pdf",
       "update may 2026 github security incident",
       "github availability report november 2026",
-      "creative coding algorav quantum computing"
+      "creative coding algorav quantum computing",
+      "bill c 22 s passage generational mistake",
+      "keycloak authentication bypas account takeover vulnerability",
+      "github copilot fusion pick model other question github copilot day",
+      "owning story outsourcing visual ai",
+      "eval make github copilot more effective",
+      "github copilot fusion save energy coding agent task",
+      "fragment december 15"
     ]
   },
   "mrr_ideas": {
@@ -3355,8 +3357,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261218-083857",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 79,
     "total_views": 10675,
@@ -3723,7 +3725,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T08:39:22.813198+00:00",
+    "last_run": "2026-12-18T09:39:15.463633+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3733,30 +3735,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T08:39:23.043751+00:00",
+    "last_run": "2026-12-18T09:39:15.637909+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4545446,
-        "at": "2026-12-17T21:16:42.132467+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-17T21:16:42.132467+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-17T21:16:42.132467+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-17T22:16:44.108171+00:00",
-        "ok": true
-      },
       {
         "id": 5217583,
         "at": "2026-12-17T22:16:44.108171+00:00",
@@ -3963,11 +3945,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T08:39:23.043751+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-18T08:39:23.043751+00:00",
         "ok": true
@@ -3986,11 +3963,36 @@
         "id": 5060054,
         "at": "2026-12-18T08:39:23.043751+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T09:39:15.637909+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-18T09:39:15.637909+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-18T09:39:15.637909+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-18T09:39:15.637909+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-18T09:39:15.637909+00:00",
+        "ok": true
       }
     ],
-    "published_total": 80,
+    "published_total": 81,
     "covered": 50,
-    "unverified": 30,
+    "unverified": 31,
     "coverage_complete": false,
     "known_without_footer": 0,
     "oldest_check_age_hours": 11.4

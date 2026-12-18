@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T11:37:48.148530+00:00",
-  "total_runs": 3354,
+  "last_run": "2026-12-18T12:37:51.576048+00:00",
+  "total_runs": 3355,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,17 +34,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Fixes the recurring weak_title/ALL-CAPS draft loss at its root with a deterministic mechanism, not another prompt example: when the title contains a shouted (non-acronym) word, the body itself is checked for how that word is really written and the title is repaired from that evidence before the paid LLM rewrite call and before the gate ever fires.",
+    "summary": "Adds a deterministic 'From this blog' cross-promotion section to every weekly newsletter issue, linking the account's highest-traffic articles \u2014 the newsletter is the second product on the same byline and currently never sends its readers to the articles that carry the tip footer.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Two coordinated edits: (1) add the deterministic _deshout_title repair, which fixes an ALL-CAPS title word by reading the real casing from the article's own body \u2014 the body is where the same technology name appears in context, so it is trustworthy evidence and costs zero LLM calls; (2) call it in _finalize BEFORE the weak_title gate and the _revise_title LLM call, so the gate judges a repaired title and the paid rewrite call is only spent when no body evidence exists. This replaces the failed prompt-edit approach recorded six times in PRIOR PROPOSALS with a mechanism."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The newsletter publishes weekly to the same audience and never links the account's own articles \u2014 the only pages carrying the tip footer. A deterministic post-gate, pre-publish section is the cheapest unexplored funnel widening: no new secret, no owner action, within policy, and it reuses the stats fetch the articles module already proves works."
       }
     ],
     "suggestions": [
       {
         "title": "Put the tip address in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt channel row, and unchanged by this proposal: a bio carrying the ask covers every profile visitor permanently, including readers arriving from the titles this fix lets ship.",
+        "description": "Unchanged by this proposal and still the one cheap unbuilt channel row: a bio carrying the ask covers every profile visitor permanently, including readers who arrive at the profile from the newsletter's new 'From this blog' links.",
         "owner_action": "Paste the USDT/USDC receive address already shown in payout_public into the Bio field at dev.to/settings once and save.",
         "secret_needed": null,
         "how_to": [
@@ -53,18 +53,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5: every draft a gate refuses is one post and one tip ask that never ships, and the title decides how many readers each shipped post gets.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): widen the funnel between readers and the pages that hold the ask, using a product that already publishes.",
     "evidence": [
-      "article_rejects.counts = weak_title 18 lifetime; last 14 days weak_title=2, gate finding 'title has ALL-CAPS word' x2 (PROMPT FOCUS)",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 the LLM title rewrite already failed this cycle",
-      "prompt ledger shows _revise_title() is the second prompt producing weak_title, and PRIOR PROPOSALS show at least six attempts circling title prompts/normalizers, none merged \u2014 the instruction lever is exhausted; the mechanism is not",
-      "receipt_check.covered / published_total = 50 / 81, wallet.received_total_usd = 0.0, so reach is the binding work"
+      "newsletter_daily.published = 17 issues, each with last_item_count = 7 external stories, and no mechanism anywhere in newsletter.py references the account's own articles",
+      "article_stats: 79 posts, avg_views 135.1, best_views 4308 \u2014 the articles hold the audience and the only receive path (article footer), but nothing on the newsletter surface links to them",
+      "wallet.received_total_usd = 0.0 with payout.live = true, so the binding work is routing more readers past an already-verified ask",
+      "receipt_check.covered / published_total = 50 / 81 with known_without_footer = 0 \u2014 the receive path itself is sound; the gap is funnel width, not footer coverage"
     ],
-    "money_path": "reach-only: a repaired title is one more post and one more tip footer ask that ships into the feed; the receive path itself is untouched and already verified live",
-    "verify": "Next cycle: article_rejects.counts.weak_title should stop incrementing on 'title has ALL-CAPS word' findings, and article_rejects.recent details should show the repaired title passing the gate without a _revise_title call. The change is pure and deterministic, so a reviewer can confirm by reading _deshout_title: it only ever copies casing that the article's own body demonstrates, never weakens _title_problems.",
+    "money_path": "Reach-only in itself: the digest gains no ask (correctly \u2014 it goes through the same devto.publish footer path, so it carries the address too). The links route digest readers into articles whose footers are the receive path, so it widens the top of the funnel into a live receive path without touching the ask.",
+    "verify": "Deterministic, no LLM call: next cycle after a newsletter issue publishes, status.newsletter_daily should gain a cross_promo_items field (2 when the dev.to stats fetch succeeded) and the published issue body should contain a '## From this blog' section linking two own-article URLs; a stats-fetch failure degrades silently to no section and no field, never to a failed issue.",
     "error": null,
-    "branch": "evolve/1.42.0-20261218-113815",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261218-123837",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -73,7 +73,7 @@
   "suggestions": [
     {
       "title": "Put the tip address in the dev.to profile bio",
-      "description": "Still the one cheap unbuilt channel row, and unchanged by this proposal: a bio carrying the ask covers every profile visitor permanently, including readers arriving from the titles this fix lets ship.",
+      "description": "Unchanged by this proposal and still the one cheap unbuilt channel row: a bio carrying the ask covers every profile visitor permanently, including readers who arrive at the profile from the newsletter's new 'From this blog' links.",
       "owner_action": "Paste the USDT/USDC receive address already shown in payout_public into the Bio field at dev.to/settings once and save.",
       "secret_needed": null,
       "how_to": [
@@ -84,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 29,
+  "last_cycle_seconds": 47,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2901,7 +2901,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T11:37:48.469242+00:00",
+    "checked_at": "2026-12-18T12:37:51.805434+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3355,7 +3355,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261218-113815",
+  "last_evolution_branch": "evolve/1.41.1-20261218-123837",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
@@ -3723,7 +3723,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T11:38:16.115266+00:00",
+    "last_run": "2026-12-18T12:38:37.939251+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3733,30 +3733,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T11:38:16.303901+00:00",
+    "last_run": "2026-12-18T12:38:38.085470+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5226047,
-        "at": "2026-12-18T00:17:49.094457+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-18T00:46:01.930949+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-18T00:46:01.930949+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-18T00:46:01.930949+00:00",
-        "ok": true
-      },
       {
         "id": 5043579,
         "at": "2026-12-18T00:46:01.930949+00:00",
@@ -3963,11 +3943,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T11:38:16.303901+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-18T11:38:16.303901+00:00",
         "ok": true
@@ -3986,6 +3961,31 @@
         "id": 4996282,
         "at": "2026-12-18T11:38:16.303901+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T12:38:38.085470+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-18T12:38:38.085470+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-18T12:38:38.085470+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-18T12:38:38.085470+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-18T12:38:38.085470+00:00",
+        "ok": true
       }
     ],
     "published_total": 81,
@@ -3993,7 +3993,7 @@
     "unverified": 31,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.9
   },
   "llm_engine": {
     "main_provider": "glm",

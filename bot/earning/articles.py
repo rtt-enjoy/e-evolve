@@ -456,6 +456,14 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	if fabricated:
 		return _reject("fabricated", ", ".join(fabricated))
 
+	# Repair an ALL-CAPS title word from the body BEFORE the gate and the paid
+	# rewrite call. The body is where the same technology name appears in real
+	# context, so its casing is evidence, not a guess. The gate itself is never
+	# touched: if no body evidence exists, _title_problems still fires exactly
+	# as before and _revise_title still gets its one shot.
+	article["title"] = _deshout_title(
+		article.get("title", ""), article.get("body_markdown", ""))
+
 	# The title decides whether the body is ever read, so a weak one is worth a
 	# retry of its own. Retitling is one cheap call and does not touch the body.
 	title_issues = _title_problems(article.get("title", ""))
@@ -491,6 +499,40 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		return _reject("duplicate", dup)
 
 	return article
+
+
+def _deshout_title(title: str, body: str) -> str:
+	"""Fix an ALL-CAPS title word using the casing the body itself demonstrates.
+
+	The weak_title gate rejects shouted words because they read as spam, and
+	the LLM rewrite keeps failing on exactly this finding ('the rewrite
+	failed'). The failure is usually an acronym the model writes in caps in the
+	title but in its real casing in the body -- a name _KNOWN_ACRONYMS does not
+	list. The body already contains the correct answer, so this reads it:
+	for each shouted word, find the same token in the body; when the body shows
+	a non-shouted spelling, adopt it verbatim.
+
+	Deterministic, no LLM call, and it never invents anything: with no body
+	evidence the title is returned unchanged and the existing gate and rewrite
+	path run untouched. Word-boundary match so 'MCP' does not fire inside a
+	longer token.
+	"""
+	text = str(title or "")
+	shouted = _shouted_words(text)
+	if not shouted:
+		return text
+	prose = str(body or "")
+	fixed = text
+	for word in shouted:
+		# Prefer an exact-case body hit that is not itself shouted.
+		for m in re.finditer(re.escape(word), prose, re.IGNORECASE):
+			spelling = m.group(0)
+			if spelling != word and not _shouted_words(spelling):
+				fixed = re.sub(rf"\b{re.escape(word)}\b", spelling, fixed)
+				break
+	if fixed != text:
+		log.info("[articles] title de-shouted from body evidence: %r", fixed)
+	return fixed
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:

@@ -134,6 +134,11 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   * The mechanism revealed: "How Rate Limiters Actually Drop Your Requests"
 - Name a real technology, error, or mechanism. "Better Python Code" is invisible;
   "Your Python Retry Loop Is Lying To You" is not.
+- When the subject is something developers search for (a tool, a migration, a
+  fix), put the exact phrase they would type into the title -- "Without X",
+  "Alternatives to X", "How to Fix X". This is how the account's most-read
+  post earned its traffic: search keeps sending readers for years, the feed
+  forgets in a day.
 - Create a curiosity gap and then PAY IT OFF in the body. Never promise something
   the article does not deliver -- dev.to readers punish that in the comments.
 - Title Case The Important Words. It reads as considered, not shouted. Keep
@@ -830,6 +835,26 @@ def _pick_source(status: dict) -> Optional[dict]:
 	return None
 
 
+# Query-shaped subjects compound the archetype signal: a workaround for a
+# named tool is also the exact phrase a developer types into a search engine,
+# and search traffic keeps accruing long after the feed moves on. This bonus
+# sits below both the publisher-authority gap and _ARCHETYPE_BONUS, so it
+# breaks ties between comparable sources rather than promoting a weak one.
+_SEARCH_INTENT_BONUS = 8.0
+
+_SEARCH_INTENT_RE = re.compile(
+    r"\b(alternatives?|without|replace[ds]?|instead of|how (to|do i|do you)|"
+    r"fix|troubleshoot|set(up)?|configure|setup|migrat\w*|self.?host\w*|"
+    r"cheaper|free|offline|locally|privacy)\b",
+    re.IGNORECASE,
+)
+
+
+def _search_intent_bonus(title: str) -> float:
+    """Bonus for sources whose titles name a searchable tool problem."""
+    return _SEARCH_INTENT_BONUS if _SEARCH_INTENT_RE.search(str(title or "")) else 0.0
+
+
 def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 	"""Re-rank candidates by blending publisher authority with proven interest.
 
@@ -854,7 +879,8 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
-		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
+		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0)
+		         + _search_intent_bonus(item.get("title", "")))
 
 	ordered = sorted(candidates, key=key)
 	log.info("[articles] source order steered toward %s", ", ".join(preferred))

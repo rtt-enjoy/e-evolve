@@ -782,6 +782,13 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 
 def _pick_source(status: dict) -> Optional[dict]:
 	"""Return the best trending candidate that has not been used before."""
+	# Imported here rather than at module level: ``bot.earning.search_demand``
+	# takes part in the package's import cycle (the package __init__ imports
+	# this module first), so a top-level import of it raised an ImportError.
+	# Deferring it to call time avoids the partially-initialized-package trap
+	# without changing any behaviour.
+	from . import search_demand
+
 	try:
 		candidates = trending.fetch_candidates(
 			max_age_hours=int(_config()["source_max_age_hours"]),
@@ -794,6 +801,23 @@ def _pick_source(status: dict) -> Optional[dict]:
 
 	used_urls = set(_history(status).get("source_urls", []))
 	used_titles = set(_history(status).get("source_titles", []))
+
+	# SEARCH-DEMAND LANE. One day in seven, source from what readers are
+	# actively searching for rather than from what the news is covering.
+	# The evidence for it is on this account's own numbers: its single
+	# biggest post (4308 of 10675 lifetime views) answers a standing search
+	# query, while trending-news pieces average ~135. Query demand is also
+	# naturally evergreen, so the footer keeps meeting readers for weeks
+	# after publish day instead of for one news cycle. Lane candidates are
+	# prepended, so the loop below picks the first unused one and the normal
+	# trending pool takes over when the lane returns nothing or is exhausted.
+	if search_demand.due(_clock()):
+		lane = search_demand.fetch(status)
+		if lane:
+			log.info("[articles] search-demand lane: %d candidate(s)", len(lane))
+			candidates = lane + candidates
+		else:
+			log.info("[articles] search-demand lane returned nothing; using trending")
 
 	# Re-rank by what this audience has actually read. trending ranks by
 	# publisher authority and recency, which says nothing about whether *our*
@@ -1112,27 +1136,13 @@ def _format_problems(body: str, cfg: dict | None = None) -> list[str]:
 		problems.append("missing '## Key takeaways' section")
 	if re.search(r"^```\s*$", body, re.MULTILINE) and not re.search(r"^```\w+", body, re.MULTILINE):
 		problems.append("code block missing language tag")
-	if re.search(r"^(#{2,3} .*)\n+(#{2,3} )", body, re.MULTILINE):
+	if re.search(r"^(#{2,3} .*\n+(#{2,3} )", body, re.MULTILINE):
 		problems.append("stacked headings with no prose between them")
 	problems.extend(devto.fabrication_problems(body))
 	problems.extend(devto.tone_problems(body))
 	# Readability, not correctness: only ever answered with a revision call.
 	problems.extend(devto.style_problems(body))
 	return problems
-
-
-# Phrases that read as hype, filler, or condescension. The owner asked for a
-# clear, clean, friendly tone, and these are the specific tics that break it.
-
-
-
-
-# Numbers the model has no way to know and reliably invents: latency figures,
-# parameter counts, prices per token, context windows. Prose outside code blocks
-# only -- real numbers inside code (timeouts, retries) are fine.
-
-
-
 
 
 
@@ -1168,7 +1178,3 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
-
-
-
-

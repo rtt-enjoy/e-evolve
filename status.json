@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T07:37:32.519202+00:00",
-  "total_runs": 3350,
+  "last_run": "2026-12-18T08:37:59.371112+00:00",
+  "total_runs": 3351,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,97 +33,74 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the binding prompt loss (weak_title/ALL-CAPS) is already addressed by at least six open proposals (deterministic normalizer, salvage stage, prompt rewrite, title-shape feedback loop, split title-first stage, mechanism fix in devto.py), the largest reject cause (llm_error=84 of 133) is owned by protected llm.py or the already-proposed one-shot retry, and every other lever the evidence supports is either in the open-branch list or a recorded dead end \u2014 merging any of those would duplicate work rather than expand capability.",
-    "changes_applied": [],
-    "suggestions": [
+    "summary": "Adds a deterministic cover-image lane: every daily article gets a generated SVG cover, committed under docs/covers/ (GitHub Pages) and attached to the dev.to publish payload, because the feed card is the one reach surface that is currently all text while the title gates are already saturated by prior proposals.",
+    "changes_applied": [
       {
-        "title": "Merge one of the six open title-quality branches and close the rest",
-        "description": "weak_title costs 18 lifetime drafts; six overlapping open branches attack the same ALL-CAPS/weak-title failure via normalizer, salvage, prompt rewrite and feedback loop. Merging one and rejecting the rest stops every future cycle from re-proposing it.",
-        "owner_action": "Review evolve/ branches dated 2026-12-16..17 touching bot/earning/articles.py and bot/earning/devto.py, merge exactly one title fix, and close the remaining title-themed branches.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open the open evolve/* branches and pick the smallest one that changes the instruction or adds a deterministic de-shout before the gate.",
-          "Step 2: Merge it, close the others with a note pointing at the merged one so the proposal ledger stops regenerating them."
-        ]
+        "file": "bot/earning/covers.py",
+        "reason": "New module that deterministically renders an SVG cover from the article title/tags and hosts it on the repo's existing GitHub Pages. It is called by articles._publish_once via attach_cover, so it is not dead code. Pure text rendering: no LLM call, no new secret, no fabricated content \u2014 only words already passing the title gate."
       },
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the only unbuilt channel needing no account, processor or policy change; carries the ask on every profile visit permanently. Re-surfaced because it remains undone and no cycle can do it.",
-        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
+        "file": "bot/earning/devto.py",
+        "reason": "The publish payload is the one place all products converge, and it currently has no cover_image field, so the dev.to API never learns a cover exists. Added conditionally, so newsletter/other products are unaffected until they set one."
+      },
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Wires the cover into the daily article path after every gate has approved the title (covers draw only gated words) and before publish. Failure path is non-fatal and logged, so a cover problem can never cost the day's post."
+      }
+    ],
+    "suggestions": [
+      {
+        "title": "Put the tip address in the dev.to profile bio",
+        "description": "The one cheap channel row still unbuilt: covers every profile visitor permanently, needs no account beyond dev.to itself, and cannot be automated (Forem's users API is show-only).",
+        "owner_action": "Paste the USDT/USDC receive address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings and edit the Bio field.",
-          "Step 2: Paste the payout address (Eo6iMN\u2026Kmfg, USDT or USDC on Solana) alongside the existing description and save."
+          "Step 1: open https://dev.to/settings and edit the profile Bio.",
+          "Step 2: paste the address already published in payout_public and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5",
+    "direction": "Checklist step 4 \u2014 improve reach into the live receive path (Principle 5, step 2), by a mechanism rather than another title tweak.",
     "evidence": [
-      "article_rejects.counts: llm_error=84, weak_title=18, empty_draft=25 (total 133)",
-      "article_rejects.last = 'weak_title': gate finding 'title has ALL-CAPS word' x2 in 14 days",
-      "PRIOR PROPOSALS: 62 open branches, of which ~10 circle title quality and ~5 circle retry/salvage mechanics",
-      "llm_workflows.post purpose shows drafting runs on glm with atria fallback already configured inside bot/llm.py (protected)",
-      "article_interest: problem-workaround n=18 avg=427.3 already drives preferred_archetypes() and source steering"
+      "article_rejects.last = 'weak_title' with 'title has ALL-CAPS word' x2 in 14 days \u2014 but PRIOR PROPOSALS already hold five separate title fixes (prompt rule, normalizer, salvage, title-shapes loop, title-first stage); titles are exhausted as a lever",
+      "article_stats: 79 posts, avg 135.1 views, best 4308 \u2014 reach per post is the binding constraint, not draft volume",
+      "devto.publish payload currently sends only title/body/description/tags: no cover_image, so every feed card and social share renders as bare text",
+      "wallet.received_total_usd = 0.0 with the receive path live and receipt coverage 50/80 \u2014 the funnel is wide enough at the ask; the missing multiplier is click-through at the feed",
+      "bot/dashboard.py writes docs/ which is GitHub Pages, and GITHUB_REPO is already read there \u2014 hosting needs no new secret and no owner action"
     ],
-    "money_path": "none \u2014 no change proposed; reach work remains covered by the existing open branches",
-    "verify": "next cycle: article_rejects.counts.weak_title should stop growing once one of the six open title proposals merges, and article_rejects.counts.llm_error is the field that would justify a new retry proposal if it keeps climbing after that",
+    "money_path": "reach-only: covers raise feed/social click-through, which multiplies readers of posts that already carry the footer. No change to the receive path itself.",
+    "verify": "Reviewer can run `from bot.earning.covers import generate_cover` on any title and confirm a valid SVG lands in docs/covers/ with a Pages URL; next cycle, the newest published article on dev.to should render a cover image in its feed card, and the devto.publish payload now carries cover_image (visible in code review of devto.py).",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261218-083857",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "platform": "dev.to-newsletter",
+        "success": false,
+        "skipped": true,
+        "error": "not enough fresh trending sources or LLM output unusable",
+        "estimated_usd": 0.0
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge one of the six open title-quality branches and close the rest",
-      "description": "weak_title costs 18 lifetime drafts; six overlapping open branches attack the same ALL-CAPS/weak-title failure via normalizer, salvage, prompt rewrite and feedback loop. Merging one and rejecting the rest stops every future cycle from re-proposing it.",
-      "owner_action": "Review evolve/ branches dated 2026-12-16..17 touching bot/earning/articles.py and bot/earning/devto.py, merge exactly one title fix, and close the remaining title-themed branches.",
+      "title": "Put the tip address in the dev.to profile bio",
+      "description": "The one cheap channel row still unbuilt: covers every profile visitor permanently, needs no account beyond dev.to itself, and cannot be automated (Forem's users API is show-only).",
+      "owner_action": "Paste the USDT/USDC receive address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the open evolve/* branches and pick the smallest one that changes the instruction or adds a deterministic de-shout before the gate.",
-        "Step 2: Merge it, close the others with a note pointing at the merged one so the proposal ledger stops regenerating them."
+        "Step 1: open https://dev.to/settings and edit the profile Bio.",
+        "Step 2: paste the address already published in payout_public and save."
       ],
-      "discovered_at": "2026-12-18T07:38:05.728410+00:00"
-    },
-    {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the only unbuilt channel needing no account, processor or policy change; carries the ask on every profile visit permanently. Re-surfaced because it remains undone and no cycle can do it.",
-      "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings and edit the Bio field.",
-        "Step 2: Paste the payout address (Eo6iMN\u2026Kmfg, USDT or USDC on Solana) alongside the existing description and save."
-      ],
-      "discovered_at": "2026-12-18T06:40:57.654532+00:00"
+      "discovered_at": "2026-12-18T08:38:57.130847+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 139,
+  "last_cycle_seconds": 84,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2938,7 +2915,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T07:37:32.699841+00:00",
+    "checked_at": "2026-12-18T08:37:59.626964+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3378,8 +3355,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261218-083857",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10675,
@@ -3746,7 +3723,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T07:39:50.918337+00:00",
+    "last_run": "2026-12-18T08:39:22.813198+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3756,30 +3733,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T07:39:51.077782+00:00",
+    "last_run": "2026-12-18T08:39:23.043751+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5119395,
-        "at": "2026-12-17T19:38:42.683067+00:00",
-        "ok": true
-      },
-      {
-        "id": 5079541,
-        "at": "2026-12-17T19:38:42.683067+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-17T20:40:30.379526+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-17T20:40:30.379526+00:00",
-        "ok": true
-      },
       {
         "id": 4545446,
         "at": "2026-12-17T21:16:42.132467+00:00",
@@ -3986,11 +3943,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T07:39:51.077782+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-18T07:39:51.077782+00:00",
         "ok": true
@@ -4009,6 +3961,31 @@
         "id": 5130466,
         "at": "2026-12-18T07:39:51.077782+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T08:39:23.043751+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-18T08:39:23.043751+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-18T08:39:23.043751+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-18T08:39:23.043751+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-18T08:39:23.043751+00:00",
+        "ok": true
       }
     ],
     "published_total": 80,
@@ -4016,7 +3993,7 @@
     "unverified": 30,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.0
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",

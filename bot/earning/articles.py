@@ -338,6 +338,16 @@ def _publish_once(
 
 	results = []
 
+	# Attach a deterministic cover image when one can be hosted on Pages. The
+	# feed card and social shares render it; a text-only card loses clicks at
+	# equal title quality. Never a publish blocker: any failure is logged and
+	# the article goes out exactly as it would have without a cover.
+	try:
+		from .covers import attach_cover
+		attach_cover(article)
+	except Exception as exc:
+		log.info("[articles] no cover image: %s", exc)
+
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)

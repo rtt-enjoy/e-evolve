@@ -330,6 +330,10 @@ def publish(article: dict, api_key: str) -> dict:
 			"tags": article.get("tags", ["python", "automation"])[:4],
 		}
 	}
+	# Cover images raise feed/social click-through for the same title. Only sent
+	# when a caller attached one; omitted otherwise, exactly as before.
+	if article.get("cover_image"):
+		payload["article"]["cover_image"] = article["cover_image"]
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)

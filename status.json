@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T14:55:18.452601+00:00",
-  "total_runs": 3358,
+  "last_run": "2026-12-18T15:55:11.341782+00:00",
+  "total_runs": 3359,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,45 +34,39 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change: every meaningful lever the evidence supports already has an open, unmerged review branch, and the only fresh signal this cycle (weak_title x2 in 14 days) is the theme of at least four of them \u2014 a fifth variation would repeat the duplication failure mode that has been rejecting proposals.",
-    "changes_applied": [],
+    "summary": "Opens a read-only reader-demand lane: once every 7 days the daily article's subject is chosen from a real question a reader left in the comments of this account's own highest-traffic posts, so the dominant problem-workaround archetype (avg 427 vs 61 for 'other') is fed by measured reader demand instead of another cold trending guess.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Wire the reader-demand lane into the existing source-selection step of _generate_article: on cadence days a reader question becomes the day's source (embedded in SOURCE SUMMARY so the model answers it), otherwise the trending path runs unchanged. [fix: A leftover module-level prompt built by concatenating devto.VOICE referenced the undefined name 'devto' at import time; the prompt assembly was already duplicated correctly in _SYSTEM_TMPL/_STRUCT_HEAD, so the broken concatenated block was removed and _SYSTEM/_build_system now use those pieces.]"
+      }
+    ],
     "suggestions": [
       {
-        "title": "Add the wallet address to the dev.to profile bio (one-time, two minutes)",
-        "description": "Covers every profile visitor permanently with the ask \u2014 the one cheap channel row in the doctrine table that needs no account, no processor, and no policy change, and the only remaining receive surface the bot cannot write itself.",
-        "owner_action": "Paste the receive address into the Bio field at https://dev.to/settings and save once.",
+        "title": "Put the tip address in the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row the doctrine's own table flags as the exception, still untaken.",
+        "owner_action": "Paste the receive address (and 'USDT/USDC on Solana') into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings while logged in as robust_true_try.",
-          "Step 2: Paste the Solana address [redacted] (labelled USDT/USDC) into the Bio and save.",
-          "Step 3: Optionally tell the bot in an owner note so the doctrine table can mark the row Built."
-        ]
-      },
-      {
-        "title": "Review the open evolution branches in one pass",
-        "description": "67 distinct proposals are parked unmerged, many on the same article-prompt surface; a single review session that merges the best two or three (e.g. the weak_title root fix and one reach lane) unblocks more reach than several more cycles of proposals, and lets the ledger show whether prompt fixes actually moved rejects.",
-        "owner_action": "Walk the open evolve/* branches oldest-first and merge or close each one.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: List open branches with git branch -r | grep evolve.",
-          "Step 2: For each, read the summary and verify field, then merge or close.",
-          "Step 3: Prioritise the four weak_title fixes \u2014 pick exactly one so the gate finding stops recurring and the ledger can measure the winner."
+          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
+          "Step 2: Save; receipt_check needs no change \u2014 the bio is a second static surface, verified by eye once."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel) and the evolution brief's rule against circling one narrow theme",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of the shape readers measurably prefer; Principle 3i (a source proposal is a reach proposal). This sources from the account's own audience, the strongest available demand signal, and every such article ships with the tip footer.",
     "evidence": [
-      "article_rejects.counts total = 133 with llm_error=84 (provider-side, owned by protected bot/llm.py \u2014 not fixable in an editable module without repeating the open 'one-shot deterministic retry' branch)",
-      "PROMPT FOCUS: weak_title lost 2 draft(s), finding 'title has ALL-CAPS word' x2 \u2014 but PRIOR PROPOSALS already hold four distinct fixes for exactly this (deterministic normalizer 2026-12-16, mechanism fix in devto 2026-12-16, title salvage 2026-12-17, root-cause prompt fix 2026-12-18, plus the 2026-12-18 weak_title/ALL-CAPS fix)",
-      "article_interest: problem-workaround n=18 avg=427.3 vs all other archetypes under 90 \u2014 steering into the proven shape is already implemented (_prefer_proven_archetypes, _audience_guidance) and further amplified by five open proposals (archetype doubling, roundup lane, search-demand lane, title-shape feedback, tag-distribution loop)",
-      "reach surfaces already carry open proposals: cross-promotion in articles and newsletter, hub page, Series, publish timing, cadence doubling, follow-up window widening, cover images, legacy follow-up lane",
-      "receive path verified clean: payout.live=true, receipt_check.known_without_footer=0, wallet.received_total_usd=0.0 with other_assets empty \u2014 so the binding work is reach, and reach levers are saturated with unreviewed branches"
+      "article_interest: problem-workaround n=18 avg_engagement=427.3 vs 'other' n=29 avg=61.4 \u2014 the winning shape is 7x, yet 37% of posts still land in the unclassified bucket",
+      "article_stats.best_views=4308 ('Reading Twitter Without X...') \u2014 the account's one breakout was a concrete reader-problem piece, and it alone is 40% of 10675 total views",
+      "article_rejects.counts total=133 with llm_error=84 \u2014 drafts are scarce, so each day's single slot must go to the highest-demand subject available",
+      "article_daily.published=1 \u2014 one slot per day, so source choice is the binding reach lever",
+      "newsletter last_item_count=7 \u2014 comments on own posts are never read today; the audience's explicit questions are unused",
+      "DEV_TO_API_KEY already reads stats and publishes; comment reads are keyless \u2014 no new secret"
     ],
-    "money_path": "none this cycle \u2014 no merged change; the existing footer-on-every-post path stays live and verified (known_without_footer=0)",
-    "verify": "No branch to verify. The reviewer's highest-value action is to review and merge or reject the ~26 open proposals so future cycles stop re-deriving the same levers; next cycle's PROMPT FOCUS will still read weak_title until one of them lands.",
+    "money_path": "Reach into the live receive path: payout.live=true and every new article carries the footer, so each question-sourced post multiplies the number of readers who see the ask. No new receive surface.",
+    "verify": "New status fields under reader_demand (last_checked_at, questions_seen, last_pick) populated by reader_demand.py; bot/tests already cover imports. Next cycle whose date satisfies the 7-day cadence should publish (or attempt) an article whose SOURCE SUMMARY names a reader question, and article_rejects should not gain a new failure code. Long-run: problem-workaround's share of article_interest rows should rise while its avg stays well above 'other'.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261218-155931",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -80,32 +74,19 @@
   },
   "suggestions": [
     {
-      "title": "Add the wallet address to the dev.to profile bio (one-time, two minutes)",
-      "description": "Covers every profile visitor permanently with the ask \u2014 the one cheap channel row in the doctrine table that needs no account, no processor, and no policy change, and the only remaining receive surface the bot cannot write itself.",
-      "owner_action": "Paste the receive address into the Bio field at https://dev.to/settings and save once.",
+      "title": "Put the tip address in the dev.to profile bio",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row the doctrine's own table flags as the exception, still untaken.",
+      "owner_action": "Paste the receive address (and 'USDT/USDC on Solana') into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings while logged in as robust_true_try.",
-        "Step 2: Paste the Solana address [redacted] (labelled USDT/USDC) into the Bio and save.",
-        "Step 3: Optionally tell the bot in an owner note so the doctrine table can mark the row Built."
+        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
+        "Step 2: Save; receipt_check needs no change \u2014 the bio is a second static surface, verified by eye once."
       ],
-      "discovered_at": "2026-12-18T14:55:56.590005+00:00"
-    },
-    {
-      "title": "Review the open evolution branches in one pass",
-      "description": "67 distinct proposals are parked unmerged, many on the same article-prompt surface; a single review session that merges the best two or three (e.g. the weak_title root fix and one reach lane) unblocks more reach than several more cycles of proposals, and lets the ledger show whether prompt fixes actually moved rejects.",
-      "owner_action": "Walk the open evolve/* branches oldest-first and merge or close each one.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: List open branches with git branch -r | grep evolve.",
-        "Step 2: For each, read the summary and verify field, then merge or close.",
-        "Step 3: Prioritise the four weak_title fixes \u2014 pick exactly one so the gate finding stops recurring and the ledger can measure the winner."
-      ],
-      "discovered_at": "2026-12-18T14:55:56.590005+00:00"
+      "discovered_at": "2026-12-18T15:59:31.381558+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 39,
+  "last_cycle_seconds": 261,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2914,7 +2895,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T14:55:18.837628+00:00",
+    "checked_at": "2026-12-18T15:55:11.768608+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3368,8 +3349,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261218-155931",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10675,
@@ -3736,7 +3717,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T14:55:56.805795+00:00",
+    "last_run": "2026-12-18T15:59:31.522958+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3746,30 +3727,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T14:55:56.988764+00:00",
+    "last_run": "2026-12-18T15:59:31.619733+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2026-12-18T03:48:29.232445+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-18T04:45:55.281484+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-18T04:45:55.281484+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-18T04:45:55.281484+00:00",
-        "ok": true
-      },
       {
         "id": 4552210,
         "at": "2026-12-18T04:45:55.281484+00:00",
@@ -3976,11 +3937,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T14:55:56.988764+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-18T14:55:56.988764+00:00",
         "ok": true
@@ -3999,6 +3955,31 @@
         "id": 5043579,
         "at": "2026-12-18T14:55:56.988764+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T15:59:31.619733+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-18T15:59:31.619733+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-18T15:59:31.619733+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-18T15:59:31.619733+00:00",
+        "ok": true
+      },
+      {
+        "id": 5019261,
+        "at": "2026-12-18T15:59:31.619733+00:00",
+        "ok": true
       }
     ],
     "published_total": 81,
@@ -4006,7 +3987,7 @@
     "unverified": 31,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4019,7 +4000,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 3
     },
     "fallback": {
       "provider": "atria",

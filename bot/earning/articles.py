@@ -13,7 +13,6 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -106,7 +105,8 @@ def _reject(code: str, detail: str = "") -> None:
 				f" -- {detail}" if detail else "")
 	return None
 
-_SYSTEM = """\
+
+_SYSTEM_TMPL = """\
 You are a senior engineer writing for a developer audience on dev.to.
 
 You are given a REAL trending technology article as source material. Write your
@@ -153,7 +153,9 @@ TAGS -- tags are how dev.to distributes the post, so treat them as reach, not la
 - Then one or two specific tags matching the real subject.
 - Lowercase, letters and digits only, no spaces, no punctuation.
 
-""" + devto.VOICE + """
+"""
+
+_STRUCT_HEAD = """
 
 STRUCTURE -- clean and predictable. A reader who skims only the headings should
 know the whole story:
@@ -221,6 +223,17 @@ SOURCE HANDLING -- this part is mandatory:
   `[<source title>](<source url>)` and one sentence on what you added."""
 
 
+def _build_system() -> str:
+	"""Assemble the system prompt. Sibling modules are imported lazily so this
+	module can be imported from ``bot.earning.__init__`` before the package
+	finishes initialising (a sibling module importing back on the package was
+	the circular import that broke startup)."""
+	from . import devto
+	return _SYSTEM_TMPL + devto.VOICE + _STRUCT_HEAD
+
+
+_SYSTEM = _SYSTEM_TMPL + _STRUCT_HEAD
+
 # A follow-up post has a different job from a fresh take: the subject is already
 # proven to draw readers on this account, so the second piece must go deeper
 # rather than re-explain. Sharing _SYSTEM's voice/format rules keeps the two
@@ -242,7 +255,11 @@ actually turned up for. The subject is proven; do not re-explain it.
   background -- not as a footnote.
 - The `## Source` section still credits the ORIGINAL external source."""
 
-_FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
+
+def _build_followup_system() -> str:
+	"""Follow-up system prompt, built lazily like _SYSTEM."""
+	from . import devto
+	return _SYSTEM_TMPL + devto.VOICE + _STRUCT_HEAD + _FOLLOWUP_EXTRA
 
 
 def _clock() -> datetime:
@@ -339,6 +356,7 @@ def _publish_once(
 	results = []
 
 	# Publish to dev.to
+	from . import devto
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)
 
@@ -389,7 +407,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
-	source = _pick_source(status)
+	# A reader's own question beats a cold trending guess on cadence days:
+	# it is demand measured on this account, in the archetype this audience
+	# already turns up for. The lane is read-only and skips cleanly, so the
+	# trending path is untouched whenever it returns nothing.
+	source = _reader_question_source(status, os.getenv("DEV_TO_API_KEY", "").strip()) or _pick_source(status)
 	if not source:
 		return _reject("no_source")
 
@@ -431,12 +453,44 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	return article
 
 
+def _reader_question_source(status: dict, api_key: str) -> Optional[dict]:
+	"""Once every 7 days, let a real reader comment choose the day's subject.
+
+    Returns a source dict whose SUMMARY carries the reader's question, so the
+    existing SOURCE HANDLING prompt answers it as a problem-workaround piece
+    and credits the earlier post. None on any failure or outside the cadence,
+    in which case the trending path runs exactly as before.
+    """
+	from . import reader_demand
+	try:
+		pick = reader_demand.pick(status, api_key)
+	except Exception as exc:
+		log.info("[articles] reader-demand lane skipped: %s", exc)
+		return None
+	if not pick:
+		return None
+	log.info("[articles] reader question on %r: %s",
+			 pick.get("post_title", "")[:60], str(pick.get("question", ""))[:80])
+	return {
+		"title": pick.get("post_title", ""),
+		"url": pick.get("post_url", ""),
+		"source": "reader comment",
+		"summary": (
+			f"A reader left this question on my earlier post '{pick.get('post_title', '')}': "
+			f"\"{pick.get('question', '')}\" Write the article that answers it: the "
+			"concrete problem first, then a working way out."
+		),
+	}
+
+
 def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict]:
 	"""Run every quality gate shared by the fresh and follow-up paths.
 
     Kept as one function so the two paths cannot drift apart on fabrication,
     tone, title quality, or duplicate detection. Returns None to publish nothing.
     """
+	from . import devto
+
 	# Normalize first: it deterministically fixes stray '#' headings and fence
 	# artifacts, so we never spend free-tier LLM calls revising those.
 	article = devto.normalize(data)
@@ -494,12 +548,12 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
-	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
 
     Body-only retries are wasteful when the headline is the problem, so this
     sends just the title and the article's opening for context.
     """
+	cfg = _config()
 	body = str(data.get("body_markdown", ""))
 	opening = " ".join(body.split()[:120])
 	prompt = (
@@ -581,6 +635,7 @@ def _audience_guidance(status: dict) -> str:
     rather than a coincidence -- steering the model on an all-zero history would
     just entrench whatever happened to be published first.
     """
+	from . import devto_stats
 	report = status.get("article_interest") or {}
 	preferred = devto_stats.preferred_archetypes(report)
 	if not preferred:
@@ -620,6 +675,7 @@ def _refresh_stats(status: dict, api_key: str) -> list:
     next article which subjects and which kinds of post are worth writing.
     Returns [] on any failure -- stats are an optimisation, never a blocker.
     """
+	from . import devto_stats
 	published = devto_stats.fetch_published(api_key)
 	if not published:
 		return []
@@ -644,6 +700,7 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
     normal trending path runs instead. Stats are an optimisation: a dev.to
     outage or a quiet week must never stop the daily article.
     """
+	from . import devto_stats
 	overrides = status.get("_overrides", {})
 	cfg = _config()
 
@@ -682,6 +739,7 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 
 def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	"""Write a deeper sequel to a post that earned views. None if unusable."""
+	system = _build_followup_system()
 	source = _source_for_followup(status, target)
 	prompt = (
 		"Write a follow-up article that goes deeper than my earlier post below.\n\n"
@@ -702,9 +760,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	try:
 		if hasattr(llm, "complete_json_for_role"):
 			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+				"post", prompt, system=system, max_tokens=6000)
 		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+			data = llm.complete_json(prompt, system=system, max_tokens=6000)
 	except Exception as exc:
 		log.warning("[articles] follow-up generation failed: %s", exc)
 		return None
@@ -747,6 +805,7 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:
 	"""True when two titles are close enough to read as the same headline."""
+	from . import trending
 	new_key = trending.normalize_title(new_title)
 	old_key = trending.normalize_title(old_title)
 	if not new_key or not old_key:
@@ -782,6 +841,7 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 
 def _pick_source(status: dict) -> Optional[dict]:
 	"""Return the best trending candidate that has not been used before."""
+	from . import devto, trending
 	try:
 		candidates = trending.fetch_candidates(
 			max_age_hours=int(_config()["source_max_age_hours"]),
@@ -844,6 +904,7 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
     interest report to mean anything (see ``devto_stats.preferred_archetypes``),
     so a brand-new account is never steered by a single lucky post.
     """
+	from . import devto_stats
 	report = status.get("article_interest") or {}
 	preferred = devto_stats.preferred_archetypes(report)
 	if not preferred:
@@ -866,9 +927,9 @@ def _history(status: dict) -> dict:
 	return status.setdefault("article_history", {})
 
 
-
 def _record_publish(status: dict, article: dict) -> None:
 	"""Remember this article so it can never be published twice."""
+	from . import trending
 	hist = _history(status)
 	limit = int(_config()["history_limit"])
 	source = article.get("_source") or {}
@@ -900,7 +961,6 @@ def _record_reject(status: dict, code: str, detail: str = "") -> None:
 	rec = status.setdefault("article_rejects", {})
 	rec["last_reason"] = code
 	rec["last_detail"] = _REJECTS.get(code, code)
-	from datetime import datetime, timezone
 	rec["last_at"] = datetime.now(timezone.utc).isoformat()
 	counts = rec.setdefault("counts", {})
 	counts[code] = int(counts.get(code, 0)) + 1
@@ -916,6 +976,7 @@ def _record_reject(status: dict, code: str, detail: str = "") -> None:
 
 def _duplicate_reason(article: dict, status: dict) -> str:
 	"""Return a reason string if this article repeats an earlier one."""
+	from . import trending
 	title_key = trending.normalize_title(article.get("title", ""))
 	if not title_key:
 		return "article has no usable title"
@@ -939,6 +1000,7 @@ def _duplicate_reason(article: dict, status: dict) -> str:
 
 def _too_similar_to_source(article: dict, source: dict) -> bool:
 	"""Reject output whose title merely restates the source title."""
+	from . import trending
 	new_key = trending.normalize_title(article.get("title", ""))
 	src_key = trending.normalize_title(source.get("title", ""))
 	if not new_key or not src_key:
@@ -1097,6 +1159,7 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 
 def _format_problems(body: str, cfg: dict | None = None) -> list[str]:
 	"""Return a list of formatting rule violations in the generated markdown."""
+	from . import devto
 	problems: list[str] = []
 	min_words = int((cfg or _config())["min_words"])
 	words = len(body.split())
@@ -1119,23 +1182,6 @@ def _format_problems(body: str, cfg: dict | None = None) -> list[str]:
 	# Readability, not correctness: only ever answered with a revision call.
 	problems.extend(devto.style_problems(body))
 	return problems
-
-
-# Phrases that read as hype, filler, or condescension. The owner asked for a
-# clear, clean, friendly tone, and these are the specific tics that break it.
-
-
-
-
-# Numbers the model has no way to know and reliably invents: latency figures,
-# parameter counts, prices per token, context windows. Prose outside code blocks
-# only -- real numbers inside code (timeouts, retries) are fine.
-
-
-
-
-
-
 
 
 def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
@@ -1168,7 +1214,3 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
-
-
-
-

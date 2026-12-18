@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T03:44:28.667019+00:00",
-  "total_runs": 3346,
+  "last_run": "2026-12-18T04:44:53.934791+00:00",
+  "total_runs": 3347,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,97 +33,57 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a twice-monthly curated tooling-roundup lane to the article product: it reuses the rich, real lead data code_techs already fetches every cycle to publish a problem-workaround 'free tooling that solves X' guide in the account's measurably winning shape, through the same gates and footer, instead of burning the slot on a cold trending guess.",
-    "changes_applied": [],
+    "summary": "Splits the single 6000-token draft call into a cheap title-first concept stage plus a body stage, attacking the generation-call failure modes that dominate the reject tally (llm_error 84, empty_draft 25, weak_title 18 of 133) with a mechanism instead of another title example.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Root cause of 127/133 lost drafts lives in _generate_article: one large LLM call must succeed at title, angle and 700-word body at once. This edit splits it: a small concept call decides the title, is gate-checked (with one cheap retry) before any expensive call, then the body call runs with the approved title pinned. A title failure now costs ~400 tokens and one retry instead of the day's article."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Two-minute profile bio edit carries the ask on every profile visit",
-        "description": "The channel table's one cheap owner-action row: the wallet address in the dev.to profile bio covers every reader who checks the byline before subscribing, permanently, and cannot be automated (Forem exposes no user-write endpoint for it).",
-        "owner_action": "Paste the Solana address and a one-line 'if a post saved you time, tips keep this running' note into the Bio field at dev.to/settings.",
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "One permanent edit that carries the ask on every profile visit, covering the whole byline including every future post, forever \u2014 the one cheap channel left on the candidate table",
+        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-          "Step 2: Include the address printed in status.json payout_public.address; the next receipt_check cycle will observe the catalogue as usual."
-        ]
-      },
-      {
-        "title": "Merge or close the eight open title branches so prompt signal is clean",
-        "description": "Sixty open proposals, at least eight of them title levers, mean the prompt ledger's weak_title signal cannot attribute improvement to any one mechanism; triage is the owner action none of the cycles can do.",
-        "owner_action": "Merge the strongest one or two title branches and close the near-duplicates, then watch article_rejects.counts over the next 14-day window.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: git branch -r | grep evolve/ and group title-related branches.",
-          "Step 2: Merge one, close the rest as duplicates, and read article_rejects.counts.weak_title after two weeks."
+          "Step 1: open https://dev.to/settings and edit the profile Bio field",
+          "Step 2: paste the Solana address from payout_public.address and save \u2014 no API route can do this; the users endpoint is read-only"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (problem-workaround avg 427.3 vs account avg 135.1), reusing output already produced (Principle 2 row 5).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers prefer; Principle 5 (measure the funnel). Each saved draft is one more post carrying the footer.",
     "evidence": [
-      "article_interest.archetypes[0] = problem-workaround count=18 avg_engagement=427.3; preferred_archetypes() = ['problem-workaround']",
-      "article_stats: 79 posts, avg 135.1, best 4308 \u2014 an evergreen tools/migration guide ('Nitter Alternatives'), the account's proven top shape",
-      "code_tech_earning: ~85 KB of hourly-refreshed, prohibited-screened real lead data (repos with title, url, body, stars) that no published article currently uses",
-      "article_rejects.counts: no_source-class losses ride on one cold trending pick per day; total rejects 133 with llm_error=84 showing the single-source path is fragile",
-      "winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 all tool/infrastructure topics the roundup lane serves natively"
+      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=18, fabricated=5 \u2014 generation-call failures are 127 of 133 lifetime lost drafts",
+      "article_rejects.last = 'weak_title': gate finding 'title has ALL-CAPS word' x2 in 14 days, after many prompt-side title edits",
+      "receipt_check.covered / published_total = 50 / 80 and wallet at $0.00 \u2014 reach is the binding work, and every draft the pipeline loses is a post and an ask that never ships",
+      "_generate_article makes exactly one call with max_tokens=6000 that must return a good title AND a 700+-word body in one JSON blob"
     ],
-    "money_path": "Reach-only into the live receive path: every roundup is published through devto.publish, so it carries the validated footer; a roundup cannot itself move the wallet.",
-    "verify": "New status field article_roundup (count, last_at, last_title, last_url, items) appears on the first due cycle and increments at most twice a month; the published post passes the unchanged weak_title, fabricated, tone and min_words gates (article_rejects must not gain a new dominant code), and receipt_check keeps observing the footer on it. A reviewer can also import bot.earning.articles and call _roundup_items against a status dict containing code_tech_earning.opportunities to see the deterministic filter work with no LLM.",
+    "money_path": "reach-only: each draft that survives generation becomes a published article with the tip footer attached by devto.publish; no change to the receive path itself",
+    "verify": "Next cycles: article_rejects.counts increments for llm_error and empty_draft should slow relative to the last 14 days (the 6000-token call now only carries the body; the title is produced by a 400-token call that can be retried cheaply), and weak_title losses should drop because the title is gate-checked before the expensive call and again before it is spent. A reviewer can confirm in bot/tests.py by asserting _draft_concept returns None on a weak title and passes a gate-clean title through unchanged.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261218-044554",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 67,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (67 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Two-minute profile bio edit carries the ask on every profile visit",
-      "description": "The channel table's one cheap owner-action row: the wallet address in the dev.to profile bio covers every reader who checks the byline before subscribing, permanently, and cannot be automated (Forem exposes no user-write endpoint for it).",
-      "owner_action": "Paste the Solana address and a one-line 'if a post saved you time, tips keep this running' note into the Bio field at dev.to/settings.",
+      "title": "Put the wallet address in the dev.to profile bio",
+      "description": "One permanent edit that carries the ask on every profile visit, covering the whole byline including every future post, forever \u2014 the one cheap channel left on the candidate table",
+      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-        "Step 2: Include the address printed in status.json payout_public.address; the next receipt_check cycle will observe the catalogue as usual."
+        "Step 1: open https://dev.to/settings and edit the profile Bio field",
+        "Step 2: paste the Solana address from payout_public.address and save \u2014 no API route can do this; the users endpoint is read-only"
       ],
-      "discovered_at": "2026-12-18T03:46:40.654866+00:00"
-    },
-    {
-      "title": "Merge or close the eight open title branches so prompt signal is clean",
-      "description": "Sixty open proposals, at least eight of them title levers, mean the prompt ledger's weak_title signal cannot attribute improvement to any one mechanism; triage is the owner action none of the cycles can do.",
-      "owner_action": "Merge the strongest one or two title branches and close the near-duplicates, then watch article_rejects.counts over the next 14-day window.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: git branch -r | grep evolve/ and group title-related branches.",
-        "Step 2: Merge one, close the rest as duplicates, and read article_rejects.counts.weak_title after two weeks."
-      ],
-      "discovered_at": "2026-12-18T03:46:40.654866+00:00"
+      "discovered_at": "2026-12-18T04:45:54.694293+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 241,
+  "last_cycle_seconds": 62,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2943,7 +2903,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T03:44:28.965391+00:00",
+    "checked_at": "2026-12-18T04:44:54.238981+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3383,8 +3343,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261218-044554",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10675,
@@ -3751,7 +3711,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T03:48:29.054312+00:00",
+    "last_run": "2026-12-18T04:45:54.918118+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3761,30 +3721,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T03:48:29.232445+00:00",
+    "last_run": "2026-12-18T04:45:55.281484+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4368781,
-        "at": "2026-12-17T13:57:07.828177+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-17T13:57:07.828177+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-17T13:57:07.828177+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-17T13:57:07.828177+00:00",
-        "ok": true
-      },
       {
         "id": 5027243,
         "at": "2026-12-17T14:56:35.729087+00:00",
@@ -3991,11 +3931,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T03:48:29.232445+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-18T03:48:29.232445+00:00",
         "ok": true
@@ -4014,6 +3949,31 @@
         "id": 4671278,
         "at": "2026-12-18T03:48:29.232445+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T04:45:55.281484+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-18T04:45:55.281484+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-18T04:45:55.281484+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-18T04:45:55.281484+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-18T04:45:55.281484+00:00",
+        "ok": true
       }
     ],
     "published_total": 80,
@@ -4021,7 +3981,7 @@
     "unverified": 30,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.9
+    "oldest_check_age_hours": 13.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4034,7 +3994,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

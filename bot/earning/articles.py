@@ -484,7 +484,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
-	article["tags"] = _boost_tags(article.get("tags", []), preferred)
+	article["tags"] = _boost_tags(article.get("tags", []), preferred, status)
 
 	dup = _duplicate_reason(article, status)
 	if dup:
@@ -625,6 +625,25 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 		return []
 	status["article_stats"] = devto_stats.summarize(published)
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
+	# Per-tag reach, measured on this account's own posts. winning_tags is a
+	# report of what did well; this is the control input the boost mechanism
+	# reads, so the same sample discipline applies: a tag under 3 posts rides
+	# on the account's sample, not its own, and is left out.
+	seen_tags: dict[str, dict[str, int]] = {}
+	for post in published:
+		views = int(post.get("page_views") or 0)
+		for tag in (post.get("tags") or []):
+			row = seen_tags.setdefault(str(tag).lower(), {"count": 0, "views": 0})
+			row["count"] += 1
+			row["views"] += views
+	status["article_tag_interest"] = sorted(
+		(
+			{"tag": name, "count": row["count"],
+			 "avg_views": round(row["views"] / row["count"], 1)}
+			for name, row in seen_tags.items() if row["count"] >= 3
+		),
+		key=lambda entry: -entry["avg_views"],
+	)[:12]
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
@@ -1071,7 +1090,7 @@ _HIGH_TRAFFIC_TAGS = {
 }
 
 
-def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
+def _boost_tags(tags: list[str], preferred: list[str], status: dict | None = None) -> list[str]:
 	"""Guarantee the post lands in at least one high-traffic tag.
 
     dev.to distributes almost entirely by tag. A technically perfect article
@@ -1086,8 +1105,18 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 			clean.append(slug)
 
 	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
-		# Prefer a tag proven on this account, else fall back to the broadest one.
-		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")
+		# Steer by measurement first: the distribution tag with the best
+		# average views on this account (each row already carries n>=3), then a
+		# proven winning tag, then the broadest one. Without the measured rank
+		# this always picked the same constant, so the one reach dial turned
+		# every day was never actually tested.
+		boost = next(
+			(str(row.get("tag", "")) for row in (status or {}).get("article_tag_interest") or []
+			 if str(row.get("tag", "")) in _HIGH_TRAFFIC_TAGS),
+			None,
+		)
+		if not boost:
+			boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")
 		# Drop the weakest (last) tag rather than exceeding dev.to's 4-tag limit.
 		clean = [boost] + clean[:3]
 		log.info("[articles] added high-traffic tag %r for reach", boost)

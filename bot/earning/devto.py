@@ -383,7 +383,9 @@ def has_front_matter(body: str) -> bool:
 	return bool(_FRONT_MATTER_RE.match(body or ""))
 
 
-def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
+def update_body(
+	article_id: int, body_markdown: str | None, api_key: str, title: str | None = None
+) -> dict:
 	"""Replace the body of one already-published article.
 
     ``PUT /api/articles/{id}``, authenticated with the same ``DEV_TO_API_KEY``
@@ -391,7 +393,9 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
     lookup to the key's own articles, so this can only ever touch this
     account's posts.
 
-    Only ``body_markdown`` is sent. Absent keys are left alone by the update,
+    Only the fields given are sent: existing callers pass a body, the title
+    repair pass passes ``title`` alone (``body_markdown=None``), so a title fix
+    can never touch the body it rides on. Absent keys are left alone by the update,
     so the title, tags and description of a post that already earns its traffic
     are not re-asserted from data this bot may have re-derived. The caller is
     responsible for having checked ``has_front_matter`` first.
@@ -402,6 +406,13 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
     """
 	url = f"https://dev.to/api/articles/{int(article_id)}"
 	try:
+		fields: dict[str, Any] = {}
+		if body_markdown is not None:
+			fields["body_markdown"] = body_markdown
+		if title:
+			fields["title"] = str(title)[:80]
+		if not fields:
+			return {"success": False, "error": "nothing to update"}
 		resp = requests.put(
 			url,
 			headers={
@@ -409,7 +420,7 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
 				"Content-Type": "application/json",
 				"Accept": "application/vnd.forem.api-v1+json",
 			},
-			json={"article": {"body_markdown": body_markdown}},
+			json={"article": fields},
 			timeout=30,
 		)
 		resp.raise_for_status()

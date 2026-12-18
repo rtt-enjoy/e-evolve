@@ -51,7 +51,7 @@ import os
 from datetime import datetime, timezone
 from typing import Any
 
-from . import _shared, devto, devto_stats, payout
+from . import _shared, articles, devto, devto_stats, payout
 
 log = logging.getLogger(__name__)
 
@@ -78,6 +78,57 @@ def _state(status: dict) -> dict:
 		"last_run": None,
 		"last_reason": None,
 	})
+
+
+def _retitle_pass(
+	status: dict, posts: list[dict], api_key: str, cfg: dict[str, Any]
+) -> int:
+	"""Deterministically fix weak headlines on low-traffic live posts.
+
+    The title gate has rejected shouting and padding on every new draft since
+    it shipped, but posts published before it existed keep the headline they
+    went out with, and dev.to's feed decides reach on the headline. This is
+    the headline analogue of the footer backfill: same catalogue, same rules
+    -- deterministic fixes only, no LLM (nothing downstream gates a live
+    post), highest-traffic posts excluded because a working headline on a
+    post that already earns views is not broken, and a title the mechanical
+    fix cannot fully clean is left alone rather than half-edited.
+
+    Returns the number of titles updated. Stops at the first API failure:
+    dev.to throttles this IP, and the next hourly cycle is the retry.
+    """
+	state = _state(status)
+	if not api_key or not cfg.get("retitle_enabled", True):
+		return 0
+	max_views = int(cfg.get("retitle_max_views", 250))
+	per_cycle = max(0, int(cfg.get("retitle_max_per_cycle", 2)))
+	done = 0
+	for post in posts:
+		if done >= per_cycle:
+			break
+		if post.get("id") is None:
+			continue
+		if int(post.get("page_views") or 0) > max_views:
+			continue
+		title = str(post.get("title") or "").strip()
+		if not title or not articles._title_problems(title):
+			continue
+		fixed = title
+		for word in articles._shouted_words(fixed):
+			fixed = fixed.replace(word, word.capitalize())
+		fixed = devto.fix_title_casing(fixed)
+		if fixed == title or articles._title_problems(fixed):
+			continue
+		result = devto.update_body(int(post["id"]), None, api_key, title=fixed)
+		if result.get("success"):
+			done += 1
+			state["retitled_total"] = int(state.get("retitled_total", 0)) + 1
+			state.setdefault("retitled", {})[str(post["id"])] = fixed[:80]
+			log.info("[backfill] retitled %r -> %r", title[:50], fixed[:60])
+		else:
+			state.setdefault("skipped", {})[str(post["id"])] = result.get("error", "")
+			break
+	return done
 
 
 def needs_footer(post: dict, cfg: dict[str, Any] | None = None) -> bool:
@@ -132,6 +183,7 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 		"platform": "dev.to-backfill",
 		"success": False,
 		"updated": 0,
+		"retitled": 0,
 		# Money is on-chain only. A footer added to an old post is an ask, not
 		# a receipt, exactly as it is on a fresh publish.
 		"estimated_usd": 0.0,
@@ -215,6 +267,11 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 				state.setdefault("skipped", {})[str(post["id"])] = result.get("error", "")
 				# Stop on the first failure rather than hammering a failing API.
 				break
+
+		# Second deterministic pass over the same fetched list: fix weak
+		# headlines on the low-traffic tail. Runs after the footer work so a
+		# throttled cycle still prioritises the receive path.
+		action["retitled"] = _retitle_pass(status, posts, key, cfg)
 
 		limit = int(cfg.get("history_limit", 200))
 		# done_ids is a set in spirit; dedupe before trimming so a post cannot

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T05:44:38.518135+00:00",
-  "total_runs": 3348,
+  "last_run": "2026-12-18T06:37:43.068709+00:00",
+  "total_runs": 3349,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,45 +33,39 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the prompt the ledger points at (title drafting) has already lost only 2 drafts in 14 days and is the subject of five open, unmerged mechanism fixes, the largest real loss (llm_error=84, 63% of all rejects) lives in bot/llm.py which is protected, and every reach lever the evidence supports is already an open proposal \u2014 a sixth variation would repeat a dead end, so the highest-value action is review and merge, not another branch.",
-    "changes_applied": [],
+    "summary": "Adds a search-demand sourcing lane: one day in seven, the article pipeline sources from what readers are actively searching for (keyless Google Trends daily RSS) instead of only from what the news is covering, targeting the evergreen problem-workaround shape that holds this account's entire traffic concentration.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Wires the search-demand lane into source selection: on one deterministic day in seven, lane candidates are placed ahead of the trending pool, so the existing eligibility/unlock/attribution loop (which already handles dedupe, source handling and the _source attach) picks the first unused lane item. Instruction-level change to sourcing, not to any gate. [fix: The top-level 'from . import search_demand' hit the partially-initialized bot.earning package during its __init__ import of this module, causing a circular ImportError; the search_demand import is now deferred into _pick_source where it is first used.]"
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge the five open title-mechanism proposals",
-        "description": "Five branches already fix the ALL-CAPS/weak_title root cause by mechanism (deterministic salvage, normalizer, prompt-rule rewrite, title-shapes feedback, title-first concept stage). None are merged, so the gate keeps rejecting on a failure five fixes already address. One merge closes the loop; the rest become redundant.",
-        "owner_action": "Pick one of the open evolve/* branches touching bot/earning/articles.py title handling (2026-12-17 'Fixes the root cause of the recurring weak_title/ALL-CAPS losses' is the smallest) and merge it",
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one channel in the candidate table that needs no account, processor or policy change, and the only deferred row that is two minutes of owner work.",
+        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open the branch evolve/ listed under PRIOR PROPOSALS for the title root-cause fix",
-          "Step 2: confirm it changes the instruction or mechanism, not the _title_problems gate, then merge",
-          "Step 3: watch article_rejects.counts.weak_title for two cycles; if it stays 0, close the other four title branches unmerged"
-        ]
-      },
-      {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the only unbuilt channel needing no account, no processor and no policy change; carries the ask on every profile visit permanently. Re-stated because it remains the highest-value two minutes available to the owner.",
-        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open https://dev.to/settings and edit the profile Bio field",
-          "Step 2: paste payout_public.address (Eo6iMN\u2026Kmfg) and save \u2014 the Forem users API is read-only, so no bot cycle can do this"
+          "Step 1: Open dev.to/settings and edit the Bio field.",
+          "Step 2: Paste the payout address (Eo6iMN\u2026Kmfg, USDT or USDC on Solana) alongside the existing description and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); doctrine instruction to 'upgrade the prompts that write it, one step per cycle', applied honestly",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into the shapes readers measurably prefer; Principle 3i \u2014 a source proposal is a reach proposal, and reach is measured here.",
     "evidence": [
-      "article_rejects.counts: llm_error=84 of total 133 \u2014 the dominant loss is LLM call failure, not a gate, and bot/llm.py is on the never-write list",
-      "Drafts lost to a prompt (last 14 days): weak_title=2 \u2014 two losses do not justify a sixth title-prompt branch",
-      "Gate findings behind it: 'title has ALL-CAPS word' x2 \u2014 identical to the finding five open proposals already fix (title salvage, title normalizer, prompt-rule fix, title-shapes loop, title-first concept stage)",
-      "PRIOR PROPOSALS: 61 distinct open branches, including every larger lever the data supports (two-posts-per-day, series lane, localization, cross-promotion, hub page, tag affinity, archetype steering, timing experiment, weekly\u2192twice-weekly newsletter)",
-      "payout.live = true and backfill.remaining = 0, so step 1 and 3 are clean and the multiplier is not zero \u2014 the constraint is review throughput, not capability",
-      "Candidate channel table: 'Every row that needs no new secret and no owner action is now built'; the one cheap exception (profile bio) needs the owner, not a code change"
+      "article_stats: best_views = 4308 ('Reading Twitter Without X...') against total_views = 10675 \u2014 one evergreen search-driven post holds ~40% of the account's lifetime reach while the trending-news pipeline averages 135.1 views/post",
+      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 search-driven tooling subjects, not news subjects",
+      "article_interest: problem-workaround n=18 avg_engagement=427.3 vs 'other' n=29 avg=61.4 \u2014 the winning shape is 'a specific broken situation plus a working escape route', exactly what search demand encodes",
+      "preferred_archetypes() = ['problem-workaround'] but sourcing still ranks trending news items; no mechanism currently feeds query demand into the pool",
+      "llm_engine.serving = 'glm', live = True \u2014 the pipeline is healthy; the missing input is source diversity, not capacity",
+      "PRIOR PROPOSALS show 61 open branches, several circling title tweaks and cadence; none add a query-demand source"
     ],
-    "money_path": "none (maintenance) \u2014 publishing infrastructure is live and verified; nothing in this cycle's evidence names a new earning or reach mechanism that is not already parked on an open review branch",
-    "verify": "Next cycle: article_rejects.counts.llm_error and the 14-day weak_title window in the prompt ledger. If a merged title-mechanism proposal holds weak_title at ~0, the prompt-focus lever is exhausted and future cycles should steer on article_interest movement in preferred_archetypes() instead.",
+    "money_path": "No new money enters directly \u2014 reach-only in mechanism. But every lane-sourced article carries the validated footer via the existing devto.publish path, and evergreen search subjects are the ones that keep accruing readers after publish day (the 4308-view post is proof on this account), so it widens the audience for the receive path that already exists.",
+    "verify": "A new status field, status['search_demand'] = {checked_at, candidates, titles}, written each time the lane runs. Next lane day (deterministic, one day in seven), the reviewer should see candidates > 0, and if an article published that day, its action dict's source_title comes from the lane and article_history.source_urls contains a google-trends-originated URL. articles.py imports and calls the new module, so it is live code, not dead code; no tests.py edit is included because that file is out of scope this cycle.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261218-064057",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -79,31 +73,19 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the five open title-mechanism proposals",
-      "description": "Five branches already fix the ALL-CAPS/weak_title root cause by mechanism (deterministic salvage, normalizer, prompt-rule rewrite, title-shapes feedback, title-first concept stage). None are merged, so the gate keeps rejecting on a failure five fixes already address. One merge closes the loop; the rest become redundant.",
-      "owner_action": "Pick one of the open evolve/* branches touching bot/earning/articles.py title handling (2026-12-17 'Fixes the root cause of the recurring weak_title/ALL-CAPS losses' is the smallest) and merge it",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one channel in the candidate table that needs no account, processor or policy change, and the only deferred row that is two minutes of owner work.",
+      "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open the branch evolve/ listed under PRIOR PROPOSALS for the title root-cause fix",
-        "Step 2: confirm it changes the instruction or mechanism, not the _title_problems gate, then merge",
-        "Step 3: watch article_rejects.counts.weak_title for two cycles; if it stays 0, close the other four title branches unmerged"
+        "Step 1: Open dev.to/settings and edit the Bio field.",
+        "Step 2: Paste the payout address (Eo6iMN\u2026Kmfg, USDT or USDC on Solana) alongside the existing description and save."
       ],
-      "discovered_at": "2026-12-18T05:45:12.246938+00:00"
-    },
-    {
-      "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Still the only unbuilt channel needing no account, no processor and no policy change; carries the ask on every profile visit permanently. Re-stated because it remains the highest-value two minutes available to the owner.",
-      "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: open https://dev.to/settings and edit the profile Bio field",
-        "Step 2: paste payout_public.address (Eo6iMN\u2026Kmfg) and save \u2014 the Forem users API is read-only, so no bot cycle can do this"
-      ],
-      "discovered_at": "2026-12-18T04:45:54.694293+00:00"
+      "discovered_at": "2026-12-18T06:40:57.654532+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 35,
+  "last_cycle_seconds": 195,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2923,7 +2905,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T05:44:38.804585+00:00",
+    "checked_at": "2026-12-18T06:37:43.469581+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3363,8 +3345,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261218-064057",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10675,
@@ -3731,7 +3713,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T05:45:12.520384+00:00",
+    "last_run": "2026-12-18T06:40:57.872919+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3741,30 +3723,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T05:45:12.852300+00:00",
+    "last_run": "2026-12-18T06:40:57.969064+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4633220,
-        "at": "2026-12-17T16:38:21.953757+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-17T17:39:56.757671+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-17T17:39:56.757671+00:00",
-        "ok": true
-      },
-      {
-        "id": 5130466,
-        "at": "2026-12-17T17:39:56.757671+00:00",
-        "ok": true
-      },
       {
         "id": 4840835,
         "at": "2026-12-17T18:37:55.797327+00:00",
@@ -3971,11 +3933,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T05:45:12.852300+00:00",
-        "ok": true
-      },
-      {
         "id": 4368781,
         "at": "2026-12-18T05:45:12.852300+00:00",
         "ok": true
@@ -3994,6 +3951,31 @@
         "id": 5012890,
         "at": "2026-12-18T05:45:12.852300+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T06:40:57.969064+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-18T06:40:57.969064+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-18T06:40:57.969064+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-18T06:40:57.969064+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-18T06:40:57.969064+00:00",
+        "ok": true
       }
     ],
     "published_total": 80,
@@ -4001,7 +3983,7 @@
     "unverified": 30,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.1
+    "oldest_check_age_hours": 12.1
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4014,7 +3996,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

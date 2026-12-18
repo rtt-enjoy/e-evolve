@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T21:56:52.855617+00:00",
-  "total_runs": 3366,
+  "last_run": "2026-12-18T22:49:26.235300+00:00",
+  "total_runs": 3367,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -2868,7 +2868,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T21:56:53.064601+00:00",
+    "checked_at": "2026-12-18T22:49:26.502698+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3690,7 +3690,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T22:01:57.034323+00:00",
+    "last_run": "2026-12-18T22:54:30.459649+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3700,30 +3700,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T22:01:57.259854+00:00",
+    "last_run": "2026-12-18T22:54:30.580159+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-12-18T11:38:16.303901+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-18T12:38:38.085470+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-18T12:38:38.085470+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-18T12:38:38.085470+00:00",
-        "ok": true
-      },
       {
         "id": 5194050,
         "at": "2026-12-18T12:38:38.085470+00:00",
@@ -3930,11 +3910,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T22:01:57.259854+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-18T22:01:57.259854+00:00",
         "ok": true
@@ -3953,6 +3928,31 @@
         "id": 5119395,
         "at": "2026-12-18T22:01:57.259854+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T22:54:30.580159+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-18T22:54:30.580159+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2026-12-18T22:54:30.580159+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-18T22:54:30.580159+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-18T22:54:30.580159+00:00",
+        "ok": true
       }
     ],
     "published_total": 82,
@@ -3960,7 +3960,7 @@
     "unverified": 32,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.4
+    "oldest_check_age_hours": 10.3
   },
   "llm_engine": {
     "main_provider": "glm",

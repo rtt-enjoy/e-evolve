@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T20:56:48.831522+00:00",
-  "total_runs": 3365,
+  "last_run": "2026-12-18T21:56:52.855617+00:00",
+  "total_runs": 3366,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,78 +34,14 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the evidence names weak_title (2 drafts/14 days, 'ALL-CAPS word' x2) as the prompt focus, but six or more open branches already propose mechanisms for exactly that gate (deterministic normalizer, title-salvage stage, title-repair pass, title-shape feedback, title-first split call, prompt rewrite) \u2014 a seventh variation is the near-identical micro-theme the owner directive forbids; every other lever the briefing suggests (cross-promotion, series, publish timing, doubled cadence, sourcing lanes, audience steering, cover images, hub page, retry-on-llm_error) also already sits on an open branch, and the biggest reject bucket (llm_error=84 of 133) has its root cause in a protected file (bot/llm.py) with its one retry proposal already refused, so no coherent, un-proposed improvement clears the bar this cycle.",
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
     "changes_applied": [],
-    "suggestions": [
-      {
-        "title": "Put the tip address in the dev.to profile bio",
-        "description": "Still the one cheap, untaken channel row the doctrine's own table flags: a permanent ask on every profile visit. It matters now more than ever because the account's best post (4308 views) sends search traffic to the profile, which currently carries no ask.",
-        "owner_action": "Paste the receive address (and 'USDT/USDC on Solana') into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Save; verified by eye once, no code needed."
-        ]
-      },
-      {
-        "title": "Decide among the six open weak_title-mechanism branches and merge one",
-        "description": "Six review branches already propose different mechanisms for the same gate loss ('title has ALL-CAPS word'). Reviewing and merging one (or rejecting all with a reason) unblocks the prompt-focus step; leaving all six open guarantees future cycles either repeat them or stall.",
-        "owner_action": "Review the open evolve/* branches touching articles.py title handling and merge the single best mechanism.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open the open evolve/* branches from 2026-12-16..18 that name weak_title or ALL-CAPS.",
-          "Step 2: Merge one; close the rest with a one-line reason so future cycles stop re-deriving."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5",
-    "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 draft(s); gate finding 'title has ALL-CAPS word' x2",
-      "article_rejects.counts: llm_error=84, weak_title=18 \u2014 llm_error is 63% of all 133 rejects and its fix paths are bot/llm.py (protected) or the already-refused retry proposal",
-      "PRIOR PROPOSALS contain at least six distinct weak_title/ALL-CAPS mechanisms, all unmerged \u2014 adding another is the documented failure mode",
-      "receipt_check.coverage_complete = False and wallet.received_total_usd = 0.0 \u2014 reach remains the binding step, but every reach lever in the candidate table and the prior-proposal list is already on an open branch"
-    ],
-    "money_path": "none \u2014 nothing ships this cycle; no proposal under review was extended",
-    "verify": "Next cycle: if one of the open title-mechanism branches merges, article_rejects.counts.weak_title should stop growing and 'title has ALL-CAPS word' should vanish from article_rejects.recent details; llm_error should be raised with the owner as an owner-level decision (provider reliability), not patched here",
-    "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "The Leaderboard Score That Picked The Wrong Model",
-        "url": "https://dev.to/robust_true_try/the-leaderboard-score-that-picked-the-wrong-model-159i",
-        "estimated_usd": 0.0,
-        "source_url": "https://hamel.dev/blog/posts/benchmarks/",
-        "source_title": "Lies, Damned Lies, and AI Benchmarks"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -132,8 +68,10 @@
       "discovered_at": "2026-12-18T20:58:24.583494+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 467,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+  ],
+  "last_cycle_seconds": 305,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2930,7 +2868,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T20:56:49.200935+00:00",
+    "checked_at": "2026-12-18T21:56:53.064601+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3752,7 +3690,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T21:04:34.946334+00:00",
+    "last_run": "2026-12-18T22:01:57.034323+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3762,30 +3700,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T21:04:35.121004+00:00",
+    "last_run": "2026-12-18T22:01:57.259854+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4619528,
-        "at": "2026-12-18T10:40:45.381190+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-18T11:38:16.303901+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-18T11:38:16.303901+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-18T11:38:16.303901+00:00",
-        "ok": true
-      },
       {
         "id": 4996282,
         "at": "2026-12-18T11:38:16.303901+00:00",
@@ -3992,11 +3910,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T21:04:35.121004+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-18T21:04:35.121004+00:00",
         "ok": true
@@ -4014,6 +3927,31 @@
       {
         "id": 5296935,
         "at": "2026-12-18T21:04:35.121004+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T22:01:57.259854+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-18T22:01:57.259854+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-18T22:01:57.259854+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-18T22:01:57.259854+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-18T22:01:57.259854+00:00",
         "ok": true
       }
     ],
@@ -4034,10 +3972,7 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {
-      "glm": 2,
-      "atria": 2
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

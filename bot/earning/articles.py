@@ -409,16 +409,40 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
+	# One 6000-token call used to produce the whole draft, and its failure
+	# modes dominate the reject tally (llm_error and empty_draft are the two
+	# largest counts). Split it: the cheap concept stage decides the title and
+	# is gate-checked first, so a weak title costs a 400-token retry, not the
+	# day's article; the expensive call only ever writes under an approved
+	# title, and a body failure no longer throws away a good headline.
+	concept = _draft_concept(llm, prompt)
+	if not concept:
+		return _reject("empty_draft", "concept stage produced no gate-clean title")
+	title = concept["title"]
+
 	try:
 		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
+			data = llm.complete_json_for_role("post", prompt + (
+				"\n\nUse EXACTLY this title, already written and approved:\n"
+				f"{title}\n"
+				f"Description: {str(concept.get('description', '')).strip()}\n"
+				f"Angle: {str(concept.get('angle', '')).strip()}\n"
+				"Write the full article under that title, following every VOICE, "
+				"STRUCTURE and SOURCE HANDLING rule. JSON only."
+			), system=_SYSTEM, max_tokens=6000)
 		else:
 			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
-	if not (data.get("title") and data.get("body_markdown")):
-		return _reject("empty_draft")
+	if not data.get("body_markdown"):
+		return _reject("empty_draft", "body call returned no body")
+	# The gates already vetted this title; keep it even if the body call
+	# mangled or dropped its own.
+	data["title"] = title
+	for key in ("description", "tags"):
+		if not data.get(key):
+			data[key] = concept.get(key)
 
 	article = _finalize(llm, data, source, status)
 	if not article:
@@ -429,6 +453,44 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	article["_source"] = source
 	return article
+
+
+def _draft_concept(llm: Any, base_prompt: str) -> Optional[dict]:
+	"""Stage 1 of a draft: the title, description, angle and tags only.
+
+	Small output (max_tokens=400), so it fails far less often than the full
+	6000-token draft call, and it can be retried once for free before any
+	heavy work is spent. The title gate runs here, which is what turns
+	weak_title from a lost day into a lost 400 tokens.
+	"""
+	prompt = (
+		base_prompt
+		+ "\n\nCONCEPT STAGE: do not write the article yet. Respond with ONLY "
+		"this JSON:\n"
+		'{"title": "...", "description": "one sentence, max 150 chars", '
+		'"angle": "one sentence naming the specific practitioner angle", '
+		'"tags": ["four tag slugs"]}\n'
+		"Follow every TITLE and TAGS rule in the system prompt exactly."
+	)
+	for attempt in range(2):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=400)
+			else:
+				out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=400)
+		except Exception as exc:
+			log.warning("[articles] concept call failed: %s", exc)
+			continue
+		title = str((out or {}).get("title", "")).strip()
+		if not title:
+			continue
+		issues = _title_problems(title)
+		if issues:
+			log.info("[articles] concept title rejected (%s) -- retrying cheaply",
+					 "; ".join(issues))
+			continue
+		return out
+	return None
 
 
 def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict]:

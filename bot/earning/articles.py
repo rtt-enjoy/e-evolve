@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +43,9 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# How often (in days) the daily slot may publish a roundup of the account's
+	# most-read problem-solving posts instead of a fresh trending take.
+	"roundup_every_days": 90,
 }
 
 
@@ -245,6 +248,110 @@ actually turned up for. The subject is proven; do not re-explain it.
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
 
+_ROUNDUP_EXTRA = """\
+
+ROUNDUP MODE -- you are writing a problem-solving roundup that links several of
+my earlier posts. Readers of this account turn up for a specific broken
+situation plus a working escape route, so frame the whole piece that way.
+- The title names the concrete problems the reader will learn to fix.
+- One `##` section per post, in the order given, each headed by the OUTCOME
+  (the fix), sentence case and under 8 words. Do not reuse the linked post's
+  headline as a heading.
+- Under each heading: 2-4 short paragraphs on the problem, the mechanism, and
+  the fix, written fresh. Never copy the linked post's text.
+- After each section, on its own line:
+  `Full walkthrough: [<post title>](<post url>)`
+  Use the exact URLs given to you. Never invent, shorten, or alter one.
+- End with `## Key takeaways` (3-5 bullets) as usual.
+- The `## Source` section credits the first linked post's original external
+  source, as the SOURCE HANDLING rules describe.
+"""
+_ROUNDUP_SYSTEM = _SYSTEM + _ROUNDUP_EXTRA
+
+
+def _roundup_state(status: dict) -> dict:
+	"""Persistent record of roundups, read by the cadence check and the owner."""
+	return status.setdefault("article_roundup", {"last_at": None, "published": 0})
+
+
+def _roundup_due(status: dict, cfg: dict) -> bool:
+	every = int(cfg.get("roundup_every_days", 90) or 0)
+	if every <= 0:
+		return False
+	last = parse_dt(_roundup_state(status).get("last_at"))
+	if last is None:
+		return True
+	return (datetime.now(timezone.utc) - last).days >= every
+
+
+def _maybe_roundup(llm: Any, status: dict) -> Optional[dict]:
+	"""Every ``roundup_every_days``, compile the account's proven winners.
+
+    Reach on this account is concentrated in a handful of evergreen
+    problem-workaround posts; a roundup links them under one new, searchable
+    headline, so feed readers are routed into catalogue posts that already
+    carry the footer. It reuses measured winners instead of a cold trending
+    guess, and it is written and gated exactly like any other article. Any
+    failure returns None and the normal path takes the day, so the roundup
+    can never cost the daily article.
+    """
+	cfg = _config()
+	if not _roundup_due(status, cfg):
+		return None
+	api_key = os.getenv("DEV_TO_API_KEY", "").strip()
+	published = devto_stats.fetch_published(api_key) if api_key else []
+	top = sorted(
+		(p for p in published if p.get("url") and p.get("title")),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)[:5]
+	if len(top) < 3:
+		return None
+	links = "\n\n".join(
+		f"POST {i}\nTITLE: {p.get('title', '')}\nURL: {p.get('url', '')}\n"
+		f"SUMMARY: {str(p.get('description') or '')[:300]}"
+		for i, p in enumerate(top, 1)
+	)
+	prompt = (
+		f"Write a problem-solving roundup linking my {len(top)} most-read posts "
+		f"below. One `##` section per post in the order given. JSON only.\n\n{links}"
+		+ _audience_guidance(status)
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_ROUNDUP_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_ROUNDUP_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] roundup generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		return None
+	# The roundup credits the top linked post's provenance, so the attribution
+	# gate has something real to anchor on.
+	source = {
+		"title": top[0].get("title", ""),
+		"url": top[0].get("url", ""),
+		"source": "dev.to",
+		"summary": top[0].get("description", ""),
+	}
+	article = _finalize(llm, data, source, status)
+	if not article:
+		return None
+	# Stamp only once a roundup cleared every gate, so an aborted attempt does
+	# not push the next one a full cadence away for nothing.
+	state = _roundup_state(status)
+	state["last_at"] = datetime.now(timezone.utc).isoformat()
+	state["published"] = int(state.get("published", 0)) + 1
+	state["last_title"] = article.get("title", "")
+	state["linked"] = [
+		{"url": p.get("url", ""), "views": p.get("page_views", 0)} for p in top
+	]
+	article["_source"] = source
+	log.info("[articles] publishing problem-workaround roundup of %d posts", len(top))
+	return article
+
+
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
 	return datetime.now(timezone.utc)
@@ -375,6 +482,14 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
     """
 	if not llm:
 		return _reject("no_llm")
+
+	# A periodic compilation of the account's proven winners goes first: it
+	# reuses measured reach instead of a cold trending guess and funnels feed
+	# readers into catalogue posts that already carry the footer. Any failure
+	# here falls through to the normal path, so it never costs the day.
+	roundup = _maybe_roundup(llm, status)
+	if roundup:
+		return roundup
 
 	# Prefer following up a post that readers actually showed up for. A proven
 	# subject beats a cold trending guess, and the backlink compounds reach

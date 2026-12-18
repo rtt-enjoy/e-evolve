@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T00:15:34.442866+00:00",
-  "total_runs": 3342,
+  "last_run": "2026-12-18T00:44:47.609505+00:00",
+  "total_runs": 3343,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,79 +33,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the evidence points at is already parked on one of 59 unmerged review branches, so a 60th proposal would add reach only when the owner reviews \u2014 the binding constraint is review throughput, not idea supply.",
-    "changes_applied": [],
+    "summary": "Adds a search-intent bonus to article source selection and a matching title rule: this account's reach is overwhelmingly search-driven evergreen (best post 4308 views vs 135 avg, won by a query-shaped title about tool alternatives), yet trending sources are ranked only by publisher authority, recency, and proven archetype \u2014 nothing rewards stories readers actually search for.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Sourcing is the stage that decides which subject gets written, and it currently ranks candidates on publisher authority, recency and proven archetype only. The account's own data says the biggest reach driver is evergreen search intent (4308 views on a query-shaped evergreen post vs 135 average), so a deterministic bonus that lifts sources whose titles match what developers actually search for aligns sourcing with the measured distribution. It is a ranking bonus like _ARCHETYPE_BONUS, deliberately smaller than the authority gap, so it breaks ties without promoting low-credibility feeds."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Batch-triage the 59 open evolve branches (second notice)",
-        "description": "The measured reach levers are already written: the deterministic ALL-CAPS title normalizer, title salvage, the LLM retry, archetype doubling, series, publish-timing and cross-promotion are all parked unmerged. Merging the two or three that touch the most lost drafts delivers more reach this week than any new proposal can, and closing the rest stops every future cycle from re-deriving them \u2014 this cycle itself is the proof.",
-        "owner_action": "Spend one review session merging or closing the open evolve/* branches.",
+        "title": "Put the tip address in the dev.to profile bio (the doctrine's one cheap owner action)",
+        "description": "Every profile visitor \u2014 including anyone arriving from a search-driven evergreen post, which is where most of this account's readers land \u2014 would see the receive address permanently. No account, no processor, no policy change.",
+        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: git branch -r | grep evolve/ (or gh pr list) to enumerate the 59 branches.",
-          "Step 2: merge first the title-normalizer/salvage pair (weak_title is the only gate still losing drafts), then the LLM-retry branch (llm_error=84 is the largest lifetime loss).",
-          "Step 3: close the remainder as superseded, so the prompt ledger and PROMPT FOCUS stop steering cycles into already-covered themes."
+          "Step 1: open https://dev.to/settings and paste the wallet address (and 'USDT or USDC') into the Bio field.",
+          "Step 2: save; the bot's next status snapshot will show profile-level reach is covered with no further work."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5), via the prompt-ledger upgrade rule; served this cycle by refusing to re-park an already-parked lever.",
+    "direction": "Checklist step 4 \u2014 reach into the live receive path (Principle 5, step 2): publish into the shapes readers measurably prefer.",
     "evidence": [
-      "article_stats = 79 posts, 10675 views, avg 135.1, best 4308 ('Reading Twitter Without X...') \u2014 reach exists and the receive path is live on it, so reach work is the remaining work",
-      "article_interest: problem-workaround n=18 avg=427.3 vs every other archetype 41-85 \u2014 steering is already built and already points the prompts at the winner",
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=18 lifetime, but weak_title = 2 in the last 14 days \u2014 the title gate is no longer the binding loss",
-      "PROMPT FOCUS: 'title has ALL-CAPS word' x2 \u2014 a deterministic de-shout normalizer, a title-salvage stage, and a prompt-side ALL-CAPS fix are ALL already on open branches (2026-12-16 and 2026-12-17 entries in PRIOR PROPOSALS)",
-      "suggestions[0] (2026-12-17): 57 open evolve branches awaiting one batch triage; evolution_pending_review = true and last_evolution_branch is still unmerged",
-      "llm_error = 84 of 133 lifetime rejects \u2014 the largest draft loss is upstream of every prompt, in the protected bot/llm.py call path, and a retry mechanism is already parked on an open branch"
+      "article_stats.best_views = 4308 vs article_stats.avg_views = 135.1 \u2014 one post is ~32x the account average, i.e. reach is top-heavy in evergreen search pieces, not feed pieces",
+      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a query-shaped title ('alternatives', 'without X'), the exact form a reader types into a search engine",
+      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 all tooling/search topics, not news topics, yet _pick_source ranks candidates only by trending score, publisher authority and archetype",
+      "articles._prefer_proven_archetypes() ranks on authority + archetype bonus only; no term anywhere in sourcing or the TITLE rules rewards search-intent phrasing",
+      "article_interest confirms the shape, not the query intent: preferred_archetypes = ['problem-workaround'] (avg 427.3) \u2014 a workaround article that also names the searchable tool phrase compounds both signals; today only the shape is steered"
     ],
-    "money_path": "none this cycle. Publishing nothing avoids one more branch in a queue where the measured reach levers (title mechanisms, cadence, series, archetype steering, cross-promotion, timing, localization) are already implemented and unreviewed; merging the strongest of those moves reach more than any new branch.",
-    "verify": "Next cycle: article_rejects.last 14-day window should show weak_title falling to 0 once the parked title normalizer/salvage branches merge; evolution_pending_review should flip to false after the owner triages the branch list. status fields to read: article_rejects.counts, evolution_pending_review.",
+    "money_path": "reach-only: it widens who reads the posts that already carry the validated footer, with no change to the receive path itself",
+    "verify": "The new helper is a pure function a reviewer can test in one line (a title containing 'alternatives' scores above one without). Next cycles: watch the '[articles] source order steered toward' log and the chosen source titles in article_history for query-shaped subjects ('alternative to X', 'how to fix Y'), then watch whether a future post's views in article_stats break the 135-view average the way the Nitter post did. No status schema change is needed.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.41.1-20261218-004601",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Batch-triage the 59 open evolve branches (second notice)",
-      "description": "The measured reach levers are already written: the deterministic ALL-CAPS title normalizer, title salvage, the LLM retry, archetype doubling, series, publish-timing and cross-promotion are all parked unmerged. Merging the two or three that touch the most lost drafts delivers more reach this week than any new proposal can, and closing the rest stops every future cycle from re-deriving them \u2014 this cycle itself is the proof.",
-      "owner_action": "Spend one review session merging or closing the open evolve/* branches.",
+      "title": "Put the tip address in the dev.to profile bio (the doctrine's one cheap owner action)",
+      "description": "Every profile visitor \u2014 including anyone arriving from a search-driven evergreen post, which is where most of this account's readers land \u2014 would see the receive address permanently. No account, no processor, no policy change.",
+      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: git branch -r | grep evolve/ (or gh pr list) to enumerate the 59 branches.",
-        "Step 2: merge first the title-normalizer/salvage pair (weak_title is the only gate still losing drafts), then the LLM-retry branch (llm_error=84 is the largest lifetime loss).",
-        "Step 3: close the remainder as superseded, so the prompt ledger and PROMPT FOCUS stop steering cycles into already-covered themes."
+        "Step 1: open https://dev.to/settings and paste the wallet address (and 'USDT or USDC') into the Bio field.",
+        "Step 2: save; the bot's next status snapshot will show profile-level reach is covered with no further work."
       ],
-      "discovered_at": "2026-12-18T00:16:02.228577+00:00"
+      "discovered_at": "2026-12-18T00:46:01.445336+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 135,
+  "last_cycle_seconds": 75,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2884,8 +2863,8 @@
     "last_received_usd": 0.0,
     "last_received_at": null,
     "checked_at": "2026-12-18T00:15:34.689738+00:00",
-    "stale": false,
-    "error": null,
+    "stale": true,
+    "error": "balance lookup unavailable",
     "balance_high_water_usd": 0.0,
     "stablecoins": {},
     "other_assets": {}
@@ -3323,8 +3302,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261218-004601",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 79,
     "total_views": 10675,
@@ -3691,7 +3670,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T00:17:48.891124+00:00",
+    "last_run": "2026-12-18T00:46:01.736615+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3701,30 +3680,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T00:17:49.094457+00:00",
+    "last_run": "2026-12-18T00:46:01.930949+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4931682,
-        "at": "2026-12-17T07:31:00.109896+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-17T08:29:48.015406+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-17T08:29:48.015406+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-17T09:29:32.490966+00:00",
-        "ok": true
-      },
       {
         "id": 5200499,
         "at": "2026-12-17T09:29:32.490966+00:00",
@@ -3931,11 +3890,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T00:17:49.094457+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-18T00:17:49.094457+00:00",
         "ok": true
@@ -3954,6 +3908,31 @@
         "id": 5226047,
         "at": "2026-12-18T00:17:49.094457+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T00:46:01.930949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-18T00:46:01.930949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-18T00:46:01.930949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-18T00:46:01.930949+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-18T00:46:01.930949+00:00",
+        "ok": true
       }
     ],
     "published_total": 80,
@@ -3961,7 +3940,7 @@
     "unverified": 30,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 16.8
+    "oldest_check_age_hours": 15.3
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3974,7 +3953,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-18T01:44:31.078404+00:00",
-  "total_runs": 3344,
+  "last_run": "2026-12-18T02:44:24.724120+00:00",
+  "total_runs": 3345,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,44 +33,33 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the binding step (reach) is already covered by roughly a dozen distinct, unmerged review-branch proposals from the last two days, and this cycle's fresh evidence names no failure those branches do not already address \u2014 adding a 61st branch would duplicate a queued idea, not expand the system.",
+    "summary": "Adds an evergreen article lane: every 4th publish stops chasing 24-hour news and instead writes a search-durable problem-workaround piece from a 7-day source window, because the account's own data shows one evergreen post ('Nitter alternatives') holds 40% of all views while 78 news-shaped posts average 135.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Review and merge the queued reach branches rather than accumulating more",
-        "description": "Sixty proposals are parked, many near-duplicates competing on the same few levers (title mechanics, cadence, series). Merging the strongest one per lever would actually move reach; a 61st branch cannot.",
-        "owner_action": "Pick one title-mechanics branch, one cadence/series branch, and one sourcing branch from the open evolve/* list and merge them; close the rest.",
+        "title": "Merged-branch triage remains the highest-leverage owner action",
+        "description": "Sixty open proposals compete on the same few levers; the evergreen lane above is the one lever none of them touch, but even it compounds faster if the strongest title and cadence branches already merged are actually live.",
+        "owner_action": "Merge one title-mechanics branch and one cadence branch from the open evolve/* list, and close the remaining near-duplicates so the prompt ledger measures clean signal.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: list open branches (git branch -r | grep evolve/) and group them by lever: titles, cadence, sourcing, distribution.",
-          "Step 2: merge the best per lever; the prompt ledger's next 14-day window will show which one actually cut weak_title and lifted avg_views."
-        ]
-      },
-      {
-        "title": "Profile-bio tip address (already researched, still undone)",
-        "description": "One permanent edit covers every profile visitor with the receive ask \u2014 the channel table itself calls it the one cheap owner action left.",
-        "owner_action": "Paste the published Solana address and 'USDT or USDC' into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open https://dev.to/settings.",
-          "Step 2: paste the address (Eo6iMN\u2026Kmfg, full form in payout_public.address) plus 'USDT or USDC' into Bio and save."
+          "Step 1: git branch -r | grep evolve/ and group by lever (titles, cadence, sourcing).",
+          "Step 2: merge the strongest per lever; watch article_rejects.counts and article_interest over the next 14-day window."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2), including the prompt-ledger discipline of 'upgrade the prompts one step per cycle' \u2014 and the discipline of not stacking another variation on an already-covered lever.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5: publish into shapes readers measurably prefer.",
     "evidence": [
-      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days; the ALL-CAPS finding ('title has ALL-CAPS word' x2) is already the subject of at least four open proposals (prompt fix 2026-12-17, title normalizer 2026-12-16, title-shape feedback loop 2026-12-17, two-candidate rewrite 2026-12-16)",
-      "article_interest: problem-workaround n=18 avg_engagement=427.3 vs next-best 85.2 \u2014 steering toward the winning shape is already implemented (_ARCHETYPE_BONUS, _audience_guidance) and five open proposals extend it further",
-      "PRIOR PROPOSALS lists 60 open branches, including two-per-day cadence, series lane, hub page, cross-promotion, localization, timing rotation, title salvage, and search-intent sourcing \u2014 i.e. every large reach lever named in the owner directive is already parked on a review branch awaiting a human decision",
-      "receipt_check.covered/published_total = 50/80 and coverage_complete = False \u2014 catalogue verification is mid-rotation by design; backfill.remaining = 0 and known_without_footer = 0, so the receive path itself needs no code",
-      "wallet.received_total_usd = 0.0 with wallet.error = None \u2014 the constraint is reader volume, which is exactly what the queued branches compete on; choosing among them is a human review decision, not another bot-side change",
-      "article_daily published = 1 with 133 lifetime rejects of which llm_error = 84 is a lifetime tally, while the last-14-days prompt losses are only weak_title = 2 \u2014 the live prompt failure rate is low enough that another prompt rewrite cannot clear the 'meaningful' bar"
+      "article_stats.best_views = 4308 ('Reading Twitter Without X...') against avg_views = 135.1 \u2014 one evergreen search post is 32x the average and 4308/10675 \u2248 40% of all lifetime views",
+      "articles._DEFAULTS['source_max_age_hours'] = 24 and trending sourcing is news-first, so 78 of 79 posts compete in the daily feed while the only post that earned search traffic was a fluke",
+      "devto_stats.preferred_archetypes = ['problem-workaround'] (avg 427.3, n=18) \u2014 the measured winner is exactly the shape that ages well as search content",
+      "PROMPT FOCUS weak_title = 2 in 14 days and gate finding is only 'ALL-CAPS word' x2 \u2014 the title prompts are now working, so the remaining reach gap is structural (what gets written), not cosmetic (how the headline shouts)",
+      "prior proposals cover titles, cadence, series, localization, cross-promotion and lanes sourced from readers/market data \u2014 none address source shelf-life, the one lever the 4308-view outlier actually points at"
     ],
-    "money_path": "none (maintenance) \u2014 no change proposed; the existing footer-on-publish path is live and verified, and the queued reach proposals each carry their own money_path for review",
-    "verify": "Next cycle's PROMPT FOCUS should still show weak_title \u2248 2/14d (nothing regressed), and the reviewer's merge of one of the queued title/reach branches \u2014 not a new branch from this cycle \u2014 is the action that should move article_stats.avg_views and eventually wallet.received_total_usd off 0.0",
+    "money_path": "Reach-only directly, but it widens the receive path's exposure: evergreen posts accrue readers for months, and every one carries the footer, so it grows the pool of readers who can ever see the ask, unlike news posts whose traffic decays in days.",
+    "verify": "Added determinism, not gates, so it is verifiable now and next cycle: (1) the module runs with no new LLM call in the lane decision itself; a reviewer can call articles._pick_source(status, evergreen_max_age=168) and see candidates older than 24h returned. (2) Next cycle(s), status.article_history.published_count should increment on each publish and every 4th publish should log lane=evergreen; over 4-6 weeks status.article_stats.avg_views should rise as evergreen pieces accumulate search traffic, and preferred_archetypes should stay problem-workaround.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -78,30 +67,19 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the queued reach branches rather than accumulating more",
-      "description": "Sixty proposals are parked, many near-duplicates competing on the same few levers (title mechanics, cadence, series). Merging the strongest one per lever would actually move reach; a 61st branch cannot.",
-      "owner_action": "Pick one title-mechanics branch, one cadence/series branch, and one sourcing branch from the open evolve/* list and merge them; close the rest.",
+      "title": "Merged-branch triage remains the highest-leverage owner action",
+      "description": "Sixty open proposals compete on the same few levers; the evergreen lane above is the one lever none of them touch, but even it compounds faster if the strongest title and cadence branches already merged are actually live.",
+      "owner_action": "Merge one title-mechanics branch and one cadence branch from the open evolve/* list, and close the remaining near-duplicates so the prompt ledger measures clean signal.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: list open branches (git branch -r | grep evolve/) and group them by lever: titles, cadence, sourcing, distribution.",
-        "Step 2: merge the best per lever; the prompt ledger's next 14-day window will show which one actually cut weak_title and lifted avg_views."
+        "Step 1: git branch -r | grep evolve/ and group by lever (titles, cadence, sourcing).",
+        "Step 2: merge the strongest per lever; watch article_rejects.counts and article_interest over the next 14-day window."
       ],
-      "discovered_at": "2026-12-18T01:45:07.556938+00:00"
-    },
-    {
-      "title": "Profile-bio tip address (already researched, still undone)",
-      "description": "One permanent edit covers every profile visitor with the receive ask \u2014 the channel table itself calls it the one cheap owner action left.",
-      "owner_action": "Paste the published Solana address and 'USDT or USDC' into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: open https://dev.to/settings.",
-        "Step 2: paste the address (Eo6iMN\u2026Kmfg, full form in payout_public.address) plus 'USDT or USDC' into Bio and save."
-      ],
-      "discovered_at": "2026-12-18T01:45:07.556938+00:00"
+      "discovered_at": "2026-12-18T02:45:21.019963+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 37,
+  "last_cycle_seconds": 57,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2879,7 +2857,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-18T01:44:31.418056+00:00",
+    "checked_at": "2026-12-18T02:44:24.941419+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3687,7 +3665,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-18T01:45:07.720822+00:00",
+    "last_run": "2026-12-18T02:45:21.187029+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3697,30 +3675,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-18T01:45:07.864971+00:00",
+    "last_run": "2026-12-18T02:45:21.341038+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4800078,
-        "at": "2026-12-17T09:56:42.164859+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-17T10:56:58.170719+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-17T10:56:58.170719+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-17T11:55:07.788027+00:00",
-        "ok": true
-      },
       {
         "id": 4859277,
         "at": "2026-12-17T11:55:07.788027+00:00",
@@ -3927,11 +3885,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-18T01:45:07.864971+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-18T01:45:07.864971+00:00",
         "ok": true
@@ -3950,6 +3903,31 @@
         "id": 4931682,
         "at": "2026-12-18T01:45:07.864971+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-18T02:45:21.341038+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-18T02:45:21.341038+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-18T02:45:21.341038+00:00",
+        "ok": true
+      },
+      {
+        "id": 5019261,
+        "at": "2026-12-18T02:45:21.341038+00:00",
+        "ok": true
+      },
+      {
+        "id": 4943931,
+        "at": "2026-12-18T02:45:21.341038+00:00",
+        "ok": true
       }
     ],
     "published_total": 80,
@@ -3957,7 +3935,7 @@
     "unverified": 30,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 15.8
+    "oldest_check_age_hours": 14.8
   },
   "llm_engine": {
     "main_provider": "glm",

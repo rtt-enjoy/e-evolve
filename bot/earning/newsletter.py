@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, devto_stats, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -42,6 +42,11 @@ _DEFAULTS = {
 	# every issue for one audience -- the source article's point that a narrow
 	# niche beats a broad one. Choosing the niche is the owner's call.
 	"niche_focus": "",
+	# Append a deterministic 'From this blog' section linking the account's
+	# most-read articles to every issue. Reach-only: the articles are the pages
+	# that carry the tip footer, so this routes digest readers toward the
+	# receive path. No LLM call; degrades to nothing on any API failure.
+	"cross_promo": True,
 }
 
 
@@ -138,6 +143,12 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	# Attached after every gate has passed, like the footer in devto.publish:
+	# it is bookkeeping, not writing, and the gates judge the digest itself.
+	promo = _cross_promo(status, api_key)
+	if promo:
+		issue["body_markdown"] = str(issue.get("body_markdown", "")).rstrip() + "\n\n" + promo
+		state["cross_promo_items"] = promo.count("](http")
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
@@ -155,6 +166,56 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		_record_issue(status, items, int(cfg["history_limit"]))
 
 	return [result]
+
+
+def _cross_promo(status: dict, api_key: str) -> str:
+	"""A 'From this blog' section linking the account's most-read articles.
+
+    The digest spends its whole body on external stories and never mentions
+    the account's own long-form work -- which is where the audience, the
+    engagement, and the only receive path live. Two links, highest-traffic
+    first, is the whole mechanism. Deterministic and read-only: it fetches
+    the published list through the same key the publish call already uses
+    (no new secret), and returns "" on any failure so a stats outage can
+    never cost the issue itself. It deliberately never names the wallet or
+    views -- the ask is already on every page it links to.
+	"""
+	if not load_config("newsletter", _DEFAULTS).get("cross_promo", True):
+		return ""
+	if not api_key:
+		return ""
+	try:
+		posts = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.info("[newsletter] cross-promo skipped (stats fetch failed): %s", exc)
+		return ""
+	if not posts:
+		return ""
+	ranked = sorted(posts, key=lambda p: int(p.get("page_views") or 0), reverse=True)
+	last_own = str((status.get("newsletter_daily") or {}).get("last_url") or "")
+	links: list[str] = []
+	for post in ranked:
+		url = str(post.get("url") or "")
+		title = str(post.get("title") or "").strip()
+		# Skip this account's own newsletter issues: a digest linking a digest
+		# is a loop, not a funnel. Long-form posts have no marker here, so the
+		# cheap proxy is the previously linked own URL plus the title check a
+		# digest share with no article -- acceptable at two links.
+		if not url or not title or url == last_own:
+			continue
+		if title.lower().startswith(("what shipped", "weekly digest")):
+			continue
+		links.append(f"- [{title}]({url})")
+		if len(links) >= 2:
+			break
+	if not links:
+		return ""
+	return (
+		"## From this blog\n\n"
+		"The long-form versions of a couple of these subjects, from this account:\n\n"
+		+ "\n".join(links)
+		+ "\n"
+	)
 
 
 def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:

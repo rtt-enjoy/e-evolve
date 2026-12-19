@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T08:59:19.118040+00:00",
-  "total_runs": 3378,
+  "last_run": "2026-12-19T09:59:21.405756+00:00",
+  "total_runs": 3379,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,42 +34,30 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a scan-first packaging feature to the daily article: a deterministic TL;DR section in the draft prompt and a code-repaired, full-sentence dev.to description, because the title-and-description card is the only thing a feed reader sees and the description currently ships unpoliced.",
+    "summary": "Adds a reader-question lane to the follow-up product: before writing a sequel to a proven post, the bot reads the real comments readers left on that post (read-only Forem API, no new secret) and feeds their actual questions into the follow-up prompt, so the next article answers what the audience literally asked for instead of what a model guesses they want.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Teach the draft prompt to open with a headed TL;DR: a skimming reader on dev.to scans ## headings only, and the current instruction buries the payoff in unheaded prose. This is the instruction that owns what readers see on the daily article; the title rules beside it already have six open branches, so this is a different, untouched lever on the same card."
+        "file": "bot/earning/reader_questions.py",
+        "reason": "New small module: fetches comments on one of this account's own dev.to posts via the public Forem endpoint and extracts the questions readers asked. Kept separate from articles.py because it is a data reader (like devto_stats), not editorial logic, and articles.py imports and calls it \u2014 satisfying the 'nothing calls it' dead-end rule."
       },
       {
         "file": "bot/earning/articles.py",
-        "reason": "The description is the other half of the feed card and nothing polices it: devto.publish ships description[:150] even when the model returned nothing or cut mid-sentence. A deterministic repair in _finalize (after the gates, so it cannot mask a bad draft; no LLM call) derives a complete-sentence description from the body's first paragraph when the model's is missing, thin, or truncated."
+        "reason": "Wire the reader-question lane into the follow-up path: after picking a proven target, read its comments and put the real questions into the follow-up prompt; record what was found in status['reader_questions'] so the next cycle can see the lane ran."
       }
     ],
-    "suggestions": [
-      {
-        "title": "One-time dev.to profile bio edit carrying the receive address",
-        "description": "Every profile visitor sees the ask permanently; the API cannot write the bio (Forem scopes users to show-only), so this is the one cheap channel row that only the owner can flip.",
-        "owner_action": "Paste the Solana address line into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings and edit the Bio field.",
-          "Step 2: Add the same line the article footer uses (network + address), e.g. 'Tips: USDT/USDC on Solana to <address>'.",
-          "Step 3: Save; no further maintenance \u2014 receipt_check can confirm it on the next profile read."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more articles in the shapes readers prefer, and make each published post convert more of the impressions it already gets.",
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of the shapes readers measurably prefer. article_interest says problem-workaround follow-ups of proven posts are the account's strongest shape (429.5 avg vs 61.4 'other'); this sharpens the follow-up path with first-party demand evidence at the individual-post level, which article_interest cannot provide.",
     "evidence": [
-      "article_stats.avg_views = 132.9 with best 4338 \u2014 most posts get one feed impression, so the title/description card decides nearly everything",
-      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days, both 'title has ALL-CAPS word' \u2014 the title is already heavily worked (six open prior branches); the description beside it is never checked by any gate or prompt rule",
-      "_SYSTEM STRUCTURE asks for 'one sentence or a 3-bullet list saying what the reader will be able to do by the end' with no heading \u2014 i.e. invisible to a skimming reader, who only scans ## headings",
-      "devto.publish sends description[:150] with no fallback: an empty or mid-sentence-truncated description ships to the feed and social cards as-is",
-      "receipt_check.covered/published_total = 50/82 and backfill.skipped shows 429s \u2014 receive-path coverage is throttle-bound (next-cycle retry, a known dead end), so the free reach lever is per-post conversion, not more posts"
+      "article_interest.archetypes: problem-workaround n=18 avg=429.5 vs other n=29 avg=61.4 \u2014 the follow-up of a proven post is the highest-yield article the account writes",
+      "article_stats.best_views = 4338 on one evergreen problem-workaround post \u2014 that post's readers are the audience most worth listening to",
+      "article_rejects.counts: llm_error=84 and empty_draft=25 dominate over weak_title=18, so prompt tweaks to titles are the small signal; improving the *content demand* of what does publish is the larger lever",
+      "followup_min_views=40 with followup_window_hours=48 already exists but the follow-up prompt contains zero reader input \u2014 only the post's own stats",
+      "no prior proposal (72 open) reads the account's own comment stream; the closest are 'reader-question source lane' (generic Ask-HN-style sourcing) and 'search-demand sourcing' (external keyword tools), neither of which uses evidence the account already owns"
     ],
-    "money_path": "reach-only: more of each post's feed impressions become reads, and every read already carries the live footer ask.",
-    "verify": "No new gate, no gate softened. Next cycle, confirm in the published article (or its dev.to body via the existing receipt_check read) that a '## TL;DR' section appears right after the opening, and in status.article_history / the dev.to card that the description is a complete sentence. The description fallback is deterministic and exercised by calling the new _ensure_description with an empty and a truncated description \u2014 a reviewer can run it in one line against the module.",
+    "money_path": "reach \u2014 the follow-up still carries the standard footer attached in devto.publish after the gates, and answering readers' own questions targets the exact readers who already read to the bottom of a post and saw the ask",
+    "verify": "Next cycle, status['reader_questions'] should appear with article_id, count and a sample whenever a follow-up publishes; the follow-up body should visibly answer at least one listed question. bot/tests-style check is not possible this round (tests.py is out of budget), so the reviewer can confirm by reading the follow-up prompt log line '[articles] reader questions found' and the new status field. The module never raises: a failed comment fetch returns [] and the follow-up path is unchanged.",
     "error": null,
-    "branch": "evolve/1.42.0-20261219-090008",
+    "branch": "evolve/1.42.0-20261219-100022",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -91,7 +79,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 50,
+  "last_cycle_seconds": 61,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2904,7 +2892,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T08:59:19.490445+00:00",
+    "checked_at": "2026-12-19T09:59:21.557802+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3358,7 +3346,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261219-090008",
+  "last_evolution_branch": "evolve/1.42.0-20261219-100022",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 81,
@@ -3726,7 +3714,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T09:00:08.718450+00:00",
+    "last_run": "2026-12-19T10:00:22.540093+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3736,30 +3724,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-19T09:00:08.927676+00:00",
+    "last_run": "2026-12-19T10:00:22.641278+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5119395,
-        "at": "2026-12-18T22:01:57.259854+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-18T22:54:30.580159+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-18T22:54:30.580159+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-18T22:54:30.580159+00:00",
-        "ok": true
-      },
       {
         "id": 4985893,
         "at": "2026-12-18T22:54:30.580159+00:00",
@@ -3966,11 +3934,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T09:00:08.927676+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-19T09:00:08.927676+00:00",
         "ok": true
@@ -3989,6 +3952,31 @@
         "id": 5060054,
         "at": "2026-12-19T09:00:08.927676+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T10:00:22.641278+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-19T10:00:22.641278+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-19T10:00:22.641278+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-19T10:00:22.641278+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-19T10:00:22.641278+00:00",
+        "ok": true
       }
     ],
     "published_total": 82,
@@ -3996,7 +3984,7 @@
     "unverified": 32,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.0
+    "oldest_check_age_hours": 11.1
   },
   "llm_engine": {
     "main_provider": "glm",

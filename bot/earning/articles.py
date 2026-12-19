@@ -41,6 +41,17 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Milestone follow-ups: one local day in `milestone_every_days`, when the
+	# normal 48-hour search finds nothing, the search widens to the last
+	# `milestone_window_hours` for a post that cleared `milestone_min_views`.
+	# The account's traffic is dominated by one evergreen problem-workaround
+	# post; the 48-hour window meant the follow-up product could never build
+	# on any proven winner once it aged out, so the highest-value slot went
+	# to a cold trending guess instead of a subject readers already turned up
+	# for. A higher view bar keeps this to genuinely proven posts.
+	"milestone_every_days": 7,
+	"milestone_window_hours": 720,
+	"milestone_min_views": 200,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -637,6 +648,20 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	return published
 
 
+def _milestone_due(cfg: dict) -> bool:
+	"""True on one local day every ``milestone_every_days`` days.
+
+	Derived from the local calendar date so it is deterministic and needs no
+	new state: same date, same verdict, and the config can turn it off by
+	setting the interval to 0. """
+	every = int(cfg.get("milestone_every_days", 7) or 0)
+	if every <= 0:
+		return False
+	cfg2 = _config()
+	local = _clock() + timedelta(hours=int(cfg2["publish_utc_offset_hours"]))
+	return local.toordinal() % every == 0
+
+
 def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 	"""Pick a recent high-performing post worth a deeper second article.
 
@@ -673,11 +698,27 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		min_views=1 if forced else int(cfg["followup_min_views"]),
 		exclude_ids=done,
 	)
-	if not best:
-		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
-				 cfg["followup_min_views"], cfg["followup_window_hours"])
-		return None
-	return best
+	if best:
+		return best
+
+	# Milestone pass: on one cadenced day, widen to a longer window with a
+	# higher bar, so an evergreen winner whose 48 hours have passed can still
+	# earn a sequel instead of the day going to a cold trending guess. The
+	# already-followed-up guard still applies, so no winner is mined twice.
+	if not forced and _milestone_due(cfg):
+		milestone = devto_stats.top_performer(
+			published,
+			within_hours=int(cfg["milestone_window_hours"]),
+			min_views=int(cfg["milestone_min_views"]),
+			exclude_ids=done,
+		)
+		if milestone:
+			log.info("[articles] milestone follow-up window: %r (%d views)",
+					 milestone.get("title", "")[:60], milestone.get("page_views", 0))
+			return milestone
+	log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
+			 cfg["followup_min_views"], cfg["followup_window_hours"])
+	return None
 
 
 def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:

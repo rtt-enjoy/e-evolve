@@ -7,6 +7,7 @@ Activates with: DEV_TO_API_KEY. Without it the module skips silently.
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import re
@@ -366,6 +367,33 @@ def _publish_once(
 	return results, published
 
 
+# Most llm_error and empty_draft losses are the model wrapping its JSON in a
+# markdown fence or surrounding prose. The article inside is fine; the envelope
+# is not. Recovery here is deterministic and costs no LLM call.
+_JSON_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
+_FENCE_RE_ARTICLE = re.compile(r"\A```[a-zA-Z]*\s*|\s*```\Z")
+
+
+def _coerce_json(raw: Any) -> Optional[dict]:
+	"""Recover a dict from an LLM response the parser could not read.
+
+	Accepts a dict unchanged (the happy path), a fenced JSON block, or JSON
+	buried in prose. Returns None only when no parseable object exists, so the
+	caller's reject path stays honest -- this never invents fields.
+	"""
+	if isinstance(raw, dict):
+		return raw
+	text = _FENCE_RE_ARTICLE.sub("", str(raw or "").strip())
+	match = _JSON_OBJECT_RE.search(text)
+	if not match:
+		return None
+	try:
+		data = json.loads(match.group(0))
+	except Exception:
+		return None
+	return data if isinstance(data, dict) else None
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -409,13 +437,28 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
+	# One bounded retry, no sleep: the next hourly cycle is the backstop, but
+	# a transient timeout or a JSON response the parser choked on should not
+	# cost today's post when a second identical call would succeed. llm_error
+	# is the largest reject count by far, and these were all lost posts.
+	data = None
+	last_error = ""
+	for attempt in (1, 2):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				raw = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
+			else:
+				raw = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+		except Exception as exc:
+			last_error = str(exc)
+			log.warning("[articles] LLM call failed (attempt %d/2): %s", attempt, last_error)
+			continue
+		data = _coerce_json(raw)
+		if data:
+			break
+		last_error = "unparseable LLM response"
+	if not data:
+		return _reject("llm_error", last_error)
 
 	if not (data.get("title") and data.get("body_markdown")):
 		return _reject("empty_draft")

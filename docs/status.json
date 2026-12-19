@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T06:14:18.505264+00:00",
-  "total_runs": 3375,
+  "last_run": "2026-12-19T07:14:27.057245+00:00",
+  "total_runs": 3376,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,46 +34,45 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the evidence names already has a coherent open review branch, so a 72nd variation would spend a cycle re-proposing what a merge would ship today; the highest-value action is human review of the existing branches.",
+    "summary": "No change this cycle: every high-leverage reach mechanism the evidence supports is already parked on an unmerged review branch, and the owner directive forbids stacking another variation on top of them.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge the outstanding review branches instead of generating more",
-        "description": "The three strongest signals (weak_title ALL-CAPS losses, llm_error losses at 63% of all lost drafts, problem-workaround steering) each already have a targeted open proposal. Merging them converts the next hourly cycles into measurements instead of duplicate proposals.",
-        "owner_action": "Review and merge (or explicitly reject) the open evolve/* branches dated 2026-12-16 through 2026-12-19 that touch bot/earning/articles.py.",
+        "title": "One-time profile bio edit carries the ask on every profile visit",
+        "description": "The channel table's only cheap owner-action row: a Bio field edit at dev.to/settings puts the Solana receive address on the profile page permanently, covering every reader who arrives via the byline \u2014 the one unbuilt surface the bot cannot write and that needs no account, no processor and no policy change",
+        "owner_action": "Paste the receive address ([redacted]) plus a one-line note into the Bio field at dev.to/settings, once",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the evolve/* branches dated 2026-12-16 to 2026-12-19 and review those touching bot/earning/articles.py.",
-          "Step 2: Merge the title de-shout normalizer first \u2014 it deterministically fixes both observed 'title has ALL-CAPS word' losses without touching the gate.",
-          "Step 3: Merge the LLM one-shot retry next, since llm_error=84 is 63% of all lost drafts and no prompt edit can address it.",
-          "Step 4: Merge the archetype/source steering proposal so daily articles target problem-workaround (avg 429.5 vs 80.8 for the next archetype)."
+          "Step 1: open https://dev.to/settings and locate the Bio field",
+          "Step 2: paste one short line naming the Solana address and 'USDT/USDC tips welcome'",
+          "Step 3: save; next cycle's receipt_check cycle can confirm the address text is publicly visible on the profile page"
         ]
       },
       {
-        "title": "Two-minute profile-bio edit: put the tip address on the profile page",
-        "description": "The doctrine's channel table names this the one cheap unbuilt surface: a single manual edit at dev.to/settings permanently carries the receive path on every profile visit \u2014 the one place all 81 articles, 10767 views and the newsletter point back to, currently showing no way to pay.",
-        "owner_action": "Paste the Solana address ([redacted], USDT or USDC) into the Bio field at dev.to/settings once.",
+        "title": "Merge the parked reach branches in priority order",
+        "description": "71 proposals are open and unmerged; the evidence (llm_error=84 of 133 rejects, weak_title=2 in 14 days) says the LLM-call retry and deterministic title-salvage branches clear the bar more than any new one would. Publishing stays blocked on review, not on ideas",
+        "owner_action": "Review and merge the 2026-12-17 LLM-retry branch first, then the deterministic title-salvage branch, so future cycles build on merged code instead of duplicating it",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Sign in at dev.to and open https://dev.to/settings/profile.",
-          "Step 2: Append a short tip line with the address and asset names to the Bio field and save.",
-          "Step 3: Confirm on the public profile page that the address renders."
+          "Step 1: open the open evolve/* branches from 2026-12-17 and 2026-12-18",
+          "Step 2: merge the LLM-call retry proposal (attacks the 84-draft llm_error loss)",
+          "Step 3: merge one deterministic title-repair proposal and reject the duplicates so the ledger stops circling the same theme"
         ]
       }
     ],
-    "direction": "Doctrine checklist step 4 \u2014 reach into a live receive path, Principle 5 \u2014 via clearing the proposal pipeline that is the actual bottleneck on reach work.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); upgrade the prompts one step per cycle",
     "evidence": [
-      "article_rejects.counts: llm_error=84 (63% of 133 lost drafts) \u2014 its fix (one-shot deterministic retry in articles.py) is already an open branch dated 2026-12-17",
-      "article_rejects.last = 'weak_title': gate finding 'title has ALL-CAPS word' x2 \u2014 three distinct open branches (2026-12-16 and two 2026-12-18) already address exactly this with deterministic title normalizers/salvage",
-      "article_interest best_archetype = 'problem-workaround' (n=18, avg 429.5 vs next 80.8) \u2014 archetype/source steering proposals are already open (2026-12-16, 2026-12-17)",
-      "suggestions[0] already on the record from 2026-12-19 makes this same case: merge, don't stack",
-      "status.evolution_pending_review = false and last_evolution_branch = null: nothing is being measured because no branch has ever merged \u2014 prompt losses in the next 14 days (weak_title=2) cannot attribute to any fix while all candidate fixes sit unmerged"
+      "article_rejects.counts total=133: llm_error=84, empty_draft=25, weak_title=18 \u2014 the title losses the PROMPT FOCUS names (2 in 14 days) are a rounding error next to the LLM-transport losses",
+      "PRIOR PROPOSALS already hold an unmerged branch for each dominant lever: LLM-call retry (2026-12-17), title-first split call (2026-12-18), deterministic title salvage/normalizer/de-shout (2026-12-16/17/18), title-shape feedback loop (2026-12-17), search-demand sourcing (2026-12-18), tag-distribution feedback (2026-12-18), cover images (2026-12-18), newsletter audience steering (2026-12-19), cross-promotion in articles and newsletter (2026-12-16/18), doubling cadence (2026-12-17), series and follow-up widening (2026-12-17), publish-timing experiment (2026-12-17)",
+      "article_interest.archetypes: problem-workaround n=18 avg_engagement=429.5 vs every other row <=80.8, and preferred_archetypes()=['problem-workaround'] already steers both source ranking and the writing prompt \u2014 the archetype lever is saturated",
+      "receipt_check.covered/published_total=50/82, coverage_complete=False \u2014 verification continues; known_without_footer=0 shows the receive path itself is clean",
+      "backfill.skipped shows 5 posts stopped on 429 \u2014 doctrine and the dead-end list both say the next hourly cycle is the retry, so no change belongs there"
     ],
-    "money_path": "reach-only (indirect): merged branches let the next cycles actually publish into the measured problem-workaround preference and measure weak_title/llm_error losses falling in article_rejects, widening the funnel the wallet address sits at the end of",
-    "verify": "Next cycles' status.json should show article_rejects.recent details changing for merged fixes (ALL-CAPS details disappear after the title normalizer merges; llm_error count growth slows after the retry merges), and the draft-loss rate in the 14-day prompt window falling from weak_title=2",
+    "money_path": "none \u2014 no change proposed; the receive path is live and observed, and the pending reach branches, once merged, feed it",
+    "verify": "Next cycle's status: article_rejects.counts should show whether an already-proposed mechanism (retry, title salvage) moves llm_error/weak_title down once the owner merges those open branches; devto_stats.preferred_archetypes should keep returning problem-workaround with n>=3",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -81,33 +80,32 @@
   },
   "suggestions": [
     {
-      "title": "Merge the outstanding review branches instead of generating more",
-      "description": "The three strongest signals (weak_title ALL-CAPS losses, llm_error losses at 63% of all lost drafts, problem-workaround steering) each already have a targeted open proposal. Merging them converts the next hourly cycles into measurements instead of duplicate proposals.",
-      "owner_action": "Review and merge (or explicitly reject) the open evolve/* branches dated 2026-12-16 through 2026-12-19 that touch bot/earning/articles.py.",
+      "title": "One-time profile bio edit carries the ask on every profile visit",
+      "description": "The channel table's only cheap owner-action row: a Bio field edit at dev.to/settings puts the Solana receive address on the profile page permanently, covering every reader who arrives via the byline \u2014 the one unbuilt surface the bot cannot write and that needs no account, no processor and no policy change",
+      "owner_action": "Paste the receive address ([redacted]) plus a one-line note into the Bio field at dev.to/settings, once",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the evolve/* branches dated 2026-12-16 to 2026-12-19 and review those touching bot/earning/articles.py.",
-        "Step 2: Merge the title de-shout normalizer first \u2014 it deterministically fixes both observed 'title has ALL-CAPS word' losses without touching the gate.",
-        "Step 3: Merge the LLM one-shot retry next, since llm_error=84 is 63% of all lost drafts and no prompt edit can address it.",
-        "Step 4: Merge the archetype/source steering proposal so daily articles target problem-workaround (avg 429.5 vs 80.8 for the next archetype)."
+        "Step 1: open https://dev.to/settings and locate the Bio field",
+        "Step 2: paste one short line naming the Solana address and 'USDT/USDC tips welcome'",
+        "Step 3: save; next cycle's receipt_check cycle can confirm the address text is publicly visible on the profile page"
       ],
-      "discovered_at": "2026-12-19T05:14:57.431437+00:00"
+      "discovered_at": "2026-12-19T07:15:07.036455+00:00"
     },
     {
-      "title": "Two-minute profile-bio edit: put the tip address on the profile page",
-      "description": "The doctrine's channel table names this the one cheap unbuilt surface: a single manual edit at dev.to/settings permanently carries the receive path on every profile visit \u2014 the one place all 81 articles, 10767 views and the newsletter point back to, currently showing no way to pay.",
-      "owner_action": "Paste the Solana address ([redacted], USDT or USDC) into the Bio field at dev.to/settings once.",
+      "title": "Merge the parked reach branches in priority order",
+      "description": "71 proposals are open and unmerged; the evidence (llm_error=84 of 133 rejects, weak_title=2 in 14 days) says the LLM-call retry and deterministic title-salvage branches clear the bar more than any new one would. Publishing stays blocked on review, not on ideas",
+      "owner_action": "Review and merge the 2026-12-17 LLM-retry branch first, then the deterministic title-salvage branch, so future cycles build on merged code instead of duplicating it",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Sign in at dev.to and open https://dev.to/settings/profile.",
-        "Step 2: Append a short tip line with the address and asset names to the Bio field and save.",
-        "Step 3: Confirm on the public profile page that the address renders."
+        "Step 1: open the open evolve/* branches from 2026-12-17 and 2026-12-18",
+        "Step 2: merge the LLM-call retry proposal (attacks the 84-draft llm_error loss)",
+        "Step 3: merge one deterministic title-repair proposal and reject the duplicates so the ledger stops circling the same theme"
       ],
-      "discovered_at": "2026-12-19T06:14:45.153981+00:00"
+      "discovered_at": "2026-12-19T07:15:07.036455+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 28,
+  "last_cycle_seconds": 41,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2926,7 +2924,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T06:14:19.254208+00:00",
+    "checked_at": "2026-12-19T07:14:27.368786+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3748,7 +3746,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T06:14:45.404291+00:00",
+    "last_run": "2026-12-19T07:15:07.316068+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3758,30 +3756,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-19T06:14:45.585715+00:00",
+    "last_run": "2026-12-19T07:15:07.506310+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780785,
-        "at": "2026-12-18T19:05:59.703150+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-18T19:57:57.080158+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-18T19:57:57.080158+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-18T19:57:57.080158+00:00",
-        "ok": true
-      },
       {
         "id": 5130466,
         "at": "2026-12-18T19:57:57.080158+00:00",
@@ -3988,11 +3966,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T06:14:45.585715+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-19T06:14:45.585715+00:00",
         "ok": true
@@ -4011,6 +3984,31 @@
         "id": 4356423,
         "at": "2026-12-19T06:14:45.585715+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T07:15:07.506310+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-19T07:15:07.506310+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-19T07:15:07.506310+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-19T07:15:07.506310+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-12-19T07:15:07.506310+00:00",
+        "ok": true
       }
     ],
     "published_total": 82,
@@ -4018,7 +4016,7 @@
     "unverified": 32,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",

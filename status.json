@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T02:14:10.706175+00:00",
-  "total_runs": 3371,
+  "last_run": "2026-12-19T03:14:16.950295+00:00",
+  "total_runs": 3372,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,11 +34,38 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
+    "summary": "Steers the weekly newsletter at the account's measured audience when newsletter.niche_focus is unset: the config knob exists, the owner never set it, and the digest is written as a generic developer roundup while 10,767 views of evidence say the readers who show up here are self-hosting, privacy and reverse-proxy practitioners.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/newsletter.py",
+        "reason": "The digest prompt already supports a per-issue audience focus but only when the owner sets newsletter.niche_focus, which has stayed empty for all 17 issues. This derives it deterministically from the account's own measured winning_tags, so the second product writes for the audience the first product proved, with the owner's explicit setting always taking precedence and no invented niche when no tag maps."
+      }
+    ],
+    "suggestions": [
+      {
+        "title": "Set the byline bio to name the self-hosting/privacy niche",
+        "description": "dev.to's tag-follow and profile surfaces rank the account for readers browsing those tags; a bio that says what the account is about converts that discovery into follows, which put every future post in those readers' feeds. Pairs with the derived niche the digest now writes for.",
+        "owner_action": "One edit at dev.to/settings: replace the bio with one line naming the audience (e.g. 'Practical self-hosting, privacy and hardening write-ups \u2014 USDT tips welcome at <address>').",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open dev.to/settings and paste the one-line bio including the receive address already published in status.payout_public.",
+          "Step 2: No code change is needed; the API cannot write the bio (Forem users is show-only), which is why this stays an owner step recorded in the channel table."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish, in both products, into the shapes readers measurably prefer (Principle 5); upgrade the prompts that write what readers see one step per cycle.",
+    "evidence": [
+      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] and best post 4338 views is a self-hosting/privacy problem-workaround piece",
+      "article_interest.best_archetype = 'problem-workaround' with avg_engagement 429.5 vs 61.4 for 'other' \u2014 the audience is specific, not general",
+      "config newsletter.niche_focus = '' in _DEFAULTS with the comment 'Set it to angle every issue for one audience -- the source article's point that a narrow niche beats a broad one. Choosing the niche is the owner's call' \u2014 the owner's call never happened across 17 issues",
+      "newsletter_daily.published = 17, last_title = 'Canadian surveillance law, a Keycloak bug, and AI tooling questions' \u2014 a broad digest, not angled at the readers who actually convert on this account",
+      "newsletter has no reject-tally pressure (no gate losses), so the lever is what the existing prompt writes, not a gate fix"
+    ],
+    "money_path": "reach-only: the digest is the second surface carrying the tip footer, so angling it at the audience the article data proves exists raises the odds a reader reaches the footer; no new receive mechanism is added.",
+    "verify": "status.newsletter_daily gains a 'niche' field after the next issue; its last_title should start naming a self-hosting/privacy/security theme instead of a three-story grab-bag, and the derivation is deterministic (curated tag-to-audience map, empty when no winning tag maps, owner's explicit niche_focus always wins) so it is testable by calling _derived_niche with a fabricated status dict.",
+    "error": null,
+    "branch": "evolve/1.42.0-20261219-031504",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -46,43 +73,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge one of the six open weak_title-mechanism branches and close the rest",
-      "description": "Six branches propose competing mechanisms for the same gate loss ('title has ALL-CAPS word'). Every future cycle either re-derives one of them or stalls; merging one unblocks the prompt-focus step and clears the review queue the evolution engine keeps re-filling.",
-      "owner_action": "Review the open evolve/* branches from 2026-12-16..18 touching articles.py title handling, merge the best one, close the others with a one-line reason each.",
+      "title": "Set the byline bio to name the self-hosting/privacy niche",
+      "description": "dev.to's tag-follow and profile surfaces rank the account for readers browsing those tags; a bio that says what the account is about converts that discovery into follows, which put every future post in those readers' feeds. Pairs with the derived niche the digest now writes for.",
+      "owner_action": "One edit at dev.to/settings: replace the bio with one line naming the audience (e.g. 'Practical self-hosting, privacy and hardening write-ups \u2014 USDT tips welcome at <address>').",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open evolve/* branches naming weak_title or ALL-CAPS.",
-        "Step 2: Merge exactly one; close the rest with a one-line reason so they leave the prior-proposal set."
+        "Step 1: Open dev.to/settings and paste the one-line bio including the receive address already published in status.payout_public.",
+        "Step 2: No code change is needed; the API cannot write the bio (Forem users is show-only), which is why this stays an owner step recorded in the channel table."
       ],
-      "discovered_at": "2026-12-19T01:50:20.079480+00:00"
-    },
-    {
-      "title": "Update the deprecated Gemini model string or drop the gemini role entry",
-      "description": "The evolution upgrade role fails every cycle with '404 models/gemini-2.5-flash-lite is no longer available', so upgrades either skip or burn the fallback chain. The provider/model wiring lives in bot/llm.py and the LLM workflow config, which the bot may not write \u2014 this is owner-only.",
-      "owner_action": "Edit the Gemini model name to a current one (the error itself suggests the replacement family) or remove the gemini entry from the provider list, then confirm one hourly cycle shows last_evolution.error null.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open the LLM provider config for the upgrade role.",
-        "Step 2: Replace gemini-2.5-flash-lite with a served model or delete the entry; verify via status.errors next cycle."
-      ],
-      "discovered_at": "2026-12-19T01:50:20.079480+00:00"
-    },
-    {
-      "title": "Put the tip address in the dev.to profile bio (re-stated, still untaken)",
-      "description": "The account's best post (4338 views) sends search traffic to a profile that currently carries no ask. One manual edit covers every profile visit permanently and needs no account, processor, or policy change \u2014 the doctrine's own channel table flags it as the one cheap untaken row.",
-      "owner_action": "Paste the receive address (with 'USDT/USDC on Solana') into the Bio field at https://dev.to/settings and save.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings and edit the profile Bio.",
-        "Step 2: Save; verify by viewing the public profile once. No code involved."
-      ],
-      "discovered_at": "2026-12-19T01:50:20.079480+00:00"
+      "discovered_at": "2026-12-19T03:15:04.467738+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 305,
+  "errors": [],
+  "last_cycle_seconds": 49,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2901,7 +2904,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T02:14:10.891955+00:00",
+    "checked_at": "2026-12-19T03:14:17.334649+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3355,8 +3358,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261219-031504",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 81,
     "total_views": 10767,
@@ -3723,7 +3726,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T02:19:15.355021+00:00",
+    "last_run": "2026-12-19T03:15:04.768036+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3733,30 +3736,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-19T02:19:15.507711+00:00",
+    "last_run": "2026-12-19T03:15:04.965945+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5019261,
-        "at": "2026-12-18T15:59:31.619733+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-18T16:55:48.476874+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-18T16:55:48.476874+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-18T16:55:48.476874+00:00",
-        "ok": true
-      },
       {
         "id": 4859277,
         "at": "2026-12-18T16:55:48.476874+00:00",
@@ -3963,11 +3946,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T02:19:15.507711+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-19T02:19:15.507711+00:00",
         "ok": true
@@ -3985,6 +3963,31 @@
       {
         "id": 5079541,
         "at": "2026-12-19T02:19:15.507711+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T03:15:04.965945+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-19T03:15:04.965945+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-19T03:15:04.965945+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-19T03:15:04.965945+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-19T03:15:04.965945+00:00",
         "ok": true
       }
     ],
@@ -4005,7 +4008,9 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {},
+    "calls": {
+      "glm": 1
+    },
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

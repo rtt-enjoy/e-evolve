@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -308,6 +308,11 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			if attempt:
 				log.info("[articles] forced batch stopped after %d of %d", attempt, wanted)
 			break
+
+	# Runs on the cycle that publishes, i.e. once per local day. One edit per
+	# run keeps this far inside Forem's update limits and inside the same
+	# "next hourly cycle is the retry" discipline backfill follows.
+	_crosslink_back_catalogue(status, devto_api_key)
 
 	return results
 
@@ -864,6 +869,82 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 def _history(status: dict) -> dict:
 	"""Persistent record of what has already been sourced and published."""
 	return status.setdefault("article_history", {})
+
+
+_CROSSLINK_HEADING = "## Related reading"
+_CROSSLINK_MAX_LINKS = 2
+
+
+def _post_is_recent(post: dict, days: int = 21) -> bool:
+	"""True for a post young enough to be worth pointing old readers at."""
+	stamp = parse_dt(post.get("published_at") or post.get("edited_at"))
+	return bool(stamp) and datetime.now(timezone.utc) - stamp <= timedelta(days=days)
+
+
+def _crosslink_back_catalogue(status: dict, api_key: str) -> None:
+	"""Point a proven winner at newer posts on the same subject.
+
+	One post holds ~40% of every view this account has ever earned, and it
+	published before most of the catalogue existed, so its readers never see
+	the newer work -- each of which carries the support footer. The daily
+	article already links out (follow-up backlinks, 'Further reading'); the
+	old posts never link in. This is the inbound half.
+
+	Deterministic, no LLM call: a model rewriting a post that earns real
+	traffic can degrade it with no gate downstream to catch it, so the only
+	mutation is appending a markdown section of real own-post URLs. Highest-
+	traffic post first, one post per cycle, front-matter bodies skipped
+	(devto.has_front_matter, same rule as backfill), a post that already has
+	the section is never touched twice. Reach-only by design -- it moves
+	readers between pages of a receive path receipt_check verifies; it never
+	edits the ask.
+	"""
+	if not api_key:
+		return
+	try:
+		posts = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.warning("[articles] crosslink fetch failed: %s", exc)
+		return
+	if not posts:
+		return
+	state = _history(status).setdefault("crosslinked_ids", [])
+	recent = [p for p in posts if _post_is_recent(p)]
+	if not recent:
+		return
+	for post in sorted(posts, key=lambda p: int(p.get("page_views") or 0), reverse=True):
+		pid = post.get("id")
+		if pid is None or pid in state:
+			continue
+		body = str(post.get("body_markdown") or "")
+		if not body.strip() or devto.has_front_matter(body):
+			continue
+		if _CROSSLINK_HEADING.lower() in body.lower():
+			continue
+		tags = {str(t) for t in (post.get("tag_list") or post.get("tags") or [])}
+		links = [
+			p for p in recent
+			if p.get("id") != pid and p.get("url")
+			and tags & {str(t) for t in (p.get("tag_list") or p.get("tags") or [])}
+		][:_CROSSLINK_MAX_LINKS]
+		if not links:
+			continue
+		lines = "\n".join(
+			f"- [{str(p.get('title', '')).strip() or p['url']}]({p['url']})"
+			for p in links
+		)
+		new_body = body.rstrip() + f"\n\n{_CROSSLINK_HEADING}\n\n{lines}\n"
+		result = devto.update_body(int(pid), new_body, api_key)
+		if result.get("success"):
+			state.append(pid)
+			del state[:-50]
+			log.info("[articles] crosslinked %s -> %d newer post(s)",
+					 str(post.get("title", ""))[:60], len(links))
+		else:
+			log.warning("[articles] crosslink update failed: %s", result.get("error", ""))
+		# One write per cycle, and stop at the first failure the way backfill
+		# does: the hourly cycle is the retry, not a loop.
+		return
 
 
 

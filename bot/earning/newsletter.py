@@ -50,6 +50,38 @@ def _config() -> dict:
 	return load_config("newsletter", _DEFAULTS)
 
 
+# Maps a winning tag to the audience behind it. Curated, not guessed: each
+# entry is a plain-English description of who reads that tag here. Tags that
+# name a single story rather than an audience ("twitter") are deliberately
+# absent -- a niche derived from one viral post is not a niche. When no
+# winning tag maps, the digest stays general rather than inventing a focus.
+_NICHE_BY_TAG = {
+	"selfhosting": "developers who self-host their own services",
+	"privacy": "developers who care about privacy",
+	"infosec": "developers who care about security hardening",
+	"nginx": "operators running reverse proxies and web servers",
+	"docker": "developers running containerised services",
+	"linux": "developers working on Linux servers",
+	"devops": "developers running deployment and operations",
+}
+
+
+def _derived_niche(status: dict) -> str:
+	"""Audience focus for this issue, from the account's measured winners.
+
+    ``articles`` steers its writing prompt on archetype evidence; the digest
+    had the same lever (``niche_focus``) but it needed an owner edit that has
+    never come, so every issue was written for a generic developer. This
+    reads the tags that actually earned views and returns at most two mapped
+    audience descriptions. Returns "" when nothing maps -- no focus is
+    strictly better than a made-up one. An explicit ``niche_focus`` in the
+    strategy file always wins over this.
+    """
+	winning = [str(t) for t in ((status.get("article_stats") or {}).get("winning_tags") or [])]
+	picked = [desc for t in winning if (desc := _NICHE_BY_TAG.get(t))]
+	return " and ".join(picked[:2])
+
+
 _SYSTEM = """\
 You are a senior engineer writing a short weekly digest for other developers on dev.to.
 
@@ -126,6 +158,17 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	if not llm:
 		log.warning("[newsletter] no LLM available — publishing nothing")
 		return []
+
+	# Fill the owner's empty niche_focus with the audience the article stats
+	# prove this account has. Config keeps priority, so an owner-set niche is
+	# never overwritten; the derived value is only recorded when it is used,
+	# so status.json never claims a focus the issue was not written under.
+	if not str(cfg.get("niche_focus", "")).strip():
+		niche = _derived_niche(status)
+		if niche:
+			cfg["niche_focus"] = niche
+			state["niche"] = niche
+			log.info("[newsletter] niche_focus empty; steering toward measured audience: %s", niche)
 
 	issue = _generate_issue(llm, status, cfg)
 	if not issue:

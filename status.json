@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T07:59:16.050208+00:00",
-  "total_runs": 3377,
+  "last_run": "2026-12-19T08:59:19.118040+00:00",
+  "total_runs": 3378,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,101 +34,64 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful lever the evidence names already sits on an open, unmerged review branch \u2014 71 of them \u2014 and adding a 72nd variation of the same idea is the least productive use of a review branch.",
-    "changes_applied": [],
+    "summary": "Adds a scan-first packaging feature to the daily article: a deterministic TL;DR section in the draft prompt and a code-repaired, full-sentence dev.to description, because the title-and-description card is the only thing a feed reader sees and the description currently ships unpoliced.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Teach the draft prompt to open with a headed TL;DR: a skimming reader on dev.to scans ## headings only, and the current instruction buries the payoff in unheaded prose. This is the instruction that owns what readers see on the daily article; the title rules beside it already have six open branches, so this is a different, untouched lever on the same card."
+      },
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The description is the other half of the feed card and nothing polices it: devto.publish ships description[:150] even when the model returned nothing or cut mid-sentence. A deterministic repair in _finalize (after the gates, so it cannot mask a bad draft; no LLM call) derives a complete-sentence description from the body's first paragraph when the model's is missing, thin, or truncated."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Clear the review-branch backlog instead of growing it",
-        "description": "The evolution engine has produced 71 distinct, mostly complementary proposals; several are coherent parts of one feature set (the weak_title root fix, the deterministic de-shout normalizer, the LLM retry, the archetype steering). None merged means every cycle's evidence keeps naming problems that already have a written fix parked on a branch. Merging the coherent core \u2014 the weak_title root fix, the title normalizer, and the one-shot LLM retry \u2014 would close the top three reject causes (weak_title=18, llm_error=84, empty_draft=25 are partially overlap) in one review pass.",
-        "owner_action": "Review and merge (or deliberately close) the open evolve/* branches, starting with the three that address the largest reject counts.",
+        "title": "One-time dev.to profile bio edit carrying the receive address",
+        "description": "Every profile visitor sees the ask permanently; the API cannot write the bio (Forem scopes users to show-only), so this is the one cheap channel row that only the owner can flip.",
+        "owner_action": "Paste the Solana address line into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches with `gh pr list --state open --head 'evolve/*'` and group them by theme using their summaries.",
-          "Step 2: Merge the weak_title root-cause fix first (it removes the gate friction every later title work builds on), then the deterministic normalizer, then the LLM retry.",
-          "Step 3: Close stale duplicates so future cycles stop circling the same ideas."
-        ]
-      },
-      {
-        "title": "Two-minute owner edit: put the wallet address in the dev.to profile bio",
-        "description": "The doctrine's channel table itself names this as the one cheap deferred row: unlike storefronts or processors it needs no account, no KYC, and no policy change \u2014 one manual Bio edit at dev.to/settings carries the ask on every profile visit permanently, and the API cannot do it (users is show-only in Forem's routes). Every profile visit from the 10,767 lifetime views' comment/referral traffic currently shows no way to pay.",
-        "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address and a one-line ask.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings, paste the address already shown in payout_public.address into the Bio, save.",
-          "Step 2: Optionally append a short line like 'If an article saved you time, tips welcome' \u2014 the same wording spirit as the footer note.",
-          "Step 3: Nothing further: the next hourly cycle's status snapshot needs no change for this; it is a permanent surface."
+          "Step 1: Open dev.to/settings and edit the Bio field.",
+          "Step 2: Add the same line the article footer uses (network + address), e.g. 'Tips: USDT/USDC on Solana to <address>'.",
+          "Step 3: Save; no further maintenance \u2014 receipt_check can confirm it on the next profile read."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; step 1 confirms the receive path itself is clean (payout.live = true, known_without_footer = 0)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more articles in the shapes readers prefer, and make each published post convert more of the impressions it already gets.",
     "evidence": [
-      "article_interest: problem-workaround n=18 avg_engagement=429.5 vs account avg 132.9 \u2014 the audience signal is clear and already acted on",
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=18 of 133 total",
-      "PRIOR PROPOSALS contains 71 open branches, including at least four separate weak_title/ALL-CAPS root-cause fixes, a one-shot LLM retry (the llm_error lever), a title-first call split (the empty_draft lever), archetype steering, doubled cadence, series, timing rotation, tag feedback, cross-promotion, cover images, a hub page, and multiple follow-up-window widenings",
-      "article_stats: 81 posts, best 4338 views ('Reading Twitter Without X\u2026') \u2014 a problem-workaround post; the winning shape is known and already steered",
-      "receipt_check.covered / published_total = 50 / 82 and coverage_complete = False \u2014 the receive path's own verification, not article reach, is the only open bottom-line item, and that is backfill/receipt_check territory already covered by merged and open work"
+      "article_stats.avg_views = 132.9 with best 4338 \u2014 most posts get one feed impression, so the title/description card decides nearly everything",
+      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days, both 'title has ALL-CAPS word' \u2014 the title is already heavily worked (six open prior branches); the description beside it is never checked by any gate or prompt rule",
+      "_SYSTEM STRUCTURE asks for 'one sentence or a 3-bullet list saying what the reader will be able to do by the end' with no heading \u2014 i.e. invisible to a skimming reader, who only scans ## headings",
+      "devto.publish sends description[:150] with no fallback: an empty or mid-sentence-truncated description ships to the feed and social cards as-is",
+      "receipt_check.covered/published_total = 50/82 and backfill.skipped shows 429s \u2014 receive-path coverage is throttle-bound (next-cycle retry, a known dead end), so the free reach lever is per-post conversion, not more posts"
     ],
-    "money_path": "none this cycle (maintenance decision); the receive path is live and verified, so every reach improvement on the open branches would feed it directly once merged",
-    "verify": "status fields on the next cycles after the owner merges from the open-branch backlog: article_rejects.counts should stop climbing on weak_title and llm_error, and article_interest should keep accumulating problem-workaround rows (n=18 already, avg 429.5)",
+    "money_path": "reach-only: more of each post's feed impressions become reads, and every read already carries the live footer ask.",
+    "verify": "No new gate, no gate softened. Next cycle, confirm in the published article (or its dev.to body via the existing receipt_check read) that a '## TL;DR' section appears right after the opening, and in status.article_history / the dev.to card that the description is a complete sentence. The description fallback is deterministic and exercised by calling the new _ensure_description with an empty and a truncated description \u2014 a reviewer can run it in one line against the module.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261219-090008",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Clear the review-branch backlog instead of growing it",
-      "description": "The evolution engine has produced 71 distinct, mostly complementary proposals; several are coherent parts of one feature set (the weak_title root fix, the deterministic de-shout normalizer, the LLM retry, the archetype steering). None merged means every cycle's evidence keeps naming problems that already have a written fix parked on a branch. Merging the coherent core \u2014 the weak_title root fix, the title normalizer, and the one-shot LLM retry \u2014 would close the top three reject causes (weak_title=18, llm_error=84, empty_draft=25 are partially overlap) in one review pass.",
-      "owner_action": "Review and merge (or deliberately close) the open evolve/* branches, starting with the three that address the largest reject counts.",
+      "title": "One-time dev.to profile bio edit carrying the receive address",
+      "description": "Every profile visitor sees the ask permanently; the API cannot write the bio (Forem scopes users to show-only), so this is the one cheap channel row that only the owner can flip.",
+      "owner_action": "Paste the Solana address line into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches with `gh pr list --state open --head 'evolve/*'` and group them by theme using their summaries.",
-        "Step 2: Merge the weak_title root-cause fix first (it removes the gate friction every later title work builds on), then the deterministic normalizer, then the LLM retry.",
-        "Step 3: Close stale duplicates so future cycles stop circling the same ideas."
+        "Step 1: Open dev.to/settings and edit the Bio field.",
+        "Step 2: Add the same line the article footer uses (network + address), e.g. 'Tips: USDT/USDC on Solana to <address>'.",
+        "Step 3: Save; no further maintenance \u2014 receipt_check can confirm it on the next profile read."
       ],
-      "discovered_at": "2026-12-19T07:59:59.195805+00:00"
-    },
-    {
-      "title": "Two-minute owner edit: put the wallet address in the dev.to profile bio",
-      "description": "The doctrine's channel table itself names this as the one cheap deferred row: unlike storefronts or processors it needs no account, no KYC, and no policy change \u2014 one manual Bio edit at dev.to/settings carries the ask on every profile visit permanently, and the API cannot do it (users is show-only in Forem's routes). Every profile visit from the 10,767 lifetime views' comment/referral traffic currently shows no way to pay.",
-      "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address and a one-line ask.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings, paste the address already shown in payout_public.address into the Bio, save.",
-        "Step 2: Optionally append a short line like 'If an article saved you time, tips welcome' \u2014 the same wording spirit as the footer note.",
-        "Step 3: Nothing further: the next hourly cycle's status snapshot needs no change for this; it is a permanent surface."
-      ],
-      "discovered_at": "2026-12-19T07:59:59.195805+00:00"
+      "discovered_at": "2026-12-19T09:00:08.416061+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 247,
+  "last_cycle_seconds": 50,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2941,7 +2904,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T07:59:16.322605+00:00",
+    "checked_at": "2026-12-19T08:59:19.490445+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3395,8 +3358,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261219-090008",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 81,
     "total_views": 10767,
@@ -3763,7 +3726,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T08:03:22.370871+00:00",
+    "last_run": "2026-12-19T09:00:08.718450+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3773,30 +3736,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-19T08:03:22.534815+00:00",
+    "last_run": "2026-12-19T09:00:08.927676+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5296935,
-        "at": "2026-12-18T21:04:35.121004+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-18T22:01:57.259854+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-18T22:01:57.259854+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-18T22:01:57.259854+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-12-18T22:01:57.259854+00:00",
@@ -4003,11 +3946,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T08:03:22.534815+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-19T08:03:22.534815+00:00",
         "ok": true
@@ -4025,6 +3963,31 @@
       {
         "id": 4780785,
         "at": "2026-12-19T08:03:22.534815+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T09:00:08.927676+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-19T09:00:08.927676+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-19T09:00:08.927676+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-19T09:00:08.927676+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-19T09:00:08.927676+00:00",
         "ok": true
       }
     ],
@@ -4046,7 +4009,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

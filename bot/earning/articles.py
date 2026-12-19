@@ -440,6 +440,11 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# Normalize first: it deterministically fixes stray '#' headings and fence
 	# artifacts, so we never spend free-tier LLM calls revising those.
 	article = devto.normalize(data)
+	# A shouted word is a casing artifact, not a bad headline. Fix it here,
+	# deterministically, the same way normalize fixes stray headings -- the
+	# gates are unchanged, and a draft is never thrown away (nor is an LLM
+	# rewrite call spent) over one word the model wrote in caps.
+	article["title"] = _fix_shouting(article.get("title", ""))
 
 	# Drop invented spec tables before anything else looks at the body. This is
 	# deterministic, so it costs no LLM call -- and asking the model to "fix"
@@ -493,6 +498,37 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	return article
 
 
+# A dedicated, slim system prompt for the title rewrite. It used to send the
+# whole article _SYSTEM (structure, code, source-handling rules) behind a
+# 300-token rewrite, which is slow on the free-tier model and buries the one
+# rule that matters -- the rewrite failed on the same finding it was asked to
+# fix twice this fortnight. The rules here are the TITLE block, restated; if
+# they drift from _SYSTEM, this prompt is the one to read.
+_TITLE_SYSTEM = """\
+You rewrite article headlines for a developer audience on dev.to. You change
+ONLY the title. Never write body text.
+
+Respond with ONLY this JSON: {"title": "..."}
+
+TITLE RULES:
+- 25-70 characters. Long titles are truncated in the dev.to feed and on social cards.
+- Lead with the concrete thing at stake. A reader scanning a feed must learn what
+  they gain or avoid within the first four words.
+- Name a real technology, error, or mechanism. "Better Python Code" is invisible;
+  "Your Python Retry Loop Is Lying To You" is not.
+- Create a curiosity gap the article actually pays off. Never promise what the
+  body does not deliver.
+- Title Case The Important Words. Keep acronyms and product names in their real
+  casing ("PDF", "JSON", "GitHub").
+- BANNED in titles: exclamation marks, "Ultimate", "Complete Guide",
+  "You NEED to Know", "Amazing", "Mind-blowing", "Secrets", "Hacks",
+  "Top 10 ...", "A Deep Dive Into", "Everything You Need To Know",
+  vague filler ("A Guide to", "Best Practices", "in 2026"),
+  colon-subtitle padding, and any ALL-CAPS word. These read as spam and
+  suppress clicks on dev.to.
+"""
+
+
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
@@ -515,9 +551,9 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
-			out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=300)
+			out = llm.complete_json_for_role("post", prompt, system=_TITLE_SYSTEM, max_tokens=300)
 		else:
-			out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=300)
+			out = llm.complete_json(prompt, system=_TITLE_SYSTEM, max_tokens=300)
 	except Exception as exc:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None
@@ -1016,6 +1052,26 @@ def _shouted_words(text: str) -> list[str]:
 		word for word in re.findall(r"\b[A-Z]{2,}\b", text)
 		if word.upper() not in _KNOWN_ACRONYMS
 	]
+
+
+def _fix_shouting(title: str) -> str:
+	"""Re-case shouted words that are not recognised acronyms, in place.
+
+	A rewrite call used to be the only remedy for an ALL-CAPS title, and it
+	kept failing: the finding survives revision twice in the last 14 days.
+	Most such words are product names the model simply shouted ("NITTER",
+	"FAIL2BAN"); re-casing them is deterministic and costs no call. Known
+	acronyms are excluded via ``_shouted_words``, so "JSON" and "NGINX" are
+	never touched, and a title with nothing shouted is returned untouched.
+	"""
+	text = str(title or "")
+	shouted = _shouted_words(text)
+	if not shouted:
+		return text
+	for word in shouted:
+		text = re.sub(r"\b%s\b" % re.escape(word), word.capitalize(), text)
+	log.info("[articles] title de-shouted deterministically: %s", shouted)
+	return text
 
 
 def _title_problems(title: str, cfg: dict | None = None) -> list[str]:

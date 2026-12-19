@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, devto_stats, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -114,6 +114,12 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		log.debug("[newsletter] DEV_TO_API_KEY not set — skipping")
 		return []
 
+	# Refresh reach numbers BEFORE the cadence guard, so the digest's own
+	# performance is measured even on the six cycles a week it does not
+	# publish. The daily article's loop proved that the lesson is needed
+	# between publishes, not only on writing days.
+	_refresh_issue_stats(status, api_key)
+
 	forced = bool(status.get("_overrides", {}).get("force_newsletter"))
 	if not forced:
 		waiting = hours_until_due(state, "published_at", int(cfg["min_interval_hours"]))
@@ -152,7 +158,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["last_url"] = result.get("url", "")
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
-		_record_issue(status, items, int(cfg["history_limit"]))
+		_record_issue(status, items, result.get("url", ""), int(cfg["history_limit"]))
 
 	return [result]
 
@@ -181,6 +187,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		"voice rule in the system prompt. Use each URL exactly as written. "
 		"JSON only.\n\n"
 		+ "\n\n".join(_format_item(i, item) for i, item in enumerate(items, 1))
+		+ _performance_note(status)
 	)
 
 	# Angle the issue for one audience when the owner has chosen one. Appended to
@@ -222,6 +229,79 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	issue["_items"] = items
 	return issue
+
+
+def _refresh_issue_stats(status: dict, api_key: str) -> None:
+	"""Read this account's reach numbers for digest issues into status.
+
+    The daily article has a measured feedback loop (article_interest) steering
+    its prompt and its source order; the digest had none, so every issue was
+    written blind and no proposal could steer this product with evidence. One
+    dev.to API call — the same one articles already makes each cycle — keyed
+    by the issue URLs recorded at publish time. Never raises: reach data is an
+    optimisation, never a blocker, and an outage must not stop an issue.
+    """
+	try:
+		hist = _history(status)
+		urls = [str(u) for u in hist.get("issue_urls", []) if u]
+		if not urls:
+			return
+		published = devto_stats.fetch_published(api_key)
+		if not published:
+			return
+		by_url = {str(p.get("url", "")): p for p in published}
+		issues = []
+		for url in urls:
+			post = by_url.get(url)
+			if not post:
+				continue
+			issues.append({
+				"url": url,
+				"title": str(post.get("title", "")),
+				"views": int(post.get("page_views") or 0),
+				"reactions": int(post.get("positive_reactions") or 0),
+				"comments": int(post.get("comments_count") or 0),
+			})
+		if not issues:
+			return
+		issues.sort(key=lambda i: i["views"], reverse=True)
+		best = issues[0]
+		status["newsletter_stats"] = {
+			"issues_tracked": len(issues),
+			"total_views": sum(i["views"] for i in issues),
+			"avg_views": round(sum(i["views"] for i in issues) / len(issues), 1),
+			"best_title": best["title"],
+			"best_views": best["views"],
+			"best_url": best["url"],
+			# Digests and daily articles are different products with different
+			# audiences; averaging them into one number would hide both.
+			"note": (
+				"Digest issues measured separately from daily articles, so the "
+				"two products cannot average each other away."
+			),
+		}
+	except Exception as exc:
+		log.debug("[newsletter] issue stats unavailable: %s", exc)
+
+
+def _performance_note(status: dict) -> str:
+	"""One measured sentence for the writing prompt, when there is data for one.
+
+    Deliberately silent under 3 issues (Principle 3j): steering the model on a
+    sample of one or two would entrench whatever happened to be published
+    first. Never a gate input — this is evidence, not enforcement.
+    """
+	stats = status.get("newsletter_stats") or {}
+	if int(stats.get("issues_tracked") or 0) < 3:
+		return ""
+	return (
+		"\n\nPERFORMANCE EVIDENCE -- digest issues on this account average about "
+		f"{int(stats.get('avg_views') or 0)} views, and the best-read issue was "
+		f"'{stats.get('best_title', '')}'. Readers here turn up for stories they "
+		"can act on at work this week. Weight that above your instinct when "
+		"choosing what each section emphasises. Do not mention this evidence, "
+		"the account, or its statistics anywhere in the issue."
+	)
 
 
 def _format_item(index: int, item: dict) -> str:
@@ -280,9 +360,16 @@ def _history(status: dict) -> dict:
 	return status.setdefault("newsletter_history", {})
 
 
-def _record_issue(status: dict, items: list[dict], limit: int) -> None:
-	"""Remember every featured story so it is never featured again."""
+def _record_issue(status: dict, items: list[dict], issue_url: str, limit: int) -> None:
+	"""Remember every featured story, and the issue itself, so neither repeats.
+
+    The issue URL is what the measurement loop keys on: dev.to_stats reports
+    page_views per post, and without a recorded url there is no way to tell a
+    digest issue from a daily article in the published list.
+    """
 	hist = _history(status)
+	if issue_url:
+		bounded_append(hist.setdefault("issue_urls", []), str(issue_url), limit)
 	for item in items:
 		for key, value in (
 			("source_urls", trending._canonical_url(item.get("url", ""))),

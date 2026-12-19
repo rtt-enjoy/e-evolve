@@ -41,6 +41,10 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen succession: when the account's highest-view post carries a
+	# stale year in its title, write its updated successor exactly once.
+	"evergreen_enabled": True,
+	"evergreen_min_views": 500,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -244,6 +248,27 @@ actually turned up for. The subject is proven; do not re-explain it.
 
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
+# A successor to the account's biggest evergreen post has a different job from
+# a follow-up: the old post earns its views from search engines years later,
+# so the new piece must answer the same query at today's state of the world.
+# Deliberately no year in the title: a year goes stale, and the title gate
+# already treats 'in <year>' as vague filler.
+_EVERGREEN_EXTRA = """\
+
+EVERGREEN UPDATE MODE -- you are writing the successor to the single article
+that earns this account the most search traffic. Parts of it have aged.
+- Cover the same reader problem at today's state of the world: what still
+  works, what has changed, and what a reader should do instead now.
+- Do not copy the old article's structure or headings, and do not write a
+  changelog. Assume a reader arriving from a search engine who wants the
+  current answer.
+- Your title must signal currency ("what still works", "what changed")
+  WITHOUT naming a year -- a year in a title goes stale immediately.
+- Link the original post once, inline, where a reader would want background.
+- The `## Source` section credits the original post."""
+
+_EVERGREEN_SYSTEM = _SYSTEM + _EVERGREEN_EXTRA
+
 
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
@@ -363,6 +388,18 @@ def _publish_once(
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
 
+	# Evergreen succession: mark the parent as succeeded once, and point its
+	# readers at the new post. Recorded even if the parent edit fails, so one
+	# failed update cannot loop this every day.
+	if published and article.get("_evergreen_of") is not None:
+		source_url = (article.get("_source") or {}).get("url", "")
+		bounded_append(_history(status).setdefault("evergreen_source_urls", []),
+					   source_url, int(_config()["history_limit"]))
+		new_url = next((r.get("url") for r in results
+						if r.get("success") and r.get("url")), "")
+		if new_url:
+			_evergreen_link_parent(article, new_url, devto_api_key)
+
 	return results, published
 
 
@@ -388,6 +425,10 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+
+	successor = _evergreen_successor(llm, status)
+	if successor:
+		return successor
 
 	source = _pick_source(status)
 	if not source:
@@ -743,6 +784,131 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 		"source": "dev.to",
 		"summary": target.get("description", ""),
 	}
+
+
+def _evergreen_successor(llm: Any, status: dict) -> Optional[dict]:
+	"""Write the updated edition of the account's biggest evergreen post.
+
+	Cheap prechecks run first so this costs nothing on a normal day: it fires
+	only when the top post has at least ``evergreen_min_views`` views, a year
+	older than the current one in its title, and no successor recorded yet.
+	Returns None to fall through to the fresh-source path.
+	"""
+	cfg = _config()
+	if not cfg.get("evergreen_enabled", True):
+		return None
+	stats = status.get("article_stats") or {}
+	title = str(stats.get("best_title") or "")
+	views = int(stats.get("best_views") or 0)
+	if not title or views < int(cfg["evergreen_min_views"]):
+		return None
+	years = set(re.findall(r"\b(20\d\d)\b", title))
+	if not years or str(_clock().year) in years:
+		return None
+	hist = _history(status)
+	source_url = str(stats.get("best_url") or "")
+	if source_url and source_url in set(hist.get("evergreen_source_urls", [])):
+		return None
+	target = _evergreen_post(source_url)
+	if not target:
+		return None
+	log.info("[articles] evergreen successor for %r (%d views)", title[:60], views)
+	return _generate_successor(llm, status, target)
+
+
+def _evergreen_post(url: str) -> Optional[dict]:
+	"""Fetch the full evergreen post (body, id, views) for the successor.
+
+	Only called when the cheap prechecks pass, so the extra API call happens
+	at most once per evergreen post, ever. A post whose body cannot be safely
+	reproduced (front matter, or missing from the fetch) is left alone.
+	"""
+	api_key = os.getenv("DEV_TO_API_KEY", "").strip()
+	if not api_key or not url:
+		return None
+	try:
+		published = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.warning("[articles] evergreen fetch failed: %s", exc)
+		return None
+	for post in published or []:
+		if str(post.get("url") or "") != url:
+			continue
+		body = str(post.get("body_markdown") or "")
+		if not body.strip() or devto.has_front_matter(body):
+			return None
+		return post
+	return None
+
+
+def _generate_successor(llm: Any, status: dict, target: dict) -> Optional[dict]:
+	"""Generate and gate the updated successor. None falls through to fresh."""
+	year = _clock().year
+	source = _source_for_followup(status, target)
+	prompt = (
+		"Write the updated successor to my earlier post below, which earns the "
+		"most search traffic on this account. It was published before "
+		f"{year}; parts of it have aged.\n\n"
+		f"MY EARLIER POST TITLE: {target.get('title', '')}\n"
+		f"MY EARLIER POST URL: {target.get('url', '')}\n"
+		f"IT EARNED: {target.get('page_views', 0)} views\n\n"
+		"Cover the same reader problem at today's state of the world: what "
+		"still works, what changed, and what to do instead now. Do not restate "
+		"the old structure. Your title must NOT contain a year. Link my earlier "
+		"post once, inline. Follow every rule in the system prompt, including "
+		"the TITLE rules. JSON only."
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role(
+				"post", prompt, system=_EVERGREEN_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_EVERGREEN_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] evergreen generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		log.warning("[articles] evergreen returned no usable article")
+		return None
+	article = _finalize(llm, data, source, status)
+	if not article:
+		return None
+	if _titles_overlap(article.get("title", ""), target.get("title", "")):
+		log.warning("[articles] evergreen title too close to the original -- discarding")
+		return None
+	article["_source"] = source
+	article["_evergreen_of"] = target.get("id")
+	article["_evergreen_title"] = target.get("title", "")
+	article["_evergreen_body"] = str(target.get("body_markdown") or "")
+	return article
+
+
+def _evergreen_link_parent(article: dict, new_url: str, api_key: str) -> None:
+	"""Add one 'Update:' line to the old evergreen post, linking the successor.
+
+	This is the half that actually moves the traffic: the old post holds the
+	search ranking, so its readers must be able to reach the new edition. It
+	never edits prose -- one deterministic note, and only on a body that has
+	no front matter (the same safety rule backfill applies).
+	"""
+	body = str(article.get("_evergreen_body") or "")
+	parent_id = article.get("_evergreen_of")
+	if not body or parent_id is None or not new_url or new_url in body:
+		return
+	if devto.has_front_matter(body):
+		return
+	new_title = str(article.get("title", "")).strip() or "a newer edition"
+	note = (
+		f"\n\n**Update:** parts of this guide have aged. A newer edition covering "
+		f"what still works today is here: [{new_title}]({new_url}).\n"
+	)
+	idx = body.find("\n\n## ")
+	updated = body + note if idx == -1 else body[:idx] + note + body[idx:]
+	result = devto.update_body(int(parent_id), updated, api_key)
+	if result.get("success"):
+		log.info("[articles] evergreen parent %s now points at its successor", parent_id)
+	else:
+		log.warning("[articles] evergreen parent update failed: %s", result.get("error"))
 
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:

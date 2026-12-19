@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T10:59:36.319116+00:00",
-  "total_runs": 3380,
+  "last_run": "2026-12-19T11:59:39.402831+00:00",
+  "total_runs": 3381,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,65 +34,30 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic inbound cross-link lane: once per cycle the highest-traffic back-catalogue post gets a short 'Related reading' section pointing at its newest same-tag posts, so the one post holding ~40% of all lifetime views finally routes its readers to newer work that carries the receive footer.",
+    "summary": "Stops the recurring weak_title/ALL-CAPS draft losses with a deterministic de-shouting repair plus a slim dedicated title-rewrite system prompt, so headlines that fail only on casing are fixed without burning the draft or a doomed 6000-token rewrite call.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "articles is the module that already owns the reach loop: it refreshes this account's published posts every cycle (_refresh_stats) and devto.update_body is on the same DEV_TO_API_KEY with no new secret. The inbound cross-link belongs beside the outbound follow-up/backlink logic rather than in a new module nothing calls. Deterministic, no LLM call, one body write per cycle, stops at the first API failure exactly as backfill does (the hourly cycle is the retry)."
+        "reason": "Three coordinated edits to the title pipeline: (1) deterministic _fix_shouting() re-cases non-acronym ALL-CAPS words before the gate, the same 'normalize first, never spend an LLM call on fixable artifacts' pattern already used for headings; (2) _finalize applies it right after normalize; (3) _revise_title switches to a slim _TITLE_SYSTEM holding only the title rules, so the rewrite call is cheap and focused instead of dragging the whole article prompt behind a 300-token ask."
       }
     ],
-    "suggestions": [
-      {
-        "title": "One-time dev.to profile bio edit carrying the receive address",
-        "description": "Still the one cheap channel row only the owner can flip: every profile visitor sees the ask permanently, and the API cannot write the bio (Forem scopes users to show-only).",
-        "owner_action": "Paste the Solana address line into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings and edit the Bio field.",
-          "Step 2: Add the same line the article footer uses (network + address), e.g. 'Tips: USDT/USDC on Solana to <address>'.",
-          "Step 3: Save; receipt_check can confirm it on the next profile read."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): move the audience the account already has toward more of the catalogue, without touching the ask itself.",
+    "suggestions": [],
+    "direction": "Step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers prefer; the prompt ledger's strongest loss signal this cycle is weak_title from 'title has ALL-CAPS word' (x2 in 14 days).",
     "evidence": [
-      "article_stats: 81 posts, 10767 total views, best 4338 ('Reading Twitter Without X...') \u2014 one post holds ~40% of every view the account has ever earned",
-      "article_stats.best_url published before most of the catalogue existed, so its 4338 readers see links to none of the other 80 posts",
-      "receipt_check.covered/published_total = 50/82 and known_without_footer = 0 \u2014 the receive path on the newer posts is verified live, so routing readers to them is safe",
-      "backfill.remaining = 0 \u2014 every post carries the footer, so the gap is not the ask, it is that proven-traffic readers never reach it",
-      "article_interest: problem-workaround n=18 avg_engagement=429.5 \u2014 the winners worth pointing old readers at are measurable and real"
+      "article_rejects.counts.weak_title = 18 of 133 total rejects",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "prompt ledger gate findings behind weak_title: 'title has ALL-CAPS word' x2 (both rewrite attempts also failed)",
+      "articles._revise_title() sends the full _SYSTEM block (the entire article system prompt) to justify a 300-token title rewrite \u2014 the same oversized call that is already losing 84 drafts to llm_error",
+      "devto.normalize already fixes stray headings and fence artifacts deterministically for exactly this reason; titles have no equivalent first-chance repair"
     ],
-    "money_path": "reach-only: it moves existing readers between pages of a receive path receipt_check already verifies; every destination post carries the footer, so it widens the funnel into the ask without touching it",
-    "verify": "Next cycle, status.json article_history.crosslinked_ids should hold the id of the highest-traffic post once a same-tag recent post exists, and the workflow log shows '[articles] crosslinked <title> -> N newer post(s)'; the edited post (article_stats.best_url) gains a '## Related reading' section readable through the public API. bot/tests.py is outside this cycle's edit budget, so verification is the status field plus one manual curl of the best post.",
+    "money_path": "reach-only: every draft saved here ships as a post that carries the live footer (devto.publish attaches it after the gates), so saved drafts are saved asks; no change to the receive path itself",
+    "verify": "Next cycles' status: article_rejects.counts.weak_title and recent entries with detail containing 'title has ALL-CAPS word' should stop growing (the two prior prompt-only fixes did not achieve this, which is why the mechanism now changes instead of the synonym); a title that was previously rejected as shouting should instead publish with the word re-cased, visible in article_history titles",
     "error": null,
-    "branch": "evolve/1.42.0-20261219-110052",
+    "branch": "evolve/1.42.0-20261219-120058",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -110,7 +75,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 703,
+  "last_cycle_seconds": 80,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2931,7 +2896,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T10:59:36.547064+00:00",
+    "checked_at": "2026-12-19T11:59:39.701108+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3385,7 +3350,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261219-110052",
+  "last_evolution_branch": "evolve/1.42.0-20261219-120058",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 81,
@@ -3753,7 +3718,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T11:11:18.218749+00:00",
+    "last_run": "2026-12-19T12:00:58.657671+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3763,30 +3728,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-19T11:11:18.402251+00:00",
+    "last_run": "2026-12-19T12:00:58.896151+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-12-18T23:54:54.590815+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-19T00:56:21.983182+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-19T00:56:21.983182+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-19T00:56:21.983182+00:00",
-        "ok": true
-      },
       {
         "id": 5194050,
         "at": "2026-12-19T00:56:21.983182+00:00",
@@ -3993,11 +3938,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T11:11:18.402251+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-19T11:11:18.402251+00:00",
         "ok": true
@@ -4016,6 +3956,31 @@
         "id": 5119395,
         "at": "2026-12-19T11:11:18.402251+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T12:00:58.896151+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-19T12:00:58.896151+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-19T12:00:58.896151+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-19T12:00:58.896151+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-19T12:00:58.896151+00:00",
+        "ok": true
       }
     ],
     "published_total": 82,
@@ -4023,7 +3988,7 @@
     "unverified": 32,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.1
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4036,8 +4001,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1,
-      "atria": 1
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

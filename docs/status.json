@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T21:29:36.872838+00:00",
-  "total_runs": 3392,
+  "last_run": "2026-12-19T22:11:46.949939+00:00",
+  "total_runs": 3393,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,98 +34,52 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every high-leverage reach move the evidence supports is already parked on an open review branch, and this cycle's fresh signals point at themes with multiple unmerged attempts \u2014 a fifth variation would be exactly the duplication the review history punishes.",
-    "changes_applied": [],
+    "summary": "Adds a weekly milestone follow-up lane to the article product: one day in seven, the follow-up target search widens from the 48-hour window to the last 30 days, so proven problem-workaround posts that crossed a high view threshold get a sequel even after they leave the 48-hour window \u2014 reaching readers with the archetype the account measurably prefers.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Add milestone follow-up config defaults and widen _followup_target one day in seven: after the normal 48-hour search finds nothing, if today is the milestone day, search the last 30 days for a post that cleared a higher view bar (200) and has not been followed up. Deterministic cadence (day-of-year modulo), no new secret, no LLM call added \u2014 it only changes which proven subject the existing follow-up prompt targets."
+      },
+      {
+        "file": "version.txt",
+        "reason": "Bump the minor version for the new milestone follow-up feature."
+      }
+    ],
     "suggestions": [
       {
         "title": "Put the tip address in the dev.to profile bio",
-        "description": "Still the one unbuilt channel needing no secret, no account and no policy change \u2014 it carries the receive path on every profile visit permanently, per the doctrine's own channel table.",
-        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings (two minutes).",
+        "description": "Still the one unbuilt channel needing no secret, no account and no policy change \u2014 it carries the receive path on every profile visit permanently.",
+        "owner_action": "Paste the Solana address from status[\"payout_public\"][\"address\"] into the Bio field at dev.to/settings and save.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
           "Step 2: Paste the address from status[\"payout_public\"][\"address\"], save.",
           "Step 3: Verify with the same unauthenticated read receipt_check uses."
         ]
-      },
-      {
-        "title": "Review and merge the parked reach branches",
-        "description": "The 79 open proposals include the account's strongest measured moves (archetype-steered products, title-loss root fixes, series and evergreen-succession lanes). Reaching readers now depends on merging them, not on generating more.",
-        "owner_action": "Review the oldest open evolve/* branches this week; merge or close them so future cycles stop avoiding burned themes.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open the repository's branch list filtered to evolve/*.",
-          "Step 2: Review each against bot/tests.py and the doctrine checklist.",
-          "Step 3: Merge what passes; close what does not so PRIOR PROPOSALS stops growing."
-        ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5), steering the prompts that write what readers see",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers prefer (problem-workaround, avg 431.2 vs 62-77 for everything else), per Principle 5.",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=18 avg_engagement=429.5 vs next-best myth-correction n=4 avg=80.8 \u2014 the archetype steering, source bonus and audience-guidance prompt that serve this winner are already built and correct (preferred_archetypes() = ['problem-workaround'])",
-      "article_rejects.counts: weak_title=18 lifetime but only 2 in the last 14 days, both 'title has ALL-CAPS word' \u2014 while FOUR open proposals (2026-12-18 x2, 2026-12-17, 2026-12-19) already attack exactly this weak_title/ALL-CAPS theme, including deterministic de-shout, root-cause and salvage variants",
-      "article_rejects.counts: llm_error=84 of 133 \u2014 the largest loss, and an open 2026-12-19 proposal already attacks it; proposing a second llm_error fix would collide with that branch",
-      "PRIOR PROPOSALS list 79 open branches covering: internal linking, cross-linking, TL;DR, meta descriptions, cover images, title-shape feedback, title salvage, series, multi-part arcs, doubled daily output, publish-timing experiments, reader-question lanes, search-demand sourcing, tag-distribution feedback, newsletter steering, evergreen succession of the top post, and the llm_error and weak_title loss attacks",
-      "receipt_check.covered / published_total = 50 / 82 with coverage_complete False \u2014 verification is rotating normally; backfill.remaining = 0 and known_without_footer = 0, so the receive path itself needs nothing",
-      "wallet.received_total_usd = 0.0 with other_assets empty \u2014 confirmed reach is the only remaining work, and the reach levers are already written down awaiting review"
+      "article_interest: problem-workaround n=18 avg=431.2, preferred_archetypes() = ['problem-workaround'] \u2014 the account's only proven shape",
+      "article_stats.best_views = 4358 on an evergreen problem-workaround post, while followup_window_hours = 48 means the follow-up product can never target it or any other past winner once 48 hours pass",
+      "article_daily.published = 1 \u2014 one article per day, and the follow-up path (the highest-value use of a slot, since it builds on a proven subject) almost never fires for the posts with the most readers",
+      "article_rejects: weak_title/ALL-CAPS and llm_error themes already have open prior proposals; this lever is different \u2014 more posts on the winning archetype, not another title or retry patch"
     ],
-    "money_path": "none this cycle \u2014 the receive path is live and verified; the binding constraint is reach, and every reach mechanism this cycle's evidence supports is already on an open branch for the owner to merge",
-    "verify": "If the owner merges any of the open reach proposals, article_stats.avg_views (132.9 today) and the archetype counts in article_interest should move next cycle; weak_title should stay near 0 in the 14-day window once a title fix lands; wallet.received_total_usd remains the only money figure.",
+    "money_path": "Reach-only: each milestone sequel is a new problem-workaround post carrying the live tip footer, pointed at the subject with the account's best measured traffic, so it widens the audience the receive path sits in front of.",
+    "verify": "bot/tests.py is omitted this cycle, so verification is by status field: next cycle(s), watch status.article_history.followed_up_ids gain a post id older than 48 hours on a milestone day, and status.article_daily / article_stats showing a published follow-up whose parent is not a recent post; _followup_target logs the widened search as '[articles] milestone follow-up window'.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261219-221217",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "mrr-ideas",
-        "success": true,
-        "idea_count": 2,
-        "refused_count": 18,
-        "llm": true,
-        "estimated_usd": 0.0,
-        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
-        "url": "status.json#mrr_ideas"
-      },
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "Your LLM Training Code Can Now Get Blocked Mid-Request",
-        "url": "https://dev.to/robust_true_try/your-llm-training-code-can-now-get-blocked-mid-request-3jfd",
-        "estimated_usd": 0.0,
-        "source_url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
-        "source_title": "Expanding our safeguards on AI research"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the tip address in the dev.to profile bio",
-      "description": "Still the one unbuilt channel needing no secret, no account and no policy change \u2014 it carries the receive path on every profile visit permanently, per the doctrine's own channel table.",
-      "owner_action": "Paste the Solana address into the Bio field at dev.to/settings (two minutes).",
+      "description": "Still the one unbuilt channel needing no secret, no account and no policy change \u2014 it carries the receive path on every profile visit permanently.",
+      "owner_action": "Paste the Solana address from status[\"payout_public\"][\"address\"] into the Bio field at dev.to/settings and save.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
@@ -133,22 +87,10 @@
         "Step 3: Verify with the same unauthenticated read receipt_check uses."
       ],
       "discovered_at": "2026-12-19T20:30:31.366661+00:00"
-    },
-    {
-      "title": "Review and merge the parked reach branches",
-      "description": "The 79 open proposals include the account's strongest measured moves (archetype-steered products, title-loss root fixes, series and evergreen-succession lanes). Reaching readers now depends on merging them, not on generating more.",
-      "owner_action": "Review the oldest open evolve/* branches this week; merge or close them so future cycles stop avoiding burned themes.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open the repository's branch list filtered to evolve/*.",
-        "Step 2: Review each against bot/tests.py and the doctrine checklist.",
-        "Step 3: Merge what passes; close what does not so PRIOR PROPOSALS stops growing."
-      ],
-      "discovered_at": "2026-12-19T21:30:31.205922+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 251,
+  "last_cycle_seconds": 31,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2987,7 +2929,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T21:29:37.204629+00:00",
+    "checked_at": "2026-12-19T22:11:47.178752+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3441,8 +3383,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261219-221217",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 82,
     "total_views": 10838,
@@ -3809,35 +3751,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T21:33:47.001520+00:00",
+    "last_run": "2026-12-19T22:12:17.894923+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-19T21:33:47.202189+00:00",
+    "last_run": "2026-12-19T22:12:18.013860+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4421693,
-        "at": "2026-12-19T10:00:22.641278+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-19T10:00:22.641278+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-19T10:00:22.641278+00:00",
-        "ok": true
-      },
       {
         "id": 5296935,
         "at": "2026-12-19T10:00:22.641278+00:00",
@@ -4049,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T21:33:47.202189+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-19T21:33:47.202189+00:00",
         "ok": true
@@ -4072,6 +3994,26 @@
         "id": 5012890,
         "at": "2026-12-19T21:33:47.202189+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T22:12:18.013860+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-19T22:12:18.013860+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-19T22:12:18.013860+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-19T22:12:18.013860+00:00",
+        "ok": true
       }
     ],
     "published_total": 83,
@@ -4079,7 +4021,7 @@
     "unverified": 33,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.6
+    "oldest_check_age_hours": 12.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4092,7 +4034,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 5
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -490,6 +490,11 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	if dup:
 		return _reject("duplicate", dup)
 
+	# Internal links run after every gate, like the payout footer: the
+	# section adds a heading and links, which must not pad a thin draft
+	# past min_words or count toward any gate's verdict.
+	article = _add_related_links(article, status)
+
 	return article
 
 
@@ -634,6 +639,25 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Keep enough per-post data for a new article to link its own proven
+	# siblings ("Related from this blog"). The URL list alone cannot pick
+	# links: it has no title, no tags and no view count to rank by.
+	hist = _history(status)
+	keep = int(_config()["history_limit"])
+	ranked = sorted(
+		(p for p in published if p.get("id") is not None and p.get("url")),
+		key=lambda p: int(p.get("page_views") or 0), reverse=True,
+	)
+	hist["own_posts"] = [
+		{
+			"id": p.get("id"),
+			"url": str(p.get("url", "")),
+			"title": str(p.get("title", "")),
+			"tags": [str(t).lower() for t in (p.get("tag_list") or p.get("tags") or [])],
+			"page_views": int(p.get("page_views") or 0),
+		}
+		for p in ranked[:keep]
+	]
 	return published
 
 
@@ -967,6 +991,70 @@ def _ensure_attribution(article: dict, source: dict) -> dict:
 	)
 	article["body_markdown"] = body
 	return article
+
+
+# How many of this account's own posts are kept for internal linking, and how
+# many links one related section carries. Two is enough to route a reader
+# deeper without reading as a link farm.
+_RELATED_LINKS = 2
+
+
+def _add_related_links(article: dict, status: dict) -> dict:
+	"""Append 'Related from this blog' linking this account's proven posts.
+
+	Reach today is one-directional: a fresh post draws feed readers and then
+	loses them, because nothing on the page points into the back catalogue
+	where the views -- and the receive path -- already are. This is the
+	deterministic fix. It never makes an LLM call, never edits a live post,
+	and runs only on drafts that already cleared every gate.
+
+	Selection rules, in order:
+	- Only own posts, from the snapshot ``_refresh_stats`` already fetched.
+	- Must share at least one tag with the new article, so the link reads as
+	  relevant rather than as self-promotion.
+	- Highest view count first: the distribution is top-heavy, so the proven
+	  posts are the ones a reader is most likely to stay for.
+	- Any URL already present in the body is skipped, so a follow-up's
+	  parent link is never duplicated -- ``_ensure_backlink`` likewise skips
+	  a URL this section already linked.
+
+	A quiet no-op when the snapshot is empty (the first cycle after this
+	ships) or nothing shares a tag. Never raises.
+	"""
+	try:
+		body = str(article.get("body_markdown", ""))
+		if "Related from this blog" in body:
+			return article
+		posts = (status.get("article_history") or {}).get("own_posts") or []
+		tags = {str(t).lower() for t in (article.get("tags") or [])}
+		if not tags:
+			return article
+		scored: list[tuple[int, int, str, str]] = []
+		for p in posts if isinstance(posts, list) else []:
+			if not isinstance(p, dict):
+				continue
+			url = str(p.get("url", "")).strip()
+			title = str(p.get("title", "")).strip()
+			if not url or not title or url in body:
+				continue
+			shared = tags & {str(t).lower() for t in (p.get("tags") or [])}
+			if not shared:
+				continue
+			scored.append((int(p.get("page_views") or 0), len(shared), url, title))
+		if not scored:
+			return article
+		scored.sort(reverse=True)
+		picks = scored[:_RELATED_LINKS]
+		lines = "\n".join(f"- [{title}]({url})" for _, _, url, title in picks)
+		article["body_markdown"] = body.rstrip() + (
+			"\n\n## Related from this blog\n\n"
+			"More on the same problems, from this account:\n\n" + lines + "\n"
+		)
+		log.info("[articles] linked %d related own post(s) for reach", len(picks))
+		return article
+	except Exception as exc:                       # pragma: no cover - defensive
+		log.warning("[articles] related-links section skipped: %s", exc)
+		return article
 
 
 # Title patterns that suppress clicks on dev.to. These are not merely hype -- the

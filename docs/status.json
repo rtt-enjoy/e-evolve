@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T04:14:19.771947+00:00",
-  "total_runs": 3373,
+  "last_run": "2026-12-19T05:14:16.742700+00:00",
+  "total_runs": 3374,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,99 +34,56 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the binding step (4 \u2014 reach) names is already represented by an unmerged review branch, so a 72nd overlapping proposal would add to the queue without moving reach; the highest-value action now is human review of the pending branches, recorded in suggestions.",
+    "summary": "No change this cycle: every evidence-backed lever is already an open review branch, and the one un-proposed number (llm_error=84, 63% of lost drafts) lives in the protected LLM layer or duplicates an open retry proposal \u2014 merging the existing branches is worth more than a 72nd variation.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Review and merge the parked reach branches, oldest theme first",
-        "description": "Seventy-one distinct proposals sit unreviewed while each new cycle compares itself against them and refuses to duplicate. Merging even two \u2014 one title-mechanism fix and one reach lane \u2014 unblocks the pipeline and clears the ledger for genuinely new work next cycle.",
-        "owner_action": "Open the evolve/* branches, review the diffs against bot/tests.py, and merge the strongest title-mechanism fix plus one reach lane.",
+        "title": "Merge the outstanding review branches instead of generating more",
+        "description": "The strongest signals (weak_title ALL-CAPS losses, llm_error losses, problem-workaround steering) each already have a targeted, coherent open proposal from 2026-12-16 through 2026-12-19. A 72nd variation on the same evidence spends a cycle to re-propose what a merge would ship today.",
+        "owner_action": "Review and merge (or reject) the open evolve/* branches for the title normalizer, the LLM one-shot retry, and the archetype/source steering, so next cycles measure their effect in article_rejects instead of stacking proposals.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open evolve/* branches (git branch -r | grep evolve).",
-          "Step 2: Prioritise branches that change mechanisms (articles.py title/retry logic) over prompt-example tweaks; the doctrine's ledger already showed example-stacking fails.",
-          "Step 3: Merge at most one branch per theme so the measured effect of each is attributable in article_rejects over the following 14 days."
-        ]
-      },
-      {
-        "title": "Set the byline bio to name the self-hosting/privacy niche",
-        "description": "The account's measured winners (problem-workaround, 429.5 avg, with winning_tags twitter/selfhosting/privacy/nginx) point at a niche; a bio naming it converts dev.to profile and tag-surface discovery into follows, which put every future post into readers' feeds. One manual edit covers every profile visit permanently.",
-        "owner_action": "One edit at dev.to/settings: replace the bio with one line naming the audience and including the receive address already published in status.payout_public.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings and paste a one-line bio naming self-hosting/privacy practical write-ups plus the Solana address from payout_public.",
-          "Step 2: No code change is possible: Forem's users API is show-only, which is why this stays recorded in the channel table as the one cheap owner action."
+          "Step 1: Open the evolve/* branches dated 2026-12-16 to 2026-12-19 and review the three that touch bot/earning/articles.py.",
+          "Step 2: Merge the title de-shout normalizer first (it deterministically fixes both observed 'title has ALL-CAPS word' losses without touching the gate).",
+          "Step 3: Merge the LLM retry proposal next, since llm_error=84 is 63% of all lost drafts and no prompt edit can fix it."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); prompt-ledger step with the PROMPT FOCUS clue read against the saturated prior-proposal list",
+    "direction": "Step 4 \u2014 reach into a live receive path; Principle 5, step 2 (upgrade the prompts/mechanisms that lose drafts)",
     "evidence": [
-      "article_rejects.counts total = 133, of which llm_error = 84 and weak_title = 18: both dominant leak categories already have open, unmerged proposals targeting them",
-      "article_interest: problem-workaround n=18 avg_engagement=429.5 vs 'other' n=29 avg=61.4 \u2014 the audience signal is clear and already steered by merged code (_prefer_proven_archetypes, _audience_guidance, _boost_tags)",
-      "weak_title in last 14 days = 2 drafts, gate finding 'title has ALL-CAPS word' x2 \u2014 while PRIOR PROPOSALS show at least six distinct title-mechanism fixes (deterministic salvage, normalizer, measured title shapes, concept-stage split) awaiting review",
-      "open prior branches: 71 distinct, including reach lanes (reader questions, search demand, roundups, series, cover images, cross-promotion, hub page, cadence doubling, timing rotation, newsletter steering) \u2014 every category the doctrine's step 4 names is already queued",
-      "receipt_check.covered / published_total = 50 / 82 and coverage_complete = False: the receive path is verified live (payout.live = true, known_without_footer = 0), so the binding work is reach, and the reach mechanisms are written and parked"
+      "article_rejects.counts total 133: llm_error=84, empty_draft=25, weak_title=18, fabricated=5, revision_fabricated=1",
+      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days, both 'title has ALL-CAPS word'",
+      "article_interest: problem-workaround n=18 avg=429.5 vs all other archetypes avg<=80.8",
+      "article_stats: 81 posts, avg 132.9 views, best 4338 (Nitter/selfhosting problem-workaround)",
+      "wallet.received_total_usd = 0.0, receipt_check.covered/published_total = 50/82",
+      "PRIOR PROPOSALS: 71 open branches covering title repair (2026-12-16/17/18 x4), archetype steering (2026-12-17), LLM retry (2026-12-17), title-first split (2026-12-18), tag feedback (2026-12-18), series, cadence, cover images, cross-promotion, demand lanes"
     ],
-    "money_path": "none this cycle \u2014 the receive path is live and verified; the unmerged reach branches are the path by which more readers reach it",
-    "verify": "No new status field. After the owner merges the pending title-mechanism and llm-retry branches, article_rejects.counts.weak_title and llm_error per-14-day window should fall, and article_daily.published should stay at 1 with fewer skipped days; receipt_check coverage should climb toward coverage_complete = true as new posts carry the footer.",
+    "money_path": "none (maintenance) \u2014 the receive path is live and verified; the binding work is reach, and no new reach mechanism clears the bar this cycle",
+    "verify": "Next cycles: article_rejects.counts should show weak_title and llm_error stops growing once the already-open branches (deterministic de-shout normalizer, one-shot LLM retry, title-first split) merge; devto_stats.preferred_archetypes should keep problem-workahead rows n>=3 before any steering trusts them",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Review and merge the parked reach branches, oldest theme first",
-      "description": "Seventy-one distinct proposals sit unreviewed while each new cycle compares itself against them and refuses to duplicate. Merging even two \u2014 one title-mechanism fix and one reach lane \u2014 unblocks the pipeline and clears the ledger for genuinely new work next cycle.",
-      "owner_action": "Open the evolve/* branches, review the diffs against bot/tests.py, and merge the strongest title-mechanism fix plus one reach lane.",
+      "title": "Merge the outstanding review branches instead of generating more",
+      "description": "The strongest signals (weak_title ALL-CAPS losses, llm_error losses, problem-workaround steering) each already have a targeted, coherent open proposal from 2026-12-16 through 2026-12-19. A 72nd variation on the same evidence spends a cycle to re-propose what a merge would ship today.",
+      "owner_action": "Review and merge (or reject) the open evolve/* branches for the title normalizer, the LLM one-shot retry, and the archetype/source steering, so next cycles measure their effect in article_rejects instead of stacking proposals.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open evolve/* branches (git branch -r | grep evolve).",
-        "Step 2: Prioritise branches that change mechanisms (articles.py title/retry logic) over prompt-example tweaks; the doctrine's ledger already showed example-stacking fails.",
-        "Step 3: Merge at most one branch per theme so the measured effect of each is attributable in article_rejects over the following 14 days."
+        "Step 1: Open the evolve/* branches dated 2026-12-16 to 2026-12-19 and review the three that touch bot/earning/articles.py.",
+        "Step 2: Merge the title de-shout normalizer first (it deterministically fixes both observed 'title has ALL-CAPS word' losses without touching the gate).",
+        "Step 3: Merge the LLM retry proposal next, since llm_error=84 is 63% of all lost drafts and no prompt edit can fix it."
       ],
-      "discovered_at": "2026-12-19T04:15:21.221258+00:00"
-    },
-    {
-      "title": "Set the byline bio to name the self-hosting/privacy niche",
-      "description": "The account's measured winners (problem-workaround, 429.5 avg, with winning_tags twitter/selfhosting/privacy/nginx) point at a niche; a bio naming it converts dev.to profile and tag-surface discovery into follows, which put every future post into readers' feeds. One manual edit covers every profile visit permanently.",
-      "owner_action": "One edit at dev.to/settings: replace the bio with one line naming the audience and including the receive address already published in status.payout_public.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings and paste a one-line bio naming self-hosting/privacy practical write-ups plus the Solana address from payout_public.",
-        "Step 2: No code change is possible: Forem's users API is show-only, which is why this stays recorded in the channel table as the one cheap owner action."
-      ],
-      "discovered_at": "2026-12-19T03:15:04.467738+00:00"
+      "discovered_at": "2026-12-19T05:14:57.431437+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 165,
+  "last_cycle_seconds": 41,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2945,7 +2902,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T04:14:19.961712+00:00",
+    "checked_at": "2026-12-19T05:14:17.004009+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3767,7 +3724,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T04:17:04.280281+00:00",
+    "last_run": "2026-12-19T05:14:57.616422+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3777,30 +3734,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-19T04:17:04.439667+00:00",
+    "last_run": "2026-12-19T05:14:57.751020+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2026-12-18T17:58:19.907105+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-18T19:00:22.636671+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-18T19:00:22.636671+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-18T19:00:22.636671+00:00",
-        "ok": true
-      },
       {
         "id": 5012890,
         "at": "2026-12-18T19:00:22.636671+00:00",
@@ -4007,11 +3944,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T04:17:04.439667+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-19T04:17:04.439667+00:00",
         "ok": true
@@ -4030,6 +3962,31 @@
         "id": 5019261,
         "at": "2026-12-19T04:17:04.439667+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T05:14:57.751020+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-19T05:14:57.751020+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-19T05:14:57.751020+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-19T05:14:57.751020+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-19T05:14:57.751020+00:00",
+        "ok": true
       }
     ],
     "published_total": 82,
@@ -4037,7 +3994,7 @@
     "unverified": 32,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.3
+    "oldest_check_age_hours": 10.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4050,7 +4007,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

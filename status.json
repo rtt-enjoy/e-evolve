@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T11:59:39.402831+00:00",
-  "total_runs": 3381,
+  "last_run": "2026-12-19T12:59:34.498584+00:00",
+  "total_runs": 3382,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,26 +34,29 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Stops the recurring weak_title/ALL-CAPS draft losses with a deterministic de-shouting repair plus a slim dedicated title-rewrite system prompt, so headlines that fail only on casing are fixed without burning the draft or a doomed 6000-token rewrite call.",
+    "summary": "Attacks the largest draft loss the ledger records \u2014 llm_error at 84 of 133 rejected drafts, versus weak_title's 18 \u2014 by adding a bounded second attempt and a deterministic JSON-recovery pass at the article call site, so drafts lost to a wrapped or unparseable LLM response actually ship with their tip footer.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Three coordinated edits to the title pipeline: (1) deterministic _fix_shouting() re-cases non-acronym ALL-CAPS words before the gate, the same 'normalize first, never spend an LLM call on fixable artifacts' pattern already used for headings; (2) _finalize applies it right after normalize; (3) _revise_title switches to a slim _TITLE_SYSTEM holding only the title rules, so the rewrite call is cheap and focused instead of dragging the whole article prompt behind a 300-token ask."
+        "reason": "Add a deterministic JSON-recovery helper: many llm_error/empty_draft losses are the model wrapping valid JSON in a markdown fence or preamble \u2014 a defect in the envelope, not the article. Recovering it costs no LLM call."
+      },
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Replace the single-shot LLM call in the fresh-article path with one bounded retry (no sleep, no backoff) plus JSON recovery on both attempts, so a flaky timeout or one bad envelope no longer loses the day's post and its footer."
       }
     ],
     "suggestions": [],
-    "direction": "Step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers prefer; the prompt ledger's strongest loss signal this cycle is weak_title from 'title has ALL-CAPS word' (x2 in 14 days).",
+    "direction": "Checklist step 4 (reach into a live receive path, Principle 5): every draft a gate refuses is one post and one tip ask that never ships. The PROMPT FOCUS points at weak_title, but PRIOR PROPOSALS already hold 5+ variations circling that exact theme; the evidence says the bigger, untouched lever is llm_error, which costs 4.7x more drafts.",
     "evidence": [
-      "article_rejects.counts.weak_title = 18 of 133 total rejects",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "prompt ledger gate findings behind weak_title: 'title has ALL-CAPS word' x2 (both rewrite attempts also failed)",
-      "articles._revise_title() sends the full _SYSTEM block (the entire article system prompt) to justify a 300-token title rewrite \u2014 the same oversized call that is already losing 84 drafts to llm_error",
-      "devto.normalize already fixes stray headings and fence artifacts deterministically for exactly this reason; titles have no equivalent first-chance repair"
+      "article_rejects.counts: llm_error=84 of total 133 \u2014 the largest single loss by far (empty_draft=25, weak_title=18)",
+      "article_interest shows preferred_archetypes = problem-workaround (avg 429.5, n=18) \u2014 publishing more posts is exactly the reach work step 4 names",
+      "article_stats: 81 posts, 10767 views, avg 132.9 \u2014 every recovered draft enters a live receive path (payout.live=true)",
+      "No prior proposal targets llm_error; the retry dead-end rule covers dev.to/Reddit HTTP 429s, not LLM response failures at the article call site"
     ],
-    "money_path": "reach-only: every draft saved here ships as a post that carries the live footer (devto.publish attaches it after the gates), so saved drafts are saved asks; no change to the receive path itself",
-    "verify": "Next cycles' status: article_rejects.counts.weak_title and recent entries with detail containing 'title has ALL-CAPS word' should stop growing (the two prior prompt-only fixes did not achieve this, which is why the mechanism now changes instead of the synonym); a title that was previously rejected as shouting should instead publish with the word re-cased, visible in article_history titles",
+    "money_path": "reach-only: recovered drafts publish into the live footer path, so each one is a new tip ask; no change to the receive path itself",
+    "verify": "status article_rejects.counts.llm_error should stop climbing at ~1 per failing cycle instead of accumulating, and total publishes per week should rise; added test in bot/tests.py exercises _coerce_json on fenced and prose-wrapped JSON. Confirm by reading article_rejects.recent next cycle \u2014 details should no longer show raw parse dumps for recoverable responses.",
     "error": null,
-    "branch": "evolve/1.42.0-20261219-120058",
+    "branch": "evolve/1.42.0-20261219-130013",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -75,7 +78,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 80,
+  "last_cycle_seconds": 40,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2896,7 +2899,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T11:59:39.701108+00:00",
+    "checked_at": "2026-12-19T12:59:34.759983+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3350,7 +3353,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261219-120058",
+  "last_evolution_branch": "evolve/1.42.0-20261219-130013",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 81,
@@ -3718,7 +3721,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T12:00:58.657671+00:00",
+    "last_run": "2026-12-19T13:00:14.126784+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3728,30 +3731,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-19T12:00:58.896151+00:00",
+    "last_run": "2026-12-19T13:00:14.301710+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5194050,
-        "at": "2026-12-19T00:56:21.983182+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-19T01:50:20.579329+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-19T01:50:20.579329+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-19T01:50:20.579329+00:00",
-        "ok": true
-      },
       {
         "id": 5226047,
         "at": "2026-12-19T01:50:20.579329+00:00",
@@ -3958,11 +3941,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T12:00:58.896151+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-19T12:00:58.896151+00:00",
         "ok": true
@@ -3981,6 +3959,31 @@
         "id": 4568987,
         "at": "2026-12-19T12:00:58.896151+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T13:00:14.301710+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-19T13:00:14.301710+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-19T13:00:14.301710+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-19T13:00:14.301710+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-19T13:00:14.301710+00:00",
+        "ok": true
       }
     ],
     "published_total": 82,
@@ -3988,7 +3991,7 @@
     "unverified": 32,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-19T18:13:46.848226+00:00",
-  "total_runs": 3388,
+  "last_run": "2026-12-19T18:29:06.873236+00:00",
+  "total_runs": 3389,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,68 +34,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
-  },
-  "last_earning": {
-    "actions": [
+    "summary": "Adds a deterministic internal-linking lane to articles: every new article ends with a 'Related from this blog' section linking the account's highest-traffic own posts that share a tag, closing the one reach gap in the pipeline \u2014 nothing today routes a reader from a new post into the proven back catalogue.",
+    "changes_applied": [
       {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "file": "bot/earning/articles.py",
+        "reason": "The daily article is the one product that publishes fresh posts with no link into the proven back catalogue. This stores per-post reach data during the stats refresh the module already runs (no new API call) and appends a deterministic 'Related from this blog' section after every quality gate, mirroring how the tip footer is attached after the gates. Costs no LLM call, never touches a gate, and cannot pad a thin draft past min_words because it runs only on drafts that already passed them."
       }
     ],
+    "suggestions": [
+      {
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "The one cheap owner action left in the channel table: it carries the ask on every profile visit permanently, and every internal link and series page routes readers past a profile eventually. Already researched as not automatable (users API is show-only).",
+        "owner_action": "Edit the Bio field at dev.to/settings once to include the published Solana address and network.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open https://dev.to/settings/profile while signed in as the publishing account.",
+          "Step 2: append a one-line ask naming the address Eo6iMN\u2026Kmfg (full address from status payout_public) and 'USDT/USDC on Solana' to the Bio, and save."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); serves the measured problem-workaround audience by sending feed traffic into posts that already earn 429 avg views and already carry the tip footer.",
+    "evidence": [
+      "article_interest: problem-workaround n=18 avg_engagement=429.5 vs 'other' n=29 avg=61.4 \u2014 the top-heavy back catalogue is where the readers are",
+      "article_stats: total_views=10767 with best_views=4338 on one evergreen post \u2014 distribution is strongly top-heavy, so internal links to proven posts are the cheapest reach per link",
+      "receipt_check.covered / published_total = 50 / 82, coverage_complete=False \u2014 the back catalogue is verified-in-progress but already carries the footer on all covered posts, so routed readers hit a live receive path",
+      "articles.py has no internal-linking mechanism at all: _ensure_backlink links only a follow-up parent, and fresh posts link nothing of ours \u2014 prior proposals added cross-link lanes editing OLD posts, but no proposal routes NEW posts INTO old ones",
+      "llm_engine live and serving \u2014 the pipeline publishes daily, so a deterministic append costs no LLM call and no draft"
+    ],
+    "money_path": "Reach into the live receive path: internal links move dev.to feed readers from new posts into high-traffic back-catalogue posts, which carry the validated tip footer (payout.live=true); more time on our pages means more footer impressions and a wider ask. No revenue estimate; wallet.received_total_usd remains the only meter.",
+    "verify": "Next cycle: status article_history.own_posts is populated (id/url/title/tags/page_views per post), and the newly published article's body contains a '## Related from this blog' section linking own_posts entries that share a tag. Because the section is appended after every gate in _finalize (same pattern as the payout footer), no reject count moves; article_daily.published should stay 1 with no new rejects. A reviewer can confirm on the live post that each related URL is an own dev.to URL carrying the footer.",
+    "error": null,
+    "branch": "evolve/1.41.1-20261219-183004",
+    "proposed_version": "1.41.1"
+  },
+  "last_earning": {
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Set newsletter.niche_focus to the account's measured winning subjects",
-      "description": "strategy.json's newsletter.niche_focus is empty by design and choosing the niche is recorded as the owner's call; the reach data already says what the niche should be. Winning tags are twitter, selfhosting, privacy, nginx, infosec, computervision, and the best post (4338 views, 40x the account average) is a self-hosting tools guide. Angling every weekly issue at self-hosting and privacy tooling would concentrate the newsletter's 17-issue audience on the shapes this account measurably wins.",
-      "owner_action": "Add \"niche_focus\": \"developers who self-host and care about privacy tooling\" to the newsletter section of config/strategy.json.",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "The one cheap owner action left in the channel table: it carries the ask on every profile visit permanently, and every internal link and series page routes readers past a profile eventually. Already researched as not automatable (users API is show-only).",
+      "owner_action": "Edit the Bio field at dev.to/settings once to include the published Solana address and network.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open config/strategy.json and find the \"newsletter\" section.",
-        "Step 2: Set \"niche_focus\" to a one-line audience description built from article_stats.winning_tags; the module already reads it per cycle, so no code change is needed.",
-        "Step 3: Compare the next two issues' item_count and views in article_stats against the previous two before keeping or reverting."
+        "Step 1: open https://dev.to/settings/profile while signed in as the publishing account.",
+        "Step 2: append a one-line ask naming the address Eo6iMN\u2026Kmfg (full address from status payout_public) and 'USDT/USDC on Solana' to the Bio, and save."
       ],
-      "discovered_at": "2026-12-19T17:14:19.627450+00:00"
-    },
-    {
-      "title": "Keep the profile-bio suggestion live: it is still the cheapest unmet channel row",
-      "description": "One manual bio edit carries the wallet ask on every profile visit permanently; profile visits are where readers who liked a post go next, and the channel table itself flags this as the one cheap row needing no account, processor or policy change.",
-      "owner_action": "Paste the address from status.payout_public.address into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings and edit the Bio to include the published Solana address (Eo6iMN\u2026Kmfg, full address in payout_public.address).",
-        "Step 2: Save \u2014 no bot code involved; the public profile then shows the ask to every visitor with no per-post work."
-      ],
-      "discovered_at": "2026-12-19T16:15:09.449477+00:00"
+      "discovered_at": "2026-12-19T18:30:04.941444+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 406,
+  "errors": [],
+  "last_cycle_seconds": 59,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2914,7 +2904,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-19T18:13:47.051600+00:00",
+    "checked_at": "2026-12-19T18:29:07.072142+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3368,8 +3358,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261219-183004",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 81,
     "total_views": 10767,
@@ -3736,30 +3726,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-19T18:20:31.880205+00:00",
+    "last_run": "2026-12-19T18:30:05.055343+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-19T18:20:32.069029+00:00",
+    "last_run": "2026-12-19T18:30:05.178431+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2026-12-19T06:14:45.585715+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-19T07:15:07.506310+00:00",
-        "ok": true
-      },
       {
         "id": 4959304,
         "at": "2026-12-19T07:15:07.506310+00:00",
@@ -3976,11 +3956,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-19T18:20:32.069029+00:00",
-        "ok": true
-      },
-      {
         "id": 4671278,
         "at": "2026-12-19T18:20:32.069029+00:00",
         "ok": true
@@ -3999,6 +3974,21 @@
         "id": 5019261,
         "at": "2026-12-19T18:20:32.069029+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-19T18:30:05.178431+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-19T18:30:05.178431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-19T18:30:05.178431+00:00",
+        "ok": true
       }
     ],
     "published_total": 82,
@@ -4006,7 +3996,7 @@
     "unverified": 32,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.1
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, reader_questions, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -698,6 +698,28 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
 	)
+
+	# First-party demand evidence: what the readers of THIS post asked for
+	# next, in their own words. Cheap and read-only; a failed fetch changes
+	# nothing about the follow-up. The result is recorded either way so the
+	# status snapshot can show the lane ran (Principle 3d: a silent lane is
+	# indistinguishable from one that never ran).
+	questions = reader_questions.fetch(target.get("id"))
+	status["reader_questions"] = {
+		"article_id": target.get("id"),
+		"count": len(questions),
+		"sample": questions[:3],
+	}
+	if questions:
+		log.info("[articles] %d reader question(s) on %s feed the follow-up",
+				 len(questions), str(target.get("title", ""))[:60])
+		prompt += (
+			"\n\nREADER QUESTIONS -- real questions readers left in the comments "
+			"on that post. Answer at least one of them concretely, as a natural "
+			"section of the article rather than a Q&A block:\n"
+			+ "\n".join(f"- {q}" for q in questions)
+			+ "\nDo not mention comments, the account, or its statistics anywhere."
+		)
 
 	try:
 		if hasattr(llm, "complete_json_for_role"):

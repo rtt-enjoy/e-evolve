@@ -117,7 +117,7 @@ Respond with ONLY a single JSON object.
 Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
-  "description": "one-sentence summary (max 150 chars)",
+  "description": "the search-result snippet (max 150 chars, rules below)",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
 }
@@ -144,6 +144,20 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   and any ALL-CAPS word. These read as spam and suppress clicks here.
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
+
+DESCRIPTION -- this is the snippet Google and social cards show under the title.
+A search reader decides from the title plus this line; an empty or vague one
+loses the click even when the title won it:
+- One sentence, under 150 characters, a complete sentence that ends with a full
+  stop -- never a fragment cut off mid-thought.
+- The first 100 characters must stand alone: name the concrete technology,
+  error, or outcome there, because longer snippets are truncated there.
+- Use one of these shapes, matching the title honestly:
+  * What you will fix: "Find the retry setting that silently drops requests."
+  * What you will avoid: "The three config lines that slow Postgres down."
+  * What is actually true: "Local LLMs on a Mac mini work -- with these limits."
+- Front-load the searchable words (the technology and the failure), not
+  "In this article" or "A look at". Never restate the title word for word.
 
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.

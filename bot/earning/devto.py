@@ -301,6 +301,32 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+def search_snippet(text: str, fallback: str = "", limit: int = 140) -> str:
+	"""Trim a meta description to ``limit`` chars without cutting mid-thought.
+
+	Forem's payload cap is 150 characters, but a raw ``[:150]`` slice can end a
+	snippet halfway through a clause -- which is exactly what search engines and
+	social cards render. Deterministic, no LLM call: cut at the last sentence end
+	that fits, else the last word boundary, and never return an empty string when
+	there is a title to fall back to. 140, not 150, leaves room for Forem's own
+	display ellipsis.
+	"""
+	snippet = " ".join(str(text or "").split())
+	if not snippet:
+		snippet = " ".join(str(fallback or "").split())
+	if len(snippet) <= limit:
+		return snippet
+	window = snippet[:limit]
+	for closer in (".", "!", "?"):
+		cut = window.rfind(closer)
+		if cut >= limit // 2:
+			return window[: cut + 1]
+	cut = window.rfind(" ")
+	if cut > 0:
+		return window[:cut]
+	return window
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
@@ -325,7 +351,8 @@ def publish(article: dict, api_key: str) -> dict:
 		"article": {
 			"title": article.get("title", "Untitled")[:80],
 			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+			"description": search_snippet(
+				article.get("description", ""), article.get("title", "")),
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],
 		}

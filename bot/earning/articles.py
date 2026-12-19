@@ -159,6 +159,10 @@ STRUCTURE -- clean and predictable. A reader who skims only the headings should
 know the whole story:
 - Open with 2-3 sentences: the concrete problem and why it matters to the reader.
   No preamble, no "In today's world".
+- Immediately after the opening, add a `## TL;DR` section of exactly 3 bullets:
+  what breaks, the fix, and the one catch or limitation. A reader who only
+  scans headings must get the whole story from this section alone. No teasers
+  here -- state the actual answer.
 - Follow with one sentence or a 3-bullet list saying what the reader will be able
   to do by the end. Do not give it a heading.
 - 4-6 `##` sections. Never use `#` (the title owns it). Use `###` only when a
@@ -481,6 +485,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 				return _reject("revision_fabricated")
 
 	article = _ensure_attribution(article, source)
+	article = _ensure_description(article)
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
@@ -966,6 +971,41 @@ def _ensure_attribution(article: dict, source: dict) -> dict:
 		"and tradeoffs for practitioners.\n"
 	)
 	article["body_markdown"] = body
+	return article
+
+
+def _ensure_description(article: dict) -> dict:
+	"""Guarantee the feed card carries a complete, concrete description.
+
+	dev.to shows title + description on cards, in feeds, and in search results,
+	so a missing or mid-sentence-truncated description wastes the one line a
+	scrolling reader actually reads. Deterministic -- no LLM call, and it runs
+	after the gates, so it can never rescue a draft they refused.
+	"""
+	desc = str(article.get("description", "") or "").strip()
+	if len(desc) >= 60 and not desc.endswith(":"):
+		return article
+	body = str(article.get("body_markdown", ""))
+	# First prose paragraph: skip headings, lists, code, and blockquotes.
+	for para in re.split(r"\n\s*\n", body):
+		text = para.strip()
+		if text and not re.match(r"\s*([#>|*-]|\d+[.)]\s|```)", text):
+			break
+	else:
+		text = ""
+	if not text:
+		return article
+	# Cut to the last complete sentence within dev.to's 150-char limit.
+	cut = text[:150]
+	for sep in (". ", ".", "? "):  # longest first, then plain end-of-sentence
+		pass
+	end = max(cut.rfind(". "), cut.rfind(". "))
+	if end < 40:
+		end = cut.rfind(".")
+	if end >= 40:
+		cut = cut[: end + 1]
+	article["description"] = cut.strip()
+	log.info("[articles] description repaired from body (%d chars)", len(cut))
 	return article
 
 

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T20:24:59.555364+00:00",
-  "total_runs": 3417,
+  "last_run": "2026-12-20T21:25:05.309413+00:00",
+  "total_runs": 3418,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,32 +34,42 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every live failure signal in status.json is either historical or already covered by an open, unmerged review branch, so another variation would add a ninety-third open proposal without new evidence.",
+    "summary": "No change this cycle: every substantive reach lever the evidence supports is already sitting unmerged on one of 92 open review branches (title evidence, deterministic title salvage, doubled throughput, doubled newsletter cadence, series/evergreen/reader-demand/retrospective lanes, engagement-scaled steering, publish-hour experiment, tag-distribution loop), so a new proposal would be the 93rd variation on the same levers rather than new capability; the binding constraint on reach right now is review bandwidth on the existing stack, not idea supply.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the one unbuilt channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently. Re-surfaced because the suggestions list is the only owner-actionable reach lever with no bot-side substitute.",
+        "title": "Batch-review the 92 open evolve/* branches instead of letting each cycle add a 93rd",
+        "description": "Unlocks the entire queued reach programme at once: the title-salvage, llm_error root-cause, doubled throughput and steering-scaled branches are each independently evidence-backed, and the doctrine's step-4 work is blocked on review, not on proposals.",
+        "owner_action": "Review and merge (or close with a reason) the existing open evolve/* branches, oldest evidence-backed first",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches: git branch -r | grep evolve/",
+          "Step 2: Merge the llm_error root-cause branch first \u2014 it addresses the largest draft loss (84 of 133 rejects)",
+          "Step 3: Merge at most one branch per prompt-ledger entry so the next cycle's article_rejects window cleanly attributes which fix worked"
+        ]
+      },
+      {
+        "title": "Put the wallet address in the dev.to profile bio (re-surfaced)",
+        "description": "Still the one unbuilt channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and is the only reach lever with no bot-side substitute.",
         "owner_action": "One manual edit of the Bio field at dev.to/settings",
         "secret_needed": null,
         "how_to": [
           "Step 1: Sign in at dev.to and open https://dev.to/settings",
-          "Step 2: Paste the Solana address shown on the dashboard tip card into the Bio field with one short ask line, and save",
-          "Step 3: No follow-up needed \u2014 the API cannot write this field (verified and recorded in the doctrine channel table), so the edit is permanent"
+          "Step 2: Paste the Solana address from the dashboard tip card into the Bio field with one short ask line, and save",
+          "Step 3: No follow-up needed \u2014 the API cannot write this field (verified in the doctrine channel table), so the edit is permanent"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5), served honestly by not stacking a duplicate branch",
     "evidence": [
-      "article_rejects.last = 'weak_title' with gate finding 'title has ALL-CAPS word' x2 \u2014 only 2 drafts lost to any prompt in the last 14 days",
-      "article_rejects.counts llm_error=84 is lifetime, not recent: llm_engine.live=true, disabled_reason=null, serving=glm with a live atria fallback, and the ledger shows zero llm_error rejects in the recent window",
-      "article_interest shows problem-workaround n=18 avg_engagement=431.2 \u2014 the audience-fit steering this doctrine step asks for is already built and working (preferred_archetypes feeds _audience_guidance and _prefer_proven_archetypes)",
-      "receive path verified: payout.live=true, receipt_check.known_without_footer=0, backfill.remaining=0",
-      "wallet.received_total_usd=0.0 with wallet.other_assets={} \u2014 the constraint is reach, and ~30 of the 92 open proposals are reach mechanisms (series lanes, evergreen refresh, succession, cross-linking, throughput doubling, title evidence, publish-hour experiments, tag-distribution loops)",
-      "PRIOR PROPOSALS already contain the mechanism fix for the only live signal: 'Stops the recurring weak_title/ALL-CAPS draft losses with a deterministic de-shou...' (2026-12-19), 'Removes the root cause of the recurring weak_title/ALL-CAPS draft losses' (2026-12-18), and 'Adds a deterministic title-salvage pass' (2026-12-20)"
+      "article_rejects.counts = {llm_error: 84, empty_draft: 25, weak_title: 18, ...} \u2014 weak_title lost only 2 drafts in the last 14 days ('title has ALL-CAPS word' x2), so prompt-level title work is already low-yield and four open branches already attack it deterministically",
+      "article_interest: problem-workaround n=18 avg=431.2 vs other n=29 avg=62.1 \u2014 the preferred-archetype steering mechanisms all have open proposals (source-lane matching, engagement-scaled bonus, audience-matched sourcing)",
+      "article_stats: count=82, best_views=4358 on a problem-workaround evergreen post \u2014 the follow-up, series, succession, refresh and internal-linking levers on that asset each already have an open branch",
+      "PRIOR PROPOSALS lists 92 distinct open branches, including at least one for every prompt-ledger entry and every reach mechanism named in the doctrine's step 4",
+      "payout.live = true, backfill.remaining = 0, wallet.received_total_usd = 0.0 \u2014 the receive path is clean, confirming step 4 (reach) is the only open work and it is fully queued for review"
     ],
-    "money_path": "none \u2014 no change proposed; the receive path is verified live and coverage-complete, so any future change multiplies through the existing footer",
-    "verify": "Next cycle's PROMPT LEDGER window: weak_title should stay at or near 0 in the 14-day draft-loss window, and article_daily.published should keep reading 1 without a weak_title reject",
+    "money_path": "none (maintenance): no change is proposed; the receive path is already live on the whole catalogue and the queued reach proposals are the ones that widen it",
+    "verify": "Next cycle, status.json should show last_evolution_branch / evolution_pending_review reflecting a merged branch from the existing stack rather than a new one; the reviewer confirms the fix by reviewing the 92 open branches in priority order of their evidence (start with the llm_error=84 root-cause branch, then the title-salvage and doubled-throughput branches), not by evaluating a 93rd diff",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -67,46 +77,45 @@
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "dev.to",
         "success": true,
+        "title": "Your Codegen Watcher Is Dead: TypeScript Content Mappers",
+        "url": "https://dev.to/robust_true_try/your-codegen-watcher-is-dead-typescript-content-mappers-o15",
         "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 67,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (67 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "source_url": "https://colinhacks.com/essays/typescript-content-mappers",
+        "source_title": "TypeScript's new Content Mapper API is a big deal"
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Still the one unbuilt channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently. Re-surfaced because the suggestions list is the only owner-actionable reach lever with no bot-side substitute.",
+      "title": "Batch-review the 92 open evolve/* branches instead of letting each cycle add a 93rd",
+      "description": "Unlocks the entire queued reach programme at once: the title-salvage, llm_error root-cause, doubled throughput and steering-scaled branches are each independently evidence-backed, and the doctrine's step-4 work is blocked on review, not on proposals.",
+      "owner_action": "Review and merge (or close with a reason) the existing open evolve/* branches, oldest evidence-backed first",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches: git branch -r | grep evolve/",
+        "Step 2: Merge the llm_error root-cause branch first \u2014 it addresses the largest draft loss (84 of 133 rejects)",
+        "Step 3: Merge at most one branch per prompt-ledger entry so the next cycle's article_rejects window cleanly attributes which fix worked"
+      ],
+      "discovered_at": "2026-12-20T21:25:39.904176+00:00"
+    },
+    {
+      "title": "Put the wallet address in the dev.to profile bio (re-surfaced)",
+      "description": "Still the one unbuilt channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and is the only reach lever with no bot-side substitute.",
       "owner_action": "One manual edit of the Bio field at dev.to/settings",
       "secret_needed": null,
       "how_to": [
         "Step 1: Sign in at dev.to and open https://dev.to/settings",
-        "Step 2: Paste the Solana address shown on the dashboard tip card into the Bio field with one short ask line, and save",
-        "Step 3: No follow-up needed \u2014 the API cannot write this field (verified and recorded in the doctrine channel table), so the edit is permanent"
+        "Step 2: Paste the Solana address from the dashboard tip card into the Bio field with one short ask line, and save",
+        "Step 3: No follow-up needed \u2014 the API cannot write this field (verified in the doctrine channel table), so the edit is permanent"
       ],
-      "discovered_at": "2026-12-20T19:27:19.398213+00:00"
+      "discovered_at": "2026-12-20T21:25:39.904176+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 131,
+  "last_cycle_seconds": 75,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -197,7 +206,7 @@
     }
   },
   "article_daily": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "published": 1,
     "window": "06:00-12:00 UTC+9"
   },
@@ -2587,7 +2596,8 @@
       "krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt",
       "openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
       "hamel.dev/blog/posts/benchmarks",
-      "anthropic.com/news/expanding-safeguards-ai-research"
+      "anthropic.com/news/expanding-safeguards-ai-research",
+      "colinhacks.com/essays/typescript-content-mappers"
     ],
     "source_titles": [
       "born hobby programming community llm usage",
@@ -2711,7 +2721,8 @@
       "ai attack tool making margin call tech debt",
       "bill c 22 s passage generational mistake",
       "lies damned lies ai benchmark",
-      "expanding safeguard ai research"
+      "expanding safeguard ai research",
+      "typescript s new content mapper api big deal"
     ],
     "titles": [
       "keeping hobby project human practical adding llms losing community trust",
@@ -2835,7 +2846,8 @@
       "forgotten subdomain ai attacker s way",
       "canada s c 22 turn app s metadata liability",
       "leaderboard score picked wrong model",
-      "llm training code now blocked mid request"
+      "llm training code now blocked mid request",
+      "codegen watcher dead typescript content mapper"
     ],
     "followed_up_ids": [
       4489474,
@@ -2845,6 +2857,7 @@
       5178663
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/your-llm-training-code-can-now-get-blocked-mid-request-3jfd",
       "https://dev.to/robust_true_try/the-leaderboard-score-that-picked-the-wrong-model-159i",
       "https://dev.to/robust_true_try/canadian-surveillance-law-a-keycloak-bug-and-ai-tooling-questions-2k3l",
       "https://dev.to/robust_true_try/canadas-c-22-turns-your-apps-metadata-into-a-liability-2145",
@@ -2937,7 +2950,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T20:24:59.851126+00:00",
+    "checked_at": "2026-12-20T21:25:05.581359+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3394,11 +3407,11 @@
   "last_evolution_branch": null,
   "evolution_pending_review": false,
   "article_stats": {
-    "count": 82,
-    "total_views": 10838,
-    "avg_views": 132.2,
+    "count": 83,
+    "total_views": 10870,
+    "avg_views": 131.0,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
-    "best_views": 4358,
+    "best_views": 4368,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
     "winning_tags": [
       "twitter",
@@ -3413,9 +3426,9 @@
     "archetypes": [
       {
         "archetype": "problem-workaround",
-        "count": 18,
-        "avg_engagement": 431.2,
-        "avg_views": 415.9,
+        "count": 19,
+        "avg_engagement": 412.3,
+        "avg_views": 395.2,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
       },
       {
@@ -3428,8 +3441,8 @@
       {
         "archetype": "security-privacy",
         "count": 12,
-        "avg_engagement": 75.3,
-        "avg_views": 75.3,
+        "avg_engagement": 76.2,
+        "avg_views": 76.2,
         "best_title": "Check Your NGINX HTTP/2 Config Before Attackers Do"
       },
       {
@@ -3463,7 +3476,7 @@
     ],
     "best_archetype": "problem-workaround",
     "worst_archetype": "engineering-culture",
-    "sample_size": 82
+    "sample_size": 83
   },
   "article_rejects": {
     "last_reason": "weak_title",
@@ -3759,7 +3772,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T20:27:10.138222+00:00",
+    "last_run": "2026-12-20T21:26:19.282420+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3769,30 +3782,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T20:27:10.266913+00:00",
+    "last_run": "2026-12-20T21:26:19.494229+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4633220,
-        "at": "2026-12-20T09:23:40.478431+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-20T10:25:49.394949+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-20T10:25:49.394949+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-20T10:25:49.394949+00:00",
-        "ok": true
-      },
       {
         "id": 5012890,
         "at": "2026-12-20T10:25:49.394949+00:00",
@@ -3999,11 +3992,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T20:27:10.266913+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-20T20:27:10.266913+00:00",
         "ok": true
@@ -4022,14 +4010,39 @@
         "id": 5019261,
         "at": "2026-12-20T20:27:10.266913+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T21:26:19.494229+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-20T21:26:19.494229+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-20T21:26:19.494229+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-20T21:26:19.494229+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-20T21:26:19.494229+00:00",
+        "ok": true
       }
     ],
-    "published_total": 83,
+    "published_total": 84,
     "covered": 50,
-    "unverified": 33,
+    "unverified": 34,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4042,7 +4055,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 3
     },
     "fallback": {
       "provider": "atria",

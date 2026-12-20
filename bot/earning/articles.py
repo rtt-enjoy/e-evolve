@@ -407,6 +407,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ _title_guidance(status)
 	)
 
 	try:
@@ -461,7 +462,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
-		better = _revise_title(llm, article, title_issues)
+		better = _revise_title(llm, article, title_issues, status)
 		if better:
 			article["title"] = better
 		else:
@@ -493,7 +494,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	return article
 
 
-def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
+def _revise_title(llm: Any, data: dict, problems: list[str], status: dict | None = None) -> Optional[str]:
 	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
 
@@ -511,7 +512,9 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
-		'Respond with ONLY this JSON: {"title": "..."}'
+		+ _title_guidance(status or {})
+		+ ("\n\n" if _title_guidance(status or {}) else "")
+		+ 'Respond with ONLY this JSON: {"title": "..."}'
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -613,6 +616,37 @@ def _audience_guidance(status: dict) -> str:
 	return "\n".join(lines)
 
 
+def _title_guidance(status: dict) -> str:
+	"""Measured title exemplars for the draft and rewrite prompts.
+
+	The weak_title gate kept eating drafts whose rewrite still came back with
+	an ALL-CAPS word even though the prompt banned it twice. Stacking a third
+	negative rule is the move this replaces: a model told what NOT to do has
+	no positive target, while a concrete headline that measurably earned 4000
+	views on this exact feed is a target it can imitate structurally. Empty
+	until at least three posts back it, so the guidance is evidence and not
+	a coincidence (the same sample discipline as _audience_guidance).
+	"""
+	rows = status.get("title_evidence") or []
+	if len(rows) < 3:
+		return ""
+	lines = [
+		"",
+		"",
+		"TITLE EVIDENCE -- these are the highest-traffic headlines this account "
+		"has actually published, with the views each earned. Imitate their "
+		"STRUCTURE (a named technology or failure in the first few words, a "
+		"concrete promise the body pays off) without copying any phrase from them:",
+	]
+	for row in rows:
+		lines.append(f"- \"{row.get('title', '')}\" ({row.get('views', 0)} views)")
+	lines.append(
+		"Write a new title at least that concrete. Do not mention these "
+		"titles, the views, or the account anywhere in the article."
+	)
+	return "\n".join(lines)
+
+
 def _refresh_stats(status: dict, api_key: str) -> list:
 	"""Pull this account's reach numbers into status and return the raw posts.
 
@@ -628,6 +662,18 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Titles get the same measured-feedback treatment archetypes already have:
+	# the account's highest-view headlines are real evidence of what earns a
+	# click in this feed, and no prompt rule can substitute for them.
+	top = sorted(
+		(p for p in published if p.get("title")),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)[:5]
+	status["title_evidence"] = [
+		{"title": str(p.get("title", "")), "views": int(p.get("page_views") or 0)}
+		for p in top
+	]
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.

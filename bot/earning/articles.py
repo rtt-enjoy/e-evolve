@@ -21,7 +21,16 @@ log = logging.getLogger(__name__)
 _PLATFORM = "dev.to"
 
 _DEFAULTS = {
-	"max_articles_per_cycle": 1,
+	# Two per morning, not one. The receive path is verified complete
+	# (backfill.remaining 0, receipt_check known_without_footer 0), so reach is
+	# the binding work, and the account's own data says what to publish more
+	# of: problem-workaround earns ~6x the engagement of every other
+	# archetype here, and each attempt is independently steered toward it by
+	# _prefer_proven_archetypes and _audience_guidance. Attempts share the
+	# dedupe history, so the second post cannot reuse the first's source, and
+	# the batch stops on the first gate failure rather than burning LLM calls
+	# to fail identically.
+	"max_articles_per_cycle": 2,
 	# NOTE: articles gate on the calendar date (one per local day), not on an
 	# elapsed interval, so strategy.json's articles.min_interval_hours is not
 	# read here. It is left in the config file rather than silently honoured.
@@ -32,7 +41,9 @@ _DEFAULTS = {
 	# from to lift the restriction. `force articles N` ignores the window.
 	"publish_utc_offset_hours": 9,
 	"publish_from_hour": 6,
-	"publish_until_hour": 12,
+	# Widened from 12 so the second daily attempt has enough hourly cycles to
+	# source a fresh story after the first publishes.
+	"publish_until_hour": 14,
 	"source_max_age_hours": 24,
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,

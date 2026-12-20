@@ -461,7 +461,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
-		better = _revise_title(llm, article, title_issues)
+		better = _revise_title(llm, article, title_issues, status)
 		if better:
 			article["title"] = better
 		else:
@@ -493,7 +493,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	return article
 
 
-def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
+def _revise_title(llm: Any, data: dict, problems: list[str], status: dict | None = None) -> Optional[str]:
 	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
 
@@ -511,6 +511,8 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
+		+ (_audience_guidance(status or {}) or "")
+		+ '\n\n'
 		'Respond with ONLY this JSON: {"title": "..."}'
 	)
 	try:

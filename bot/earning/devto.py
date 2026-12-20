@@ -301,6 +301,43 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+# Large dev.to tags that actually carry feed traffic. A post needs at least one
+# of these or it is only discoverable by direct link. Kept here rather than in
+# one product because the guarantee below runs in the shared publish call.
+_HIGH_TRAFFIC_TAGS = {
+	"programming", "python", "javascript", "webdev", "ai", "devops", "tutorial",
+	"beginners", "opensource", "react", "node", "typescript", "career",
+	"productivity", "computerscience", "coding", "database", "docker", "aws",
+	"security", "testing", "rust", "go", "linux", "git", "machinelearning",
+	"datascience", "cloud", "performance", "architecture", "llm",
+}
+
+
+def boost_high_traffic_tag(tags: list, preferred: list | None = None) -> list:
+	"""Guarantee a post lands in at least one high-traffic tag.
+
+    dev.to distributes almost entirely by tag; a technically strong issue tagged
+    only with niche slugs reaches nobody, which is the single cheapest reach
+    bug to fix. ``preferred`` (a product's own winning tags) wins over the
+    static list when one of them is high-traffic. Deterministic, no LLM call.
+    ``articles`` runs its richer version of this before publishing; this is the
+    backstop in the one call site every product shares.
+    """
+	clean: list[str] = []
+	for tag in tags:
+		slug = re.sub(r"[^a-z0-9]", "", str(tag).lower())
+		if slug and slug not in clean:
+			clean.append(slug)
+	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
+		boost = next(
+			(t for t in (preferred or []) if t in _HIGH_TRAFFIC_TAGS),
+			"programming",
+		)
+		clean = [boost] + clean[:3]
+		log.info("[devto] added high-traffic tag %r for reach", boost)
+	return clean[:4] or ["programming", "python"]
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
@@ -327,7 +364,7 @@ def publish(article: dict, api_key: str) -> dict:
 			"body_markdown": article.get("body_markdown", ""),
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
 			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
+			"tags": boost_high_traffic_tag(article.get("tags", [])),
 		}
 	}
 	

@@ -150,6 +150,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["last_item_count"] = len(items)
 		state["last_title"] = issue.get("title", "")
 		state["last_url"] = result.get("url", "")
+		state["last_tags"] = list(issue.get("tags", []))
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
 		_record_issue(status, items, int(cfg["history_limit"]))

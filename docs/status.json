@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T18:24:55.553115+00:00",
-  "total_runs": 3415,
+  "last_run": "2026-12-20T19:24:57.292155+00:00",
+  "total_runs": 3416,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,40 +34,33 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful lever the evidence names is already sitting as an unmerged review branch \u2014 92 open proposals, 30 of them opened in the last three days \u2014 and a 93rd variation would duplicate one of them rather than move reach.",
+    "summary": "No change this cycle: every lever the evidence supports is already covered by an open review branch, and the remaining prompt loss (weak_title=2 in 14 days) is too small to justify another variation of a heavily-circled theme.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Review and merge the 92 open evolve/* branches before new ones land",
-        "description": "The reach doctrine step cannot move while 30 proposals from the last three days sit unreviewed; the highest-leverage owner action is to merge (or explicitly close) the standing branches \u2014 the archetype-scaling bonus, the llm_error attack, and the ALL-CAPS title fix are the three that map directly onto the current evidence.",
-        "owner_action": "Walk the open evolve/* branches from oldest to newest and merge or reject each; start with the 2026-12-18 and 2026-12-19 branches so their verify fields can be observed over the weekend.",
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "Carries the receive path on every profile visit permanently \u2014 the one channel that needs no account, no processor, no policy change, and no bot work. It is the only cheap row left on the channel table.",
+        "owner_action": "One manual edit of the Bio field at dev.to/settings",
         "secret_needed": null,
         "how_to": [
-          "Step 1: list open branches with `git branch -r | grep evolve/` and read each diff against its 'verify' line.",
-          "Step 2: merge the three evidence-matched ones first (title ALL-CAPS fix, llm_error retry, archetype-scaling bonus) and let two daily cycles publish before judging the rest."
-        ]
-      },
-      {
-        "title": "Put the tip address in the dev.to profile bio (re-stated, third time)",
-        "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the unmerged queue will eventually ship.",
-        "owner_action": "Paste payout_public.address into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open dev.to/settings and edit the profile Bio.",
-          "Step 2: paste the Solana address from payout_public.address and save."
+          "Step 1: Sign in at dev.to and open https://dev.to/settings",
+          "Step 2: Paste the Solana address ([redacted], USDT/USDC) into the Bio field with one short ask line, and save",
+          "Step 3: The API cannot write this field (users is show-only in Forem routes; verified and recorded in the doctrine table), so no future cycle will rediscover or automate it"
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path, Principle 5 (measure the funnel, serve the shapes readers prefer)",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); step 1 verification is otherwise clean (payout.live=true, known_without_footer=0, remaining=0)",
     "evidence": [
-      "article_stats.avg_views = 132.2 with best_views = 4358 (a single problem-workaround post holds most of the account's reach) \u2014 exactly the gap the open follow-up, succession, and series lanes already attack",
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=18 \u2014 all three losses already have dedicated open proposals (2026-12-19 llm_error attack, 2026-12-20 empty_draft salvage, three separate ALL-CAPS/de-shout fixes on 2026-12-18/19/20)",
-      "article_interest.preferred_archetypes = ['problem-workaround'] (n=18, avg 431.2) \u2014 the archetype-scaling bonus, audience-matched source lane, and evergreen lanes targeting this are all open and unmerged",
-      "last_evolution_branch = 'evolve/1.41.1-20261220-182322' and evolution_pending_review = true \u2014 the pipeline is queueing faster than the human can review",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the binding constraint is reach, and reach proposals only convert into views once one of them is merged"
+      "article_rejects.counts: weak_title=18 lifetime but only weak_title=2 in the last 14 days, both 'title has ALL-CAPS word' (mechanical, deterministic fixes already proposed)",
+      "article_rejects.counts: llm_error=84 of 133 total rejects \u2014 the dominant loss, already attacked by an open proposal (2026-12-19)",
+      "PROMPT LEDGER shows 5+ open prior proposals circling titles/de-shout/salvage, 4+ circling sourcing/steering, 4+ circling cadence/throughput",
+      "article_interest: preferred_archetypes=['problem-workaround'] (n=18, avg=431.2) \u2014 the steering the audience evidence supports is already encoded in _ARCHETYPE_ANGLES/_prefer_proven_archetypes",
+      "payout.live=true, receipt_check.known_without_footer=0, backfill.remaining=0 \u2014 no receive-path defect to fix",
+      "wallet.received_total_usd=0.0 with other_assets empty \u2014 the gap is reach volume, which only accumulates by publishing, not by another prompt edit",
+      "92 open prior proposals exist and none merged; every scored channel needing no secret and no owner action is already built per the doctrine table"
     ],
-    "money_path": "none this cycle \u2014 the receive path is live and verified (payout.live = true, known_without_footer = 0); every improvement to it now runs through an unmerged branch, so the leverage is in review, not in a new diff",
-    "verify": "No diff to verify. Next cycle, status.evolution_pending_review should read false once the owner reviews the standing branches; after merging, the branches' own verify fields apply (weak_title count in article_rejects.recent, article_daily.published, article_interest drift).",
+    "money_path": "none \u2014 publishing nothing this cycle changes nothing on the receive path, which is verified live; a rejected proposal would also have been reach-only",
+    "verify": "N/A \u2014 no change proposed. Next cycle the 14-day reject window and any newly merged branch's status fields are the things to read.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -78,30 +71,20 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the 92 open evolve/* branches before new ones land",
-      "description": "The reach doctrine step cannot move while 30 proposals from the last three days sit unreviewed; the highest-leverage owner action is to merge (or explicitly close) the standing branches \u2014 the archetype-scaling bonus, the llm_error attack, and the ALL-CAPS title fix are the three that map directly onto the current evidence.",
-      "owner_action": "Walk the open evolve/* branches from oldest to newest and merge or reject each; start with the 2026-12-18 and 2026-12-19 branches so their verify fields can be observed over the weekend.",
+      "title": "Put the wallet address in the dev.to profile bio",
+      "description": "Carries the receive path on every profile visit permanently \u2014 the one channel that needs no account, no processor, no policy change, and no bot work. It is the only cheap row left on the channel table.",
+      "owner_action": "One manual edit of the Bio field at dev.to/settings",
       "secret_needed": null,
       "how_to": [
-        "Step 1: list open branches with `git branch -r | grep evolve/` and read each diff against its 'verify' line.",
-        "Step 2: merge the three evidence-matched ones first (title ALL-CAPS fix, llm_error retry, archetype-scaling bonus) and let two daily cycles publish before judging the rest."
+        "Step 1: Sign in at dev.to and open https://dev.to/settings",
+        "Step 2: Paste the Solana address ([redacted], USDT/USDC) into the Bio field with one short ask line, and save",
+        "Step 3: The API cannot write this field (users is show-only in Forem routes; verified and recorded in the doctrine table), so no future cycle will rediscover or automate it"
       ],
-      "discovered_at": "2026-12-20T18:25:21.966006+00:00"
-    },
-    {
-      "title": "Put the tip address in the dev.to profile bio (re-stated, third time)",
-      "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the unmerged queue will eventually ship.",
-      "owner_action": "Paste payout_public.address into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: open dev.to/settings and edit the profile Bio.",
-        "Step 2: paste the Solana address from payout_public.address and save."
-      ],
-      "discovered_at": "2026-12-20T18:25:21.966006+00:00"
+      "discovered_at": "2026-12-20T19:27:19.398213+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 27,
+  "last_cycle_seconds": 143,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2924,7 +2907,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T18:24:55.755437+00:00",
+    "checked_at": "2026-12-20T19:24:57.527237+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3746,7 +3729,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T18:25:22.134365+00:00",
+    "last_run": "2026-12-20T19:27:19.622865+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3756,30 +3739,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T18:25:22.281148+00:00",
+    "last_run": "2026-12-20T19:27:19.806342+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5019261,
-        "at": "2026-12-20T07:24:50.537538+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-20T08:23:38.460677+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-20T08:23:38.460677+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-20T08:23:38.460677+00:00",
-        "ok": true
-      },
       {
         "id": 4356423,
         "at": "2026-12-20T08:23:38.460677+00:00",
@@ -3986,11 +3949,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T18:25:22.281148+00:00",
-        "ok": true
-      },
-      {
         "id": 4729472,
         "at": "2026-12-20T18:25:22.281148+00:00",
         "ok": true
@@ -4009,6 +3967,31 @@
         "id": 5043579,
         "at": "2026-12-20T18:25:22.281148+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T19:27:19.806342+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-20T19:27:19.806342+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-20T19:27:19.806342+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-20T19:27:19.806342+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-20T19:27:19.806342+00:00",
+        "ok": true
       }
     ],
     "published_total": 83,
@@ -4016,7 +3999,7 @@
     "unverified": 33,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.0
+    "oldest_check_age_hours": 11.1
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4029,7 +4012,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

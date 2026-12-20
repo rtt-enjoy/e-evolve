@@ -82,6 +82,18 @@ STRUCTURE -- a digest, not an essay:
   Use the exact URL given to you. Never invent, shorten, or alter a URL.
 - Close with a `## What I'd watch next` section of 2-4 bullets.
 
+TITLE -- this decides whether anyone opens the digest at all:
+- Name the week's strongest story in the title. A reader scanning the feed
+  must learn the concrete thing they will read about within the first four
+  words.
+- Never write a comma-separated list of topics ("A bug, a law, and three
+  questions"). A list headline names nothing and earns no click; pick the
+  story with the most at stake and put IT in the title.
+- 25-80 characters, Title Case on the important words, real casing for
+  acronyms and product names.
+- BANNED: exclamation marks, "This Week", "Weekly Digest", "Roundup",
+  "Top Stories", and any ALL-CAPS word. They read as filler.
+
 """ + devto.VOICE + """
 - You are reporting, not selling.
 
@@ -209,6 +221,15 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	# Deterministic cleanup first, so no LLM call is spent on fixable artifacts.
 	issue = devto.normalize(data)
+	# The title is the only thing a feed reader sees before deciding to open
+	# the issue, and the model reliably reaches for a comma-separated topic
+	# list. Replacing it with the lead story's outcome costs no LLM call, and
+	# a specific headline is always better reach than a list of topics.
+	retitled = _digest_title(issue.get("title", ""), items)
+	if retitled != issue.get("title", ""):
+		log.info("[newsletter] title replaced: %r -> %r",
+				 issue.get("title", ""), retitled)
+		issue["title"] = retitled
 	issue["body_markdown"], dropped = devto.strip_fabricated_tables(issue["body_markdown"])
 	if dropped:
 		log.info("[newsletter] removed %d fabricated spec table(s)", dropped)
@@ -308,6 +329,36 @@ def _ensure_sources(body: str, items: list[dict]) -> str:
 		for i in missing
 	]
 	return body.rstrip() + "\n\n## Also Covered\n\n" + "\n".join(lines) + "\n"
+
+
+def _digest_title(title: str, items: list[dict]) -> str:
+	"""Return a better digest title when the model wrote a list-style one.
+
+    Deterministic, no LLM call, mirroring how ``articles`` handles stray
+    heading artifacts before spending a revision call. A title that is a
+    comma-separated topic list, or too long or too short for a feed card to
+    show, is replaced with the lead story's own outcome -- the first story
+    is the one the issue opens with, so its headline is the honest summary
+    of the digest. The original is kept when no story title is usable, so
+    this can only improve the title, never blank it.
+    """
+	title = str(title or "").strip()
+	weak = (
+		not title
+		or title.count(",") >= 2
+		or len(title) > 80
+		or len(title) < 25
+	)
+	if not weak:
+		return title
+	for item in items:
+		candidate = str(item.get("title", "")).strip()
+		if not candidate:
+			continue
+		candidate = devto.fix_title_casing(candidate)
+		if 25 <= len(candidate) <= 80:
+			return candidate
+	return title
 
 
 def _digest_problems(body: str, items: list[dict], cfg: dict) -> list[str]:

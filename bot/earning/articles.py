@@ -33,6 +33,11 @@ _DEFAULTS = {
 	"publish_utc_offset_hours": 9,
 	"publish_from_hour": 6,
 	"publish_until_hour": 12,
+	# Reach experiment: the publish hour is picked deterministically from the
+	# window by calendar day instead of always firing on the window's first
+	# hour, so each slot accrues its own day-level view sample. Empty list
+	# disables the experiment and restores today's behaviour exactly.
+	"experiment_publish_hours": [6, 7, 8, 9, 10, 11],
 	"source_max_age_hours": 24,
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,
@@ -264,6 +269,63 @@ def _window_label(cfg: dict) -> str:
 	return f"{start:02d}:00-{end:02d}:00 UTC{offset:+d}"
 
 
+def _experiment_hour(cfg: dict, today: str) -> Optional[int]:
+	"""Today's publish slot inside the window, stable for the whole day.
+
+    Spreading publishes across the window by calendar day gives each slot its
+    own sample of views, which is what lets a later cycle read which hour the
+    audience actually turns up for. None when the experiment is off.
+    """
+	hours = sorted({int(h) for h in (cfg.get("experiment_publish_hours") or [])})
+	if not hours:
+		return None
+	return hours[sum(ord(c) for c in today) % len(hours)]
+
+
+def _record_publish_hour(status: dict, article: dict, today: str, hour: int) -> None:
+	"""Remember which hour slot this article was published in, for the report."""
+	title_key = trending.normalize_title(article.get("title", ""))
+	if not title_key:
+		return
+	bounded_append(
+		_history(status).setdefault("publish_slots", []),
+		{"date": today, "hour": hour, "title": title_key},
+		int(_config()["history_limit"]),
+	)
+
+
+def _publish_hour_report(status: dict, published: list) -> None:
+	"""Join published posts' views to the hour slot they were published in.
+
+    Rows are joined on the normalised title, the same key duplicate detection
+    uses. A slot with fewer than 3 posts is noise (Principle 3j) and is
+    reported as unreliable rather than ranked, so a thin slot can never win
+    the comparison and steer its own promotion.
+    """
+	slots = _history(status).get("publish_slots") or []
+	if not slots:
+		return
+	views_by = {
+		trending.normalize_title(str(p.get("title") or "")): int(p.get("page_views") or 0)
+		for p in published if p.get("title")
+	}
+	buckets: dict[int, list[int]] = {}
+	for rec in slots:
+		views = views_by.get(str(rec.get("title") or ""))
+		if views is None:
+			continue
+		buckets.setdefault(int(rec.get("hour")), []).append(views)
+	rows = [
+		{"hour": h, "n": len(vs), "avg_views": round(sum(vs) / len(vs), 1)}
+		for h, vs in sorted(buckets.items())
+	]
+	status["publish_hour_experiment"] = {
+		"rows": rows,
+		"reliable_hours": [r["hour"] for r in rows if r["n"] >= 3],
+		"note": "avg views by local publish hour; only slots with n>=3 posts are reliable",
+	}
+
+
 def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	"""Main entry point for the articles earning module."""
 	devto_api_key = os.getenv("DEV_TO_API_KEY", "").strip()
@@ -290,6 +352,13 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	elif not _in_window(cfg, local.hour):
 		log.info("[articles] outside the morning window (%s) — waiting", state["window"])
 		return []
+	else:
+		chosen = _experiment_hour(cfg, today)
+		if chosen is not None and local.hour != chosen:
+			state["experiment_hour"] = chosen
+			log.info("[articles] publish-hour experiment: today's slot is %02d:00 local — waiting", chosen)
+			return []
+		state["experiment_hour"] = chosen if chosen is not None else local.hour
 
 	# `force articles N` is documented as "publish N articles now". commands.py
 	# already parses and clamps N to 1-5 and logs it, but this only ever
@@ -355,6 +424,9 @@ def _publish_once(
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
 		_record_publish(status, article)
+		slot = state.get("experiment_hour")
+		if slot is not None:
+			_record_publish_hour(status, article, today, int(slot))
 		source = article.get("_source") or {}
 		for result in results:
 			if result.get("success"):
@@ -628,6 +700,9 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Which publish hour the audience actually reads. Pure join over data both
+	# sides already hold, so it costs no API call and never blocks a publish.
+	_publish_hour_report(status, published)
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.

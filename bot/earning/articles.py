@@ -465,7 +465,17 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		if better:
 			article["title"] = better
 		else:
-			return _reject("weak_title", ", ".join(title_issues))
+			# The rewrite failed. Try a deterministic repair before throwing the
+			# whole draft away: every gate finding behind weak_title that a regex
+			# can repair is a post and an ask that otherwise never ships. The
+			# gate is not softened -- _salvage_title returns a title only when
+			# _title_problems passes it, exactly as it would a rewritten one.
+			salvaged = _salvage_title(article.get("title", ""))
+			if salvaged:
+				log.info("[articles] title salvaged deterministically: %r", salvaged)
+				article["title"] = salvaged
+			else:
+				return _reject("weak_title", ", ".join(title_issues))
 
 	problems = _format_problems(article["body_markdown"])
 	if problems:
@@ -531,6 +541,53 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		return None
 	log.info("[articles] title improved: %r", candidate)
 	return candidate
+
+
+def _salvage_title(title: str, cfg: dict | None = None) -> Optional[str]:
+	"""Deterministic last-resort repair of a failing title. No LLM call.
+
+    The gate findings behind weak_title are mechanical: an ALL-CAPS word, a
+    banned filler word, an exclamation mark, or a length overflow. Asking a
+    model to fix one banned token reliably returns a different banned token --
+    the rewrite failed twice in the last fortnight on exactly this -- so the
+    repair is done in code. Returns None when nothing passing can be produced,
+    leaving the reject path exactly as it was.
+    """
+	cfg = cfg or _config()
+	text = str(title or "").strip()
+	if not text:
+		return None
+
+	# ALL-CAPS words that are not recognised acronyms get Title-Cased;
+	# acronyms (JSON, API, ...) are kept exactly as written.
+	parts = re.findall(r"[A-Za-z]+|[^A-Za-z]+", text)
+	fixed = []
+	for word in parts:
+		if word.isupper() and len(word) >= 2 and word.upper() not in _KNOWN_ACRONYMS:
+			word = word.capitalize()
+		fixed.append(word)
+	text = "".join(fixed)
+
+	# Banned filler and punctuation: remove rather than reject over them.
+	text = text.replace("!", "")
+	for pattern, _label in _TITLE_BANNED:
+		if pattern in ("__SHOUTING__", "!"):
+			continue
+		text = re.sub(pattern, " ", text, flags=re.IGNORECASE)
+	text = re.sub(r"\s+", " ", text).strip(" :\u2013\u2014-")
+
+	# Trim to the feed length on a word boundary so the headline never
+	# truncates mid-word on dev.to or on a social card.
+	hi = int(cfg["title_max_chars"])
+	if len(text) > hi:
+		cut = text[:hi].rsplit(" ", 1)[0].strip()
+		text = cut or text[:hi]
+
+	if len(text) < int(cfg["title_min_chars"]):
+		return None
+	# Only a title the same gate passes counts as salvaged. This is the
+	# guarantee that the gate was never widened to save a draft.
+	return text if not _title_problems(text, cfg) else None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

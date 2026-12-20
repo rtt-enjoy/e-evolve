@@ -41,6 +41,14 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen refresh: periodically rewrite the account's best still-visited
+	# post whose title carries a stale year as a fully updated standalone
+	# edition. The account's single biggest asset (4,358 views) is one such
+	# post, and current title rules ban year filler, so the pipeline could
+	# otherwise never re-enter proven search demand.
+	"evergreen_enabled": True,
+	"evergreen_min_views": 300,
+	"evergreen_every_days": 21,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -245,6 +253,119 @@ actually turned up for. The subject is proven; do not re-explain it.
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
 
+# A refresh of a proven evergreen post has yet another job: the subject is
+# not just proven, it is a standing search query, and the existing edition
+# loses that traffic as its year stamp ages. The new post must stand alone
+# and must NOT carry a year -- the title gates already reject year filler,
+# and the whole point is a headline that does not expire again.
+_EVERGREEN_EXTRA = """\
+
+EVERGREEN REFRESH MODE -- you are writing a fully updated standalone edition
+of one of my own earlier posts that still draws steady search traffic but is
+now dated.
+- Write it so it stands completely alone: never assume the reader saw the
+  original, and do not frame it as an addendum.
+- Bring the subject up to the present: what still works, what has changed,
+  what no longer does. Claim only changes the source material supports --
+  never invent a changelog, a version number, or a shutdown date.
+- The title must NOT contain a year and must not restate the original's
+  title. It should read as evergreen: true today, true next year.
+- Link the earlier post once, inline, framed as background a reader can
+  skip, exactly as you would link any earlier post.
+- The `## Source` section still credits the ORIGINAL external source."""
+
+_EVERGREEN_SYSTEM = _SYSTEM + _EVERGREEN_EXTRA
+
+
+# Years older than the current one make an evergreen headline expire. A
+# plain regex keeps this working without a config knob to forget.
+_STALE_YEAR_RE = re.compile(r"\b20(1\d|2[0-5])\b")
+
+
+def _evergreen_target(status: dict, api_key: str) -> Optional[dict]:
+	"""Best still-read post whose title carries a stale year, on its cadence day.
+
+	Returns None on any other day, or when nothing qualifies, so the normal
+	fresh path runs untouched. Stats are an optimisation: a dev.to outage here
+	must never stop the daily article.
+	"""
+	cfg = _config()
+	if not cfg["evergreen_enabled"]:
+		return None
+	# Deterministic cadence, not a timer: one refresh slot every
+	# `evergreen_every_days` local days, so no state has to persist.
+	local = _clock() + timedelta(hours=int(cfg["publish_utc_offset_hours"]))
+	if local.timetuple().tm_yday % max(1, int(cfg["evergreen_every_days"])) != 0:
+		return None
+	if not api_key:
+		return None
+	published = _refresh_stats(status, api_key)
+	if not published:
+		return None
+	min_views = int(cfg["evergreen_min_views"])
+	done = {i for i in _history(status).get("evergreen_refreshed_ids", []) if i is not None}
+	candidates = [
+		p for p in published
+		if p.get("id") is not None
+		and p.get("id") not in done
+		and int(p.get("page_views") or 0) >= min_views
+		and _STALE_YEAR_RE.search(str(p.get("title", "")))
+	]
+	if not candidates:
+		return None
+	candidates.sort(key=lambda p: int(p.get("page_views") or 0), reverse=True)
+	return candidates[0]
+
+
+def _generate_evergreen(llm: Any, status: dict, target: dict) -> Optional[dict]:
+	"""Write an updated standalone edition of a proven evergreen post."""
+	source = {
+		"title": target.get("title", ""),
+		"url": target.get("url", ""),
+		"source": "dev.to",
+		"summary": target.get("description", ""),
+	}
+	prompt = (
+		"Write a fully updated standalone edition of my earlier post below.\n\n"
+		f"MY EARLIER POST TITLE: {target.get('title', '')}\n"
+		f"MY EARLIER POST URL: {target.get('url', '')}\n"
+		f"IT STILL EARNS: {target.get('page_views', 0)} views, "
+		f"{target.get('reactions', 0)} reactions\n\n"
+		"Readers are still finding that post through search, but its title and "
+		"content are dated. Write the current edition: same subject, brought up "
+		"to now, standing entirely on its own. Your title must not contain a "
+		"year and must clearly differ from the original's. Link my earlier post "
+		"once, inline, as optional background. Follow every rule in the system "
+		"prompt, including the TITLE rules. JSON only."
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role(
+				"post", prompt, system=_EVERGREEN_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_EVERGREEN_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] evergreen generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		log.warning("[articles] evergreen returned no usable article")
+		return None
+	article = _finalize(llm, data, source, status)
+	if not article:
+		return None
+	# A refresh that merely restates the original's headline is worthless and
+	# would trip the duplicate gate anyway -- catch it early with the same
+	# overlap test the follow-up path uses.
+	if _titles_overlap(article.get("title", ""), target.get("title", "")):
+		log.warning("[articles] evergreen title too close to the original -- discarding")
+		return None
+	article["_source"] = source
+	article["_evergreen_of"] = target.get("id")
+	article["_evergreen_title"] = target.get("title", "")
+	article = _ensure_backlink(article, target)
+	return article
+
+
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
 	return datetime.now(timezone.utc)
@@ -388,6 +509,17 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+
+	# Then, on its cadence day only, refresh the best still-read post whose
+	# title has expired. A failed refresh must not cost the day either.
+	refresh_target = _evergreen_target(status, os.getenv("DEV_TO_API_KEY", "").strip())
+	if refresh_target:
+		log.info("[articles] evergreen refresh of %r (%d views)",
+				 refresh_target.get("title", "")[:60], refresh_target.get("page_views", 0))
+		refreshed = _generate_evergreen(llm, status, refresh_target)
+		if refreshed:
+			return refreshed
+		log.info("[articles] evergreen refresh unusable -- falling back to a fresh source")
 
 	source = _pick_source(status)
 	if not source:
@@ -887,6 +1019,12 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+	# Same guard for evergreen refreshes: each stale-title winner is refreshed
+	# at most once, so the lane rotates through the back catalogue instead of
+	# rewriting the same post every cadence day.
+	parent_id = article.get("_evergreen_of")
+	if parent_id is not None:
+		bounded_append(hist.setdefault("evergreen_refreshed_ids", []), parent_id, limit)
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

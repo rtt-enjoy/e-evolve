@@ -792,6 +792,11 @@ def _pick_source(status: dict) -> Optional[dict]:
 		log.warning("[articles] trending fetch failed: %s", exc)
 		return None
 
+	# Blend in the audience-matched lane. Anything it contributes passes
+	# through the exact same dedupe, unlock and archetype-ranking code below,
+	# so it can only add candidates, never bypass a check.
+	candidates = _audience_sources(candidates, status)
+
 	used_urls = set(_history(status).get("source_urls", []))
 	used_titles = set(_history(status).get("source_titles", []))
 
@@ -828,6 +833,88 @@ def _pick_source(status: dict) -> Optional[dict]:
 			item["summary"] = trending.fetch_source_text(item)
 		return item
 	return None
+
+
+# How many sourcing runs sit between active runs of the audience lane, and
+# how many dev.to rows one active run may contribute. The lane runs daily in
+# step with the article product, so every 3rd day is the cadence: often
+# enough to keep feeding the measured-preferred shape, rare enough that the
+# extra unauthenticated GETs never approach the dev.to rate limit that
+# already 429s the backfill rotation.
+_DEVTO_SOURCE_EVERY = 3
+_DEVTO_SOURCE_MAX = 5
+_DEVTO_SOURCE_TAGS = 2
+
+
+def _audience_sources(candidates: list, status: dict) -> list:
+	"""Merge this week's top dev.to posts under our own winning tags.
+
+	Trending sources the wider web: Hacker News, Lobsters, publisher feeds.
+	None of those tell us what dev.to's *own* readers are turning up for under
+	the tags this account already wins with. The account's one breakout post
+	(4358 views) is a problem-workaround piece in exactly this space, and the
+	measured interest report says that shape earns 7x the account average --
+	so sourcing subjects that already have a proven dev.to audience is the
+	directest reach lever left inside policy.
+
+	Deterministic cadence (every _DEVTO_SOURCE_EVERY runs), keyless GET, and a
+	total no-op on any failure: the lane is a bonus on top of trending, never
+	a dependency. Rows keep source='dev.to' so the Source section credits a
+	dev.to author, and every normal gate (too_similar, duplicate, fabricated,
+	weak_title) still applies downstream.
+	"""
+	hist = _history(status)
+	runs = int(hist.get("devto_source_runs", 0)) + 1
+	hist["devto_source_runs"] = runs
+	if runs % _DEVTO_SOURCE_EVERY:
+		return candidates
+
+	tags = [t for t in (status.get("article_stats", {}).get("winning_tags") or [])
+			if t][: _DEVTO_SOURCE_TAGS]
+	if not tags:
+		return candidates
+
+	report = status.get("article_interest") or {}
+	preferred = set(devto_stats.preferred_archetypes(report))
+	own = set(devto.own_post_urls(status))
+
+	lane: list[dict] = []
+	for tag in tags:
+		try:
+			resp = requests.get(
+				"https://dev.to/api/articles",
+				params={"tag": tag, "top": "7", "per_page": 30},
+				timeout=15,
+				headers={"User-Agent": "e-evolve-articles/1.0 read-only sourcing"},
+			)
+			if resp.status_code in (403, 429):
+				log.info("[articles] dev.to lane throttled on tag %r; skipping", tag)
+				continue
+			resp.raise_for_status()
+			posts = resp.json()
+		except Exception as exc:
+			log.info("[articles] dev.to lane fetch failed for %r: %s", tag, exc)
+			continue
+		for post in posts if isinstance(posts, list) else []:
+			title = str(post.get("title") or "").strip()
+			url = str(post.get("url") or "").strip()
+			if not title or not url or url.rstrip("/") in own:
+				continue
+			item = {"title": title, "url": url, "source": "dev.to",
+					"summary": str(post.get("description") or "")}
+			if trending.is_spam(item) or trending.is_off_topic(item):
+				continue
+			if preferred and devto_stats.classify(title) not in preferred:
+				continue
+			lane.append(item)
+
+	if not lane:
+		return candidates
+	lane = lane[: _DEVTO_SOURCE_MAX]
+	hist["devto_lane_candidates"] = len(lane)
+	log.info("[articles] audience lane: %d dev.to candidate(s) under %s",
+			 len(lane), ", ".join(tags))
+	return lane + candidates
 
 
 def _prefer_proven_archetypes(candidates: list, status: dict) -> list:

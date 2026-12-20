@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T12:22:48.663196+00:00",
-  "total_runs": 3408,
+  "last_run": "2026-12-20T13:22:08.940993+00:00",
+  "total_runs": 3409,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,17 +34,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a measured title-evidence mechanism: the account's own highest-view headlines are computed each cycle and injected as concrete exemplars into both the article-draft prompt and the title-rewrite prompt, so the weak_title gate stops eating drafts on instruction-following failures and the titles that ship are patterned on what this audience measurably clicks.",
+    "summary": "Moves the high-traffic-tag reach guarantee out of the article product and into the one shared publish path, so the newsletter's 17 issues stop being able to ship tagged only into niche slugs that carry no dev.to feed traffic.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "One cohesive feature in the module that owns the draft and rewrite prompts: record measured top headlines into status, inject them as exemplars into the draft prompt, and hand them to _revise_title so rewrites are steered by evidence instead of one more banned-word rule. Three edits, no file rewrite."
+        "file": "bot/earning/devto.py",
+        "reason": "The high-traffic-tag guarantee currently lives only inside articles._boost_tags. The newsletter publishes through devto.publish with whatever tags the model chose ('news', 'ai' per its prompt schema) and no backstop, so an issue can ship with zero tags any reader follows. Moving the check into the shared publish call makes it structural: every product on this byline gets distribution by default, matching the file's own doctrine that anything both products rely on lives here."
+      },
+      {
+        "file": "bot/earning/newsletter.py",
+        "reason": "Records the tags each digest shipped with, so the reviewer can verify next cycle that the guarantee reached the newsletter \u2014 the reach numbers for this product were previously unobservable from status.json."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the only unbuilt channel row needing no account and no policy change; the bio carries the ask on every profile visit permanently, and every article links back to the profile. The existing suggestion stands.",
+        "description": "Still the only unbuilt channel row needing no account and no policy change; the bio carries the ask on every profile visit permanently, and every article links back to the profile.",
         "owner_action": "Paste the published address (or the dashboard tip-card link) into the Bio field once at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -54,18 +58,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path) via the prompt-ledger rule: the prompt losing drafts is title rewrite/article draft; the fix is the instruction and the mechanism feeding it, never the gate.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2); not the weak_title prompt, which five open proposals already circle.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "article_rejects.counts weak_title = 18 lifetime, and the last-14-day losses are 'title has ALL-CAPS word' x2 \u2014 the rewrite prompt already bans ALL-CAPS and the model still emits it, so instruction-stacking has failed",
-      "PRIOR PROPOSALS show four separate attempts to fix ALL-CAPS weak_title by prompt wording alone (2026-12-18 x2, 2026-12-19), none merged \u2014 more synonyms is a dead end; the missing input is evidence, not another rule",
-      "article_stats.best_views = 4358 and article_stats.count = 82: the account already holds a real distribution of measured titles to learn from, and only one best_title surfaces in status today",
-      "article_interest proves the feedback-loop pattern works: preferred_archetypes() = ['problem-workaround'] is already steering angles and sources with measured data \u2014 titles get no such loop"
+      "article_rejects.last = 'weak_title' with gate finding 'title has ALL-CAPS word' x2 \u2014 but at least five open PRIOR PROPOSALS already attack exactly this (de-shout, title salvage, title-evidence, root-cause removal), so another variation would duplicate them",
+      "newsletter last published 2026-12-18T09:39:15.236557+00:00, 17 issues total \u2014 a second publishing product with a real audience",
+      "newsletter_daily.last_title exists but no tags field is recorded anywhere in status for the digest",
+      "bot/earning/articles.py contains _boost_tags + _HIGH_TRAFFIC_TAGS with the comment 'dev.to distributes almost entirely by tag... the single cheapest reach bug to fix', while bot/earning/newsletter.py's _generate_issue returns the model's tags untouched and devto.publish forwards article['tags'] verbatim",
+      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 account history proves tags decide who turns up"
     ],
-    "money_path": "reach-only. The receive path is verified and live; this widens the top of the funnel (fewer drafts lost to weak_title, more posts patterned on measured winners) and leaves the footer and wallet untouched.",
-    "verify": "A new status field title_evidence appears next cycle (top headlines with view counts, written by _refresh_stats). article_rejects.counts.weak_title and the 14-day weak_title tally in the prompt ledger should stop growing from 'title has ALL-CAPS word'; with zero title losses over a week of cycles the mechanism is working. The two guidance blocks are also visible verbatim in any logged draft prompt.",
+    "money_path": "reach-only: a digest that lands in a followed high-traffic tag reaches readers who then see the footer; no change to the receive path itself",
+    "verify": "status.newsletter_daily.last_tags (new field) on the next issue (due ~2026-12-25) must contain at least one tag from the high-traffic set; a test cannot be added because bot/tests.py is out of scope this cycle, so the reviewer can also confirm devto.boost_high_traffic_tag is imported and called in devto.publish, which covers both products and any future one",
     "error": null,
-    "branch": "evolve/1.42.0-20261220-122326",
+    "branch": "evolve/1.42.0-20261220-132249",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -75,7 +79,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the only unbuilt channel row needing no account and no policy change; the bio carries the ask on every profile visit permanently, and every article links back to the profile. The existing suggestion stands.",
+      "description": "Still the only unbuilt channel row needing no account and no policy change; the bio carries the ask on every profile visit permanently, and every article links back to the profile.",
       "owner_action": "Paste the published address (or the dashboard tip-card link) into the Bio field once at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -87,7 +91,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 38,
+  "last_cycle_seconds": 41,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2911,7 +2915,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T12:22:48.954967+00:00",
+    "checked_at": "2026-12-20T13:22:09.362654+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3365,7 +3369,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261220-122326",
+  "last_evolution_branch": "evolve/1.42.0-20261220-132249",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 82,
@@ -3733,7 +3737,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T12:23:26.344660+00:00",
+    "last_run": "2026-12-20T13:22:49.740700+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3743,30 +3747,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T12:23:26.460140+00:00",
+    "last_run": "2026-12-20T13:22:49.929312+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5119395,
-        "at": "2026-12-20T01:03:58.252491+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-20T02:00:16.050268+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-20T02:00:16.050268+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-20T02:00:16.050268+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-20T02:00:16.050268+00:00",
@@ -3973,11 +3957,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T12:23:26.460140+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-20T12:23:26.460140+00:00",
         "ok": true
@@ -3996,6 +3975,31 @@
         "id": 5296935,
         "at": "2026-12-20T12:23:26.460140+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T13:22:49.929312+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-20T13:22:49.929312+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-20T13:22:49.929312+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-20T13:22:49.929312+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-20T13:22:49.929312+00:00",
+        "ok": true
       }
     ],
     "published_total": 83,
@@ -4003,7 +4007,7 @@
     "unverified": 33,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",

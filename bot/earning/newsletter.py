@@ -32,7 +32,13 @@ _PLATFORM = "dev.to-newsletter"
 
 _DEFAULTS = {
 	"enabled": True,
-	"min_interval_hours": 168,
+	# Twice a week instead of weekly. The digest is the account's second
+	# product on the same live receive path, and trending supplies far more
+	# fresh stories per week than one issue consumes, so the binding
+	# constraint was cadence, not sources. `_record_issue` keeps every story
+	# to one appearance, so the midweek issue cannot repeat the weekend one.
+	# Set it back to 168 to restore weekly.
+	"min_interval_hours": 84,
 	"items_per_issue": 7,
 	"min_items": 4,
 	"source_max_age_hours": 168,

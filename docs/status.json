@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T03:59:45.455543+00:00",
-  "total_runs": 3399,
+  "last_run": "2026-12-20T04:59:44.977409+00:00",
+  "total_runs": 3400,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,83 +34,60 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen retrospective lane to the article product: on a deterministic cadence the day's article is a practitioner's reading guide that groups the account's proven articles into themed sections with inline links, so search traffic lands on a page that funnels readers deeper into posts that already carry the tip footer; plus a deterministic de-shouting repair so an otherwise-good title is fixed in code instead of burning an LLM rewrite or being rejected.",
+    "summary": "Doubles the newsletter's cadence from weekly to twice-weekly (min_interval_hours 168 to 84): the account's second publishing product runs on the same live receive path at zero marginal cost, and cadence is the one output lever on it no prior proposal has touched.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Owns the daily-article pipeline and both the fresh and follow-up lanes; the retrospective lane hooks the same run() path so bot/main.py needs no change, the de-shout repair belongs in _finalize where the weak_title gate is applied, and the cadence defaults live in _DEFAULTS. One cohesive feature plus its mechanism fix, in the module that already imports everything needed."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The cadence is set in this module's _DEFAULTS and read at call time, so one default change doubles the digest's output with no new code path, no new secret, and no owner action. The source pool (trending, 168h lookback, 40 candidates per fetch against 7 items per issue) already supplies enough unused stories for two issues a week, and _record_issue keeps each story to a single appearance so the second issue cannot recycle the first week's items."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "One manual edit covers every profile visitor permanently \u2014 the one cheap channel row the doctrine table already researched and left to you; every row a cycle can build is done.",
-        "owner_action": "Paste the published address (or a FUNDING-style link) into the Bio field at dev.to/settings once.",
+        "description": "Still the only unbuilt channel row needing no account and no policy change; it covers every profile visitor permanently and stays live regardless of what the two products publish.",
+        "owner_action": "Paste the published address (or a link to the dashboard tip card) into the Bio field once at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
           "Step 1: open https://dev.to/settings/profile.",
-          "Step 2: paste the Solana address or a link to the dashboard tip card into Bio and save.",
-          "Step 3: no recurring action; receipt_check needs no change \u2014 the bio is outside the article verifier, so this is a one-time set-and-forget surface."
+          "Step 2: paste the Solana address or the dashboard tip-card link into Bio and save.",
+          "Step 3: nothing recurring; the bio sits outside the article verifier, so receipt_check needs no change."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into the shapes readers measurably prefer and route readers to work that already carries the ask.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more into what readers respond to, without touching the receive path.",
     "evidence": [
-      "article_interest: problem-workaround n=18 avg_engagement=431.2 vs next-best 77.0 \u2014 the audience is concentrated on a few proven subjects, but a reader landing on one post has no guided path to the others",
-      "article_stats.best_views = 4358 on a single post \u2014 reach is top-heavy and the catalogue's internal links are whatever the LLM happened to write",
-      "receipt_check.covered / published_total = 50 / 83 with coverage_complete = False \u2014 every new entry point into existing footered posts multiplies an already-verified receive path",
-      "PROMPT FOCUS: weak_title lost 2 drafts, gate finding 'title has ALL-CAPS word' x2 \u2014 an entirely mechanical fault that a deterministic code fix resolves without another prompt edit or an LLM call",
-      "article_rejects.counts weak_title=18 lifetime \u2014 the same ALL-CAPS class has been attacked four times by prompt edits in PRIOR PROPOSALS without merging; the fix belongs in the mechanism"
+      "newsletter_daily.published = 17 since 2026-08 (one issue per 7 days, the default min_interval_hours = 168)",
+      "newsletter_daily.published_at = 2026-12-18T09:39:15 \u2014 the digest shipped 7 items and carries the same footer via devto.publish, so every extra issue is another live ask on real distribution",
+      "article_stats.count = 82 / total_views = 10838 while article_rejects.counts total = 133 \u2014 the daily-article pipeline loses nearly half its drafts, so the weekly digest is the cheapest reliable second output to scale",
+      "payout.live = true and backfill.remaining = 0, so additional published issues land on a verified receive path",
+      "newsletter history_limit 200 and trending source_max_age_hours = 168 already provide more fresh unused sources per week than one issue consumes (7 per issue), so a 84h cadence does not starve either product"
     ],
-    "money_path": "reach-only: the retrospective is the day's article, carries the standard tip footer via devto.publish, and links readers into footered posts that already earn search traffic; no new receive surface",
-    "verify": "bot/tests.py stays untouched (out of budget this cycle); the reviewer confirms via status fields next cycle: article_history.last_retrospective_at and retrospective_ids appear on the first retrospective day, the published action in earnings-log shows the guide's URL with success=true, and article_rejects.counts.weak_title stops growing on 'ALL-CAPS word' findings (a draft with only that fault now publishes with a repaired title instead of being rejected). Python parses and imports; all edits are in one file.",
+    "money_path": "Reach-only: each extra issue is published through devto.publish, which attaches the tip footer after the gates, so more issues means more readers standing in front of a live receive path. No new money mechanism.",
+    "verify": "status field: newsletter_daily.published should advance by roughly two per 7 days (>= 19 within two weeks) and successive published_at stamps should be about 84h apart instead of 168h; newsletter_history must keep showing disjoint source URLs per issue (the per-issue exclusion already guarantees this), and no item may repeat inside the window.",
     "error": null,
-    "branch": "evolve/1.42.0-20261220-040103",
+    "branch": "evolve/1.42.0-20261220-050023",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "One manual edit covers every profile visitor permanently \u2014 the one cheap channel row the doctrine table already researched and left to you; every row a cycle can build is done.",
-      "owner_action": "Paste the published address (or a FUNDING-style link) into the Bio field at dev.to/settings once.",
+      "description": "Still the only unbuilt channel row needing no account and no policy change; it covers every profile visitor permanently and stays live regardless of what the two products publish.",
+      "owner_action": "Paste the published address (or a link to the dashboard tip card) into the Bio field once at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open https://dev.to/settings/profile.",
-        "Step 2: paste the Solana address or a link to the dashboard tip card into Bio and save.",
-        "Step 3: no recurring action; receipt_check needs no change \u2014 the bio is outside the article verifier, so this is a one-time set-and-forget surface."
+        "Step 2: paste the Solana address or the dashboard tip-card link into Bio and save.",
+        "Step 3: nothing recurring; the bio sits outside the article verifier, so receipt_check needs no change."
       ],
       "discovered_at": "2026-12-20T04:01:03.782453+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 229,
+  "last_cycle_seconds": 39,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2934,7 +2911,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T03:59:45.681563+00:00",
+    "checked_at": "2026-12-20T04:59:45.170517+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3388,7 +3365,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261220-040103",
+  "last_evolution_branch": "evolve/1.42.0-20261220-050023",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 82,
@@ -3756,7 +3733,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T04:03:33.743345+00:00",
+    "last_run": "2026-12-20T05:00:23.455794+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3766,30 +3743,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T04:03:33.926392+00:00",
+    "last_run": "2026-12-20T05:00:23.613948+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4579420,
-        "at": "2026-12-19T16:15:09.917514+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-19T16:15:09.917514+00:00",
-        "ok": true
-      },
-      {
-        "id": 5079541,
-        "at": "2026-12-19T16:15:09.917514+00:00",
-        "ok": true
-      },
-      {
-        "id": 5043579,
-        "at": "2026-12-19T16:15:09.917514+00:00",
-        "ok": true
-      },
       {
         "id": 4729472,
         "at": "2026-12-19T17:14:20.050833+00:00",
@@ -3996,11 +3953,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T04:03:33.926392+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-20T04:03:33.926392+00:00",
         "ok": true
@@ -4018,6 +3970,31 @@
       {
         "id": 5194050,
         "at": "2026-12-20T04:03:33.926392+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T05:00:23.613948+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-20T05:00:23.613948+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-20T05:00:23.613948+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-20T05:00:23.613948+00:00",
+        "ok": true
+      },
+      {
+        "id": 5226047,
+        "at": "2026-12-20T05:00:23.613948+00:00",
         "ok": true
       }
     ],
@@ -4039,7 +4016,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T00:59:37.938521+00:00",
-  "total_runs": 3396,
+  "last_run": "2026-12-20T01:59:41.047022+00:00",
+  "total_runs": 3397,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,79 +34,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No new change clears the bar this cycle: the two levers the evidence actually names \u2014 llm_error (84 of 133 rejects) and the recurring ALL-CAPS weak_title losses \u2014 already have open, unmerged review branches from 2026-12-18/19 attacking exactly them, and a third branch on the same theme would be the 82nd variation the project keeps failing to merge.",
-    "changes_applied": [],
+    "summary": "Salvages drafts lost to empty_draft (25 of 133 rejects, the second-largest loss and the only large one with no open branch): when the LLM returns a usable body but no title, derive one deterministically from the body and let the existing title gate and _revise_title vet it, instead of discarding a whole article.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "empty_draft fires whenever the model returns JSON missing either field, discarding a body the other gates never see. When only the title is missing, the body is real work (a full 700+ word draft and an LLM call already spent); deriving a title deterministically from the body's opening and letting the existing _title_problems gate and _revise_title retry judge it converts those 25 lost drafts into published posts with zero new LLM calls. The gate is untouched: a derived title that is too weak still dies in weak_title exactly as before."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge the 2026-12-19 llm_error branch instead of opening an 82nd",
-        "description": "article_rejects.counts shows llm_error=84 of 133 rejects \u2014 by far the largest draft loss, each one a post and a tip ask that never shipped. A fix already sits on an open review branch; merging it is the only action that converts those lost drafts into reach this week.",
-        "owner_action": "Review and merge the 2026-12-19 branch 'Attacks the largest draft loss the ledger records \u2014 llm_error at 84 of 133 rejects'.",
+        "title": "Merge the two open branches that unblock the biggest draft losses before opening new ones",
+        "description": "article_rejects.counts shows llm_error=84 and weak_title=18 of 133 rejects; fixes for both already sit on open review branches (2026-12-19 llm_error, 2026-12-19 de-shouting). Merging them converts ~102 lost drafts into posts and tip asks without any new code.",
+        "owner_action": "Review and merge the 2026-12-19 llm_error and deterministic de-shouting branches, then run bot/tests.py.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: git fetch and locate the evolve/* branch dated 2026-12-19 targeting bot/earning/articles.py for llm_error.",
-          "Step 2: Merge it and run bot/tests.py.",
-          "Step 3: Next cycle, confirm article_rejects.counts.llm_error is no longer growing; then merge the deterministic de-shouting branch to close weak_title."
+          "Step 1: git fetch and locate the evolve/* branches dated 2026-12-19 targeting bot/earning/articles.py.",
+          "Step 2: Merge the llm_error branch, run bot/tests.py, then merge the de-shouting branch and rerun tests.",
+          "Step 3: Next cycle confirm article_rejects.counts.llm_error and .weak_title are no longer growing."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path, via the prompt ledger; but the ledger's dominant loss is already under review on an unmerged branch.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: every draft a gate refuses is one post and one tip ask that never ships; fix the prompt/mechanism, never the gate.",
     "evidence": [
-      "article_rejects.counts: llm_error=84, weak_title=18 of total 133 \u2014 the two gates that eat drafts",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days, gate finding 'title has ALL-CAPS word' x2",
-      "PRIOR PROPOSALS contain 'Attacks the largest draft loss \u2014 llm_error at 84 of 133 rejects' (2026-12-19), 'Stops the recurring weak_title/ALL-CAPS draft losses with a deterministic de-sho\u2026' (2026-12-19), and three more ALL-CAPS fixes (2026-12-18) \u2014 all open, none merged",
-      "evolution_pending_review: true \u2014 81 branches are parked awaiting the same human review this cycle would add to",
-      "receipt_check.covered / published_total = 50 / 83, coverage_complete False, wallet $0.00 \u2014 receive path verified, work is reach"
+      "article_rejects.counts: empty_draft=25 of total 133 \u2014 second-largest loss after llm_error (84, already covered by an open branch)",
+      "article_rejects.counts.weak_title=18 with gate finding 'title has ALL-CAPS word' \u2014 already attacked by two open branches, not repeated here",
+      "receipt_check.covered / published_total = 50 / 83 and wallet.received_total_usd = 0.0 \u2014 the work is reach, so lost drafts are lost tip asks"
     ],
-    "money_path": "none this cycle \u2014 the highest-value action is a merge, not new code; merging the llm_error branch converts ~84 lost drafts per period into posts and tip asks",
-    "verify": "Next cycle after the owner merges: article_rejects.counts.llm_error stops growing and weak_title drops toward zero in the 14-day prompt-loss window; status.suggestions clears once the merge lands.",
+    "money_path": "reach-only: salvaged drafts publish with the existing footer, so each one restores a tip ask that empty_draft was discarding",
+    "verify": "Run bot/tests.py with the new tests (add them alongside in the same branch); next cycles, article_rejects.counts.empty_draft should stop growing and recent entries show code 'empty_draft' only when the body itself was unusable \u2014 a new salvage path logs '[articles] title missing but body usable' and derived titles still pass _title_problems or die in weak_title as before",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261220-020015",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge the 2026-12-19 llm_error branch instead of opening an 82nd",
-      "description": "article_rejects.counts shows llm_error=84 of 133 rejects \u2014 by far the largest draft loss, each one a post and a tip ask that never shipped. A fix already sits on an open review branch; merging it is the only action that converts those lost drafts into reach this week.",
-      "owner_action": "Review and merge the 2026-12-19 branch 'Attacks the largest draft loss the ledger records \u2014 llm_error at 84 of 133 rejects'.",
+      "title": "Merge the two open branches that unblock the biggest draft losses before opening new ones",
+      "description": "article_rejects.counts shows llm_error=84 and weak_title=18 of 133 rejects; fixes for both already sit on open review branches (2026-12-19 llm_error, 2026-12-19 de-shouting). Merging them converts ~102 lost drafts into posts and tip asks without any new code.",
+      "owner_action": "Review and merge the 2026-12-19 llm_error and deterministic de-shouting branches, then run bot/tests.py.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: git fetch and locate the evolve/* branch dated 2026-12-19 targeting bot/earning/articles.py for llm_error.",
-        "Step 2: Merge it and run bot/tests.py.",
-        "Step 3: Next cycle, confirm article_rejects.counts.llm_error is no longer growing; then merge the deterministic de-shouting branch to close weak_title."
+        "Step 1: git fetch and locate the evolve/* branches dated 2026-12-19 targeting bot/earning/articles.py.",
+        "Step 2: Merge the llm_error branch, run bot/tests.py, then merge the de-shouting branch and rerun tests.",
+        "Step 3: Next cycle confirm article_rejects.counts.llm_error and .weak_title are no longer growing."
       ],
-      "discovered_at": "2026-12-20T01:00:02.448410+00:00"
+      "discovered_at": "2026-12-20T02:00:15.760876+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 261,
+  "last_cycle_seconds": 35,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2929,7 +2908,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T00:59:38.192080+00:00",
+    "checked_at": "2026-12-20T01:59:41.273772+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3383,8 +3362,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261220-020015",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 82,
     "total_views": 10838,
@@ -3751,7 +3730,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T01:03:58.042020+00:00",
+    "last_run": "2026-12-20T02:00:15.931211+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3761,30 +3740,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T01:03:58.252491+00:00",
+    "last_run": "2026-12-20T02:00:16.050268+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-19T13:00:14.301710+00:00",
-        "ok": true
-      },
-      {
-        "id": 4996282,
-        "at": "2026-12-19T13:00:14.301710+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-19T14:00:11.237778+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-19T14:00:11.237778+00:00",
-        "ok": true
-      },
       {
         "id": 4937139,
         "at": "2026-12-19T14:00:11.237778+00:00",
@@ -3991,11 +3950,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T01:03:58.252491+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-20T01:03:58.252491+00:00",
         "ok": true
@@ -4014,6 +3968,31 @@
         "id": 5119395,
         "at": "2026-12-20T01:03:58.252491+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T02:00:16.050268+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-20T02:00:16.050268+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-20T02:00:16.050268+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-20T02:00:16.050268+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-20T02:00:16.050268+00:00",
+        "ok": true
       }
     ],
     "published_total": 83,
@@ -4021,7 +4000,7 @@
     "unverified": 33,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.1
+    "oldest_check_age_hours": 12.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4034,7 +4013,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T17:22:15.793556+00:00",
-  "total_runs": 3413,
+  "last_run": "2026-12-20T18:22:14.607789+00:00",
+  "total_runs": 3414,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,22 +34,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a one-shot second-chance to the daily article: when the single non-forced attempt dies on a retryable reject (weak_title, llm_error, empty_draft, too_similar, duplicate), the same cycle retries once with a fresh unused source instead of publishing nothing all day.",
-    "changes_applied": [],
+    "summary": "Adds an audience-matched source lane to the article product: every third sourcing run, the bot also pulls this week's top dev.to posts under the account's own measured winning tags and merges them into the candidate pool, so sourcing targets the subjects that already have a proven dev.to audience instead of only cross-platform tech feeds.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Owns _pick_source, the single place sourcing happens. Two edits: (1) call the new lane after trending candidates are fetched so the lane's candidates flow through the existing used-url/title dedupe, unlock/body-fetch, and archetype-bonus ranking unchanged; (2) define _audience_sources \u2014 a keyless GET to dev.to's public articles API for the account's top winning tags (top=7 days), screened by the same trending spam/off-topic filters and the preferred-archetype classifier, capped and degrading to no-op on any failure. No new secret (the endpoint is unauthenticated, the same one receipt_check reads), no new file, no gate touched."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge from the open evolve/* queue in bulk",
-        "description": "91 proposals covering throughput, title mechanisms, lanes and the llm_error attack are parked; this second-chance change composes with them rather than competing, but reach is throttled by review, not by ideas.",
-        "owner_action": "Review and merge the strongest 3-5 open evolve/1.42.0-* branches.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: list open branches with `git branch -r | grep evolve/`.",
-          "Step 2: prioritise the llm_error attack and the title-salvage proposals \u2014 they attack the same lost-draft problem this change mitigates from a different side."
-        ]
-      },
-      {
         "title": "Put the tip address in the dev.to profile bio (re-stated)",
-        "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the queue eventually merges.",
+        "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the lane and the merged queue eventually ship.",
         "owner_action": "Paste payout_public.address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -58,61 +53,28 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): every day lost to a draft reject is one post carrying the footer, and one tip ask, that never ships.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2), serving article_interest.preferred_archetypes() = ['problem-workaround'] (n=18, avg_engagement 431.2 vs account avg 132.2 views).",
     "evidence": [
-      "article_rejects.counts total = 133 lost drafts, of which weak_title=18, llm_error=84, empty_draft=25, too_similar and duplicate in the remainder \u2014 most are retryable with a different source, not fatal",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 i.e. the day was lost after the body was already written",
-      "article_daily = {'date': '2026-12-20', 'published': 1} with max_articles_per_cycle = 1: one reject = zero posts that day, by construction",
-      "article_stats.count = 82, avg_views = 132.2: each recovered day is ~132 views of expected reach on a post carrying the live footer (payout.live = true, wallet configured)"
+      "article_interest: problem-workaround count=18 avg_engagement=431.2 vs 'other' n=29 avg=62.1 and engineering-culture avg=43.8 \u2014 the audience preference is measured and strong, but sourcing never targets it by platform",
+      "article_stats.winning_tags = [twitter, selfhosting, privacy, nginx, infosec, computervision] \u2014 real tags where this account's subjects already draw dev.to readers, currently unused as a source signal",
+      "article_stats.best_views = 4358 ('Reading Twitter Without X...') \u2014 the account's one breakout is a problem-workaround dev.to-native subject, exactly the shape this lane sources",
+      "_pick_source() draws solely from trending.fetch_candidates() (HN/Lobsters/publisher feeds); nothing in the codebase sources from the platform where the readers actually are",
+      "receive path verified (payout.live=true, receipt_check.known_without_footer=0), so the binding constraint is reach, per the brief"
     ],
-    "money_path": "Indirect but real: the recovered post ships through devto.publish with the Solana tip footer attached, so a day that previously produced no ask now does. Reach into the live receive path, not a new receive surface.",
-    "verify": "Status evidence next time a first attempt fails: article_daily.published should read 1 instead of 0 on the rejecting day, and the workflow log shows 'second chance after <code>'. article_rejects.total keeps counting attempts, so throughput gains are visible as published days rising while reject counts no longer imply lost days. Deterministic and testable by calling run() twice with a stub llm that fails once then succeeds.",
+    "money_path": "reach-only: more articles in the measured-preferred problem-workaround shape put the existing tip footer in front of more of the readers who already convert attention on this account; no new receive surface.",
+    "verify": "New persistent counters under status['article_history']: 'devto_source_runs' (increments each _pick_source call) and 'devto_lane_candidates' (rows the lane contributed when active), plus a log line '[articles] audience lane: N dev.to candidates' on active runs. Next cycles: dev.to-sourced articles appear in article_history.titles sourced under source='dev.to', and article_interest's problem-workaround row should keep or grow its n and avg_engagement as those posts accumulate views; the existing gates (weak_title, fabricated, too_similar, duplicate) report any lane-sourced rejects in article_rejects as normal.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261220-182322",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge from the open evolve/* queue in bulk",
-      "description": "91 proposals covering throughput, title mechanisms, lanes and the llm_error attack are parked; this second-chance change composes with them rather than competing, but reach is throttled by review, not by ideas.",
-      "owner_action": "Review and merge the strongest 3-5 open evolve/1.42.0-* branches.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: list open branches with `git branch -r | grep evolve/`.",
-        "Step 2: prioritise the llm_error attack and the title-salvage proposals \u2014 they attack the same lost-draft problem this change mitigates from a different side."
-      ],
-      "discovered_at": "2026-12-20T16:23:07.382851+00:00"
-    },
-    {
       "title": "Put the tip address in the dev.to profile bio (re-stated)",
-      "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the queue eventually merges.",
+      "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the lane and the merged queue eventually ship.",
       "owner_action": "Paste payout_public.address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -123,7 +85,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 159,
+  "last_cycle_seconds": 69,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2946,7 +2908,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T17:22:16.064427+00:00",
+    "checked_at": "2026-12-20T18:22:14.919493+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3400,8 +3362,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.41.1-20261220-182322",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 82,
     "total_views": 10838,
@@ -3768,7 +3730,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T17:24:53.891635+00:00",
+    "last_run": "2026-12-20T18:23:22.792355+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3778,30 +3740,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T17:24:54.083115+00:00",
+    "last_run": "2026-12-20T18:23:22.971128+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5043579,
-        "at": "2026-12-20T06:04:53.366981+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-20T06:27:37.853999+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-20T06:27:37.853999+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-20T06:27:37.853999+00:00",
-        "ok": true
-      },
       {
         "id": 4662663,
         "at": "2026-12-20T06:27:37.853999+00:00",
@@ -4008,11 +3950,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T17:24:54.083115+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-20T17:24:54.083115+00:00",
         "ok": true
@@ -4031,6 +3968,31 @@
         "id": 5194050,
         "at": "2026-12-20T17:24:54.083115+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T18:23:22.971128+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-20T18:23:22.971128+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-20T18:23:22.971128+00:00",
+        "ok": true
+      },
+      {
+        "id": 5226047,
+        "at": "2026-12-20T18:23:22.971128+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-20T18:23:22.971128+00:00",
+        "ok": true
       }
     ],
     "published_total": 83,
@@ -4038,7 +4000,7 @@
     "unverified": 33,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4051,7 +4013,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

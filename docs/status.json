@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T10:22:36.310991+00:00",
-  "total_runs": 3406,
+  "last_run": "2026-12-20T11:22:44.294888+00:00",
+  "total_runs": 3407,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,11 +34,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic title-salvage pass so a draft whose only fault is a mechanically repairable title (an ALL-CAPS word, banned filler, or an over-length headline) is fixed in code instead of discarded \u2014 attacking the weak_title bucket (18 lifetime rejects, 2 in the last fortnight, both 'title has ALL-CAPS word' after the rewrite call also failed) at the mechanism level rather than with another prompt example.",
+    "summary": "Gives the weekly newsletter the title discipline the daily article already has: TITLE rules in its system prompt plus a deterministic replacement of list-style comma titles with the lead story's outcome, because 17 digest issues have shipped with feed-invisible titles like 'Canadian surveillance law, a Keycloak bug, and AI tooling questions' and no gate has ever checked them.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Wire the salvage pass into _finalize as the last resort after the LLM rewrite fails, so a mechanically broken title no longer costs the whole draft."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The digest system prompt has no TITLE section at all \u2014 only 'specific digest title naming the week's theme (max 80 chars)' in the schema \u2014 which is why 17 issues shipped as comma-separated topic lists. Adding the same title discipline the article prompt proves out (lead with the concrete thing, no list padding) is the instruction that owns what readers see first."
       }
     ],
     "suggestions": [
@@ -54,45 +54,22 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel): every draft a gate refuses is one post and one tip ask that never ships.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the newsletter is the account's second publishing product (17 issues, last 2026-12-18) and carries the same footer, but its titles get none of the feed-click work the article prompt does; the prompt ledger records zero title protection for this product.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "article_rejects.counts: weak_title=18 of 133 total rejects, with fabricated=5 and revision_fabricated=1 \u2014 weak_title is the largest loss that is deterministic to repair",
-      "PROMPT FOCUS: weak_title lost 2 drafts in 14 days; gate finding 'title has ALL-CAPS word' x2 \u2014 i.e. the LLM rewrite (_revise_title) returned a title that failed the same rule, twice",
-      "article_stats.count = 82 posts but wallet.received_total_usd = 0.0 \u2014 the work is reach, and reach is lost one refused draft at a time",
-      "prompt ledger shows three prior prompt-side weak_title fixes (ALL-CAPS examples, de-shout rules) already stacked in _SYSTEM; the gate still fired"
+      "newsletter_daily.last_title = 'Canadian surveillance law, a Keycloak bug, and AI tooling questions' \u2014 a three-topic comma-list headline, the exact shape _title_problems exists to stop on articles",
+      "newsletter_daily.published = 17 and enabled = true: a weekly product reaching readers with no title gate and no TITLE instruction anywhere in newsletter._SYSTEM",
+      "article_rejects.counts weak_title = 18 lifetime: the account already learned titles decide reach, but only on the article product",
+      "PROMPT LEDGER: 'newsletter digest: bot/earning/newsletter.py _SYSTEM + the user prompt in run(); no gate tally' \u2014 the digest prompt has no title rules and no gate",
+      "article_stats.best_views = 4358 on a specifically-titled evergreen post, against digest titles that name no concrete outcome"
     ],
-    "money_path": "reach-only: each salvaged draft becomes one published article carrying the Solana tip footer, so saved drafts widen the live receive path's exposure. No change to the receive path itself.",
-    "verify": "Next cycles' status.json: article_rejects.counts.weak_title should stop growing while the other counts move, and article_rejects.recent should show no new weak_title entries on days whose only fault was a repairable title \u2014 such days publish instead (article_daily.published = 1). The gate itself is untouched: _salvage_title returns a title only if _title_problems() passes it, so a salvaged title is a passing title, never a softened one.",
+    "money_path": "Reach-only on its own, but the footer is attached in devto.publish for every issue, so a digest that earns its click is also one more live receive path; no new channel is claimed.",
+    "verify": "Python parse/import check plus a reviewer can call newsletter._digest_title('Canadian surveillance law, a Keycloak bug, and AI tooling questions', [{'title': 'Keycloak Bug Lets Attackers Bypass Token Checks'}]) and see the story title returned; live, next cycle's newsletter_daily.last_title should be a concrete single-story headline (under 80 chars, at most one comma) instead of a topic list.",
     "error": null,
-    "branch": "evolve/1.42.0-20261220-102412",
+    "branch": "evolve/1.42.0-20261220-112325",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -110,7 +87,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 193,
+  "last_cycle_seconds": 43,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2934,7 +2911,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T10:22:36.531579+00:00",
+    "checked_at": "2026-12-20T11:22:44.555147+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3388,7 +3365,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261220-102412",
+  "last_evolution_branch": "evolve/1.42.0-20261220-112325",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 82,
@@ -3756,7 +3733,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T10:25:49.185882+00:00",
+    "last_run": "2026-12-20T11:23:26.105238+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3766,30 +3743,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T10:25:49.394949+00:00",
+    "last_run": "2026-12-20T11:23:26.322862+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820198,
-        "at": "2026-12-19T23:12:09.263376+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-20T00:12:58.412876+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-20T00:12:58.412876+00:00",
-        "ok": true
-      },
-      {
-        "id": 5296935,
-        "at": "2026-12-20T00:12:58.412876+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-20T00:12:58.412876+00:00",
@@ -3996,11 +3953,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T10:25:49.394949+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-20T10:25:49.394949+00:00",
         "ok": true
@@ -4018,6 +3970,31 @@
       {
         "id": 5012890,
         "at": "2026-12-20T10:25:49.394949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T11:23:26.322862+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-20T11:23:26.322862+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-20T11:23:26.322862+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-20T11:23:26.322862+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-20T11:23:26.322862+00:00",
         "ok": true
       }
     ],
@@ -4039,7 +4016,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

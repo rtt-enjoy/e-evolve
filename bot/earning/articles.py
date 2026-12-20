@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import covers, devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -337,6 +337,12 @@ def _publish_once(
 		}], False
 
 	results = []
+
+	# A deterministic cover image improves the feed/social card -- the same
+	# click decision the title gate fights for, one surface later. Reach-only:
+	# it changes who clicks, never what the post says or asks. Failure returns
+	# None and the article publishes exactly as it does today.
+	article["cover_image"] = covers.make_cover(article.get("title", ""))
 
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)

@@ -43,6 +43,11 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# dev.to series name for posts in the measured-preferred archetype. A
+	# series gives readers a landing page and prev/next navigation on every
+	# member post, so one feed click can turn into several reads. Empty
+	# disables the lane entirely.
+	"series_name": "Problem and Workaround",
 }
 
 
@@ -264,6 +269,30 @@ def _window_label(cfg: dict) -> str:
 	return f"{start:02d}:00-{end:02d}:00 UTC{offset:+d}"
 
 
+def _apply_series(article: dict, status: dict) -> None:
+	"""Tag the article into a dev.to series when it matches the proven shape.
+
+	A series is dev.to's own grouping: it gives readers a landing page and
+	prev/next navigation on every member post. This is where the measured
+	audience evidence becomes a *surface*, not just prompt text: the archetype
+	the account demonstrably wins with is the one worth collecting. Gated off
+	entirely until ``preferred_archetypes`` returns a result, so an account
+	with no meaningful interest history publishes exactly as before, and off
+	for any post outside the preferred shapes -- a series of mixed shapes is
+	not the proven product. Sets ``_series`` on the article; ``devto.publish``
+	forwards it as the Forem ``series`` field. Deterministic, no LLM call.
+	"""
+	name = str(_config().get("series_name", "")).strip()
+	if not name:
+		return
+	preferred = devto_stats.preferred_archetypes(status.get("article_interest") or {})
+	if not preferred:
+		return
+	kind = devto_stats.classify(str(article.get("title", "")))
+	if kind in preferred:
+		article["_series"] = name
+
+
 def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	"""Main entry point for the articles earning module."""
 	devto_api_key = os.getenv("DEV_TO_API_KEY", "").strip()
@@ -336,6 +365,11 @@ def _publish_once(
 			"estimated_usd": 0.0,
 		}], False
 
+	# Reach surface, decided before publish so the footer path is untouched:
+	# every gate still judges what the model wrote, and the series field only
+	# changes where dev.to files the approved post.
+	_apply_series(article, status)
+
 	results = []
 
 	# Publish to dev.to
@@ -352,6 +386,9 @@ def _publish_once(
 		carried = state.get("published", 0) if state.get("date") == today else 0
 		state["date"] = today
 		state["published"] = carried + 1
+		# Visible in status so the reviewer can confirm the lane fired (or
+		# correctly did not) without opening dev.to.
+		state["last_series"] = article.get("_series", "")
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
 		_record_publish(status, article)

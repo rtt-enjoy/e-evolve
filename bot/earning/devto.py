@@ -328,6 +328,15 @@ def publish(article: dict, api_key: str) -> dict:
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],
+			# Optional Forem series assignment. Set only by a product that
+			# decides this post belongs in one (articles._apply_series); absent
+			# here otherwise, so the newsletter and any future product publish
+			# exactly as before.
+			**(
+				{"series": series}
+				if (series := str(article.get("_series") or "").strip())
+				else {}
+			),
 		}
 	}
 	

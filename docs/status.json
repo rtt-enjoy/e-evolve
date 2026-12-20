@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T15:33:12.462613+00:00",
-  "total_runs": 3411,
+  "last_run": "2026-12-20T16:22:25.172360+00:00",
+  "total_runs": 3412,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,18 +34,23 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Scales the article source-ranking bonus by each archetype's measured engagement (problem-workaround earns 431 avg vs 62 for 'other', a 7x signal the current flat 12-point bonus ignores) and gives the title-rewrite prompt the same audience evidence, so both the source choice and the rescued headline serve the shape readers actually turn up for.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Pass status into the title-rewrite call so the salvage path sees the same audience evidence the draft path does; otherwise a retitled draft can drift back toward a losing shape."
-      }
-    ],
+    "summary": "No change this cycle: every mechanism the evidence points at is already covered by an open review proposal, the prompt ledger shows only 2 weak_title losses in 14 days (both ALL-CAPS findings already addressed by five open de-shout/salvage proposals), and the account's measured steering (problem-workaround, n=18, avg 431) is already implemented and working \u2014 a sixth variation on the same narrow theme would be exactly the failure the owner directive names.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the tip address in the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently; the only deferred channel needing no account, no processor and no policy change.",
-        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
+        "title": "Merge from the open evolve/* queue in bulk",
+        "description": "Reach is throttled by review, not by ideas: 91 proposals covering throughput, lanes, title mechanisms and the llm_error fix are parked; merging even a few converts drafts-and-asks that never ship into published posts carrying the footer.",
+        "owner_action": "Review and merge the strongest 3-5 open evolve/1.42.0-* branches (recommended: the llm_error attack, doubled throughput, and one title-salvage proposal).",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: list open branches with `git branch -r | grep evolve/`.",
+          "Step 2: merge the llm_error, throughput and title-salvage proposals first \u2014 they attack the three largest draft losses (84, 25, 18 lifetime rejects)."
+        ]
+      },
+      {
+        "title": "Put the tip address in the dev.to profile bio (re-stated)",
+        "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the queue eventually merges.",
+        "owner_action": "Paste payout_public.address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: open dev.to/settings and edit the profile Bio.",
@@ -53,19 +58,20 @@
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): publish more articles in the shapes readers measurably prefer; article_interest becomes a control input with sample discipline (Principle 3j already enforced by preferred_archetypes).",
+    "direction": "Step 4 \u2014 reach into a live receive path, Principle 5 (measure the funnel)",
     "evidence": [
-      "article_interest: problem-workaround n=18 avg_engagement=431.2 vs 'other' n=29 avg=62.1 and every other archetype under 80",
-      "preferred_archetypes() = ['problem-workaround'] \u2014 a real, well-sampled signal (n=18)",
-      "_ARCHETYPE_BONUS = 12.0 with _ARCHETYPE_BONUS_STEP = 4.0: a flat, position-only bonus smaller than one typical trending-score band, so a 7x engagement difference moves a source by at most 12 points",
-      "_revise_title() retries the headline with _SYSTEM only; the AUDIENCE EVIDENCE block in _audience_guidance() never reaches the title-rewrite call, so a salvaged draft can be retitled back toward a losing shape",
-      "article_rejects.counts weak_title=18 lifetime, 2 in the last 14 days \u2014 retitling is a live path whose prompt lacks the strongest steering signal"
+      "article_rejects.counts weak_title=18 lifetime but only 2 in the last 14 days, detail 'title has ALL-CAPS word' x2 \u2014 the five open proposals from 2026-12-18/19 already target exactly this gate finding",
+      "article_interest: problem-workaround n=18 avg_engagement=431.2 vs other n=29 avg=62.1 \u2014 _prefer_proven_archetypes and _audience_guidance already steer toward the preferred archetype and the source bonus is itself the subject of an open proposal",
+      "article_rejects.counts llm_error=84 \u2014 the single largest loss already has an open dedicated attack (2026-12-19)",
+      "receipt_check.covered/published_total = 50/83 \u2014 coverage builds; receipt_check.py is out of editable scope this cycle",
+      "backfill.remaining = 0 with 5 stale 429 skips \u2014 receive path intact; the next hourly cycle is the documented retry, so no retry loop is permitted",
+      "91 distinct prior proposals are open, covering: doubled article and newsletter throughput, evergreen/succession/retrospective/roundup/cross-link/series/reader-question lanes, title-evidence and title-salvage mechanisms, deterministic de-shout fixes, newsletter title discipline, search-snippet packaging, and the llm_error attack \u2014 every lever the binding step names is parked awaiting a human merge decision"
     ],
-    "money_path": "reach-only: more views land on posts that carry the live footer, widening the top of the funnel into the existing receive path; no change to the ask itself.",
-    "verify": "Added logic is deterministic and testable: _prefer_proven_archetypes now derives per-archetype weights from status['article_interest']['archetypes'] avg_engagement relative to the account median, still capped at _ARCHETYPE_BONUS so authority ranking is never overturned; a report with no rows returns candidates unchanged exactly as before. Reviewer confirmation next cycle: the '[articles] source order steered toward ...' log gains a per-name weight, and the archetype share of newly published posts should shift further toward problem-workaround; weak_title rejects should fall since the retitle prompt now carries the same audience evidence as the draft prompt.",
+    "money_path": "none \u2014 the receive path is live and verified (payout.live=true, known_without_footer=0); the constraint on reach is that 91 proposed improvements sit unmerged, not that no improvement has been conceived",
+    "verify": "Next cycle's prompt-ledger window should show weak_title at or near 0 once any one of the open title proposals merges; article_interest rows for problem-workaround should keep their n\u22653 sample discipline as new posts land",
     "error": null,
-    "branch": "evolve/1.42.0-20261220-153344",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -73,19 +79,30 @@
   },
   "suggestions": [
     {
-      "title": "Put the tip address in the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently; the only deferred channel needing no account, no processor and no policy change.",
-      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
+      "title": "Merge from the open evolve/* queue in bulk",
+      "description": "Reach is throttled by review, not by ideas: 91 proposals covering throughput, lanes, title mechanisms and the llm_error fix are parked; merging even a few converts drafts-and-asks that never ship into published posts carrying the footer.",
+      "owner_action": "Review and merge the strongest 3-5 open evolve/1.42.0-* branches (recommended: the llm_error attack, doubled throughput, and one title-salvage proposal).",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: list open branches with `git branch -r | grep evolve/`.",
+        "Step 2: merge the llm_error, throughput and title-salvage proposals first \u2014 they attack the three largest draft losses (84, 25, 18 lifetime rejects)."
+      ],
+      "discovered_at": "2026-12-20T16:23:07.382851+00:00"
+    },
+    {
+      "title": "Put the tip address in the dev.to profile bio (re-stated)",
+      "description": "Still the only deferred channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently and multiplies every post the queue eventually merges.",
+      "owner_action": "Paste payout_public.address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open dev.to/settings and edit the profile Bio.",
         "Step 2: paste the Solana address from payout_public.address and save."
       ],
-      "discovered_at": "2026-12-20T15:33:44.543929+00:00"
+      "discovered_at": "2026-12-20T16:23:07.382851+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 33,
+  "last_cycle_seconds": 43,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2894,7 +2911,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T15:33:12.661140+00:00",
+    "checked_at": "2026-12-20T16:22:25.478822+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3348,8 +3365,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261220-153344",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 82,
     "total_views": 10838,
@@ -3716,7 +3733,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T15:33:44.783733+00:00",
+    "last_run": "2026-12-20T16:23:07.597999+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3726,30 +3743,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T15:33:45.017830+00:00",
+    "last_run": "2026-12-20T16:23:07.773189+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5194050,
-        "at": "2026-12-20T04:03:33.926392+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-20T05:00:23.613948+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-12-20T05:00:23.613948+00:00",
-        "ok": true
-      },
-      {
-        "id": 4931682,
-        "at": "2026-12-20T05:00:23.613948+00:00",
-        "ok": true
-      },
       {
         "id": 5226047,
         "at": "2026-12-20T05:00:23.613948+00:00",
@@ -3956,11 +3953,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T15:33:45.017830+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-20T15:33:45.017830+00:00",
         "ok": true
@@ -3979,6 +3971,31 @@
         "id": 4568987,
         "at": "2026-12-20T15:33:45.017830+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T16:23:07.773189+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-20T16:23:07.773189+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-20T16:23:07.773189+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-20T16:23:07.773189+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-20T16:23:07.773189+00:00",
+        "ok": true
       }
     ],
     "published_total": 83,
@@ -3986,7 +4003,7 @@
     "unverified": 33,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.5
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",

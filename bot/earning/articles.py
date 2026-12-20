@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +43,14 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# Retrospective lane: on this cadence (in days) the day's article is a
+	# reading guide that links the account's strongest existing posts instead
+	# of a fresh trending take. It needs no new secret and no owner action,
+	# and every linked post already carries the tip footer.
+	"retrospective_enabled": True,
+	"retrospective_every_days": 21,
+	"retrospective_min_posts": 4,
+	"retrospective_max_posts": 5,
 }
 
 
@@ -389,6 +397,13 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
+	# Before spending a cold trending guess, check whether the catalogue has
+	# earned a reading guide. It runs only on its cadence and falls through to
+	# the fresh path on any failure, so a bad retro day costs nothing.
+	retro = _generate_retrospective(llm, status)
+	if retro:
+		return retro
+
 	source = _pick_source(status)
 	if not source:
 		return _reject("no_source")
@@ -459,6 +474,16 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# The title decides whether the body is ever read, so a weak one is worth a
 	# retry of its own. Retitling is one cheap call and does not touch the body.
 	title_issues = _title_problems(article.get("title", ""))
+	# Shouting is purely mechanical, so it is repaired in code before any LLM
+	# call is spent on it. Only when the fault is nothing but capitalisation:
+	# anything else still goes to the rewrite, and the repaired title must
+		# clear the same gate.
+	if title_issues and all("ALL-CAPS" in p for p in title_issues):
+		fixed = _unshout(article.get("title", ""))
+		if fixed and not _title_problems(fixed):
+			log.info("[articles] title de-shouted in code: %r", fixed)
+			article["title"] = fixed
+			title_issues = []
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
 		better = _revise_title(llm, article, title_issues)
@@ -531,6 +556,121 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		return None
 	log.info("[articles] title improved: %r", candidate)
 	return candidate
+
+
+def _unshout(title: str) -> str:
+	"""Deterministically fix the one mechanical title fault the model repeats.
+
+	Every ALL-CAPS draft loss is the same shape: the headline is otherwise
+	fine and one word is written in caps. An LLM rewrite call for that costs a
+	request and can return a worse title; leaving it costs the whole draft.
+	Capitalising the shouted words and re-running the gate is free, and it
+	cannot loosen the gate -- the repaired title must pass ``_title_problems``
+	clean or it is discarded.
+	"""
+	shouted = _shouted_words(str(title or ""))
+	if not shouted:
+		return ""
+	fixed = str(title)
+	for word in shouted:
+		fixed = re.sub(rf"\b{re.escape(word)}\b", word.capitalize(), fixed)
+	return fixed.strip()
+
+
+def _generate_retrospective(llm: Any, status: dict) -> Optional[dict]:
+	"""Write a reading guide over the account's proven posts, on a cadence.
+
+	problem-workaround earns 431 avg engagement here against 77 for the next
+	shape, and the traffic is top-heavy: one post holds most of the account's
+	readers. A reader who lands on one of those has no guided path to the
+	rest, so this publishes an evergreen 'field guide' that links the
+	strongest existing articles inline. Every linked post already carries the
+	tip footer, so this widens the funnel into the live receive path without
+	touching the receive path itself.
+
+	Returns None whenever anything is missing -- a quiet day falls through to
+	the normal fresh-source path and costs nothing but the check.
+	"""
+	cfg = _config()
+	if not cfg.get("retrospective_enabled", True):
+		return None
+
+	hist = _history(status)
+	last = parse_dt(str(hist.get("last_retrospective_at") or ""))
+	if last is not None:
+		due = last + timedelta(days=int(cfg["retrospective_every_days"]))
+		if _clock() < due:
+			return None
+
+	api_key = os.getenv("DEV_TO_API_KEY", "").strip()
+	if not api_key:
+		return None
+	published = _refresh_stats(status, api_key)
+	if not published:
+		return None
+
+	done = {i for i in hist.get("retrospective_ids", []) if i is not None}
+	pool = sorted(
+		(p for p in published if p.get("id") not in done and p.get("url")),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)
+	picks = pool[: max(1, int(cfg["retrospective_max_posts"]))]
+	if len(picks) < int(cfg["retrospective_min_posts"]):
+		return None
+
+	blocks = [
+		f"MY ARTICLE {index}\n"
+		f"TITLE: {p.get('title', '')}\n"
+		f"URL: {p.get('url', '')}\n"
+		f"ABOUT: {p.get('description', '') or p.get('title', '')}"
+		for index, p in enumerate(picks, 1)
+	]
+	prompt = (
+		"Write a practitioner's reading guide built from my own earlier "
+		"articles listed below.\n\n"
+		+ "\n\n".join(blocks)
+		+ "\n\nOne `##` section per article, in the order given, ordered so the "
+		"sections read as a path through one theme rather than a list. Each "
+		"heading states the problem that article solves, in your own words -- "
+		"never copy its title as a heading. Under each heading write 2-4 "
+		"sentences: the concrete situation the article helps with, then link "
+		"it once inline exactly as instructed by STRUCTURE. Add one fenced "
+		"```text block at the end listing all the links as a plain copy-paste "
+		"reference. Close with `## Key takeaways`.\n\n"
+		"HARD RULES: never mention view counts, reactions, statistics, "
+		"performance, this account, tips, or money anywhere in the article -- "
+		"the guide stands on its subjects alone. Do not invent any fact about "
+		"the articles beyond what is written above. Follow every TITLE, TAGS, "
+		"VOICE and STRUCTURE rule in the system prompt. JSON only."
+		+ _audience_guidance(status)
+	)
+
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=4000)
+		else:
+			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=4000)
+	except Exception as exc:
+		log.warning("[articles] retrospective generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		return None
+
+	# Same gates as every other article: fabrication, tone, title, format,
+	# duplicate detection. A guide that fails one is discarded and the fresh
+	# path takes the day -- never publish a guide that skirted a gate.
+	article = _finalize(llm, data, {"url": ""}, status)
+	if not article:
+		return None
+
+	article["_source"] = {}
+	ids = hist.setdefault("retrospective_ids", [])
+	ids.extend(p.get("id") for p in picks if p.get("id") is not None)
+	bounded_append(ids, ids[-1], int(_config()["history_limit"]))
+	hist["last_retrospective_at"] = _clock().isoformat()
+	log.info("[articles] retrospective published over %d proven posts", len(picks))
+	return article
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

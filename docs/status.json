@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T08:22:37.917023+00:00",
-  "total_runs": 3404,
+  "last_run": "2026-12-20T09:22:44.179159+00:00",
+  "total_runs": 3405,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,17 +34,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic publish-hour experiment to the article product: instead of always firing on the first morning-window hour (a single untested slot), the publish hour rotates across the window by calendar day, and a measured avg-views-per-hour report joins dev.to stats back to each slot \u2014 so the account accrues evidence for when its audience actually turns up, the reach variable nobody has tested.",
+    "summary": "Adds a dev.to series lane: posts in the account's measured-preferred archetype (problem-workaround, avg 431.2 views vs account avg 132.2) are grouped into a named series, giving readers a landing page and prev/next navigation on every member post \u2014 a new reach surface on the proven shape, with no new secret and no LLM call.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Owns the publish window and the only place publish timing is decided; also already fetches per-post view stats every cycle (_refresh_stats), so the measurement half needs no new API call and no new secret."
+        "reason": "Owns the article product and the audience-evidence steering; this is where the series decision is made, gated on devto_stats.preferred_archetypes so an account with no measured signal publishes exactly as before."
+      },
+      {
+        "file": "bot/earning/devto.py",
+        "reason": "Owns the single publish call shared by every product; the Forem articles payload accepts an optional ``series`` name, and this is the one place all publishes converge, so the field is forwarded centrally and stays absent for products that set no series."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the only unbuilt channel row needing no account and no policy change; timing experiments that lift per-post views also grow profile visits from the feed, and the bio carries the ask on every one of them permanently.",
+        "description": "Still the only unbuilt channel row needing no account and no policy change; series pages add profile visits (every member post links back to the author), and the bio carries the ask on each of them permanently.",
         "owner_action": "Paste the published address (or the dashboard tip-card link) into the Bio field once at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -54,17 +58,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2/3): publish in conditions readers measurably prefer; and Principle 3j discipline on the new signal's sample sizes.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3i (a reach mechanism measured here) and Principle 5 (measure the funnel: series pages turn one feed click into several article views feeding the same footer)",
     "evidence": [
-      "article_stats.avg_views = 132.2 with best_views = 4358 \u2014 reach variance is enormous and every lever tried so far is content-shaped; publish timing is an unmeasured variable",
-      "article_daily.window = '06:00-12:00 UTC+9' and run() returns on the first in-window hour, so today every article publishes at effectively the same local hour \u2014 zero variance, so the audience's real reading hour is unknowable",
-      "wallet.received_total_usd = 0.0 with payout.live = true, so per the checklist the work is reach",
-      "prior proposals and open branches heavily cover titles, lanes, throughput and cross-links; none touches publish timing, so this is not another variation on a crowded theme"
+      "article_interest.archetypes problem-workaround n=18 avg_engagement=431.2 vs security-privacy avg 75.3, surprising-behavior 63.9, other 62.1 \u2014 one shape carries the audience",
+      "preferred_archetypes() = ['problem-workaround'] \u2014 the steering signal exists but its output is only prompt text; the account has no persistent grouping surface for it",
+      "article_stats.count = 82, avg_views = 132.2 \u2014 each post earns one feed impression; there is no mechanism turning a click into further reading",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the receive path is live, so reach is the binding constraint",
+      "PROMPT FOCUS weak_title lost 2 drafts via 'title has ALL-CAPS word' \u2014 already attacked by four open proposals (de-shout, root-cause, salvage, title-shapes), so another title edit would be a repeat"
     ],
-    "money_path": "reach-only: this changes when posts land in the dev.to feed, not the footer; the tip footer and receipt_check are untouched",
-    "verify": "New tests are not possible here (bot/tests.py was outside this brief's readable code), so verification is (a) the two added helpers are pure and importable, and (b) next cycle status.article_daily.experiment_hour records today's chosen slot instead of always the window's first hour, and within a week status.publish_hour_experiment.rows shows n and avg_views per slot with a reliable list that only admits slots with n>=3 (Principle 3j). Reviewer can also confirm publish only happens at the chosen hour from the workflow log line 'publish-hour experiment'.",
+    "money_path": "reach-only: the tip footer is still attached by devto.publish after every gate, so extra views from the series page and prev/next navigation land on posts that already carry the ask",
+    "verify": "No new file and no test seam needed: next cycle, if the published article classifies as problem-workaround, status.article_daily.last_series should be non-empty (it stays \"\" otherwise); the reviewer can also open the new series page on dev.to and confirm the post appears in it with series navigation. A cycle whose article is not in the preferred archetype must show last_series = \"\" \u2014 that is the off-path guard working.",
     "error": null,
-    "branch": "evolve/1.42.0-20261220-082337",
+    "branch": "evolve/1.42.0-20261220-092340",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -74,7 +79,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the only unbuilt channel row needing no account and no policy change; timing experiments that lift per-post views also grow profile visits from the feed, and the bio carries the ask on every one of them permanently.",
+      "description": "Still the only unbuilt channel row needing no account and no policy change; series pages add profile visits (every member post links back to the author), and the bio carries the ask on each of them permanently.",
       "owner_action": "Paste the published address (or the dashboard tip-card link) into the Bio field once at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -86,7 +91,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 61,
+  "last_cycle_seconds": 57,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2910,7 +2915,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T08:22:38.160447+00:00",
+    "checked_at": "2026-12-20T09:22:44.472387+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3364,7 +3369,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261220-082337",
+  "last_evolution_branch": "evolve/1.42.0-20261220-092340",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 82,
@@ -3732,7 +3737,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T08:23:38.208049+00:00",
+    "last_run": "2026-12-20T09:23:40.309817+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3742,30 +3747,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T08:23:38.460677+00:00",
+    "last_run": "2026-12-20T09:23:40.478431+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820684,
-        "at": "2026-12-19T21:33:47.202189+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-19T21:33:47.202189+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-19T21:33:47.202189+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-19T22:12:18.013860+00:00",
-        "ok": true
-      },
       {
         "id": 5068353,
         "at": "2026-12-19T22:12:18.013860+00:00",
@@ -3972,11 +3957,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T08:23:38.460677+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-20T08:23:38.460677+00:00",
         "ok": true
@@ -3995,6 +3975,31 @@
         "id": 4356423,
         "at": "2026-12-20T08:23:38.460677+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-20T09:23:40.478431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-20T09:23:40.478431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-20T09:23:40.478431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-20T09:23:40.478431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-20T09:23:40.478431+00:00",
+        "ok": true
       }
     ],
     "published_total": 83,
@@ -4002,7 +4007,7 @@
     "unverified": 33,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.8
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",

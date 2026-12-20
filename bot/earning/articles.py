@@ -417,8 +417,21 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
-	if not (data.get("title") and data.get("body_markdown")):
+	body = str(data.get("body_markdown") or "").strip()
+	if not body:
 		return _reject("empty_draft")
+	if not str(data.get("title") or "").strip():
+		# A body with no title was thrown away whole. The body is the expensive
+		# half (a full draft and one LLM call already spent), and a headline can
+		# be derived deterministically from it at no cost. The derived title is
+		# NOT trusted: it still passes through _title_problems and, on failure,
+		# _revise_title inside _finalize, so the gate judges it exactly like a
+		# model-written one. Only a bodyless draft is rejected outright.
+		derived = _title_from_body(body)
+		if not derived:
+			return _reject("empty_draft", "body present but no title could be derived")
+		log.info("[articles] title missing but body usable -- derived %r", derived[:60])
+		data["title"] = derived
 
 	article = _finalize(llm, data, source, status)
 	if not article:
@@ -491,6 +504,34 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		return _reject("duplicate", dup)
 
 	return article
+
+
+def _title_from_body(body: str, cfg: dict | None = None) -> str:
+	"""Deterministic fallback headline derived from a titleless draft body.
+
+    Prefers the first informative sentence of the opening prose (skipping any
+    leading heading, which often reads as a section label rather than a
+    headline), trimmed to the configured maximum at a word boundary. Costs no
+    LLM call and never invents a claim: it can only reuse words already in the
+    vetted body. Returns "" when the prose yields nothing usable, which the
+    caller rejects as empty_draft rather than publishing an untitled post.
+    """
+	cfg = cfg or _config()
+	prose = devto.strip_code_blocks(body)
+	for raw in re.split(r"(?<=[.!?])\s+", prose):
+		sentence = re.sub(r"^[#>*\-`\s]+", "", raw).strip()
+		# Skip headings, list items and short openers that name no subject.
+		if len(sentence.split()) < 5:
+			continue
+		words = sentence.split()
+		limit = int(cfg["title_max_chars"])
+		while words and len(" ".join(words)) > limit:
+			words.pop()
+		candidate = " ".join(words).rstrip(".,;:")
+		if candidate and not _title_problems(candidate, cfg):
+			return candidate
+		break
+	return ""
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:

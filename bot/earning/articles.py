@@ -483,7 +483,13 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	article = _ensure_attribution(article, source)
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
-	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
+	# Prefer tags ranked by measured views, guarded at n>=3 so a thin row
+	# cannot ride on the account's sample (Principle 3j); the unordered
+	# winning_tags list remains the fallback while the report is still thin.
+	preferred = [
+		str(row.get("tag")) for row in (status.get("tag_interest") or [])
+		if int(row.get("count") or 0) >= 3
+	] or list(status.get("article_stats", {}).get("winning_tags", []))
 	article["tags"] = _boost_tags(article.get("tags", []), preferred)
 
 	dup = _duplicate_reason(article, status)
@@ -625,6 +631,10 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 		return []
 	status["article_stats"] = devto_stats.summarize(published)
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
+	# Per-tag reach, the same discipline the archetype report applies to kinds
+	# of article (Principle 3j): a tag's avg_views is only trusted once its own
+	# row has enough posts to carry it. winnowing happens at the consumer.
+	status["tag_interest"] = _tag_interest(published)
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
@@ -635,6 +645,35 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
 	return published
+
+
+def _tag_interest(published: list) -> list[dict]:
+	"""Views-weighted per-tag report from this account's own posts.
+
+	Tags are dev.to's distribution mechanism, so which high-traffic tag a post
+	lands in decides its feed reach. Until now that choice read an unordered
+	winning_tags list; this ranks tags by the average views posts carrying them
+	actually earned. Rows are reported with their count so the consumer can
+	apply the same n>=3 sample guard the archetype report uses.
+	"""
+	buckets: dict[str, dict] = {}
+	for post in published if isinstance(published, list) else []:
+		if not isinstance(post, dict):
+			continue
+		views = int(post.get("page_views") or 0)
+		for tag in (post.get("tag_list") or []):
+			name = str(tag).strip()
+			if not name:
+				continue
+			slot = buckets.setdefault(name, {"tag": name, "count": 0, "views": 0})
+			slot["count"] += 1
+			slot["views"] += views
+	rows = [
+		{"tag": k, "count": v["count"], "avg_views": round(v["views"] / v["count"], 1)}
+		for k, v in buckets.items()
+	]
+	rows.sort(key=lambda r: -r["avg_views"])
+	return rows[:20]
 
 
 def _followup_target(status: dict, api_key: str) -> Optional[dict]:

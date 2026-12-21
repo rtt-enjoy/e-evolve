@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-21T19:59:48.093315+00:00",
-  "total_runs": 3443,
+  "last_run": "2026-12-21T20:59:53.869823+00:00",
+  "total_runs": 3444,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -21,7 +21,8 @@
     "breakdown": {
       "ctf-bounty": 0.0,
       "research-feed": 0.0,
-      "code_techs": 0.0
+      "code_techs": 0.0,
+      "dev.to": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -31,58 +32,72 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic 'Read next' internal-link block to every published article, routing each new post's readers to the account's own highest-performing catalogue posts (and their tip footers) \u2014 a reach mechanism for the live receive path, not another prompt tweak.",
+    "summary": "Adds a deterministic feed-card description mechanism: the model-written description is currently ungoverned (no fill when empty, no repair when generic, and devto.publish truncates it mid-word at a hard 150-char slice), so the dev.to feed card, social embed, and search snippet \u2014 the second thing a reader sees after the title \u2014 can be blank, vague, or cut mid-sentence; _finalize now guarantees a specific 40\u2013150 char description cut at a sentence boundary, drawn from the article's own opening when the model fails to write one.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Owns the article product end to end: _refresh_stats already fetches every published post with views and tags, so it can stash the top catalogue posts; _publish_once is the single point every path (fresh and follow-up) passes through before devto.publish attaches the footer, so the internal-link block lands after all gates and beside the ask."
+        "reason": "Owns the writing prompt and _finalize, where the description should be guaranteed before publish, and _record_publish, which must record it so the surface becomes verifiable from status.json"
+      },
+      {
+        "file": "bot/earning/devto.py",
+        "reason": "Owns the publish payload, whose [:150] slice cuts a long description mid-word; clip at a word boundary instead so no published post ships a broken snippet"
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one unbuilt channel row needing no account and no policy change: a single manual edit carries the ask on every profile visit permanently, reaching readers no article footer reaches.",
+        "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently.",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings/profile signed in as the publishing account.",
-          "Step 2: Append the address (Solana, USDT/USDC) and a one-line 'if a post saved you an afternoon' note, then save. No API path can do this \u2014 Forem's users routes are read-only for this key."
+          "Step 2: Append the address (USDT/USDC on Solana) with a one-line note, then save. The API cannot do this \u2014 Forem's users routes are read-only for this key."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish into shapes readers prefer and route the audience the account already earns toward the posts that carry the ask.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into the shapes readers prefer. The title gate is already heavily worked (five prior title proposals); the description is the other half of the same feed card and has no mechanism at all.",
     "evidence": [
-      "article_stats.avg_views = 131.0 while best_views = 4368 \u2014 reach is extremely concentrated in a few evergreen posts, and every new post currently links to none of them",
-      "article_interest: problem-workaround avg_engagement 412.3 (n=19) vs 'other' 62.1 (n=29) \u2014 proven posts exist but are discoverable only by search",
-      "receipt_check.covered / published_total = 50 / 84 \u2014 34 posts still unverified; every reader routed to a footered catalogue post lands on a confirmed or pending ask",
-      "wallet.received_total_usd = 0.0 with the path live \u2014 the binding work is reach, not the ask",
-      "article_rejects.counts llm_error=84, weak_title=18 \u2014 prompt-side losses are real but dozens of open prior proposals already circle titles; this lever is different"
+      "article_rejects.counts shows weak_title=18 while the description has no gate and no repair path \u2014 the funnel is optimised on one of two feed-card fields only",
+      "article_stats.avg_views = 131.0 against best_views = 4368: clicks are won or lost in the feed card, which dev.to renders as title + description",
+      "devto.publish payload slices article description with [:150] with no word or sentence boundary, so a long description ships cut mid-word",
+      "bot/earning/articles.py _SYSTEM only constrains the description as 'one-sentence summary (max 150 chars)' with no minimum, no specificity requirement, and _finalize never checks it \u2014 an empty description silently publishes as the title's first 150 chars",
+      "article_history records titles, sources and followed_up_ids but never descriptions, so nothing can verify this surface at all"
     ],
-    "money_path": "reach-only: it moves readers between footered posts; money still enters only through the on-chain tip address those posts carry",
-    "verify": "status field article_history.related_blocks should increment by 1 on each successful publish next cycle, and devto_stats should show the linked post accruing referral-driven views; the block is deterministic (no LLM call), so a test can confirm the appended markdown and title-exclusion without network",
+    "money_path": "reach-only: a complete, specific feed-card description raises click-through on the existing ask footer; no change to the receive path itself",
+    "verify": "After merge, every newly published post has a 40\u2013150 char description cut at a sentence or word boundary: visible as a new 'descriptions' list in status.article_history (written by _record_publish) and on the next article's dev.to page; unit-testable by calling articles._ensure_description on a draft with an empty/oversized description and asserting the derived description is 40\u2013150 chars ending in sentence-case prose",
     "error": null,
-    "branch": "evolve/1.42.0-20261221-200030",
+    "branch": "evolve/1.42.0-20261221-210052",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [],
+    "actions": [
+      {
+        "platform": "dev.to",
+        "success": true,
+        "title": "Agent Sandboxes Don't Get Hacked. They Get Misconfigured",
+        "url": "https://dev.to/robust_true_try/agent-sandboxes-dont-get-hacked-they-get-misconfigured-3365",
+        "estimated_usd": 0.0,
+        "source_url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+        "source_title": "Unexpected goal drift during use of an internal model"
+      }
+    ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one unbuilt channel row needing no account and no policy change: a single manual edit carries the ask on every profile visit permanently, reaching readers no article footer reaches.",
+      "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings/profile signed in as the publishing account.",
-        "Step 2: Append the address (Solana, USDT/USDC) and a one-line 'if a post saved you an afternoon' note, then save. No API path can do this \u2014 Forem's users routes are read-only for this key."
+        "Step 2: Append the address (USDT/USDC on Solana) with a one-line note, then save. The API cannot do this \u2014 Forem's users routes are read-only for this key."
       ],
       "discovered_at": "2026-12-21T14:58:41.720213+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 44,
+  "last_cycle_seconds": 98,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -173,7 +188,7 @@
     }
   },
   "article_daily": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "published": 1,
     "window": "06:00-12:00 UTC+9"
   },
@@ -2548,7 +2563,8 @@
       "openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
       "hamel.dev/blog/posts/benchmarks",
       "anthropic.com/news/expanding-safeguards-ai-research",
-      "colinhacks.com/essays/typescript-content-mappers"
+      "colinhacks.com/essays/typescript-content-mappers",
+      "openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case"
     ],
     "source_titles": [
       "born hobby programming community llm usage",
@@ -2673,7 +2689,8 @@
       "bill c 22 s passage generational mistake",
       "lies damned lies ai benchmark",
       "expanding safeguard ai research",
-      "typescript s new content mapper api big deal"
+      "typescript s new content mapper api big deal",
+      "unexpected goal drift internal model"
     ],
     "titles": [
       "keeping hobby project human practical adding llms losing community trust",
@@ -2798,7 +2815,8 @@
       "canada s c 22 turn app s metadata liability",
       "leaderboard score picked wrong model",
       "llm training code now blocked mid request",
-      "codegen watcher dead typescript content mapper"
+      "codegen watcher dead typescript content mapper",
+      "agent sandbox don t hacked misconfigured"
     ],
     "followed_up_ids": [
       4489474,
@@ -2808,6 +2826,7 @@
       5178663
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/your-codegen-watcher-is-dead-typescript-content-mappers-o15",
       "https://dev.to/robust_true_try/your-llm-training-code-can-now-get-blocked-mid-request-3jfd",
       "https://dev.to/robust_true_try/the-leaderboard-score-that-picked-the-wrong-model-159i",
       "https://dev.to/robust_true_try/canadian-surveillance-law-a-keycloak-bug-and-ai-tooling-questions-2k3l",
@@ -2901,7 +2920,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-21T19:59:48.333028+00:00",
+    "checked_at": "2026-12-21T20:59:54.156901+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3355,14 +3374,14 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261221-200030",
+  "last_evolution_branch": "evolve/1.42.0-20261221-210052",
   "evolution_pending_review": true,
   "article_stats": {
-    "count": 83,
-    "total_views": 10870,
-    "avg_views": 131.0,
+    "count": 84,
+    "total_views": 10940,
+    "avg_views": 130.2,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
-    "best_views": 4368,
+    "best_views": 4388,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
     "winning_tags": [
       "twitter",
@@ -3378,8 +3397,8 @@
       {
         "archetype": "problem-workaround",
         "count": 19,
-        "avg_engagement": 412.3,
-        "avg_views": 395.2,
+        "avg_engagement": 414.4,
+        "avg_views": 397.3,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
       },
       {
@@ -3412,9 +3431,9 @@
       },
       {
         "archetype": "other",
-        "count": 29,
-        "avg_engagement": 62.1,
-        "avg_views": 42.3,
+        "count": 30,
+        "avg_engagement": 61.1,
+        "avg_views": 41.9,
         "best_title": "Your AI Agent Can't See What It Clicks"
       },
       {
@@ -3427,7 +3446,7 @@
     ],
     "best_archetype": "problem-workaround",
     "worst_archetype": "engineering-culture",
-    "sample_size": 83
+    "sample_size": 84
   },
   "article_rejects": {
     "last_reason": "weak_title",
@@ -3723,30 +3742,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-21T20:00:30.998253+00:00",
+    "last_run": "2026-12-21T21:01:30.480283+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-21T20:00:31.181268+00:00",
+    "last_run": "2026-12-21T21:01:30.822863+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4636715,
-        "at": "2026-12-21T08:58:53.575568+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-21T08:58:53.575568+00:00",
-        "ok": true
-      },
       {
         "id": 5019261,
         "at": "2026-12-21T08:58:53.575568+00:00",
@@ -3963,11 +3972,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-21T20:00:31.181268+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-21T20:00:31.181268+00:00",
         "ok": true
@@ -3986,14 +3990,29 @@
         "id": 5079541,
         "at": "2026-12-21T20:00:31.181268+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-21T21:01:30.822863+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-21T21:01:30.822863+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-21T21:01:30.822863+00:00",
+        "ok": true
       }
     ],
-    "published_total": 84,
+    "published_total": 85,
     "covered": 50,
-    "unverified": 34,
+    "unverified": 35,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.0
+    "oldest_check_age_hours": 12.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4006,7 +4025,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 4
     },
     "fallback": {
       "provider": "atria",

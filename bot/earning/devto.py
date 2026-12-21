@@ -301,6 +301,17 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+def _clip(text: str, limit: int) -> str:
+	"""Cut to ``limit`` chars on a word boundary, never mid-word."""
+	text = re.sub(r"\s+", " ", str(text or "")).strip()
+	if len(text) <= limit:
+		return text
+	cut = text[:limit]
+	if " " in cut:
+		cut = cut[:cut.rfind(" ")].rstrip(".,;:-")
+	return cut
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
@@ -325,7 +336,7 @@ def publish(article: dict, api_key: str) -> dict:
 		"article": {
 			"title": article.get("title", "Untitled")[:80],
 			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+			"description": _clip(article.get("description", ""), 150) or _clip(article.get("title", ""), 150),
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],
 		}

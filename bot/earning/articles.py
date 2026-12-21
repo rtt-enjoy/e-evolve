@@ -117,7 +117,7 @@ Respond with ONLY a single JSON object.
 Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
-  "description": "one-sentence summary (max 150 chars)",
+  "description": "one-sentence, specific summary naming the concrete thing the reader gets (40-150 chars)",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
 }
@@ -431,6 +431,46 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	return article
 
 
+def _ensure_description(article: dict) -> dict:
+	"""Guarantee a complete, specific feed-card description.
+
+    The dev.to feed, social embeds and search snippets render the description
+    under the title. It was the one surface with no mechanism: a model that
+    skipped it or wrote three words published a vague or empty card, and
+    ``devto.publish`` hard-sliced whatever arrived at 150 chars mid-word.
+    Deterministic, no LLM call -- same reasoning as the title casing fix.
+    """
+	desc = re.sub(r"\s+", " ", str(article.get("description") or "")).strip()
+	if not (40 <= len(desc) <= 150):
+		body = re.sub(r"```.*?```", " ", str(article.get("body_markdown") or ""),
+		              flags=re.DOTALL)
+		para = ""
+		for block in body.split("\n\n"):
+			block = block.strip()
+			# Prose paragraphs only: skip headings, code, lists, tables, quotes.
+			if block and not re.match(r"(#|```|\||[-*>] |\d+[.)])", block):
+				para = re.sub(r"\s+", " ", block)
+				break
+		if para:
+			# Whole sentences up to the limit; fall back to a word boundary.
+			sentences = re.split(r"(?<=[.!?]) ", para)
+			built = ""
+			for sentence in sentences:
+				if len(built) + len(sentence) + 1 > 150:
+					break
+				built = f"{built} {sentence}".strip()
+			if built and len(built) >= 40:
+				desc = built
+			elif para:
+				cut = para[:150]
+				if " " in cut:
+					cut = cut[:cut.rfind(" ")].rstrip(".,;:-")
+				desc = cut
+		if desc:
+			article["description"] = desc
+	return article
+
+
 def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict]:
 	"""Run every quality gate shared by the fresh and follow-up paths.
 
@@ -440,6 +480,9 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# Normalize first: it deterministically fixes stray '#' headings and fence
 	# artifacts, so we never spend free-tier LLM calls revising those.
 	article = devto.normalize(data)
+	# The description rides on the same deterministic pass: it is the second
+	# thing a reader sees in the feed and had no repair path at all.
+	article = _ensure_description(article)
 
 	# Drop invented spec tables before anything else looks at the body. This is
 	# deterministic, so it costs no LLM call -- and asking the model to "fix"
@@ -877,6 +920,9 @@ def _record_publish(status: dict, article: dict) -> None:
 		("source_urls", trending._canonical_url(source.get("url", ""))),
 		("source_titles", trending.normalize_title(source.get("title", ""))),
 		("titles", trending.normalize_title(article.get("title", ""))),
+		# The feed card's second half, recorded so the surface is verifiable
+		# from status.json instead of only on the live page.
+		("descriptions", str(article.get("description", ""))[:150]),
 	):
 		if not value:
 			continue

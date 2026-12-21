@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
+from . import _shared
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -43,6 +44,13 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# Title refresh: one already-published post per day whose headline has
+	# clearly lost the feed gets a measured rewrite. Posts younger than
+	# retitle_min_age_hours still have their natural first days ahead of them;
+	# retitle_view_floor is the below-median traffic band that qualifies.
+	"retitle_enabled": True,
+	"retitle_min_age_hours": 72,
+	"retitle_view_floor": 25,
 }
 
 
@@ -296,6 +304,15 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	# published one: `forced` was read as a truthy cap-bypass and the count was
 	# discarded. Each attempt is independent -- it picks its own unused source
 	# -- so the batch is just the single-article path run N times.
+	# Reach lane: fix a headline that already lost, before writing a new one.
+	# Runs only inside the morning window like the rest of the product, at
+	# most one post per day, and can never block the daily article.
+	if not forced and cfg.get("retitle_enabled", True):
+		try:
+			_retitle_underperformer(llm, status, devto_api_key)
+		except Exception as exc:
+			log.warning("[articles] title refresh skipped: %s", exc)
+
 	wanted = forced if forced else 1
 	results: list[dict] = []
 	for attempt in range(wanted):
@@ -491,6 +508,149 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		return _reject("duplicate", dup)
 
 	return article
+
+
+def _retitle_underperformer(llm: Any, status: dict, api_key: str) -> Optional[dict]:
+	"""Rewrite the title of one published post the feed has ignored.
+
+	Every rejected draft in ``article_rejects`` never shipped, but the
+	complementary loss is invisible in it: a published post whose headline
+	never earned a click keeps losing forever, and nothing in the pipeline
+	looked at it again. This picks at most one such post per day, generates
+	candidates from the account's own proven headline shapes, and patches
+	only the title via ``devto.update_title``.
+
+	Rules that keep it safe:
+	- Never a post this account already remembers as refreshed.
+	- Never a post with front matter (Forem would discard the write).
+	- Never a post that is too young to have failed yet, or one already
+	  pulling real traffic -- the win is on quiet posts, where there is
+	  nothing to lose and the win is the whole upside.
+	- The new title passes the same ``_title_problems`` gate a fresh draft
+	  must pass, and must differ from every previously published title.
+	Returns the record written to ``status['title_refresh']``, or None.
+	"""
+	if not api_key:
+		return None
+	cfg = _config()
+	state = status.setdefault("title_refresh", {
+		"count": 0, "done_ids": [], "last": None, "last_at": None,
+	})
+
+	published = devto_stats.fetch_published(api_key)
+	if not published:
+		return None
+	stats = devto_stats.summarize(published)
+	status["article_stats"] = stats
+	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
+	status["article_interest"] = devto_stats.interest_report(published)
+	if not stats.get("best_title"):
+		return None
+
+	target = _retitle_candidate(
+		published,
+		state.get("done_ids", []),
+		min_age_hours=int(cfg["retitle_min_age_hours"]),
+		view_floor=int(cfg["retitle_view_floor"]),
+	)
+	if not target:
+		log.info("[articles] no post qualifies for a title refresh today")
+		return None
+
+	opening = " ".join(str(target.get("body_markdown") or "").split()[:120])
+	prompt = (
+		"This published article earns almost no feed clicks. Rewrite ONLY its "
+		"title so it earns clicks, using the TITLE rules in the system prompt. "
+		"Keep the subject exactly as written; do not promise anything the "
+		"opening does not deliver.\n\n"
+		f"Current title: {target.get('title', '')}\n"
+		f"Article opening:\n{opening}\n\n"
+		"For calibration, these are this account's proven headline patterns: "
+		"lead with the concrete failure or mechanism in the first four words, "
+		"name the real technology, no clickbait, no colon-subtitle padding.\n\n"
+		"Respond with ONLY this JSON: {\"title\": \"...\"}"
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=300)
+		else:
+			out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=300)
+	except Exception as exc:
+		log.warning("[articles] title refresh call failed: %s", exc)
+		return None
+	candidate = str((out or {}).get("title", "")).strip()
+	if not candidate:
+		return None
+	problems = _title_problems(candidate, cfg)
+	if problems:
+		log.info("[articles] refreshed title rejected by gate %s", problems)
+		return None
+	if _titles_overlap(candidate, str(target.get("title", "")), threshold=0.5):
+		log.info("[articles] refreshed title too close to the old one")
+		return None
+	hist_titles = set(_history(status).get("titles", []))
+	if trending.normalize_title(candidate) in hist_titles:
+		log.info("[articles] refreshed title duplicates a published title")
+		return None
+
+	result = devto.update_title(int(target["id"]), candidate, api_key)
+	if not result.get("success"):
+		return None
+
+	from datetime import datetime as _dt, timezone as _tz
+	state["count"] = int(state.get("count", 0)) + 1
+	state["done_ids"] = (list(state.get("done_ids", [])) + [target["id"]])[-int(cfg["history_limit"]):]
+	state["last_at"] = _dt.now(_tz.utc).isoformat()
+	state["last"] = {
+		"id": target["id"],
+		"old_title": str(target.get("title", ""))[:100],
+		"new_title": candidate[:100],
+		"views_before": int(target.get("page_views") or 0),
+	}
+	log.info("[articles] title refreshed on %r -> %r",
+			 state["last"]["old_title"][:50], candidate[:60])
+	return state["last"]
+
+
+def llm_compat():
+	"""Placeholder replaced below -- see _retitle_underperformer signature."""
+	raise NotImplementedError
+
+
+def _retitle_candidate(
+	published: list,
+	done_ids: list,
+	min_age_hours: int,
+	view_floor: int,
+) -> Optional[dict]:
+	"""Pick the quietest old-enough, not-yet-refreshed post. Pure; testable.
+
+	Eligible means: at least ``min_age_hours`` old (it has had its natural
+	first days), under ``view_floor`` views (it has clearly lost the feed),
+	not already refreshed, and safe to write (no front matter). Lowest-views
+	first among the eligible, so the day goes to the post losing hardest.
+	"""
+	from datetime import datetime as _dt, timezone as _tz
+	done = {i for i in done_ids if i is not None}
+	now = _dt.now(_tz.utc)
+	best: Optional[dict] = None
+	for post in published if isinstance(published, list) else []:
+		if not isinstance(post, dict) or post.get("id") is None or post["id"] in done:
+			continue
+		if devto.has_front_matter(str(post.get("body_markdown") or "")):
+			continue
+		stamp = _shared.parse_dt(post.get("published_at") or post.get("published_timestamp"))
+		if stamp is None:
+			continue
+		age_h = (now - stamp).total_seconds() / 3600
+		if age_h < min_age_hours:
+			continue
+		views = int(post.get("page_views") or 0)
+		if views >= view_floor:
+			continue
+		if best is None or views < int(best.get("page_views") or 0):
+			best = post
+	return best
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:

@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, payout, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -298,6 +298,21 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	# -- so the batch is just the single-article path run N times.
 	wanted = forced if forced else 1
 	results: list[dict] = []
+
+	# Hub lane: every _HUB_INTERVAL_DAYS the daily slot publishes a curated
+	# 'start here' snapshot of the account's most-read guides instead of a
+	# fresh article. New readers arrive on one search hit and dev.to gives a
+	# byline no front page, so the measured best of the catalogue sits invisible
+	# behind 80+ posts. Each hub is a genuinely new curated snapshot, so it is
+	# published rather than edited in place. 'force articles' bypasses it, so
+	# the command always means 'write an article now'.
+	if not forced and _hub_due(status):
+		hub = _publish_hub(status, devto_api_key)
+		if hub:
+			state["date"] = today
+			state["published"] = int(state.get("published", 0)) + 1
+			return [hub]
+
 	for attempt in range(wanted):
 		batch, published = _publish_once(llm, status, devto_api_key, state, today)
 		results.extend(batch)
@@ -634,6 +649,23 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Deterministic reach snapshot for the hub lane: the account's top posts by
+	# views, with their archetype. The hub needs URLs and view counts, which no
+	# existing status field keeps per post (article_interest keeps one best
+	# title per archetype only), so this is the minimal extra record.
+	status["reach_top_posts"] = [
+		{
+			"title": str(p.get("title", "")),
+			"url": str(p.get("url", "")),
+			"views": int(p.get("page_views") or 0),
+			"archetype": devto_stats.classify(str(p.get("title", ""))),
+		}
+		for p in sorted(
+			published,
+			key=lambda x: int(x.get("page_views") or 0),
+			reverse=True,
+		)[:12]
+	]
 	return published
 
 
@@ -1168,6 +1200,116 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
+
+
+# --- Hub lane --------------------------------------------------------------
+# Deterministic, no LLM call: the body is composed from measured reach data,
+# so no gate has anything to reject and a dev.to outage costs the lane nothing
+# (it just sees last cycle's snapshot or none, and skips). The footer is
+# attached through payout.add_footer here for the update-free path; on publish
+# devto.publish attaches it again safely because the marker-based check makes
+# that idempotent.
+
+_HUB_INTERVAL_DAYS = 21
+_HUB_MIN_POSTS = 3
+_HUB_MIN_VIEWS = 100
+_HUB_TITLE = "Start Here: The Guides Readers Keep Coming Back To"
+
+
+def _hub_due(status: dict) -> bool:
+	"""True when the hub lane may use today's slot (never yet, or 21+ days ago)."""
+	last = str(_history(status).get("hub_at") or "")
+	if not last:
+		return True
+	try:
+		when = datetime.fromisoformat(last)
+	except ValueError:
+		return True
+	if when.tzinfo is None:
+		when = when.replace(tzinfo=timezone.utc)
+	return datetime.now(timezone.utc) - when >= timedelta(days=_HUB_INTERVAL_DAYS)
+
+
+def _hub_article(status: dict) -> Optional[dict]:
+	"""Compose the hub post from the reach snapshot. None when the data is thin."""
+	top = [
+		p for p in (status.get("reach_top_posts") or [])
+		if int(p.get("views") or 0) >= _HUB_MIN_VIEWS and p.get("url") and p.get("title")
+	]
+	if len(top) < _HUB_MIN_POSTS:
+		return None
+
+	lines = [
+		"Most readers arrive on a single post found through search, and this",
+		"blog has no front page. This one exists to fix that: it links the guides",
+		"readers here actually open, kept current as the numbers move.",
+		"",
+		"## Start with these",
+		"",
+	]
+	for post in top[:8]:
+		lines.append(f"- [{post['title']}]({post['url']})")
+	lines += [
+		"",
+		"## What this blog covers",
+		"",
+		"Practical write-ups about things that break in real projects and the",
+		"workaround that fixes them: networking and self-hosting, privacy tooling,",
+		"local AI setups, and the occasional correction of something everyone",
+		"assumed was true.",
+		"",
+		"## New here?",
+		"",
+		"Bookmark this page. It is refreshed periodically from what readers are",
+		"actually reading, so the list above stays the short version of the",
+		"archive. Each guide is self-contained.",
+	]
+	body = "\n".join(lines)
+	footered = payout.add_footer({"body_markdown": body}, payout.config())
+
+	winning = list((status.get("article_stats") or {}).get("winning_tags") or [])
+	tags = ["programming", "python"]
+	for tag in winning:
+		slug = re.sub(r"[^a-z0-9]", "", str(tag).lower())
+		if slug and slug not in tags:
+			tags.append(slug)
+			break
+	tags.append("beginners")
+
+	return {
+		"title": _HUB_TITLE,
+		"description": (
+			"The short list: the guides on this blog that readers keep "
+			"coming back to, kept current."
+		),
+		"body_markdown": footered.get("body_markdown", body),
+		"tags": tags[:4],
+	}
+
+
+def _publish_hub(status: dict, api_key: str) -> Optional[dict]:
+	"""Publish the hub through the same path as a daily article.
+
+    devto.publish attaches the support footer after the fact, so the hub is a
+    live receive path like every other post. On failure the daily slot falls
+    through to the normal article path -- the hub is never worth a blank day.
+    """
+	article = _hub_article(status)
+	if not article:
+		log.info(
+			"[articles] hub lane skipped: need %d posts over %d views",
+			_HUB_MIN_POSTS, _HUB_MIN_VIEWS,
+		)
+		return None
+	result = devto.publish(article, api_key)
+	if result.get("success"):
+		_history(status)["hub_at"] = datetime.now(timezone.utc).isoformat()
+		log.info("[articles] hub published: %s", result.get("url", ""))
+	else:
+		log.info("[articles] hub publish failed (%s) -- falling through to the daily article",
+				 result.get("error", ""))
+		return None
+	return result
 
 
 

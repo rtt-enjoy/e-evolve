@@ -366,6 +366,50 @@ def _publish_once(
 	return results, published
 
 
+def _pick_title(llm: Any, status: dict, source: dict) -> Optional[str]:
+	"""Choose the headline before the body is written, best of five.
+
+    The old flow spent a full 6000-token draft on one title and only then
+    learned whether the gate would take it; a failed rewrite discarded the
+    whole article (weak_title, 18 lifetime rejects). Here one cheap call asks
+    for five candidate headlines, the deterministic title gate scores all of
+    them, and the body is written under a title that already passes -- so the
+    gate grades the best of five instead of the first of one. No TITLE rule
+    changed and no gate moved; the pipeline is what changed. Returns None on
+    any failure so the body prompt decides the title exactly as before.
+    """
+	prompt = (
+		"Read this trending article lead and propose 5 candidate headlines for a "
+		"substantially better developer article on the same subject.\n\n"
+		f"SOURCE TITLE: {source.get('title', '')}\n"
+		f"SOURCE SUMMARY: {source.get('summary', '') or '(none)'}\n\n"
+		"Follow the TITLE rules in the system prompt exactly. Give 5 genuinely "
+		"different angles, not variations of one. Your titles must differ from "
+		"the source title. JSON only."
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=400)
+		else:
+			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=400)
+	except Exception as exc:
+		log.info("[articles] title candidates unavailable (%s); body prompt decides", exc)
+		return None
+	candidates = data.get("titles") if isinstance(data, dict) else None
+	if not isinstance(candidates, list):
+		return None
+	for candidate in candidates:
+		text = str(candidate or "").strip()
+		if not text or _title_problems(text):
+			continue
+		if _too_similar_to_source({"title": text}, source):
+			continue
+		log.info("[articles] headline chosen up front: %r", text)
+		return text
+	log.info("[articles] no candidate title passed the gate; body prompt decides")
+	return None
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -395,9 +439,16 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
 
+	title = _pick_title(llm, status, source)
+
 	prompt = (
 		"Write your own substantially better article on the subject of this trending piece.\n\n"
-		f"SOURCE TITLE: {source.get('title', '')}\n"
+		+ (
+			f"THE HEADLINE IS ALREADY DECIDED. Use this EXACT title in your JSON, "
+			f"character for character: \"{title}\". Write the body that pays it off.\n\n"
+			if title else ""
+		)
+		+ f"SOURCE TITLE: {source.get('title', '')}\n"
 		f"SOURCE URL: {source.get('url', '')}\n"
 		f"SOURCE PUBLISHER: {source.get('source', '')}\n"
 		f"SOURCE SUMMARY: {source.get('summary', '') or '(no summary provided; rely on the title)'}\n\n"

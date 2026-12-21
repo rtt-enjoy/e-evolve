@@ -118,6 +118,7 @@ Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
   "description": "one-sentence summary (max 150 chars)",
+  "angle": "problem-workaround | myth-correction | surprising-behavior | security-privacy | engineering-culture | build-tutorial",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
 }
@@ -356,6 +357,16 @@ def _publish_once(
 		# later phase of the cycle fails.
 		_record_publish(status, article)
 		source = article.get("_source") or {}
+		# Bind the declared angle to the URL it was published under, so the
+		# interest merge can join it with the view count that URL later earns.
+		url = next((str(r.get("url", "")) for r in results
+					if r.get("success") and r.get("url")), "")
+		if url and article.get("_declared_angle"):
+			bounded_append(
+				_history(status).setdefault("declared_angles", []),
+				{"url": url, "angle": article["_declared_angle"]},
+				int(_config()["history_limit"]),
+			)
 		for result in results:
 			if result.get("success"):
 				result["source_url"] = source.get("url", "")
@@ -401,7 +412,8 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		f"SOURCE URL: {source.get('url', '')}\n"
 		f"SOURCE PUBLISHER: {source.get('source', '')}\n"
 		f"SOURCE SUMMARY: {source.get('summary', '') or '(no summary provided; rely on the title)'}\n\n"
-		"Pick a specific practitioner angle on this subject. Add working code, "
+		"Pick a specific practitioner angle on this subject and declare it in the "
+		"'angle' field using exactly one of the listed names. Add working code, "
 		"tradeoffs, and failure modes the source does not cover. Do not reword the "
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
@@ -440,6 +452,12 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# Normalize first: it deterministically fixes stray '#' headings and fence
 	# artifacts, so we never spend free-tier LLM calls revising those.
 	article = devto.normalize(data)
+	# The writer was told the audience's preferred archetype; record the angle it
+	# actually took so the interest report can steer on the post's real kind
+	# instead of a later guess from its title (Principle 3j).
+	angle = str(data.get("angle", "")).strip().lower()
+	if angle in _ANGLE_NAMES:
+		article["_declared_angle"] = angle
 
 	# Drop invented spec tables before anything else looks at the body. This is
 	# deterministic, so it costs no LLM call -- and asking the model to "fix"
@@ -574,6 +592,87 @@ _ARCHETYPE_ANGLES = {
 }
 
 
+# The angles the writing prompt names. A declared angle outside this set is
+# dropped rather than admitted, so the report's vocabulary stays the one
+# _ARCHETYPE_ANGLES and devto_stats both speak.
+_ANGLE_NAMES = {
+	"problem-workaround", "myth-correction", "surprising-behavior",
+	"security-privacy", "engineering-culture", "build-tutorial",
+}
+
+# Same floor preferred_archetypes applies: a thinner declared row rides on the
+# account's sample, not its own, and must not replace the classified row.
+_MIN_DECLARED_SAMPLE = 3
+
+
+def _merge_declared_angles(report: dict, published: list, status: dict) -> dict:
+	"""Overlay declared-angle rows on the title-classified interest report.
+
+    The classified report guesses each post's kind from its title, and that
+    guess is what steers source ranking and the writing prompt. When a post was
+    published, the writer knew the angle it took; joining that declared angle
+    with the per-post view counts already fetched here gives a row that
+    describes the posts it claims to describe. For any archetype with at least
+    _MIN_DECLARED_SAMPLE declared posts, the measured declared row replaces the
+    guessed one; everything else is left to the classifier. Views are the
+    engagement figure for declared rows -- the same number the classifier's
+    report is ultimately read for -- and the rows carry declared: true so a
+    reader knows which half is self-reported intent, not a guess.
+    """
+	declared: dict[str, str] = {}
+	for entry in _history(status).get("declared_angles", []):
+		if isinstance(entry, dict) and entry.get("url") and entry.get("angle") in _ANGLE_NAMES:
+			declared[str(entry["url"])] = str(entry["angle"])
+	if not declared:
+		return report
+	by_url = {str(p.get("url") or ""): p for p in published if isinstance(p, dict)}
+	rows: dict[str, dict] = {}
+	for url, angle in declared.items():
+		post = by_url.get(url)
+		if not post:
+			continue
+		views = int(post.get("page_views") or 0)
+		row = rows.setdefault(angle, {
+			"archetype": angle, "count": 0, "total_views": 0,
+			"best_title": "", "best_views": 0,
+		})
+		row["count"] += 1
+		row["total_views"] += views
+		if views > row["best_views"]:
+			row["best_views"] = views
+			row["best_title"] = str(post.get("title") or "")
+
+	out: list[dict] = []
+	overridden: set[str] = set()
+	for angle, row in rows.items():
+		if row["count"] < _MIN_DECLARED_SAMPLE:
+			continue
+		overridden.add(angle)
+		avg = round(row["total_views"] / row["count"], 1)
+		out.append({
+			"archetype": angle, "count": row["count"],
+			"avg_engagement": avg, "avg_views": avg,
+			"best_title": row["best_title"], "declared": True,
+		})
+	# Nothing cleared the sample floor: the classified report is the best
+	# evidence available and must not be quietly half-replaced.
+	if not overridden:
+		return report
+	for row in report.get("archetypes", []) or []:
+		if row.get("archetype") not in overridden:
+			out.append(row)
+	out.sort(key=lambda r: -float(r.get("avg_engagement") or 0))
+	usable = [r for r in out if int(r.get("count") or 0) >= _MIN_DECLARED_SAMPLE]
+	merged = dict(report)
+	merged["archetypes"] = out
+	if usable:
+		merged["best_archetype"] = usable[0]["archetype"]
+		merged["worst_archetype"] = usable[-1]["archetype"]
+	merged["declared_sample"] = sum(
+		int(r.get("count") or 0) for r in out if r.get("declared"))
+	return merged
+
+
 def _audience_guidance(status: dict) -> str:
 	"""Extra prompt text describing what this account's readers actually read.
 
@@ -627,7 +726,8 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
-	status["article_interest"] = devto_stats.interest_report(published)
+	status["article_interest"] = _merge_declared_angles(
+		devto_stats.interest_report(published), published, status)
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.

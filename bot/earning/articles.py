@@ -34,6 +34,16 @@ _DEFAULTS = {
 	"publish_from_hour": 6,
 	"publish_until_hour": 12,
 	"source_max_age_hours": 24,
+	# Evergreen lane. One slot per `evergreen_every_days` sources from a much
+	# older window filtered to standing problem/how-to titles. Measured reason:
+	# the account's best post (4,388 views vs a 130 average) is an evergreen
+	# practical guide, problem-workaround leads article_interest at 414 avg
+	# against 44-77 for everything else, and winning tags are evergreen
+	# subjects (selfhosting, privacy, nginx). News-only sourcing cannot
+	# produce that shape, however well the prompt is written.
+	"evergreen_enabled": True,
+	"evergreen_every_days": 7,
+	"evergreen_max_age_hours": 720,
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,
 	"min_words": 700,
@@ -389,14 +399,25 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
-	source = _pick_source(status)
+	evergreen = _evergreen_due(status)
+	source = _pick_source(status, evergreen=evergreen)
 	if not source:
 		return _reject("no_source")
 
-	log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
+	log.info("[articles] source: %s (%s%s)", source.get("title", "")[:70],
+			 source.get("source"), ", evergreen lane" if evergreen else "")
+	if evergreen:
+		_mark_evergreen(status)
 
 	prompt = (
+		("Write a timeless, search-friendly article on the subject of this "
+		  "piece. It must still read as useful a year from now: no news "
+		  "framing, no 'this week', no year in the title, and lead with the "
+		  "standing problem and its working fix.\n\n")
+		if evergreen else
 		"Write your own substantially better article on the subject of this trending piece.\n\n"
+	)
+	prompt += (
 		f"SOURCE TITLE: {source.get('title', '')}\n"
 		f"SOURCE URL: {source.get('url', '')}\n"
 		f"SOURCE PUBLISHER: {source.get('source', '')}\n"
@@ -780,17 +801,64 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	return article
 
 
-def _pick_source(status: dict) -> Optional[dict]:
-	"""Return the best trending candidate that has not been used before."""
+# Titles that describe a standing problem rather than this week's news. The
+# account's highest-view post by an order of magnitude is exactly this shape.
+_EVERGREEN_RE = re.compile(
+	 r"\b(how to|alternatives?|without|vs\.?|fix|setup|guide|self-?host|"
+	 r"replace|migrat|troubleshoot|debug|configure)\b", re.I)
+
+
+def _evergreen_due(status: dict) -> bool:
+	"""True on the deterministic evergreen cadence (default: one day in seven).
+
+	Pure date arithmetic plus the recorded last lane date, so it costs no API
+	call and no LLM call. Re-running the same day cannot double-publish the
+	lane, and `force articles N` still bypasses nothing here — the lane only
+	changes which source the day's single article is built from.
+	"""
+	cfg = _config()
+	if not cfg.get("evergreen_enabled", True):
+		return False
+	local = _clock() + timedelta(hours=int(cfg["publish_utc_offset_hours"]))
+	if (_history(status).get("last_evergreen_date")) == local.date().isoformat():
+		return False
+	return local.date().toordinal() % max(1, int(cfg["evergreen_every_days"])) == 0
+
+
+def _mark_evergreen(status: dict) -> None:
+	"""Record that this local date used the evergreen lane."""
+	local = _clock() + timedelta(hours=int(_config()["publish_utc_offset_hours"]))
+	_history(status)["last_evergreen_date"] = local.date().isoformat()
+
+
+def _pick_source(status: dict, evergreen: bool = False) -> Optional[dict]:
+	"""Return the best trending candidate that has not been used before.
+
+	With ``evergreen`` the age window widens to ``evergreen_max_age_hours``
+	and only titles matching a standing-problem pattern are eligible, so the
+	slot sources the shape this account's readers have measurably shown up
+	for instead of this week's news. If the filter empties the pool the normal
+	candidates are kept, so the lane can never cost the day its article.
+	"""
+	cfg = _config()
 	try:
 		candidates = trending.fetch_candidates(
-			max_age_hours=int(_config()["source_max_age_hours"]),
+			max_age_hours=int(cfg["evergreen_max_age_hours"] if evergreen
+							  else cfg["source_max_age_hours"]),
 			limit=40,
 			exclude_authors=devto.own_post_urls(status),
 		)
 	except Exception as exc:
 		log.warning("[articles] trending fetch failed: %s", exc)
 		return None
+
+	if evergreen:
+		filtered = [c for c in candidates
+					if _EVERGREEN_RE.search(str(c.get("title", "")))]
+		if filtered:
+			candidates = filtered
+		else:
+			log.info("[articles] no evergreen-shaped source this cycle; using the news pool")
 
 	used_urls = set(_history(status).get("source_urls", []))
 	used_titles = set(_history(status).get("source_titles", []))

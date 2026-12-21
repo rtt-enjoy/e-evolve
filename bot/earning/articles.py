@@ -11,6 +11,8 @@ import logging
 import os
 import re
 from datetime import datetime, timedelta, timezone
+
+import requests
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
@@ -43,6 +45,11 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# Every Nth publishing day, take the day's source from the top of one of
+	# this account's own winning dev.to tags instead of the external trending
+	# feeds. 0 disables the lane. Deterministic on the date, so a cycle never
+	# gambles on which lane it gets.
+	"devto_tag_lane_every": 3,
 }
 
 
@@ -389,7 +396,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
-	source = _pick_source(status)
+	source = _devto_tag_source(status) or _pick_source(status)
 	if not source:
 		return _reject("no_source")
 
@@ -778,6 +785,87 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	else:
 		article["body_markdown"] = body[:idx] + note + body[idx:]
 	return article
+
+
+def _devto_tag_source(status: dict) -> Optional[dict]:
+	"""A day's source taken from the top of one of this account's winning tags.
+
+	The external trending feeds rank by publisher authority and recency, which
+	says nothing about what *dev.to's own readers* turn up for. This account's
+	winning_tags are measured proof of which dev.to tags its feed distribution
+	already carries well -- the 4,368-view breakout came from that path. So on a
+	deterministic cadence (every ``devto_tag_lane_every``-th day) the source is
+	the top post of one of those tags on dev.to itself, fetched keyless from the
+	public ``/api/articles`` endpoint with no new secret.
+
+	The lane is a source, not a licence: the draft still passes every gate, the
+	too-similar check still compares it against the source title, and the picked
+	story goes through the same used-URL/used-title history exclusion. A failure
+	or an empty pick returns None and the normal trending pool runs -- this lane
+	never costs the day's article.
+	"""
+	cfg = _config()
+	every = int(cfg.get("devto_tag_lane_every", 3) or 0)
+	if every <= 0:
+		return None
+	# Deterministic day index in the owner's local calendar, matching the
+	# publish window's clock so tests and 'force articles' behave the same.
+	local = _clock() + timedelta(hours=int(cfg["publish_utc_offset_hours"]))
+	if local.date().toordinal() % every != 0:
+		return None
+
+	tags = [str(t) for t in (status.get("article_stats", {}) or {}).get("winning_tags", [])]
+	if not tags:
+		return None
+
+	hist = _history(status)
+	used_urls = set(hist.get("source_urls", []))
+	used_titles = set(hist.get("source_titles", []))
+
+	for tag in tags:
+		try:
+			resp = requests.get(
+				"https://dev.to/api/articles",
+				params={"tag": tag, "top": "7", "per_page": 10},
+				timeout=20,
+				headers={"User-Agent": "e-evolve-articles"},
+			)
+			if resp.status_code in (403, 429):
+				# Throttling the IP is normal here; next hourly cycle retries.
+				log.info("[articles] dev.to tag lane throttled (%s) on %r", resp.status_code, tag)
+				return None
+			resp.raise_for_status()
+			posts = resp.json()
+		except Exception as exc:
+			log.warning("[articles] dev.to tag lane failed on %r: %s", tag, exc)
+			return None
+
+		for post in posts if isinstance(posts, list) else []:
+			title = str(post.get("title") or "").strip()
+			url = str(post.get("url") or "").strip()
+			if not title or not url:
+				continue
+			url_key = trending._canonical_url(url)
+			title_key = trending.normalize_title(title)
+			if url_key and url_key in used_urls:
+				continue
+			if title_key and title_key in used_titles:
+				continue
+			source = {
+				"title": title,
+				"url": url,
+				"source": f"dev.to-top:{tag}",
+				"summary": str(post.get("description") or "")[:1200],
+			}
+			status["article_source_lane"] = {
+				"tag": tag,
+				"title": title,
+				"url": url,
+				"at": local.date().isoformat(),
+			}
+			log.info("[articles] tag lane: sourcing from dev.to top/%s: %s", tag, title[:60])
+			return source
+	return None
 
 
 def _pick_source(status: dict) -> Optional[dict]:

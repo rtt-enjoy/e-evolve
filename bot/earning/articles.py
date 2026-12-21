@@ -422,13 +422,59 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	article = _finalize(llm, data, source, status)
 	if not article:
-		return None
+		# One second-chance draft when the only fault was the title. A lost
+		# title is one post and one ask that never ship, and asking the same
+		# model to patch the headline it already wrote keeps failing on the
+		# same fault; a fresh draft told up front which shape to use costs one
+		# more free-tier call and re-runs every gate, so nothing is loosened.
+		if _LAST_REJECT == "weak_title":
+			article = _retry_after_weak_title(llm, prompt, source, status)
+		if not article:
+			return None
 
 	if _too_similar_to_source(article, source):
 		return _reject("too_similar")
 
 	article["_source"] = source
 	return article
+
+
+def _retry_after_weak_title(
+	llm: Any, prompt: str, source: dict, status: dict
+) -> Optional[dict]:
+	"""Write one fresh draft after a weak_title reject, title chosen first.
+
+    ``_revise_title`` repairs a headline the model already committed to, and
+    it failed twice in one window on the same finding ("title has ALL-CAPS
+    word") because the replacement is drawn from the same habits as the
+    original. Here the whole draft is regenerated with the title instruction
+    LEADING the user prompt: exactly one proven shape, Title Case the rest,
+    acronyms keep their real casing. It fires only on the narrow weak_title
+    reject, costs one extra free-tier call, and the new draft goes through
+    ``_finalize`` like any other -- the fabrication, tone, title, duplicate
+    and similarity gates all judge it as before.
+    """
+	log.info("[articles] weak title killed the draft -- one fresh attempt, title-first")
+	retry_prompt = (
+		"TITLE FIRST. Before writing anything, choose the title using exactly "
+		"one of these shapes: the specific failure; the corrected belief; the "
+		"concrete number; the direct question a reader is already asking; the "
+		"mechanism revealed. Keep every real acronym in its normal casing "
+		"(JSON, API, Docker) and write the remaining title words in Title "
+		"Case -- never in ALL CAPS. Then write the article that pays that "
+		"title off.\n\n" + prompt
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", retry_prompt, system=_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(retry_prompt, system=_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] title-retry draft failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		return None
+	return _finalize(llm, data, source, status)
 
 
 def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict]:

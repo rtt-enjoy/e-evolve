@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-21T12:57:52.382706+00:00",
-  "total_runs": 3435,
+  "last_run": "2026-12-21T13:57:47.800159+00:00",
+  "total_runs": 3436,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,38 +31,37 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Closes the steering-signal loop: every article now declares its editorial angle at publish time, and the archetype interest report that steers source ranking and the writing prompt uses declared angles measured on real views instead of title-string guesses, per Principle 3j.",
+    "summary": "Adds a deterministic 'Start here' hub lane: every 21 days the daily slot publishes a curated snapshot of the account's most-read guides instead of a fresh article, giving new readers a front page dev.to does not provide and routing them onto pages that already carry the tip footer.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "One cohesive change in the module that owns drafting, publishing, history, and the interest-driven steering: (1) the draft schema asks the writer to declare its angle, since it was just told which archetype the audience prefers; (2) the declared angle is carried through the gates and recorded with the published URL; (3) _refresh_stats merges declared-angle rows (real per-post views, minimum sample 3 per Principle 3j) over the title-classified report, so _audience_guidance and _prefer_proven_archetypes steer on what posts actually are, not on title heuristics."
+        "reason": "Owns the daily article product and the dev.to publish path; the hub lane slots into run() as an alternate use of the daily slot, reads the reach snapshot _refresh_stats already builds, and publishes via devto.publish so the footer and casing fixes apply unchanged."
       }
     ],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "The one channel-table row that needs no account, no processor and no policy change: a single manual edit carries the ask on every profile visit permanently, including readers arriving from any article or digest.",
-        "owner_action": "Open dev.to/settings, paste the Solana address from payout_public.address into the Bio field, save once.",
+        "title": "Pin the hub post to the dev.to profile via featured post",
+        "description": "Once the first hub post exists, pinning it makes every profile visitor land on the curated link list, multiplying the reach of the account's best posts and the footer they carry.",
+        "owner_action": "On dev.to, open the hub post once it is published and use the post's 'Pin to profile' / featured-post setting.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Sign in at dev.to and go to https://dev.to/settings/profile",
-          "Step 2: Paste the address (payout_public.address in docs/status.json) into the Bio text, optionally prefixed with 'Tips: '",
-          "Step 3: Save. No API route can do this (Forem users endpoint is show-only), so it cannot be automated"
+          "Step 1: Wait for the first 'Start Here' post to publish (within 21 days of merge)",
+          "Step 2: Open the post and pin it as the profile's featured post in post settings"
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path: publish more of what readers measurably prefer; Principle 3j (the steering signal needs sample discipline and must describe the posts it claims to describe).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); serves the proven problem-workaround audience by making its best posts navigable.",
     "evidence": [
-      "article_interest: 'other' n=29 avg=62.1 \u2014 nearly a third of the catalogue is unclassified, so its engagement never steers anything",
-      "devto_stats.preferred_archetypes = ['problem-workaround'] steers sourcing and the prompt off devto_stats.classify(title), a title-string guess, not what the writer actually wrote",
-      "binding step = 4: receive path verified (payout.live=true, wallet $0.00, known_without_footer=0), so reach steering is the remaining work",
-      "status.article_stats.count = 83: enough posts that a misclassified row materially distorts which archetype gets the source bonus and the audience-evidence prompt line"
+      "article_stats.count = 83 with avg_views 131.0 but best_views 4368 \u2014 reach is extremely top-heavy and new readers land on one post with no path into the rest",
+      "article_interest: problem-workaround n=19 avg=412.3 is the measured winner, yet nothing on dev.to surfaces those posts to a first-time visitor",
+      "payout.live = true and backfill.remaining = 0, so every catalogue page already carries the receive path \u2014 a link hub multiplies a live ask, not a dead one",
+      "newsletter published 17 issues but article_daily.published = 1/day; there is no navigation surface between the daily feed and the profile"
     ],
-    "money_path": "reach-only: better steering publishes more into the shapes this audience reads; every post already carries the live tip footer, so reach multiplies an existing receive path but no new money code changes.",
-    "verify": "Next cycles, status.article_interest should gain a declared_sample field > 0 and at least one archetype row carrying declared: true (its count/avg_views computed from real per-post views of posts whose writer declared that angle), replacing the title-classified row for that archetype; the rows that survive misclassification shrink the 'other' bucket that currently holds 29 posts.",
+    "money_path": "The hub is published through devto.publish, which attaches the payout footer automatically, so every click from the hub lands on a page with the live $-receive address. Reach into a live receive path.",
+    "verify": "Next cycles: status.article_history.hub_at becomes set and, within 21 days, a post titled 'Start Here: The Guides Readers Keep Coming Back To' appears (receipt_check will then count it toward coverage with the footer attached). status.reach_top_posts (new field written by _refresh_stats) should hold the top-12 posts by views this coming cycle. The hub lane is bypassed by 'force articles', so the daily article pipeline is unaffected until the cadence fires.",
     "error": null,
-    "branch": "evolve/1.43.0-20261221-130108",
-    "proposed_version": "1.43.0"
+    "branch": "evolve/1.44.0-20261221-135908",
+    "proposed_version": "1.44.0"
   },
   "last_earning": {
     "actions": [],
@@ -70,20 +69,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one channel-table row that needs no account, no processor and no policy change: a single manual edit carries the ask on every profile visit permanently, including readers arriving from any article or digest.",
-      "owner_action": "Open dev.to/settings, paste the Solana address from payout_public.address into the Bio field, save once.",
+      "title": "Pin the hub post to the dev.to profile via featured post",
+      "description": "Once the first hub post exists, pinning it makes every profile visitor land on the curated link list, multiplying the reach of the account's best posts and the footer they carry.",
+      "owner_action": "On dev.to, open the hub post once it is published and use the post's 'Pin to profile' / featured-post setting.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Sign in at dev.to and go to https://dev.to/settings/profile",
-        "Step 2: Paste the address (payout_public.address in docs/status.json) into the Bio text, optionally prefixed with 'Tips: '",
-        "Step 3: Save. No API route can do this (Forem users endpoint is show-only), so it cannot be automated"
+        "Step 1: Wait for the first 'Start Here' post to publish (within 21 days of merge)",
+        "Step 2: Open the post and pin it as the profile's featured post in post settings"
       ],
-      "discovered_at": "2026-12-21T08:58:53.164907+00:00"
+      "discovered_at": "2026-12-21T13:59:08.445231+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 197,
+  "last_cycle_seconds": 82,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2910,7 +2908,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-21T12:57:52.654746+00:00",
+    "checked_at": "2026-12-21T13:57:48.055624+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3364,7 +3362,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.43.0-20261221-130108",
+  "last_evolution_branch": "evolve/1.44.0-20261221-135908",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 83,
@@ -3732,35 +3730,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-21T13:01:08.501587+00:00",
+    "last_run": "2026-12-21T13:59:08.803333+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-21T13:01:08.681546+00:00",
+    "last_run": "2026-12-21T13:59:09.020438+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-21T01:26:45.979502+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-21T02:09:25.866049+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-21T02:09:25.866049+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-21T02:09:25.866049+00:00",
@@ -3972,11 +3955,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-21T13:01:08.681546+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-21T13:01:08.681546+00:00",
         "ok": true
@@ -3995,6 +3973,26 @@
         "id": 5130466,
         "at": "2026-12-21T13:01:08.681546+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-21T13:59:09.020438+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-21T13:59:09.020438+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-21T13:59:09.020438+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-21T13:59:09.020438+00:00",
+        "ok": true
       }
     ],
     "published_total": 84,
@@ -4002,7 +4000,7 @@
     "unverified": 34,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.6
+    "oldest_check_age_hours": 11.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4015,7 +4013,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

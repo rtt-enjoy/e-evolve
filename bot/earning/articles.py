@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import comments, devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -606,6 +606,25 @@ def _audience_guidance(status: dict) -> str:
 			"shape unless the source genuinely demands it."
 		)
 
+	# Readers who left a question on one of our own posts are demand with a
+	# return address: the subject is proven and the answer has an audience
+	# waiting. Quoted verbatim, so the model answers what was actually asked.
+	reader_requests = comments.guidance_lines(status)
+	if reader_requests:
+		lines.append("")
+		lines.append(
+			"READER QUESTIONS -- left as comments on my own published posts. When "
+			"the source you are given genuinely supports it, answer one of these "
+			"as this article's angle; otherwise ignore them. They are leads, not "
+			"mandatory topics:"
+		)
+		for request in reader_requests:
+			lines.append(f"- A reader asked: \"{request}\"")
+		lines.append(
+			"If you answer one, do it thoroughly and never mention that a "
+			"comment prompted it."
+		)
+
 	lines.append(
 		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
 		"the account, or its statistics anywhere in the article."
@@ -634,6 +653,10 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Read what readers of those posts asked for next. Views say a subject
+	# drew people; comments say what they wanted that the post lacked. Two
+	# keyless GETs per cycle, rate-limit-tolerant, and never a blocker.
+	comments.update_signal(status, published)
 	return published
 
 

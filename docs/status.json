@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-21T01:25:49.876989+00:00",
-  "total_runs": 3423,
+  "last_run": "2026-12-21T02:08:39.103218+00:00",
+  "total_runs": 3424,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -27,37 +27,44 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic 'From the archive' block to every newsletter issue, routing the digest's readers to one proven high-view evergreen post \u2014 the reach is extremely top-heavy (best post 4,368 views vs 131 average) and the digest is the only product that never sends readers into the footered back catalogue.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "_refresh_stats already fetches the full published list with per-post views each cycle but keeps only aggregates; persist the top posts by views so the newsletter can route readers into the proven catalogue without a second API call."
-      }
-    ],
+    "summary": "No change this cycle: the binding reach step is already fully covered by the 96 open review branches, the one prompt loss the ledger shows (weak_title, 2 drafts in 14 days, both ALL-CAPS findings) is negligible and has five prior attack proposals, and every new mechanism I derived (subject lane, tag-interest report, title salvage, series, covers, publish-hour, throughput doubling, newsletter cadence, internal linking, reader questions, evergreen lanes) is already an open branch \u2014 adding a 97th variation of an existing proposal is exactly the documented failure mode.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "One bio edit carries the ask on every profile visit",
-        "description": "Still the only cheap unbuilt channel: no account, no processor, no policy change, and it covers every profile visitor permanently.",
-        "owner_action": "Paste the masked-address ask into the Bio field at dev.to/settings (two minutes, once).",
+        "title": "Consolidate the 96-branch proposal backlog before another evolution lands",
+        "description": "The system is producing reach proposals faster than they are reviewed; each open branch also blocks its theme from re-proposal, so the bottleneck on reach is review bandwidth, not idea supply.",
+        "owner_action": "Review and merge or close the oldest ~20 evolve/* branches (especially the 2026-12-18/12-19 batch), so merged themes stop generating near-duplicate successors.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List branches with git branch --list 'evolve/*' sorted by date.",
+          "Step 2: Merge the earliest batch first (title salvage, llm_error, empty_draft salvages) since they attack the largest measured reject codes.",
+          "Step 3: Close the rest as superseded so future evolutions stop re-deriving them."
+        ]
+      },
+      {
+        "title": "The two-minute bio edit remains the only unbuilt cheap channel",
+        "description": "Carries the Solana ask on every profile visit permanently; already researched and recorded in the channel table, still undone.",
+        "owner_action": "Paste the masked-address ask into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open dev.to/settings and edit the Bio field.",
-          "Step 2: Add the one-line ask with the Solana address already published on the dashboard."
+          "Step 2: Add the one-line ask with the address from the dashboard tip card."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5 / Principle 3c: the receive path must reach the audience the account already has, not only new posts).",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); checked, no unclaimed lever clears the bar",
     "evidence": [
-      "article_stats.avg_views = 131.0 while article_stats.best_views = 4368 (a 33x top-heavy distribution: most reach sits on a handful of old posts)",
-      "newsletter last published 2026-12-18, 17 issues, last_item_count = 7 \u2014 each issue reaches readers but links only external sources, never the account's own footered posts",
-      "receipt_check.covered / published_total = 50 / 84 with coverage_complete = False \u2014 the catalogue carries the footer, but nothing steers readers toward it",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the receive path is live and the work left is routing readers onto it"
+      "article_rejects last-14-day prompt losses: weak_title=2 (gate finding 'title has ALL-CAPS word' x2) \u2014 under one draft lost per week",
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25 \u2014 both already attacked by open 2026-12-19/12-20 proposals",
+      "article_interest.best_archetype = problem-workaround (n=19, avg 412.3) \u2014 steering toward it already implemented in _ARCHETYPE_ANGLES/_prefer_proven_archetypes",
+      "PRIOR PROPOSALS: 96 open branches, none merged, spanning sourcing, titles, format, cadence, series, covers, linking, newsletter, and rejects salvage",
+      "receive path: payout.live=true, receipt_check.known_without_footer=0, backfill.remaining=0, wallet.received_total_usd=0.0 \u2014 the path is verified; only reach remains, and reach is the crowded half of the ledger"
     ],
-    "money_path": "Reach-only: it moves readers from a fresh digest onto the back-catalogue posts that already carry the tip footer, widening the audience in front of the live receive path. No new ask, no revenue estimate.",
-    "verify": "New deterministic status fields: article_stats.top_posts (written by _refresh_stats every cycle) and newsletter_daily.last_archive_url (set on the next issue after 2026-12-18). Reviewer confirms the next published digest body ends with a '## From the archive' section linking one top post by URL.",
+    "money_path": "none \u2014 no change proposed; a change would have been reach-only by construction",
+    "verify": "Next cycle's PROMPT LEDGER should show weak_title prompt losses still near zero and no new reject code introduced; status fields unchanged is the expected and correct outcome of a no-change cycle.",
     "error": null,
-    "branch": "evolve/1.42.0-20261221-012645",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -65,19 +72,31 @@
   },
   "suggestions": [
     {
-      "title": "One bio edit carries the ask on every profile visit",
-      "description": "Still the only cheap unbuilt channel: no account, no processor, no policy change, and it covers every profile visitor permanently.",
-      "owner_action": "Paste the masked-address ask into the Bio field at dev.to/settings (two minutes, once).",
+      "title": "Consolidate the 96-branch proposal backlog before another evolution lands",
+      "description": "The system is producing reach proposals faster than they are reviewed; each open branch also blocks its theme from re-proposal, so the bottleneck on reach is review bandwidth, not idea supply.",
+      "owner_action": "Review and merge or close the oldest ~20 evolve/* branches (especially the 2026-12-18/12-19 batch), so merged themes stop generating near-duplicate successors.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List branches with git branch --list 'evolve/*' sorted by date.",
+        "Step 2: Merge the earliest batch first (title salvage, llm_error, empty_draft salvages) since they attack the largest measured reject codes.",
+        "Step 3: Close the rest as superseded so future evolutions stop re-deriving them."
+      ],
+      "discovered_at": "2026-12-21T02:09:25.401028+00:00"
+    },
+    {
+      "title": "The two-minute bio edit remains the only unbuilt cheap channel",
+      "description": "Carries the Solana ask on every profile visit permanently; already researched and recorded in the channel table, still undone.",
+      "owner_action": "Paste the masked-address ask into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open dev.to/settings and edit the Bio field.",
-        "Step 2: Add the one-line ask with the Solana address already published on the dashboard."
+        "Step 2: Add the one-line ask with the address from the dashboard tip card."
       ],
-      "discovered_at": "2026-12-20T22:26:46.936645+00:00"
+      "discovered_at": "2026-12-21T02:09:25.401028+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 56,
+  "last_cycle_seconds": 47,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2896,7 +2915,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-21T01:25:50.220413+00:00",
+    "checked_at": "2026-12-21T02:08:39.445138+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3350,8 +3369,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261221-012645",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 83,
     "total_views": 10870,
@@ -3718,7 +3737,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-21T01:26:45.742713+00:00",
+    "last_run": "2026-12-21T02:09:25.636868+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3728,30 +3747,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-21T01:26:45.979502+00:00",
+    "last_run": "2026-12-21T02:09:25.866049+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-12-20T15:33:45.017830+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-20T16:23:07.773189+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-20T16:23:07.773189+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-20T16:23:07.773189+00:00",
-        "ok": true
-      },
       {
         "id": 4996282,
         "at": "2026-12-20T16:23:07.773189+00:00",
@@ -3958,11 +3957,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-21T01:26:45.979502+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-21T01:26:45.979502+00:00",
         "ok": true
@@ -3981,6 +3975,31 @@
         "id": 5060054,
         "at": "2026-12-21T01:26:45.979502+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-21T02:09:25.866049+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-21T02:09:25.866049+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-21T02:09:25.866049+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-21T02:09:25.866049+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-21T02:09:25.866049+00:00",
+        "ok": true
       }
     ],
     "published_total": 84,
@@ -3988,7 +4007,7 @@
     "unverified": 34,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 9.9
+    "oldest_check_age_hours": 9.8
   },
   "llm_engine": {
     "main_provider": "glm",

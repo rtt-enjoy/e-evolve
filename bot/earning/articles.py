@@ -574,6 +574,43 @@ _ARCHETYPE_ANGLES = {
 }
 
 
+# Subjects (tags) this account's readers have actually shown up for, with the
+# generic distribution tags removed. 'programming' appears in every feed's
+# vocabulary and would boost everything equally, i.e. nothing.
+_SUBJECT_STOP = {"programming", "tutorial", "beginners", "career",
+                 "productivity", "computerscience", "coding"}
+# Tiebreak only: per distinct subject hit, capped at half the archetype bonus
+# ceiling, so a subject match never overturns a publisher-authority gap.
+_SUBJECT_BONUS_STEP = 3.0
+_SUBJECT_BONUS_CAP = 6.0
+
+
+def _subject_keywords(status: dict) -> list[str]:
+	"""Proven subject tokens from winning_tags, longest first. Never raises."""
+	tags = (status.get("article_stats") or {}).get("winning_tags") or []
+	seen: set[str] = set()
+	out: list[str] = []
+	for tag in tags:
+		token = re.sub(r"[^a-z]", "", str(tag).lower())
+		if len(token) < 4 or token in _SUBJECT_STOP or token in seen:
+			continue
+		seen.add(token)
+		out.append(token)
+	return sorted(out, key=len, reverse=True)
+
+
+def _subject_bonus(item: dict, subjects: list[str]) -> float:
+	"""Capped bonus for candidates whose title/summary name a proven subject."""
+	if not subjects:
+		return 0.0
+	haystack = " ".join(
+		str(item.get(field, "") or "").lower()
+		for field in ("title", "summary")
+	)
+	hits = sum(1 for token in subjects if re.search(rf"\b{token}", haystack))
+	return min(hits * _SUBJECT_BONUS_STEP, _SUBJECT_BONUS_CAP)
+
+
 def _audience_guidance(status: dict) -> str:
 	"""Extra prompt text describing what this account's readers actually read.
 
@@ -606,6 +643,14 @@ def _audience_guidance(status: dict) -> str:
 			"shape unless the source genuinely demands it."
 		)
 
+	subjects = _subject_keywords(status)
+	if subjects:
+		lines.append(
+			"- These specific subjects have drawn this account's biggest readers: "
+			+ ", ".join(subjects)
+			+ ". When the source touches one of them, put that subject in the "
+			  "title and in the tags; do not force it onto an unrelated source."
+		)
 	lines.append(
 		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
 		"the account, or its statistics anywhere in the article."
@@ -846,7 +891,8 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
     """
 	report = status.get("article_interest") or {}
 	preferred = devto_stats.preferred_archetypes(report)
-	if not preferred:
+	subjects = _subject_keywords(status)
+	if not preferred and not subjects:
 		return candidates
 
 	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
@@ -854,10 +900,13 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
-		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
+		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0)
+		         + _subject_bonus(item, subjects))
 
 	ordered = sorted(candidates, key=key)
-	log.info("[articles] source order steered toward %s", ", ".join(preferred))
+	log.info("[articles] source order steered toward %s%s",
+			 ", ".join(preferred),
+			 f"; subjects {', '.join(subjects)}" if subjects else "")
 	return ordered
 
 

@@ -458,6 +458,17 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 	# The title decides whether the body is ever read, so a weak one is worth a
 	# retry of its own. Retitling is one cheap call and does not touch the body.
+	article["title"], decapped = _decap_title(article.get("title", ""))
+	if decapped:
+		# Deterministic salvage, before any LLM call: the ledger shows the
+		# gate's most frequent recent finding is 'title has ALL-CAPS word' and
+		# that _revise_title then fails, losing the whole draft. Decapping the
+		# shouted words in code keeps known acronyms intact and answers the
+		# exact finding, so the expensive rewrite only runs on real weakness.
+		article["title"] = devto.fix_title_casing(article["title"])
+		book = status.setdefault("article_salvages", {"shout_decapped": 0})
+		book["shout_decapped"] = int(book.get("shout_decapped", 0)) + 1
+		log.info("[articles] title decapped deterministically: %r", article["title"])
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
@@ -1016,6 +1027,23 @@ def _shouted_words(text: str) -> list[str]:
 		word for word in re.findall(r"\b[A-Z]{2,}\b", text)
 		if word.upper() not in _KNOWN_ACRONYMS
 	]
+
+
+def _decap_title(title: str) -> tuple[str, bool]:
+	"""Decap ALL-CAPS words that are not known acronyms. Returns (title, changed).
+
+	Pure and deterministic, so it costs no LLM call and is testable on its own.
+	Words the account already shouts in real headlines (DOCKER, KAFKA) become
+	'Docker', 'Kafka'; every acronym in _KNOWN_ACRONYMS is left exactly as it
+	is. Never touches the gate -- it repairs the draft the gate would reject.
+	"""
+	shouted = _shouted_words(str(title or ""))
+	if not shouted:
+		return title, False
+	fixed = title
+	for word in shouted:
+		fixed = re.sub(rf"\b{re.escape(word)}\b", word.capitalize(), fixed)
+	return fixed, True
 
 
 def _title_problems(title: str, cfg: dict | None = None) -> list[str]:

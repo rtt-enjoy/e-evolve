@@ -366,6 +366,38 @@ def _publish_once(
 	return results, published
 
 
+def _draft_json(llm: Any, prompt: str, system: str) -> Optional[dict]:
+	"""Ask for one draft, and ask again if the first attempt fails.
+
+    The article product gets exactly one calendar slot per day, so a single
+    transient LLM error used to cost the whole day: no post, no reader, no
+    tip ask. Lifetime rejects put llm_error (84) and empty_draft (25) far
+    ahead of every writing gate combined, which makes the call itself — not
+    any prompt — the largest leak in the funnel. Two attempts is enough: the
+    LLM layer already carries a fallback provider, so a second call is where
+    that fallback gets its chance. An exception propagates so the caller can
+    report llm_error honestly; two unusable responses return None, which the
+    caller reports as empty_draft.
+    """
+	last: Exception | None = None
+	for attempt in range(2):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				data = llm.complete_json_for_role("post", prompt, system=system, max_tokens=6000)
+			else:
+				data = llm.complete_json(prompt, system=system, max_tokens=6000)
+			if data.get("title") and data.get("body_markdown"):
+				return data
+			last = ValueError("model returned no usable title/body")
+		except Exception as exc:
+			last = exc
+		log.warning("[articles] draft attempt %d unusable%s", attempt + 1,
+					f": {exc}" if exc else " (empty response)")
+	if isinstance(last, ValueError):
+		return None
+	raise last if last else RuntimeError("no LLM attempt was made")
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -410,14 +442,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+		data = _draft_json(llm, prompt, _SYSTEM)
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
-	if not (data.get("title") and data.get("body_markdown")):
+	if not data:
 		return _reject("empty_draft")
 
 	article = _finalize(llm, data, source, status)
@@ -700,17 +729,13 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+		data = _draft_json(llm, prompt, _FOLLOWUP_SYSTEM)
 	except Exception as exc:
 		log.warning("[articles] follow-up generation failed: %s", exc)
 		return None
 
-	if not (data.get("title") and data.get("body_markdown")):
-		log.warning("[articles] follow-up returned no usable article")
+	if not data:
+		log.warning("[articles] follow-up returned no usable article after two attempts")
 		return None
 
 	article = _finalize(llm, data, source, status)

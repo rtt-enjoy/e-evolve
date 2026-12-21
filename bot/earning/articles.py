@@ -628,6 +628,19 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# The few posts that carry most of this account's reach. Reach is heavily
+	# top-heavy (one post holds ~40x the average), so keeping the top slice
+	# lets the newsletter route readers into the proven, footered catalogue
+	# without a second API call. Deterministic: sorted by views, capped at 10.
+	status["article_stats"]["top_posts"] = [
+		{"title": p.get("title", ""), "url": p.get("url", ""),
+		 "page_views": int(p.get("page_views") or 0)}
+		for p in sorted(
+			published,
+			key=lambda p: int(p.get("page_views") or 0),
+			reverse=True,
+		)[:10]
+	]
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.

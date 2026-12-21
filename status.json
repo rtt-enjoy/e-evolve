@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-21T03:09:05.860830+00:00",
-  "total_runs": 3425,
+  "last_run": "2026-12-21T04:08:45.336310+00:00",
+  "total_runs": 3426,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,99 +31,78 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the reach levers the evidence supports are all already parked on open review branches (title salvage, ALL-CAPS removal, llm_error recovery, series, covers, throughput, archetype steering, tag reports), so the binding constraint on reach is review bandwidth, not idea supply \u2014 a 97th overlapping branch would not move a single reader.",
-    "changes_applied": [],
+    "summary": "Adds a 'Your turn' discussion-hook lane to every article: the writing prompt asks for one specific reader question, and a deterministic _ensure_discussion_hook guarantees it is present, because reader comments are dev.to's own distribution multiplier and the account's 83 posts currently end cold at Key takeaways.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "1) The prompt never asks for reader engagement, so posts end cold; add a 'Your turn' rule to the STRUCTURE block of _SYSTEM. 2) _finalize is the single gate shared by the fresh and follow-up paths, so calling the deterministic fallback there guarantees the hook on every published article even when the model skips it. 3) The fallback function itself, mirroring the existing _ensure_attribution/_ensure_backlink pattern."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge or close the evolve/* backlog before any new proposal is written",
-        "description": "96 open branches already contain fixes for every gate the ledger names (llm_error=84, empty_draft=25, weak_title=18). Merging the earliest batch is the only action that converts written reach work into published posts.",
-        "owner_action": "Review and merge the 2026-12-18/12-19 branches (title salvage, llm_error salvage, empty_draft salvage), then close superseded duplicates.",
+        "title": "Merge or close the 96-branch evolve/* backlog before any new prompt-side proposal can matter",
+        "description": "The ledger's losses (llm_error=84, empty_draft=25, weak_title=18) already have fixes parked on unmerged branches; every new proposal risks duplicating them until the backlog is triaged.",
+        "owner_action": "Review the 2026-12-18/12-19 branches, merge the surviving gate fixes, close the superseded rest.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: git branch --list 'evolve/*' sorted by date; start with 2026-12-18 and 2026-12-19.",
-          "Step 2: Run bot/tests.py on each candidate branch before merging.",
-          "Step 3: Close remaining branches as superseded so future cycles stop re-deriving them."
+          "Step 1: git branch --list 'evolve/*' sorted oldest-first; run bot/tests.py per candidate.",
+          "Step 2: Merge survivors, close duplicates as superseded."
         ]
       },
       {
-        "title": "The two-minute bio edit remains the only unbuilt cheap channel",
-        "description": "Carries the Solana ask on every profile visit permanently; researched and recorded in the doctrine channel table, still undone.",
-        "owner_action": "Paste the masked-address ask into the Bio field at dev.to/settings.",
+        "title": "The two-minute dev.to profile bio edit remains unbuilt",
+        "description": "Carries the Solana ask on every profile visit permanently; researched and recorded in the doctrine channel table.",
+        "owner_action": "Paste the one-line masked-address ask into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings and edit the Bio field.",
-          "Step 2: Add the one-line ask with the address from the dashboard tip card."
+          "Step 1: Open dev.to/settings.",
+          "Step 2: Add the ask with the address shown on the dashboard tip card."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; specifically the directive's own warning not to add another variation circling a theme already in PRIOR PROPOSALS",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): grow per-post reach on the account's measured-preferred shape before chasing new surfaces.",
     "evidence": [
-      "article_rejects.counts total = 133 (llm_error=84, weak_title=18, empty_draft=25) and every one of those loss themes has at least one open branch attacking it",
-      "PROMPT FOCUS weak_title=2 with finding 'title has ALL-CAPS word' x2, while PRIOR PROPOSALS already hold three separate ALL-CAPS/title fixes (2026-12-18 de-shout root cause, 2026-12-19 deterministic de-shout, 2026-12-20 title salvage)",
-      "preferred_archetypes() = ['problem-workaround'] with n=19 avg 412.3 vs next-best n=4 avg 77.0 \u2014 steering is already implemented (_prefer_proven_archetypes + _audience_guidance) and an archetype-scaling branch plus a series lane and audience-matched source lane are all already open on it",
-      "96 distinct PRIOR PROPOSALS, none merged; status.suggestions[0] itself states 'the bottleneck on reach is review bandwidth, not idea supply'",
-      "wallet.received_total_usd = 0.0 with payout.live = true and receipt_check.known_without_footer = 0 \u2014 the receive path is clean, so only merged reach work can move the number"
+      "article_interest: problem-workaround n=19 avg=412.3 is the only archetype above the account's 131.0 average \u2014 the shape that wins is discussion-worthy practitioner content, but nothing in the article invites the reply that feeds dev.to's distribution",
+      "article_stats: avg_views = 131.0 against best_views = 4368; the account's reach is concentrated in a few posts, so per-post distribution lift is the cheapest lever left",
+      "receive path verified: payout.live = true, receipt_check.known_without_footer = 0, wallet.received_total_usd = 0.0 \u2014 the remaining work is reach, not the ask",
+      "weak_title lost only 2 drafts in 14 days and every narrow fix for it (de-shout, title salvage, title evidence) already sits on open branches, so a prompt-ledger-only move would circle the same theme"
     ],
-    "money_path": "none (maintenance): this cycle proposes no code change; money can only enter once already-written reach improvements are merged and publish into problem-workaround shapes with the footer attached",
-    "verify": "Next cycle: article_rejects recent window shows whether the merged title/llm branches clear their gates (weak_title and llm_error counts stop climbing), and article_daily.published stays >= 1; if the owner merges the backlog batch, reach moves via article_stats.count and total_views rather than via new code",
+    "money_path": "reach-only: comments extend a post's life in dev.to's feed and recommendation surfaces, which multiplies readers of the existing tip footer; no new ask and no change to the receive path",
+    "verify": "Add nothing to tests (budget omitted tests.py); reviewer confirms by opening the next published article \u2014 it ends with a '## Your turn' section whose question names the article's first section topic, and over the following cycles article_interest's engagement averages are the moving field. A test can assert _ensure_discussion_hook on a body lacking the section and a no-op on one that has it.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261221-040933",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the evolve/* backlog before any new proposal is written",
-      "description": "96 open branches already contain fixes for every gate the ledger names (llm_error=84, empty_draft=25, weak_title=18). Merging the earliest batch is the only action that converts written reach work into published posts.",
-      "owner_action": "Review and merge the 2026-12-18/12-19 branches (title salvage, llm_error salvage, empty_draft salvage), then close superseded duplicates.",
+      "title": "Merge or close the 96-branch evolve/* backlog before any new prompt-side proposal can matter",
+      "description": "The ledger's losses (llm_error=84, empty_draft=25, weak_title=18) already have fixes parked on unmerged branches; every new proposal risks duplicating them until the backlog is triaged.",
+      "owner_action": "Review the 2026-12-18/12-19 branches, merge the surviving gate fixes, close the superseded rest.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: git branch --list 'evolve/*' sorted by date; start with 2026-12-18 and 2026-12-19.",
-        "Step 2: Run bot/tests.py on each candidate branch before merging.",
-        "Step 3: Close remaining branches as superseded so future cycles stop re-deriving them."
+        "Step 1: git branch --list 'evolve/*' sorted oldest-first; run bot/tests.py per candidate.",
+        "Step 2: Merge survivors, close duplicates as superseded."
       ],
-      "discovered_at": "2026-12-21T03:09:29.940299+00:00"
+      "discovered_at": "2026-12-21T04:09:33.880455+00:00"
     },
     {
-      "title": "The two-minute bio edit remains the only unbuilt cheap channel",
-      "description": "Carries the Solana ask on every profile visit permanently; researched and recorded in the doctrine channel table, still undone.",
-      "owner_action": "Paste the masked-address ask into the Bio field at dev.to/settings.",
+      "title": "The two-minute dev.to profile bio edit remains unbuilt",
+      "description": "Carries the Solana ask on every profile visit permanently; researched and recorded in the doctrine channel table.",
+      "owner_action": "Paste the one-line masked-address ask into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings and edit the Bio field.",
-        "Step 2: Add the one-line ask with the address from the dashboard tip card."
+        "Step 1: Open dev.to/settings.",
+        "Step 2: Add the ask with the address shown on the dashboard tip card."
       ],
-      "discovered_at": "2026-12-21T02:09:25.401028+00:00"
+      "discovered_at": "2026-12-21T04:09:33.880455+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 132,
+  "last_cycle_seconds": 49,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2958,7 +2937,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-21T03:09:06.222564+00:00",
+    "checked_at": "2026-12-21T04:08:45.590774+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3412,8 +3391,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261221-040933",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 83,
     "total_views": 10870,
@@ -3780,7 +3759,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-21T03:11:17.512573+00:00",
+    "last_run": "2026-12-21T04:09:34.132574+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3790,30 +3769,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-21T03:11:17.689362+00:00",
+    "last_run": "2026-12-21T04:09:34.357374+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5194050,
-        "at": "2026-12-20T17:24:54.083115+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-20T18:23:22.971128+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-20T18:23:22.971128+00:00",
-        "ok": true
-      },
-      {
-        "id": 5226047,
-        "at": "2026-12-20T18:23:22.971128+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2026-12-20T18:23:22.971128+00:00",
@@ -4020,11 +3979,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-21T03:11:17.689362+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-21T03:11:17.689362+00:00",
         "ok": true
@@ -4042,6 +3996,31 @@
       {
         "id": 4568987,
         "at": "2026-12-21T03:11:17.689362+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-21T04:09:34.357374+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-21T04:09:34.357374+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-21T04:09:34.357374+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-21T04:09:34.357374+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-21T04:09:34.357374+00:00",
         "ok": true
       }
     ],
@@ -4063,7 +4042,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

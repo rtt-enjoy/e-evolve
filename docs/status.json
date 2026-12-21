@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-21T05:08:49.515540+00:00",
-  "total_runs": 3427,
+  "last_run": "2026-12-21T06:08:54.035954+00:00",
+  "total_runs": 3428,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,22 +31,22 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the evidence names is already parked on one of 97 unmerged evolve/* branches \u2014 a new proposal would duplicate them, and the merged backlog is the precondition for any prompt-side work to matter.",
+    "summary": "No change this cycle: every evidence-backed reach lever in the brief already has an open, unmerged proposal branch, so a new edit would duplicate parked work rather than add capability; the binding bottleneck is the 97-branch review backlog, not a missing idea.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 96-branch evolve/* backlog before any new prompt-side proposal can matter",
-        "description": "The ledger's losses (llm_error=84, empty_draft=25, weak_title=18) already have fixes parked on unmerged branches; every new proposal risks duplicating them until the backlog is triaged.",
-        "owner_action": "Review the 2026-12-18/12-19/12-20 branches, merge the surviving gate/prompt fixes, close the superseded rest.",
+        "title": "Merge or close the 97-branch evolve/* backlog before any further reach proposal",
+        "description": "Every evidence-backed lever the ledger points at (llm_error 84, empty_draft 25, weak_title ALL-CAPS, archetype steering, newsletter cadence, evergreen lanes) already has a parked branch; new proposals can only duplicate them until survivors are merged and re-measured.",
+        "owner_action": "Triage evolve/* oldest-first: run bot/tests.py per candidate, merge survivors, close superseded duplicates.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: git branch --list 'evolve/*' sorted oldest-first; run bot/tests.py per candidate.",
-          "Step 2: Merge survivors, close duplicates as superseded, then let the next cycles re-measure article_rejects."
+          "Step 1: git branch --list 'evolve/*' sorted oldest-first; group them by the lever they touch (title, llm_error, archetype, newsletter).",
+          "Step 2: Run bot/tests.py on one candidate per group, merge the winner, close the rest as superseded, then let two weeks of article_rejects re-measure the merged fixes."
         ]
       },
       {
         "title": "The two-minute dev.to profile bio edit remains unbuilt",
-        "description": "Carries the Solana ask on every profile visit permanently; researched and recorded in the doctrine channel table as the one cheap owner-only exception.",
+        "description": "Carries the Solana ask on every profile visit permanently; recorded in the doctrine channel table as the one cheap owner-only exception and the only unbuilt channel needing no account or policy change.",
         "owner_action": "Paste the one-line masked-address ask into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -55,20 +55,20 @@
         ]
       }
     ],
-    "direction": "Step 4 (reach) and the evolution brief's own dead-end rule: 'Anything already in PRIOR PROPOSALS. Those branches are still open.'",
+    "direction": "Checklist step 4 (reach into a live receive path, Principle 5 step 2) \u2014 served by refusing a duplicate and surfacing what actually unblocks reach.",
     "evidence": [
-      "evolution_pending_review = true with last_evolution_branch = 'evolve/1.42.0-20261221-040933'",
-      "PRIOR PROPOSALS lists 97 distinct open branches, already covering weak_title/ALL-CAPS fixes (2026-12-19), llm_error (2026-12-19), empty_draft salvage (2026-12-20), title-evidence (2026-12-20), series/retrospective/succession lanes, newsletter cadence, covers, tag interest, publish-hour experiments, and throughput doubling",
-      "article_rejects.counts = {llm_error: 84, empty_draft: 25, weak_title: 18, fabricated: 5} \u2014 every one of these gates has a parked fix branch from 2026-12-18/12-19/12-20",
-      "prompt-side losses in the last 14 days = weak_title 2, both 'title has ALL-CAPS word' \u2014 already the exact subject of the 2026-12-19 de-shout proposal",
-      "recent merged proposals show the last merges were 2026-05-14..05-18 infrastructure fixes \u2014 months of proposals have accumulated without a single content-side merge",
-      "payout.live = true, backfill.remaining = 0, receipt_check.known_without_footer = 0, wallet.received_total_usd = 0.0 \u2014 receive path is clean and verified; only reach remains, and reach's proposals are exactly what is stacked unreviewed"
+      "article_rejects.total = 133, dominated by llm_error=84, empty_draft=25, weak_title=18 \u2014 and PRIOR PROPOSALS already park fixes for each: llm_error (2026-12-19), empty_draft (2026-12-20), weak_title/ALL-CAPS de-shout (2026-12-19) and title salvage/evidence/repair (2026-12-18/19/20)",
+      "article_interest best_archetype = problem-workaround (n=19, avg_engagement 412.3 vs next 77.0) \u2014 archetype bonus scaling and audience-matched sourcing are already parked (2026-12-20 x2)",
+      "article_stats.avg_views = 131.0, best 4368 on an evergreen post \u2014 evergreen succession, refresh, cross-link, internal-linking, series, covers, TL;DR, meta-description, publish-hour and throughput-doubling lanes are all parked across 2026-12-19/20",
+      "newsletter last published 2026-12-18T09:39:15, 17 issues \u2014 newsletter cadence doubling, title discipline and audience steering are parked (2026-12-19/20)",
+      "suggestions[0] already names the blocker: 'Merge or close the 96-branch evolve/* backlog before any new prompt-side proposal can matter'",
+      "receipt_check.covered / published_total = 50 / 84 and coverage_complete = False \u2014 but receipt_check, backfill and payout modules are the ones that own that, and their known dead-end list forbids new variants; the next coverage cycles close it without a proposal"
     ],
-    "money_path": "none \u2014 a merged-backlog cycle is maintenance; the reach gains it unlocks are already written, they are sitting unreviewed.",
-    "verify": "Next cycle's status.suggestions should drop the backlog-triage item once the owner acts; after merges, article_rejects.counts deltas for weak_title/llm_error become interpretable for the first time (today any prompt-side fix is unmeasurable because its branch was never merged).",
+    "money_path": "none (maintenance): the receive path is live and verified (payout.live = true, known_without_footer = 0); the constraint on income is review throughput on the reach backlog, not a missing mechanism this cycle could build without duplicating one of 97 open branches.",
+    "verify": "Owner action, not a test: after the backlog is triaged, next cycles' article_rejects.counts and the 14-day prompt-loss window in the ledger show which merged prompt fixes actually moved weak_title and llm_error; no new status field is introduced by this response.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -76,19 +76,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge or close the 96-branch evolve/* backlog before any new prompt-side proposal can matter",
-      "description": "The ledger's losses (llm_error=84, empty_draft=25, weak_title=18) already have fixes parked on unmerged branches; every new proposal risks duplicating them until the backlog is triaged.",
-      "owner_action": "Review the 2026-12-18/12-19/12-20 branches, merge the surviving gate/prompt fixes, close the superseded rest.",
+      "title": "Merge or close the 97-branch evolve/* backlog before any further reach proposal",
+      "description": "Every evidence-backed lever the ledger points at (llm_error 84, empty_draft 25, weak_title ALL-CAPS, archetype steering, newsletter cadence, evergreen lanes) already has a parked branch; new proposals can only duplicate them until survivors are merged and re-measured.",
+      "owner_action": "Triage evolve/* oldest-first: run bot/tests.py per candidate, merge survivors, close superseded duplicates.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: git branch --list 'evolve/*' sorted oldest-first; run bot/tests.py per candidate.",
-        "Step 2: Merge survivors, close duplicates as superseded, then let the next cycles re-measure article_rejects."
+        "Step 1: git branch --list 'evolve/*' sorted oldest-first; group them by the lever they touch (title, llm_error, archetype, newsletter).",
+        "Step 2: Run bot/tests.py on one candidate per group, merge the winner, close the rest as superseded, then let two weeks of article_rejects re-measure the merged fixes."
       ],
-      "discovered_at": "2026-12-21T04:09:33.880455+00:00"
+      "discovered_at": "2026-12-21T06:09:25.287072+00:00"
     },
     {
       "title": "The two-minute dev.to profile bio edit remains unbuilt",
-      "description": "Carries the Solana ask on every profile visit permanently; researched and recorded in the doctrine channel table as the one cheap owner-only exception.",
+      "description": "Carries the Solana ask on every profile visit permanently; recorded in the doctrine channel table as the one cheap owner-only exception and the only unbuilt channel needing no account or policy change.",
       "owner_action": "Paste the one-line masked-address ask into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -99,7 +99,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 19,
+  "last_cycle_seconds": 32,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2934,7 +2934,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-21T05:08:49.787585+00:00",
+    "checked_at": "2026-12-21T06:08:54.426017+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3756,7 +3756,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-21T05:09:08.278053+00:00",
+    "last_run": "2026-12-21T06:09:25.578306+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3766,30 +3766,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-21T05:09:08.446889+00:00",
+    "last_run": "2026-12-21T06:09:25.864390+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5043579,
-        "at": "2026-12-20T18:25:22.281148+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-20T19:27:19.806342+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-20T19:27:19.806342+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-20T19:27:19.806342+00:00",
-        "ok": true
-      },
       {
         "id": 4859277,
         "at": "2026-12-20T19:27:19.806342+00:00",
@@ -3996,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-21T05:09:08.446889+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-21T05:09:08.446889+00:00",
         "ok": true
@@ -4018,6 +3993,31 @@
       {
         "id": 5226047,
         "at": "2026-12-21T05:09:08.446889+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-21T06:09:25.864390+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-21T06:09:25.864390+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-21T06:09:25.864390+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-21T06:09:25.864390+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-21T06:09:25.864390+00:00",
         "ok": true
       }
     ],

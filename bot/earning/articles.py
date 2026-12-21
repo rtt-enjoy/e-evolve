@@ -175,6 +175,11 @@ know the whole story:
 - Keep list items short and parallel in form, at most 7 per list.
 - Bold at most a few key terms per article. Never bold a whole sentence.
 - End with `## Key takeaways`: 3-5 bullets, each a complete, specific sentence.
+- Follow it with one short `## Your turn` section: a single specific question
+  about the reader's own experience with this subject, answerable from real
+  practice. Ask it as one plain sentence. No "let me know in the comments"
+  filler and no rhetorical padding -- one real question a practitioner can
+  answer from their own work.
 
 CODE AND TABLES:
 - Include at least two fenced code blocks with an explicit language tag
@@ -481,6 +486,12 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 				return _reject("revision_fabricated")
 
 	article = _ensure_attribution(article, source)
+
+	# Comments are dev.to's own distribution multiplier: a post that draws
+	# replies keeps circulating after its publish day. The prompt asks for the
+	# question; this guarantees one is present, appended after the gates so it
+	# is never judged as body content (the footer is attached the same way).
+	article = _ensure_discussion_hook(article)
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
@@ -966,6 +977,30 @@ def _ensure_attribution(article: dict, source: dict) -> dict:
 		"and tradeoffs for practitioners.\n"
 	)
 	article["body_markdown"] = body
+	return article
+
+
+def _ensure_discussion_hook(article: dict) -> dict:
+	"""Guarantee the article ends with one question a reader can answer.
+
+	Deterministic, no LLM call. If the model already wrote a 'Your turn'
+	section this is a no-op; otherwise one is appended, anchored to the
+	article's first `##` section so it is about *this* post rather than a
+	generic sign-off repeated identically across the catalogue. Like the tip
+	footer, it is added after the gates: it must never be revised away, and it
+	must not pad a thin draft past its word minimum.
+	"""
+	body = str(article.get("body_markdown", ""))
+	if re.search(r"^## your turn\b", body, re.IGNORECASE | re.MULTILINE):
+		return article
+	match = re.search(r"^## (.+)$", body, re.MULTILINE)
+	topic = match.group(1).strip().rstrip(".") if match else "this"
+	hook = (
+		"\n\n## Your turn\n\n"
+		f"Has \"{topic}\" bitten you in your own setup? If you handled it a "
+		"different way, I would like to hear how it went.\n"
+	)
+	article["body_markdown"] = body.rstrip() + hook
 	return article
 
 

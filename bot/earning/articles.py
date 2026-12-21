@@ -37,6 +37,11 @@ _DEFAULTS = {
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,
 	"min_words": 700,
+	# Companion-anchor steering (see _anchor_post): when one post dominates the
+	# account's reach, nudge sourcing toward its proven subjects and let the
+	# fresh draft link it. Deterministic, no LLM call, no new secret.
+	"anchor_enabled": True,
+	"anchor_min_views": 500,
 	# Follow-up behaviour: mine the best recent post for a deeper second article.
 	"followup_enabled": True,
 	"followup_window_hours": 48,
@@ -407,6 +412,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ _anchor_guidance(status)
 	)
 
 	try:
@@ -613,6 +619,84 @@ def _audience_guidance(status: dict) -> str:
 	return "\n".join(lines)
 
 
+def _anchor_post(status: dict) -> Optional[dict]:
+	"""The account's single dominant post, when one clearly exists.
+
+	Reach on this account is extremely top-heavy: one post holds roughly forty
+	percent of all lifetime views. Archetype steering already serves the *kind*
+	of article readers want; this serves the *subjects* — the proven search
+	traffic that keeps arriving on the winner long after publish day (the same
+	lesson Principle 3c taught about the back catalogue). Active only when the
+	best post clears both an absolute view floor and three times the account
+	average, so a mediocre best on a quiet account never steers anything.
+	Writes status[\"article_anchor\"] so the mechanism is observable from
+	status.json rather than only from workflow logs.
+	"""
+	cfg = _config()
+	stats = status.get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	title = str(stats.get("best_title") or "").strip()
+	views = int(stats.get("best_views") or 0)
+	avg = int(stats.get("avg_views") or 0)
+	active = (
+		bool(cfg.get("anchor_enabled", True))
+		and bool(url) and bool(title)
+		and views >= int(cfg.get("anchor_min_views", 500))
+		and avg > 0 and views >= avg * 3
+	)
+	status["article_anchor"] = {
+		"url": url, "title": title, "views": views, "active": active,
+	}
+	if not active:
+		return None
+	return {"url": url, "title": title, "views": views}
+
+
+def _anchor_guidance(status: dict) -> str:
+	"""Prompt text offering the fresh draft a link to the account's proven post.
+
+	Runs on the fresh path only — a follow-up already links its parent inline.
+	The URL is real (it came from the dev.to API through devto_stats), so this
+	never asks the model to invent one. Gated by 'genuinely relates' so an
+	unrelated trending source is not forced into a fake connection; the
+	deterministic backlink guarantees in _ensure_attribution are unaffected.
+	"""
+	anchor = _anchor_post(status)
+	if not anchor:
+		return ""
+	return (
+		"\n\nRELATED POST -- I have an earlier post on a subject close to this "
+		f"one: [{anchor['title']}]({anchor['url']}). If it genuinely relates to "
+		"the article you are writing, link it once, inline, exactly where a "
+		"reader would want the background — the way a practitioner cites their "
+		"own earlier coverage, never as a footnote or a promotion. Never force "
+		"the link, and never mention views, statistics, or the account itself."
+	)
+
+
+def _prefer_anchor_tags(candidates: list, status: dict) -> list:
+	"""Nudge source order toward the anchor post's proven subject tags.
+
+	A stable sort on tag-hit count only: candidates keep their trending-score
+	order within ties, so this breaks ties the way _ARCHETYPE_BONUS does and
+	can never promote a low-authority source over a reputable one. Returns the
+	list unchanged when no anchor is active or the tag list is empty.
+	"""
+	if not _anchor_post(status):
+		return candidates
+	tags = [str(t).lower() for t in (status.get("article_stats", {}).get("winning_tags") or [])][:6]
+	if not tags:
+		return candidates
+
+	def key(item):
+		text = str(item.get("title", "")).lower()
+		return -sum(1 for t in tags if t in text)
+
+	ordered = sorted(candidates, key=key)
+	log.info("[articles] source order nudged toward anchor subjects %s", ", ".join(tags))
+	return ordered
+
+
 def _refresh_stats(status: dict, api_key: str) -> list:
 	"""Pull this account's reach numbers into status and return the raw posts.
 
@@ -801,6 +885,7 @@ def _pick_source(status: dict) -> Optional[dict]:
 	# filtered: a proven archetype is a tiebreak among good sources, and
 	# filtering on it would starve the pool on a quiet day.
 	candidates = _prefer_proven_archetypes(candidates, status)
+	candidates = _prefer_anchor_tags(candidates, status)
 
 	for item in candidates:
 		url_key = trending._canonical_url(item.get("url", ""))

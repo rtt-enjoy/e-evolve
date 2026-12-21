@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-20T23:25:46.059291+00:00",
-  "total_runs": 3421,
+  "last_run": "2026-12-21T00:25:50.937438+00:00",
+  "total_runs": 3422,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -17,15 +17,8 @@
     "total_usd": 0.0,
     "this_week_usd": 0.0,
     "last_cycle_usd": 0.0,
-    "week_started": "2026-12-14",
-    "breakdown": {
-      "ctf-bounty": 0.0,
-      "research-feed": 0.0,
-      "code_techs": 0.0,
-      "dev.to": 0.0,
-      "mrr-ideas": 0.0,
-      "dev.to-newsletter": 0.0
-    },
+    "week_started": "2026-12-21",
+    "breakdown": {},
     "history": [],
     "confirmed_usd": 0.0,
     "received_total_usd": 0.0,
@@ -34,8 +27,13 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen follow-up lane to the existing follow-up machinery: when no recent post clears the 48-hour view threshold, on every 7th day the article product instead writes a deeper sequel to the account's all-time top performer (currently the 4,368-view Nitter guide), so proven evergreen traffic gets fresh, internally-linked articles in the measured-preferred problem-workaround shape.",
-    "changes_applied": [],
+    "summary": "Adds a measured subject-lane to source ranking and the writing prompt: candidates matching the account's proven subject cluster (winning_tags) get a tiebreak bonus and the writer is told to angle there, because the archetype signal alone cannot explain why one Nitter post earned 4368 views while the account averages 131.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The archetype bonus re-ranks sources by shape only. This adds the subject half: winning_tags token overlap with a candidate's title/summary earns a capped bonus, so the feed's steady diet of AI-news sources stops crowding out the self-hosting/privacy subjects this audience demonstrably reads. Same nudging-not-filtering contract as the archetype bonus, capped below the authority gap."
+      }
+    ],
     "suggestions": [
       {
         "title": "One bio edit carries the ask on every profile visit",
@@ -48,45 +46,22 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish into the shapes readers measurably prefer, and reach the audience already on the back catalogue (Principle 3c's lesson applied to follow-ups).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish into the shapes and subjects this audience measurably turns up for.",
     "evidence": [
-      "article_stats.best_views = 4368 ('Reading Twitter Without X...') out of 10870 total views \u2014 the audience is concentrated on one evergreen post",
-      "articles._followup_target only considers devto_stats.top_performer(within_hours=48), so that proven subject can never earn a sequel once 48h pass",
-      "article_interest.preferred_archetypes() = ['problem-workaround'] (n=19, avg 412.3) \u2014 follow-ups naturally inherit the winning shape",
-      "article_rejects.counts shows weak_title=18 lifetime but only 2 in the last 14 days, and several open proposals already attack the title gate \u2014 a different reach lever is warranted",
-      "article_history.followed_up_ids guard already exists, so an evergreen follow-up cannot repeat"
+      "article_stats.avg_views = 131.0 vs best_views = 4368 ('Reading Twitter Without X... Nitter Alternatives') \u2014 a 33x gap that is subject-driven, not archetype-driven",
+      "article_interest: problem-workaround n=19 avg_engagement=412.3 while 'other' n=29 avg=62.1 \u2014 29 posts, a third of the catalogue, still landing in the unclassified bucket",
+      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 the proven subjects are self-hosting/privacy tooling, yet the archetype bonus in _prefer_proven_archetypes scores only the shape, never the subject",
+      "receipt_check.known_without_footer = 0 and payout.live = true \u2014 the receive path is verified, so reach is the binding work",
+      "PROMPT FOCUS weak_title lost only 2 drafts in 14 days \u2014 the title prompt is no longer the loss leader, so prompt micro-tuning is the wrong lever this cycle"
     ],
-    "money_path": "reach-only: the sequel carries the footer via the normal devto.publish path, so new readers land on a live receive address, but no new receive mechanism is built.",
-    "verify": "Next time the local day-of-month is 7/14/21/28 and no recent post clears followup_min_views, article_history.evergreen_followup should appear with 'of' = the all-time top post's id, followed_up_ids gains that id (preventing repeats), and dev.to shows a new article linking the 4,368-view post inline.",
+    "money_path": "reach-only: more readers land on posts that carry the verified footer; no change to the receive path itself.",
+    "verify": "Deterministic and reviewable: with winning_tags containing 'twitter', a candidate titled 'Nitter alternatives for reading Twitter' outranks an equal-score AI-news candidate under _prefer_proven_archetypes (call it directly with a two-item list and an empty article_history). Next cycle: status.article_stats.total_views and the logged '[articles] source order steered toward subjects' line show the mechanism ran; over 2-4 weeks avg_views should move toward the top-post cluster instead of the ~62 'other' baseline.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261221-002639",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -103,7 +78,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 147,
+  "last_cycle_seconds": 50,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2922,7 +2897,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-20T23:25:46.489362+00:00",
+    "checked_at": "2026-12-21T00:25:51.215890+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3376,8 +3351,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261221-002639",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 83,
     "total_views": 10870,
@@ -3744,7 +3719,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-20T23:28:11.733446+00:00",
+    "last_run": "2026-12-21T00:26:39.806882+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3754,30 +3729,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-20T23:28:12.136513+00:00",
+    "last_run": "2026-12-21T00:26:40.028882+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-20T13:22:49.929312+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-20T14:24:32.336823+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-20T14:24:32.336823+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-20T14:24:32.336823+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-12-20T14:24:32.336823+00:00",
@@ -3984,11 +3939,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-20T23:28:12.136513+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2026-12-20T23:28:12.136513+00:00",
         "ok": true
@@ -4007,6 +3957,31 @@
         "id": 5130466,
         "at": "2026-12-20T23:28:12.136513+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-21T00:26:40.028882+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-21T00:26:40.028882+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-21T00:26:40.028882+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-21T00:26:40.028882+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-21T00:26:40.028882+00:00",
+        "ok": true
       }
     ],
     "published_total": 84,
@@ -4014,7 +3989,7 @@
     "unverified": 34,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.1
+    "oldest_check_age_hours": 10.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4027,7 +4002,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -252,6 +252,23 @@ def _pick_sources(status: dict, cfg: dict) -> list[dict]:
 	used_urls = set(hist.get("source_urls", []))
 	used_titles = set(hist.get("source_titles", []))
 
+	# The digest publishes under the same byline as the daily articles, and
+	# this account's own stats say which tags actually draw readers (the
+	# winning-tags posts earned ~33x the account average). Re-rank candidates
+	# by overlap with those tags, ties keeping feed order, so an issue lands
+	# in front of the audience the articles already measured. Nudged, never
+	# filtered: a quiet week still fills the issue, and dedupe below runs
+	# exactly as before so a story cannot be double-featured by the reorder.
+	winning = [str(t).lower() for t in ((status.get("article_stats") or {}).get("winning_tags") or [])]
+	winning = [t for t in winning if t]
+	if winning:
+		def _proven_score(item: dict) -> int:
+			text = f"{item.get('title', '')} {item.get('summary', '')}".lower()
+			return sum(1 for t in winning if re.search(rf"\b{re.escape(t)}\b", text))
+		candidates.sort(key=_proven_score, reverse=True)
+		status.setdefault("newsletter_daily", {})["last_tag_steer"] = winning[:6]
+		log.info("[newsletter] story order steered toward proven tags: %s", ", ".join(winning[:6]))
+
 	picked: list[dict] = []
 	for item in candidates:
 		url_key = trending._canonical_url(item.get("url", ""))

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-21T21:59:56.890464+00:00",
-  "total_runs": 3445,
+  "last_run": "2026-12-21T22:59:57.666691+00:00",
+  "total_runs": 3446,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,73 +33,47 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a reader-comment feedback loop: each cycle the bot reads the comments on its own highest-traffic dev.to posts (keyless public API, no new secret), deterministically extracts reader questions and requests, stores them in status['comment_signal'], and injects them into the article writing prompt \u2014 so the next articles answer what readers literally asked for, which is the strongest reach signal this account has and the one place the funnel (Principle 5) is currently unmeasured.",
+    "summary": "Adds a deterministic weekly evergreen source lane to the article product: one slot per week widens the sourcing window from 24h to 30 days and filters to standing problem/how-to titles, targeting the exact shape that produced the account's only breakout post (4,388 views vs a 130 average), which 24-hour news sourcing structurally cannot produce.",
     "changes_applied": [
       {
-        "file": "bot/earning/comments.py",
-        "reason": "New editable module that owns the one unmeasured funnel stage: reading what readers actually say. It fetches comments on this account's own posts via the keyless public dev.to comments endpoint (no new secret), deterministically extracts question/request-shaped sentences, and writes a bounded signal into status. Pure helpers are importable for tests; nothing calls out to any blocked channel."
-      },
-      {
         "file": "bot/earning/articles.py",
-        "reason": "Wire the signal in on both ends. (1) Import the new module. (2) Collect the signal inside _refresh_stats, which already fetches the published list every cycle, so it costs no extra catalogue call and runs on the fresh path too. (3) Extend _audience_guidance so reader-quoted requests steer the angle and title the same way measured archetypes do \u2014 this is the prompt that decides what readers see, changed by evidence rather than by another example."
+        "reason": "The daily article can only source from the last 24 hours, so its only possible shape is news commentary, while all measured evidence (best post, archetype table, winning tags) says this audience turns up for evergreen problem-and-fix guides. This adds a weekly evergreen slot: same gates, same footer, same publish path \u2014 only the sourcing window and framing change."
       }
     ],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel, not the last stage): views are measured, but what readers say they want next is not, and a question answered is a proven-subject article.",
-    "evidence": [
-      "article_stats.best_views = 4388 vs avg_views = 130.2 \u2014 reach is 30x concentrated in posts that hit a real reader need, and that need is currently guessed at from view counts alone",
-      "article_interest.preferred_archetypes() = ['problem-workaround'] (n=19, avg 414.4) \u2014 steering already uses measured demand, but only from aggregate views, not from what individual readers asked for",
-      "article_rejects.counts.weak_title = 18 lifetime but 1 in the last 14 days \u2014 prompt-side title work is saturating; a different reach lever is needed",
-      "comments are read nowhere in the file inventory \u2014 devto_stats fetches views/reactions only, so 100% of direct reader demand goes unread every cycle",
-      "payout.live = true and wallet.received_total_usd = 0.0 \u2014 the receive path is clean, so per the brief the work is reach"
+    "suggestions": [
+      {
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently, including visits arriving from evergreen search traffic.",
+        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings/profile signed in as the publishing account.",
+          "Step 2: Append the address (USDT/USDC on Solana) with a one-line note, then save. The API cannot do this \u2014 Forem's users routes are read-only for this key."
+        ]
+      }
     ],
-    "money_path": "reach-only: better-matched articles earn more views on posts that already carry the verified footer; no change to the receive path itself.",
-    "verify": "Next cycle, status.json should contain a new 'comment_signal' object with at least 'checked_ids', 'requests' (reader-extracted questions, [] is a valid honest result) and 'last_run'; after a few cycles, articles whose subjects match a captured reader question should appear in article_history, and the requests strings should be visible in the writing prompt path (log line '[articles] steering toward reader requests'). The extraction and scanning functions in bot/earning/comments.py are pure and testable directly.",
+    "direction": "Binding step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2).",
+    "evidence": [
+      "article_stats.best_views = 4388 ('Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024') vs article_stats.avg_views = 130.2 \u2014 the only evergreen practical guide in the catalogue outperforms the average by 34x",
+      "article_interest: problem-workaround n=19 avg_engagement=414.4 while every other archetype sits at 43.8-77.0 \u2014 the audience reward is concentrated in standing problem/fix pieces, not news",
+      "articles._config() source_max_age_hours = 24 \u2014 every source the daily article may use is at most one day old, so news framing is forced and the proven evergreen shape is unreachable by construction",
+      "article_stats.winning_tags includes 'selfhosting', 'privacy', 'nginx' \u2014 evergreen search-intent subjects, not week-of topics",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the receive path is fine; the missing input is reach in the preferred shape"
+    ],
+    "money_path": "Reach-only into a live receive path: every publish still carries the tip footer via devto.publish, so this widens the audience the existing ask reaches. No revenue is estimated.",
+    "verify": "Deterministic, no LLM call added to lane selection. After merge, next cycle should show article_history.last_evergreen_date set on the cadence day and the day's source log line tagged ', evergreen lane' with a source older than 24h matching the problem/how-to pattern; over following cycles, problem-workaround count (currently n=19, avg 414.4) should grow faster than the news-shaped archetypes if the lane is right. Reviewer can also read the new _DEFAULTS keys and _EVERGREEN_RE in the diff.",
     "error": null,
-    "branch": "evolve/1.42.0-20261221-220054",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261221-230059",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "mrr-ideas",
-        "success": true,
-        "idea_count": 2,
-        "refused_count": 18,
-        "llm": true,
-        "estimated_usd": 0.0,
-        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
-        "url": "status.json#mrr_ideas"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently.",
+      "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently, including visits arriving from evergreen search traffic.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
       "secret_needed": null,
       "how_to": [
@@ -110,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 240,
+  "last_cycle_seconds": 63,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2950,7 +2924,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-21T21:59:57.126068+00:00",
+    "checked_at": "2026-12-21T22:59:58.023756+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3404,7 +3378,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261221-220054",
+  "last_evolution_branch": "evolve/1.41.1-20261221-230059",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 84,
@@ -3772,35 +3746,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-21T22:03:56.014581+00:00",
+    "last_run": "2026-12-21T23:00:59.623215+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-21T22:03:56.130686+00:00",
+    "last_run": "2026-12-21T23:00:59.835609+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820684,
-        "at": "2026-12-21T09:59:09.462640+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-21T09:59:09.462640+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-21T09:59:09.462640+00:00",
-        "ok": true
-      },
       {
         "id": 5068353,
         "at": "2026-12-21T11:01:13.192178+00:00",
@@ -4022,11 +3981,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-21T22:03:56.130686+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-21T22:03:56.130686+00:00",
         "ok": true
@@ -4035,6 +3989,26 @@
         "id": 4959304,
         "at": "2026-12-21T22:03:56.130686+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-21T23:00:59.835609+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-21T23:00:59.835609+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-21T23:00:59.835609+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-21T23:00:59.835609+00:00",
+        "ok": true
       }
     ],
     "published_total": 85,
@@ -4042,7 +4016,7 @@
     "unverified": 35,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.1
+    "oldest_check_age_hours": 12.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4055,7 +4029,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

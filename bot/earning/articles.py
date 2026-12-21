@@ -336,6 +336,11 @@ def _publish_once(
 			"estimated_usd": 0.0,
 		}], False
 
+	# Internal links run after every gate, in the same position as the tip
+	# footer: they are routing, not prose, so the gates must not judge them and
+	# the block must never be the thing that saves a thin draft.
+	_add_related(article, status)
+
 	results = []
 
 	# Publish to dev.to
@@ -625,6 +630,25 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 		return []
 	status["article_stats"] = devto_stats.summarize(published)
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
+	# Stash the proven posts themselves, not just their aggregate stats, so the
+	# publish path can link new articles to them. Bounded to the top 10 by
+	# views: the distribution is top-heavy enough that this is most of the
+	# audience the account has, and each of these posts carries the footer.
+	top = sorted(
+		published,
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)
+	_history(status)["own_top"] = [
+		{
+			"url": str(p.get("url") or ""),
+			"title": str(p.get("title") or ""),
+			"views": int(p.get("page_views") or 0),
+			"tags": [str(t) for t in (p.get("tags") or [])],
+		}
+		for p in top[:10]
+		if p.get("url") and p.get("title")
+	]
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
@@ -778,6 +802,70 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	else:
 		article["body_markdown"] = body[:idx] + note + body[idx:]
 	return article
+
+
+# How many of the account's own posts a new article links to. Two keeps the
+# block readable and never looks like a link farm to dev.to readers.
+_RELATED_LIMIT = 2
+
+
+def _add_related(article: dict, status: dict) -> None:
+	"""Append a deterministic 'Read next' block linking proven own posts.
+
+	Every new article currently sends its readers nowhere but onward. The
+	account's reach is concentrated in a handful of evergreen posts (one post
+	holds over a third of all lifetime views), each carrying the tip footer,
+	so routing new readers there is the cheapest reach the system has: no LLM
+	call, no new secret, no owner action, and it compounds every publish.
+
+	Deterministic on purpose -- the same reason ``_ensure_backlink`` and
+	``_ensure_attribution`` exist: a model asked to 'pick related posts'
+	invents them. Candidates prefer posts sharing a tag with the new article,
+	then fall back to the account's top performers. The article's own title is
+	excluded so a follow-up never links itself. Appended after the gates;
+	never raises -- this is reach, not correctness.
+	"""
+	try:
+		own = (status.get("article_history") or {}).get("own_top") or []
+		if not isinstance(own, list):
+			return
+		title_key = trending.normalize_title(article.get("title", ""))
+		tags = {str(t) for t in (article.get("tags") or [])}
+
+		matched = [
+			p for p in own
+			if isinstance(p, dict)
+			and p.get("url")
+			and p.get("title")
+			and (not title_key
+				 or trending.normalize_title(p.get("title", "")) != title_key)
+			and tags & {str(t) for t in (p.get("tags") or [])}
+		]
+		picks = matched or [
+			p for p in own
+			if isinstance(p, dict)
+			and p.get("url")
+			and p.get("title")
+			and (not title_key
+				 or trending.normalize_title(p.get("title", "")) != title_key)
+		]
+		picks = picks[:_RELATED_LIMIT]
+		if not picks:
+			return
+
+		lines = "\n".join(
+			f"- [{p['title']}]({p['url']})" for p in picks
+		)
+		body = str(article.get("body_markdown") or "").rstrip()
+		article["body_markdown"] = (
+			body + "\n\n## Read next\n\n" + lines + "\n"
+		)
+
+		hist = _history(status)
+		hist["related_blocks"] = int(hist.get("related_blocks") or 0) + 1
+		log.info("[articles] linked %d own post(s) as 'Read next'", len(picks))
+	except Exception as exc:				# pragma: no cover - defensive
+		log.warning("[articles] related block skipped: %s", exc)
 
 
 def _pick_source(status: dict) -> Optional[dict]:

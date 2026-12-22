@@ -586,6 +586,18 @@ def _audience_guidance(status: dict) -> str:
 	if not preferred:
 		return ""
 
+	# Measured magnitudes, not just a rank order. Telling the model WHICH
+	# shape wins is half the signal; telling it BY HOW MUCH, against the
+	# account's own baseline, is what stops it from hedging toward a
+	# generic angle 'to be safe'. The numbers come from article_interest,
+	# which devto_stats builds with sample sizes already guarded by
+	# preferred_archetypes (rows under n=3 never steer).
+	rows = {
+		str(r.get("archetype", "")): r
+		for r in (report.get("archetypes") or []) if isinstance(r, dict)
+	}
+	account_avg = float((status.get("article_stats") or {}).get("avg_views") or 0.0)
+
 	lines = [
 		"",
 		"",
@@ -596,20 +608,38 @@ def _audience_guidance(status: dict) -> str:
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
+		row = rows.get(name) or {}
+		avg = float(row.get("avg_views") or 0.0)
+		count = int(row.get("count") or 0)
+		stats_line = ""
+		if avg > 0:
+			stats_line = f" Posts in this shape average about {avg:.0f} views"
+			if account_avg > 0:
+				ratio = avg / account_avg
+				stats_line += f" -- roughly {ratio:.1f}x this account's average of {account_avg:.0f}"
+			if count > 0:
+				stats_line += f" across {count} published posts"
+			stats_line += "."
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
-		lines.append(f"- The '{name}' kind {lead}. {hint}")
+		lines.append(f"- The '{name}' kind {lead}. {hint}{stats_line}")
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
+		wrow = rows.get(weak) or {}
+		wavg = float(wrow.get("avg_views") or 0.0)
+		tail = f" It averages about {wavg:.0f} views here." if wavg > 0 else ""
 		lines.append(
-			f"- The '{weak}' kind has earned the least engagement here. Avoid that "
-			"shape unless the source genuinely demands it."
+			f"- The '{weak}' kind has earned the least engagement here.{tail} "
+			"Avoid that shape unless the source genuinely demands it."
 		)
 
 	lines.append(
-		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
-		"the account, or its statistics anywhere in the article."
+		"Commit fully to the measured shape: let it decide the ANGLE and the "
+		"TITLE, not just the topic. Do not mention this evidence, the "
+		"account, or its statistics anywhere in the article."
 	)
+	log.info("[articles] audience evidence injected: preferred=%s account_avg=%.0f",
+			 ", ".join(preferred), account_avg)
 	return "\n".join(lines)
 
 
@@ -697,6 +727,10 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
+		# The fresh path gets measured audience evidence; the follow-up path
+		# never did, so every sequel was written on instinct alone. Same
+		# injection, same rule: shape the angle, never surface the numbers.
+		+ _audience_guidance(status)
 	)
 
 	try:

@@ -407,6 +407,10 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ "\n\nIf the audience evidence names a most-read post whose structure fits "
+		"this source, model your article's structure on it: a specific tool or "
+		"failure in the title, then a practical code-first walkthrough. Never "
+		"reuse its subject, wording, or title."
 	)
 
 	try:
@@ -604,6 +608,23 @@ def _audience_guidance(status: dict) -> str:
 		lines.append(
 			f"- The '{weak}' kind has earned the least engagement here. Avoid that "
 			"shape unless the source genuinely demands it."
+		)
+
+	# The strongest evidence this account has is not an archetype average --
+	# it is one specific post that earned ~34x the per-post average. Averaging
+	# hides the shape that won; naming the post lets the model study its
+	# structure (a concrete tool people cannot use, a practical walkthrough
+	# with working setup code) and apply it when the source genuinely fits.
+	stats = status.get("article_stats") or {}
+	best_title = str(stats.get("best_title") or "").strip()
+	if best_title:
+		lines.append(
+			f"- The single most-read post this account has published is "
+			f"{best_title!r}. Study its structure, not its subject: it named a "
+			"specific tool in the title, then delivered a practical, code-heavy "
+			"walkthrough of the reader's realistic options. When your source "
+			"genuinely fits that shape, write it that way. Never reuse its "
+			"subject, wording, or title."
 		)
 
 	lines.append(

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T00:00:06.126489+00:00",
-  "total_runs": 3447,
+  "last_run": "2026-12-22T01:00:03.584601+00:00",
+  "total_runs": 3448,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,25 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a measured evergreen follow-up lane: every 14 days the article product writes a fresh deep sequel to the account's all-time top performer (excluded from prior follow-ups), reusing the existing follow-up machinery, so proven search-traffic winners \u2014 currently mined only inside a 48-hour window \u2014 keep compounding reach into the live receive path.",
+    "summary": "Upgrades the audience-steering mechanism from bare archetype names to measured view magnitudes, and closes the gap where the follow-up path wrote with no audience evidence at all \u2014 serving checklist step 4, steering reach with the account's own numbers.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The follow-up path only mines posts from the last 48h, so the account's proven evergreen winners are deepened once and never again. This adds a cadence-gated second selector for all-time top performers, reusing _generate_followup and the existing gates untouched."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Let the shared stats fetch be passed in so the evergreen selector reuses it instead of issuing a second identical dev.to API call on a follow-up day."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Wire the evergreen selector into _generate_article after the 48h follow-up and before the cold trending fallback, and stamp the cadence when its sequel ships."
+        "reason": "Rewrite _audience_guidance() to pass measured magnitudes, not just names: per-archetype avg views and the account baseline from article_stats. 'This shape earns most' gives the model a rank order; 'posts in this shape average ~400 views against an account average of ~130' gives it a reason to commit the title and angle fully to that shape. Also logs when guidance is injected, so a reviewer can confirm the follow-up path now receives it."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently, including the search traffic landing on the account's evergreen top post.",
+        "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently, including search traffic landing on the account's 4388-view top post.",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
         "secret_needed": null,
         "how_to": [
@@ -60,19 +52,19 @@
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5, step 3), plus Principle 3c's lesson that the audience already accrued is the biggest asset.",
+    "direction": "Checklist step 4 (reach into a live receive path): upgrade the prompts that write what readers see, steered by article_interest (Principle 5, Principle 3j sample discipline).",
     "evidence": [
-      "article_stats.best_views = 4388 ('Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024') vs article_stats.avg_views = 130.2 \u2014 a 34x evergreen outlier",
-      "preferred_archetypes() = ['problem-workahead' \u2192 'problem-workaround'] with avg 397.3 views (n=19): the proven shape lives in evergreen winners, not this week's feed",
-      "followup_window_hours = 48 (default) means the follow-up path only ever mines posts from the last two days; the account's all-time winner is never deepened again after its single follow-up window closes",
-      "wallet.received_total_usd = 0.0 with a live footer on every publish \u2014 the constraint is readers, so compounding the biggest reader magnet is the highest-leverage reach move",
-      "winning_tags = ['twitter', 'selfhosting', 'privacy', ...] come almost entirely from that one evergreen post, confirming search traffic accrues to it over time"
+      "article_interest.best_archetype = 'problem-workaround' with avg_engagement=414.4 vs account avg_views 130.2 \u2014 a 3x spread the writing prompt currently conveys only as a name with a static hint",
+      "article_interest.archetypes carry avg_views per row (problem-workaround 397.3, surprising-behavior 46.4) that _audience_guidance() reads but discards; the model is told which shape wins, never by how much",
+      "_generate_followup() builds its prompt from the target post only and never appends _audience_guidance(status), so every sequel draft is written without the measured evidence the fresh path gets",
+      "article_stats.count = 84 and sample_size = 84, so the signal is dense enough to be a control input, not a report",
+      "PROMPT FOCUS names the draft angle and _audience_guidance() as the upgrade surface; no prompt lost a draft in 14 days, so this is an outcome upgrade, not a gate repair"
     ],
-    "money_path": "Reach into the live receive path: the new sequel publishes through devto.publish, which attaches the validated tip footer after every gate, on both the sequel and the continued-traffic parent. No revenue estimate is made.",
-    "verify": "Next cycle that hits the lane (deterministic: 14 days after the last evergreen stamp, none set yet so first eligible cycle runs it): status.article_history gains evergreen_followup_at and evergreen_followup_ids, and the published action carries followup_of = the id of the all-time top post (id of 'Reading Twitter Without X\u2026'). Also article_daily.published = 1 for that day with no new reject in article_rejects.last_reason.",
+    "money_path": "reach-only: sharper steering raises the share of drafts landing in the shape readers measurably turn up for (414 avg engagement vs 61 for 'other'), which widens the audience the already-live footer ask is shown to. No change to the receive path itself.",
+    "verify": "Both edits are in bot/earning/articles.py which must parse and import; a reviewer can import bot.earning.articles and call _audience_guidance() against a synthetic status dict containing article_interest and article_stats and confirm the output now contains the measured view figures and the account baseline. Next cycle, any follow-up publish path logs the injected guidance (new log line 'audience evidence injected'), and article_interest.avg_engagement for problem-workaround is the outcome metric to watch.",
     "error": null,
-    "branch": "evolve/1.42.0-20261222-000118",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.43.0-20261222-010047",
+    "proposed_version": "1.43.0"
   },
   "last_earning": {
     "actions": [],
@@ -81,7 +73,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently, including the search traffic landing on the account's evergreen top post.",
+      "description": "Still the only unbuilt channel needing no account and no policy change: one manual edit carries the ask on every profile visit permanently, including search traffic landing on the account's 4388-view top post.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
       "secret_needed": null,
       "how_to": [
@@ -92,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 74,
+  "last_cycle_seconds": 45,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2932,7 +2924,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T00:00:06.454878+00:00",
+    "checked_at": "2026-12-22T01:00:03.817082+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3386,7 +3378,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261222-000118",
+  "last_evolution_branch": "evolve/1.43.0-20261222-010047",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 84,
@@ -3754,7 +3746,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T00:01:19.134357+00:00",
+    "last_run": "2026-12-22T01:00:47.735284+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3764,25 +3756,10 @@
     "without_footer": 0,
     "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-22T00:01:19.456165+00:00",
+    "last_run": "2026-12-22T01:00:47.948211+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780785,
-        "at": "2026-12-21T11:01:13.192178+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-21T11:58:30.372217+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-21T11:58:30.372217+00:00",
-        "ok": true
-      },
       {
         "id": 4820198,
         "at": "2026-12-21T11:58:30.372217+00:00",
@@ -3999,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T00:01:19.456165+00:00",
-        "ok": true
-      },
-      {
         "id": 4820684,
         "at": "2026-12-22T00:01:19.456165+00:00",
         "ok": true
@@ -4016,6 +3988,26 @@
       {
         "id": 4356423,
         "at": "2026-12-22T00:01:19.456165+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T01:00:47.948211+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-22T01:00:47.948211+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-22T01:00:47.948211+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-22T01:00:47.948211+00:00",
         "ok": true
       }
     ],

@@ -33,6 +33,14 @@ _DEFAULTS = {
 	"publish_utc_offset_hours": 9,
 	"publish_from_hour": 6,
 	"publish_until_hour": 12,
+	# Measured timing experiment: how many local hours after publish_from_hour
+	# the daily slot rotates across. dev.to's feed is chronological, so the
+	# publish hour decides which time zones see the post near the top; every
+	# post so far has shipped at the window's first hour. The slot is picked
+	# deterministically per day, recorded per post, and rolled up into
+	# status["publish_hour_interest"] so the best hour becomes measurable
+	# instead of assumed. Set to 1 to restore the old single-hour behaviour.
+	"timing_span_hours": 16,
 	"source_max_age_hours": 24,
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,
@@ -287,9 +295,17 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			return []
 	if forced:
 		log.info("[articles] daily cap and morning window bypassed by 'force articles' command")
-	elif not _in_window(cfg, local.hour):
-		log.info("[articles] outside the morning window (%s) — waiting", state["window"])
-		return []
+	else:
+		# Timing experiment: wait for today's rotated slot, but never skip the
+		# day — any cycle at or after the slot publishes, so an outage at the
+		# chosen hour degrades to the old 'first cycle that runs' behaviour
+		# instead of costing the day's article. The already-published cap check
+		# above still guarantees one article per day.
+		slot = _chosen_hour(cfg, local)
+		if local.hour < slot:
+			log.info("[articles] waiting for today's timing slot %02d:00 local (%s)",
+						 slot, state["window"])
+			return []
 
 	# `force articles N` is documented as "publish N articles now". commands.py
 	# already parses and clamps N to 1-5 and logs it, but this only ever
@@ -299,7 +315,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	wanted = forced if forced else 1
 	results: list[dict] = []
 	for attempt in range(wanted):
-		batch, published = _publish_once(llm, status, devto_api_key, state, today)
+		batch, published = _publish_once(llm, status, devto_api_key, state, today, local.hour)
 		results.extend(batch)
 		if not published:
 			# Stop the batch on the first failure. Sources are consumed from one
@@ -318,6 +334,7 @@ def _publish_once(
 	devto_api_key: str,
 	state: dict[str, Any],
 	today: str,
+	local_hour: int = -1,
 ) -> tuple[list[dict], bool]:
 	"""Generate and publish a single article. Returns (results, published)."""
 	global _LAST_REJECT, _LAST_DETAIL
@@ -355,6 +372,8 @@ def _publish_once(
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
 		_record_publish(status, article)
+		if local_hour >= 0:
+			_record_slot(status, article, local_hour)
 		source = article.get("_source") or {}
 		for result in results:
 			if result.get("success"):
@@ -628,6 +647,9 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Same discipline as the archetype report: measured, sample-sized, and
+	# written even when small, so the experiment's coverage is visible.
+	status["publish_hour_interest"] = _hour_interest(status, published)
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -887,6 +909,67 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+
+
+def _chosen_hour(cfg: dict, local: datetime) -> int:
+	"""Today's publish hour, rotated deterministically across the timing span.
+
+	dev.to's feed is chronological, so the hour a post goes out decides which
+	time zones see it near the top of the feed — the same reach decision the
+	title makes, on a axis the account has never measured. The rotation is
+	pure: same day, same hour, so the experiment is reproducible and the
+	per-post slot ledger stays truthful.
+	"""
+	span = max(1, int(cfg.get("timing_span_hours", 1)))
+	start = int(cfg["publish_from_hour"])
+	return start + (local.date().toordinal() % span)
+
+
+def _record_slot(status: dict, article: dict, local_hour: int) -> None:
+	"""Record which local hour this title published at, for the timing rollup."""
+	key = trending.normalize_title(article.get("title", ""))
+	if not key:
+		return
+	hist = _history(status)
+	bounded_append(
+		hist.setdefault("publish_slots", []),
+		{"title_key": key, "hour": int(local_hour)},
+		int(_config()["history_limit"]),
+	)
+
+
+def _hour_interest(status: dict, published: list) -> dict:
+	"""Average views per publish hour, over posts the slot ledger knows about.
+
+	The timing analogue of ``article_interest``: a reach control input with
+	its sample size carried alongside every row, so a single lucky post at
+	one hour cannot read as a verdict (Principle 3j). Hours with no rows yet
+	are simply absent — absence is reported as a small ``sample_size``, not
+	implied by a missing key.
+	"""
+	slots = {
+		str(s.get("title_key") or ""): s.get("hour")
+		for s in (_history(status).get("publish_slots") or [])
+		if isinstance(s, dict)
+	}
+	by_hour: dict[int, list[int]] = {}
+	for post in published:
+		key = trending.normalize_title(post.get("title", ""))
+		hour = slots.get(key or "")
+		if hour is None:
+			continue
+		try:
+			by_hour.setdefault(int(hour), []).append(int(post.get("page_views") or 0))
+		except (TypeError, ValueError):
+			continue
+	rows = sorted(
+		(
+			{"hour": h, "n": len(v), "avg_views": round(sum(v) / len(v), 1)}
+			for h, v in by_hour.items()
+		),
+		key=lambda r: -r["avg_views"],
+	)
+	return {"sample_size": sum(r["n"] for r in rows), "by_hour": rows}
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

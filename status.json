@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T16:49:08.276762+00:00",
-  "total_runs": 3465,
+  "last_run": "2026-12-22T17:49:06.912066+00:00",
+  "total_runs": 3466,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,38 +33,34 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Opens a brand-new channel absent from the doctrine table and all 118 prior branches: every approved article is mirrored as a standalone page on the project's own GitHub Pages site (docs/articles/), carrying the same tip footer, so the receive path exists on a surface dev.to does not control and search traffic accrues a second entry point.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/archive.py",
-        "reason": "New deterministic mirror writer: converts the approved markdown to plain HTML (headings, paragraphs, lists, fenced code, inline bold/code/links \u2014 the constrained subset the writing prompt enforces), applies payout.add_footer so the tip address is on the page, writes docs/articles/<slug>.html with a canonical link to the dev.to original (so search ranking is not split), and regenerates docs/articles/index.html from the directory. No LLM, no secret, never raises."
-      }
-    ],
+    "summary": "No change this cycle: the binding step (reach) is already covered by 29 open, unreviewed proposals from the last three days that between them occupy every meaningful lever the evidence supports \u2014 archetype-steered sourcing and angles, measured audience guidance, title mechanisms, series, cross-links, cover images, doubled cadence, comment feedback, and newsletter steering \u2014 so a thirtieth variation would add review load without adding reach.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Covers every profile visitor permanently \u2014 the one cheap deferred channel the doctrine itself flags as worth two minutes, still undone.",
-        "owner_action": "Paste the Solana address from status.payout_public into the Bio field at dev.to/settings, once.",
+        "title": "Review and merge the 29 open reach branches, best first",
+        "description": "The reach levers the evidence supports are already written and parked: archetype-steered sourcing, measured audience guidance, title mechanisms, series, cross-links, and doubled cadence. Merging two or three of the strongest ones moves reach more than any new proposal can; leaving them open means every future cycle either duplicates them or stalls.",
+        "owner_action": "Review evolve/* branches from 2026-12-20 onward and merge the subset that implements archetype-steered sourcing plus measured audience guidance; close the rest as duplicates.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Copy the address from the dashboard tip card or status.json payout_public.address.",
-          "Step 2: Edit the Bio at dev.to/settings and save. No API route can do this (users is show-only in Forem), so it is a one-time manual edit."
+          "Step 1: On each open evolve branch, check the diff touches only bot/earning/articles.py / devto.py / newsletter.py and keeps the gates intact.",
+          "Step 2: Merge the archetype-steering and audience-guidance proposals first (they consume the measured 414.4-vs-61.1 signal), then the title-lane one with the clearest test.",
+          "Step 3: Close the remaining near-duplicate title/caps branches so the ledger of open proposals stops steering future cycles in circles."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5), plus the channel-table row 'dev.to \u2192 own static site' which was only ever scored as deferred-with-ads; the mirror itself needs no ad network, no secret, and no owner action.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5)",
     "evidence": [
-      "article_stats.count = 84 posts, avg_views = 130.2 \u2014 dev.to feed reach per post is capped and decays; the one 4388-view outlier came from search/evergreen discovery, not the feed",
-      "payout.live = true with wallet.received_total_usd = 0.0 \u2014 the receive path works, so the binding constraint is new surfaces readers can arrive on",
-      "receipt_check.covered/published_total = 50/85 and known_without_footer = 0 \u2014 every new surface must carry the footer from day one, which the mirror does via payout.add_footer",
-      "channel table's only static-site row is 'Deferred: ad network account' \u2014 the mirror-with-footer variant needs no account at all and was never built or refused",
-      "docs/ is already published to GitHub Pages (dashboard.py writes docs/index.html and docs/status.json), so hosting costs nothing and exists today"
+      "article_interest.archetypes: problem-workaround n=19 avg_engagement=414.4 vs other n=30 avg=61.1 \u2014 steering signal is real and already consumed by _prefer_proven_archetypes and _audience_guidance",
+      "article_rejects.counts total=133 with last weak_title, but no prompt lost a draft in the last 14 days \u2014 the reject flood is historical, so no prompt redesign is currently binding",
+      "evolution_pending_review = true and last_evolution_branch = 'evolve/1.42.0-20261222-165047' \u2014 prior reach work is awaiting human review, not awaiting more proposals",
+      "PRIOR PROPOSALS list 29 distinct branches dated 2026-12-20..22, all serving the same step-4 reach task",
+      "receive path verified (payout.live=true, receipt_check.known_without_footer=0, backfill.remaining=0) \u2014 reach is correctly the remaining work, and the reach levers are filed"
     ],
-    "money_path": "The mirrored page is rendered from the exact body devto.publish approved, with payout.add_footer applied \u2014 so the Solana tip address sits on a new public URL. A reader landing on the mirror from search can pay directly, without ever visiting dev.to.",
-    "verify": "Next publish cycle: the dev.to action result in earnings-log.md gains a 'mirror' field with the docs/articles/<slug>.html path, the file appears in the committed repo, and visiting it on GitHub Pages shows the article with the 'Support this work' footer and canonical link pointing back at the dev.to original. Pure-python markdown rendering, no new dependency, no LLM call, and mirror() never raises so a mirror failure cannot fail a publish.",
+    "money_path": "none (maintenance of review hygiene): the receive path is live and verified end to end; additional proposal branches do not widen it, and merging the existing open reach proposals is what publishes more preferred-shape articles with the footer attached.",
+    "verify": "Next cycle: confirm article_daily.published continues at \u22651 with preferred_archetypes still ['problem-workaround'], and watch article_interest.rows for problem-workaround's share of new posts rise as the open proposals merge \u2014 no new status field is needed for a no-change cycle.",
     "error": null,
-    "branch": "evolve/1.42.0-20261222-165047",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -72,19 +68,20 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Covers every profile visitor permanently \u2014 the one cheap deferred channel the doctrine itself flags as worth two minutes, still undone.",
-      "owner_action": "Paste the Solana address from status.payout_public into the Bio field at dev.to/settings, once.",
+      "title": "Review and merge the 29 open reach branches, best first",
+      "description": "The reach levers the evidence supports are already written and parked: archetype-steered sourcing, measured audience guidance, title mechanisms, series, cross-links, and doubled cadence. Merging two or three of the strongest ones moves reach more than any new proposal can; leaving them open means every future cycle either duplicates them or stalls.",
+      "owner_action": "Review evolve/* branches from 2026-12-20 onward and merge the subset that implements archetype-steered sourcing plus measured audience guidance; close the rest as duplicates.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Copy the address from the dashboard tip card or status.json payout_public.address.",
-        "Step 2: Edit the Bio at dev.to/settings and save. No API route can do this (users is show-only in Forem), so it is a one-time manual edit."
+        "Step 1: On each open evolve branch, check the diff touches only bot/earning/articles.py / devto.py / newsletter.py and keeps the gates intact.",
+        "Step 2: Merge the archetype-steering and audience-guidance proposals first (they consume the measured 414.4-vs-61.1 signal), then the title-lane one with the clearest test.",
+        "Step 3: Close the remaining near-duplicate title/caps branches so the ledger of open proposals stops steering future cycles in circles."
       ],
-      "discovered_at": "2026-12-22T15:58:12.233727+00:00"
+      "discovered_at": "2026-12-22T17:49:38.625447+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 100,
+  "last_cycle_seconds": 33,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2885,7 +2882,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T16:49:08.527578+00:00",
+    "checked_at": "2026-12-22T17:49:07.302747+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3339,8 +3336,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261222-165047",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 84,
     "total_views": 10940,
@@ -3707,7 +3704,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T16:50:48.025414+00:00",
+    "last_run": "2026-12-22T17:49:38.864718+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3717,30 +3714,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T16:50:48.156076+00:00",
+    "last_run": "2026-12-22T17:49:39.059263+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-22T05:31:22.388054+00:00",
-        "ok": true
-      },
-      {
-        "id": 5060054,
-        "at": "2026-12-22T05:31:22.388054+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-22T06:28:32.768412+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-12-22T06:28:32.768412+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-22T06:28:32.768412+00:00",
@@ -3947,11 +3924,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T16:50:48.156076+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-22T16:50:48.156076+00:00",
         "ok": true
@@ -3970,6 +3942,31 @@
         "id": 5130466,
         "at": "2026-12-22T16:50:48.156076+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T17:49:39.059263+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-22T17:49:39.059263+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-22T17:49:39.059263+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-22T17:49:39.059263+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-22T17:49:39.059263+00:00",
+        "ok": true
       }
     ],
     "published_total": 85,
@@ -3977,7 +3974,7 @@
     "unverified": 35,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",

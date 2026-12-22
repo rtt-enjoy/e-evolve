@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T13:57:23.658260+00:00",
-  "total_runs": 3462,
+  "last_run": "2026-12-22T14:57:43.567206+00:00",
+  "total_runs": 3463,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,45 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "summary": "No change proposed this cycle: the reach lever space the evidence names is already fully occupied by 118 open review branches \u2014 subject lanes, archetype steering, title-first drafting, retries, series, covers, comment mining, follow-up cadence, tag boosting, and newsletter steering are all parked unmerged \u2014 so any new proposal would be a duplicate awaiting an owner decision, not new capability.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
+    "suggestions": [
+      {
+        "title": "Put the tip address in the dev.to profile bio (already researched, still unbuilt)",
+        "description": "The one remaining cheap receive surface: covers every profile visit permanently with no API route to automate it. It has sat in suggestions since 2026-09 and is the only receive-path gap not addressable by any bot proposal.",
+        "owner_action": "Paste the receive address (or a short 'Tips: <address>' line) into the Bio field at dev.to/settings/profile \u2014 two minutes, once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Sign in at dev.to and open https://dev.to/settings/profile.",
+          "Step 2: Append the Solana address shown in status.payout_public.address to the Bio and save."
+        ]
+      },
+      {
+        "title": "Review and merge or close the parked reach branches",
+        "description": "The binding step's levers are all already proposed; the bottleneck is review throughput, not ideas. Merging the audience-steering and title-first branches would let the next cycles measure their effect instead of re-proposing variants.",
+        "owner_action": "Pick the two or three parked branches covering article steering and titles, merge one, and close the overlapping rest so future cycles stop colliding with them.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the review branches from 2026-12-20 to 2026-12-22.",
+          "Step 2: Merge the single audience-steering proposal you prefer; close its duplicates.",
+          "Step 3: Let two weekly cycles of article_interest data accumulate before further prompt changes."
+        ]
+      }
+    ],
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); PROMPT FOCUS names the article draft angle and _audience_guidance(), both already covered by open branches ('Upgrades the audience-steering mechanism', 'Makes the measured-preferred problem-workaround shape the default editorial framing', 'Closes the steering-signal loop', 'Adds a measured subject-lane to source ranking')",
+    "evidence": [
+      "article_interest: problem-workaround n=19 avg=414.4 vs other n=30 avg=61.1 \u2014 the steering signal exists and open branches already convert it into source ranking, prompt guidance, and a declared-angle loop",
+      "article_rejects.counts total=133: llm_error=84 is 63% and is a provider availability failure (see errors: gemini-2.5-flash-lite 404) owned by protected bot/llm.py, not a prompt or gate any editable module can fix",
+      "weak_title=18 already answered by three open branches (title-first drafting, title-refresh lane, ALL-CAPS repair, title-only retry)",
+      "receipt_check.covered/published_total = 50/85 and coverage_complete = None \u2014 the verifier's own rotation is still filling coverage; nothing in this cycle's observation indicts a publishable-surface gap not already covered by open branches",
+      "118 distinct proposals are parked open; the standing brief's instruction for exactly this prompt ('upgrade the prompts that write it, one step per cycle') has been executed in several unmerged variants \u2014 stacking another would repeat the near-identical-tweak pattern the owner flagged",
+      "every no-secret/no-owner-action channel row in the doctrine table is built and observed live (payout.live = true, known_without_footer = 0, remaining = 0)"
+    ],
+    "money_path": "none this cycle \u2014 no change ships, so no new path into the wallet; the existing verified footer path is untouched and healthy",
+    "verify": "n/a \u2014 no branch opened. Next useful cycle: when the owner merges or rejects the parked audience-steering and title-first branches, the discriminating field is article_interest.avg_engagement for problem-workaround and article_rejects.counts.weak_title over the following 14 days",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -45,21 +79,31 @@
   },
   "suggestions": [
     {
-      "title": "Put the tip address in the dev.to profile bio (already researched)",
-      "description": "Covers every profile visit permanently; the doctrine table confirms the Forem API cannot automate it, so it has sat as the one cheap unbuilt row since 2026-09.",
-      "owner_action": "Paste the receive address (or a short 'Tips: <address>' line) into the Bio field at dev.to/settings \u2014 two minutes, once.",
+      "title": "Put the tip address in the dev.to profile bio (already researched, still unbuilt)",
+      "description": "The one remaining cheap receive surface: covers every profile visit permanently with no API route to automate it. It has sat in suggestions since 2026-09 and is the only receive-path gap not addressable by any bot proposal.",
+      "owner_action": "Paste the receive address (or a short 'Tips: <address>' line) into the Bio field at dev.to/settings/profile \u2014 two minutes, once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Sign in at dev.to and open https://dev.to/settings/profile.",
-        "Step 2: Append the Solana address currently in status.payout_public.address to the Bio and save."
+        "Step 2: Append the Solana address shown in status.payout_public.address to the Bio and save."
       ],
-      "discovered_at": "2026-12-22T07:28:49.063138+00:00"
+      "discovered_at": "2026-12-22T14:58:24.113215+00:00"
+    },
+    {
+      "title": "Review and merge or close the parked reach branches",
+      "description": "The binding step's levers are all already proposed; the bottleneck is review throughput, not ideas. Merging the audience-steering and title-first branches would let the next cycles measure their effect instead of re-proposing variants.",
+      "owner_action": "Pick the two or three parked branches covering article steering and titles, merge one, and close the overlapping rest so future cycles stop colliding with them.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the review branches from 2026-12-20 to 2026-12-22.",
+        "Step 2: Merge the single audience-steering proposal you prefer; close its duplicates.",
+        "Step 3: Let two weekly cycles of article_interest data accumulate before further prompt changes."
+      ],
+      "discovered_at": "2026-12-22T14:58:24.113215+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 306,
+  "errors": [],
+  "last_cycle_seconds": 41,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2890,7 +2934,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T13:57:24.040532+00:00",
+    "checked_at": "2026-12-22T14:57:43.864305+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3712,7 +3756,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T14:02:28.551119+00:00",
+    "last_run": "2026-12-22T14:58:24.366428+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3722,30 +3766,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T14:02:28.796412+00:00",
+    "last_run": "2026-12-22T14:58:24.554704+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820198,
-        "at": "2026-12-22T02:28:34.317079+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-22T02:28:34.317079+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-22T03:28:57.378818+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-22T03:28:57.378818+00:00",
-        "ok": true
-      },
       {
         "id": 4619528,
         "at": "2026-12-22T03:28:57.378818+00:00",
@@ -3952,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T14:02:28.796412+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-22T14:02:28.796412+00:00",
         "ok": true
@@ -3975,6 +3994,31 @@
         "id": 5217583,
         "at": "2026-12-22T14:02:28.796412+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T14:58:24.554704+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-22T14:58:24.554704+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-22T14:58:24.554704+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-22T14:58:24.554704+00:00",
+        "ok": true
+      },
+      {
+        "id": 5043579,
+        "at": "2026-12-22T14:58:24.554704+00:00",
+        "ok": true
       }
     ],
     "published_total": 85,
@@ -3982,7 +4026,7 @@
     "unverified": 35,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.6
+    "oldest_check_age_hours": 11.5
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3994,7 +4038,9 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {},
+    "calls": {
+      "glm": 1
+    },
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

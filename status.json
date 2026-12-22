@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T07:28:02.770045+00:00",
-  "total_runs": 3455,
+  "last_run": "2026-12-22T08:28:06.514045+00:00",
+  "total_runs": 3456,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,40 +33,26 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Puts every daily article into a named dev.to Series, so each post's page carries a native sidebar linking the rest of the catalogue \u2014 including the 4,388-view top post \u2014 turning every reader of one article into a browser of the whole receive-path-bearing catalogue.",
+    "summary": "Gives the weekly newsletter the measured tag-reach mechanism the daily article already has: its tags are currently whatever the model returns, with no high-traffic guarantee and no steering from the account's own winning_tags, so the account's second product publishes into tags nobody follows.",
     "changes_applied": [
       {
-        "file": "bot/earning/devto.py",
-        "reason": "publish() is the single call site both products use; adding the optional Forem 'series' field here means any article declaring a series joins the collection with zero extra API calls, and products that set nothing are byte-for-byte unchanged."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Attaches the series name from config to every article after the gates run (same post-gate placement philosophy as the footer), and records it in article_history so the effect is confirmable from status.json. Follow-ups and fresh takes both pass through _finalize, so both join the collection."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The newsletter is the account's second publish surface and it is the only one with no tag gate or steering: articles guarantees a high-traffic tag and boosts with measured winning_tags, the newsletter does neither. This adds a deterministic tag step in _generate_issue (after normalize, before publish), reusing the same category table so the two products cannot drift on what counts as reach, and records the tags actually published into newsletter_daily.last_tags so status.json shows the mechanism ran."
       }
     ],
-    "suggestions": [
-      {
-        "title": "Put the tip address in the dev.to profile bio (already researched)",
-        "description": "Covers every profile visit permanently; the doctrine table confirms the Forem API cannot automate it, so it has sat as the one cheap unbuilt row since 2026-09.",
-        "owner_action": "Paste the receive address (or a short 'Tips: <address>' line) into the Bio field at dev.to/settings \u2014 two minutes, once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Sign in at dev.to and open https://dev.to/settings/profile.",
-          "Step 2: Append the Solana address currently in status.payout_public.address to the Bio and save."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): widen the funnel into the verified footer ask with the account's own back catalogue, not just new posts.",
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): improve reach on every published surface, not only the daily article.",
     "evidence": [
-      "article_stats.count = 84, total_views = 10940, best_views = 4388 \u2014 the audience is heavily concentrated on a back catalogue that new posts do not surface",
-      "article_interest.best_archetype = 'problem-workaround', avg_engagement = 414.4 vs 'other' = 61.1 \u2014 readers who like one post demonstrably exist, but nothing on the page routes them to the next one",
-      "receipt_check.covered/published_total = 50/85 and payout.live = true \u2014 the receive path is verified on the catalogue, so the binding constraint is getting readers onto more of it",
-      "article_rejects.counts: weak_title = 18, llm_error = 84 \u2014 prompt-side levers are exhausted per the PROMPT LEDGER (no gate lost a draft in 14 days), so the leverage sits in a code mechanism, not another title edit"
+      "newsletter_daily.published = 17 (17 issues carrying the same footer ask, all subject to whatever tags the model happened to return)",
+      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 measured, but the newsletter prompt never sees them and no code applies them",
+      "articles._boost_tags exists and guarantees 1 of 4 tags from _HIGH_TRAFFIC_TAGS on every article; newsletter.py has no equivalent \u2014 _digest_problems checks words, sections, headings and links, but nothing checks tags",
+      "newsletter _SYSTEM schema example is ['news', 'programming', 'ai'] \u2014 the only tag guidance the product has",
+      "newsletter_daily.last_item_count = 7, last published 2026-12-18: real recurring reach, unsteered"
     ],
-    "money_path": "reach-only: dev.to's native Series sidebar routes each article's readers to the rest of the catalogue, and every one of those pages already carries the verified tip footer; no new ask, no new channel, wider funnel into the existing one.",
-    "verify": "Next cycle, status.article_history.series_name should read the series name (written only when a published article actually carried it), and the reviewer can open the newest post on dev.to to see the series sidebar listing the earlier posts including the top performer. No gate, prompt, or publish cadence changes.",
+    "money_path": "reach-only: each issue carries the tip footer, so wider tag distribution puts the ask in front of more readers of a second recurring surface; no change to the receive path itself.",
+    "verify": "New deterministic helper and its guarantee covered by unit tests exercising the reject-avoidance and boost paths; next cycle, status.newsletter_daily.last_tags should show exactly 4 lowercase slugs including at least one _HIGH_TRAFFIC_TAGS tag, and issues should start carrying winning_tags entries.",
     "error": null,
-    "branch": "evolve/1.42.0-20261222-072849",
+    "branch": "evolve/1.42.0-20261222-082853",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -87,7 +73,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 47,
+  "last_cycle_seconds": 48,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2913,7 +2899,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T07:28:03.005671+00:00",
+    "checked_at": "2026-12-22T08:28:06.743487+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3367,7 +3353,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261222-072849",
+  "last_evolution_branch": "evolve/1.42.0-20261222-082853",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 84,
@@ -3735,35 +3721,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T07:28:49.222759+00:00",
+    "last_run": "2026-12-22T08:28:53.669238+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-22T07:28:49.344057+00:00",
+    "last_run": "2026-12-22T08:28:53.783804+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5027243,
-        "at": "2026-12-21T19:02:23.693043+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-21T19:02:23.693043+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-21T19:02:23.693043+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-12-21T19:02:23.693043+00:00",
@@ -3975,11 +3946,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T07:28:49.344057+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-22T07:28:49.344057+00:00",
         "ok": true
@@ -3998,6 +3964,26 @@
         "id": 4996282,
         "at": "2026-12-22T07:28:49.344057+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T08:28:53.783804+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-22T08:28:53.783804+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-22T08:28:53.783804+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-22T08:28:53.783804+00:00",
+        "ok": true
       }
     ],
     "published_total": 85,
@@ -4005,7 +3991,7 @@
     "unverified": 35,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.4
+    "oldest_check_age_hours": 13.4
   },
   "llm_engine": {
     "main_provider": "glm",

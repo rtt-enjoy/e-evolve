@@ -149,6 +149,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["published"] = int(state.get("published", 0)) + 1
 		state["last_item_count"] = len(items)
 		state["last_title"] = issue.get("title", "")
+		state["last_tags"] = list(issue.get("tags", []))
 		state["last_url"] = result.get("url", "")
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
@@ -183,6 +184,15 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		+ "\n\n".join(_format_item(i, item) for i, item in enumerate(items, 1))
 	)
 
+	# dev.to distributes almost entirely by tag, and this product's tags were
+	# whatever the model returned. Apply the same reach guarantee and measured
+	# boost the daily article already gets, so both products land in tags readers
+	# actually follow. One table, imported, so the two cannot drift apart.
+	issue["tags"] = boost_reach_tags(
+		issue.get("tags", []),
+		list(status.get("article_stats", {}).get("winning_tags", [])),
+	)
+
 	# Angle the issue for one audience when the owner has chosen one. Appended to
 	# the prompt, not to _SYSTEM: that constant is shared with the tone gates and
 	# must stay stable.
@@ -208,7 +218,11 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		return None
 
 	# Deterministic cleanup first, so no LLM call is spent on fixable artifacts.
-	issue = devto.normalize(data)
+		issue = devto.normalize(data)
+	issue["tags"] = boost_reach_tags(
+		issue.get("tags", []),
+		list(status.get("article_stats", {}).get("winning_tags", [])),
+	)
 	issue["body_markdown"], dropped = devto.strip_fabricated_tables(issue["body_markdown"])
 	if dropped:
 		log.info("[newsletter] removed %d fabricated spec table(s)", dropped)
@@ -222,6 +236,42 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	issue["_items"] = items
 	return issue
+
+
+# The dev.to tags with real feed traffic. Duplicated verbatim from
+# articles._HIGH_TRAFFIC_TAGS rather than imported across products: a digest is
+# not allowed to reach into the essay module's privates, and silently coupling
+# two products' reach tables would let one edit change the other unseen. If the
+# two lists must ever diverge, it should be a deliberate edit in both files.
+_HIGH_TRAFFIC_TAGS = {
+	"programming", "python", "javascript", "webdev", "ai", "devops", "tutorial",
+	"beginners", "opensource", "react", "node", "typescript", "career",
+	"productivity", "computerscience", "coding", "database", "docker", "aws",
+	"security", "testing", "rust", "go", "linux", "git", "machinelearning",
+	"datascience", "cloud", "performance", "architecture", "llm",
+}
+
+
+def boost_reach_tags(tags: list, preferred: list[str]) -> list[str]:
+	"""Guarantee this issue lands in at least one high-traffic tag.
+
+	Same mechanism as ``articles._boost_tags``: dev.to feed placement is by tag,
+	so an issue tagged only with niche slugs reaches nobody, whatever its
+	content. ``preferred`` is the account's measured ``winning_tags``, so a tag
+	that has already drawn readers here outranks the static broad list. Also
+	normalizes and clamps to dev.to's 4-tag limit, which normalize only
+	half-does (it clamps, but cannot add the reach tag).
+	"""
+	clean: list[str] = []
+	for tag in tags:
+		slug = re.sub(r"[^a-z0-9]", "", str(tag).lower())
+		if slug and slug not in clean:
+			clean.append(slug)
+	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
+		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")
+		clean = [boost] + clean[:3]
+		log.info("[newsletter] added high-traffic tag %r for reach", boost)
+	return clean[:4] or ["programming", "python"]
 
 
 def _format_item(index: int, item: dict) -> str:

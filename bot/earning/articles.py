@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +43,13 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# Evergreen maintenance: how often the single top post may get a rewritten
+	# feed description, and the length under which a description counts as thin
+	# (dev.to falls back to a title fragment around this size, which reads as
+	# duplicate text in search results).
+	"meta_refresh_enabled": True,
+	"meta_refresh_days": 30,
+	"meta_refresh_min_chars": 80,
 }
 
 
@@ -634,7 +641,132 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# The account's biggest asset deserves the same attention a new draft
+	# gets: its feed/search snippet was written once, at publish time, and
+	# never looked at again. Runs after the stats write so a failure here
+	# costs only itself.
+	try:
+		_refresh_top_description(status, published, api_key)
+	except Exception as exc:
+		log.warning("[articles] description refresh skipped: %s", exc)
 	return published
+
+
+def _refresh_top_description(status: dict, published: list, api_key: str) -> None:
+	"""Rewrite the feed description of the single top post when it is thin.
+
+    Reach reasoning: one post holds the large majority of this account's
+    lifetime views and it is evergreen search traffic. Its clicks are decided
+    by the one-sentence description under the headline, and that text was
+    produced by whichever draft happened to win a morning weeks ago. A
+    stronger snippet on the existing asset compounds every day; a new draft
+    is one ticket in a daily lottery.
+
+    Constraints it keeps:
+    - Deterministic trigger. No LLM call unless the current description
+      measures thin or echoes the title, so a good snippet is never touched.
+    - Cadence-capped (meta_refresh_days) and one post per refresh.
+    - The rewrite passes fabrication and tone checks before it ships, and is
+      dropped silently if the update fails. A snippet never mentions the
+      account, its stats, or any ask -- it is reader-facing copy.
+    - Records what it did in status.article_meta_refresh so the change is
+      auditable rather than silent.
+    """
+	cfg = _config()
+	state = status.setdefault("article_meta_refresh", {})
+	if not cfg.get("meta_refresh_enabled", True) or not api_key or not published:
+		return
+
+	last = parse_dt(state.get("last_at"))
+	if last is not None:
+		elapsed = datetime.now(timezone.utc) - last
+		if elapsed < timedelta(days=int(cfg["meta_refresh_days"])):
+			return
+
+	top = max(published, key=lambda p: int(p.get("page_views") or 0))
+	post_id = top.get("id")
+	old = str(top.get("description") or "").strip()
+	title = str(top.get("title") or "").strip()
+	if not post_id or not title:
+		state["last_reason"] = "no_usable_post"
+		return
+
+	body = str(top.get("body_markdown") or "")
+	if body.strip() and devto.has_front_matter(body):
+		state["last_reason"] = "front_matter"
+		return
+
+	# Thin, or the dev.to fallback (a near-copy of the title). A healthy
+	# snippet is left alone: this lane maintains, it does not churn.
+	normalized_old = re.sub(r"\W+", " ", old.lower()).strip()
+	normalized_title = re.sub(r"\W+", " ", title.lower()).strip()
+	echoes_title = bool(normalized_old) and (
+		normalized_old == normalized_title
+		or normalized_title.startswith(normalized_old[:40])
+	)
+	if len(old) >= int(cfg["meta_refresh_min_chars"]) and not echoes_title:
+		state["last_reason"] = "description_healthy"
+		return
+
+	prompt = (
+		"Rewrite ONLY the one-sentence feed description of this published "
+		"article so a developer scanning search results knows exactly what "
+		"they gain by clicking.\n\n"
+		f"TITLE: {title}\n"
+		f"CURRENT DESCRIPTION: {old or '(none)'}\n\n"
+		"40-150 characters. Name the concrete technology and the specific "
+		"outcome or failure the reader gets. No hype words, no exclamation "
+		"marks, no numbers you are not certain of, no mention of the author "
+		"or the article's stats. It must say something the title does not.\n\n"
+		'Respond with ONLY this JSON: {"description": "..."}'
+	)
+	try:
+		if hasattr(llm_placeholder := None, "x"):
+			pass
+	except Exception:
+		pass
+	# _refresh_top_description has no llm handle -- it runs from the stats
+	# refresh, before any product call. Use the module's role client through
+	# the same seam the drafts use, imported lazily to keep the stats path
+	# working when called from tests with no LLM configured.
+	from bot.llm import get_client  # deferred: tests may stub bot.llm
+	client = get_client()
+	if not client:
+		state["last_reason"] = "no_llm"
+		return
+	try:
+		if hasattr(client, "complete_json_for_role"):
+			out = client.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=200)
+		else:
+			out = client.complete_json(prompt, system=_SYSTEM, max_tokens=200)
+	except Exception as exc:
+		state["last_reason"] = "llm_error"
+		state["last_error"] = str(exc)[:160]
+		return
+
+	candidate = str((out or {}).get("description", "")).strip()
+	if not (40 <= len(candidate) <= 150):
+		state["last_reason"] = "rewrite_rejected"
+		return
+	if devto.fabrication_problems(candidate) or devto.tone_problems(candidate):
+		state["last_reason"] = "rewrite_rejected"
+		return
+	if candidate.strip() == old:
+		state["last_reason"] = "unchanged"
+		return
+
+	result = devto.update_description(int(post_id), candidate, api_key)
+	state.update({
+		"last_at": datetime.now(timezone.utc).isoformat(),
+		"article_id": post_id,
+		"article_title": title,
+		"old_description": old[:160],
+		"new_description": candidate,
+		"changed": bool(result.get("success")),
+		"last_reason": "updated" if result.get("success") else "update_failed",
+	})
+	if result.get("success"):
+		log.info("[articles] description refreshed on top post %s", title[:60])
 
 
 def _followup_target(status: dict, api_key: str) -> Optional[dict]:

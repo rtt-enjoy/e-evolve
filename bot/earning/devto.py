@@ -424,3 +424,37 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
 	except Exception as exc:
 		log.warning("[devto] update %s failed: %s", article_id, exc)
 		return {"success": False, "error": str(exc)[:200]}
+
+
+def update_description(article_id: int, description: str, api_key: str) -> dict:
+	"""Replace only the one-sentence description of a published article.
+
+    The description is what dev.to shows under the headline in the feed and
+    what search engines show under the result: it decides clicks on evergreen
+    search traffic long after the publish-day feed is gone. It is set once by
+    ``publish`` and never revisited, which is fine for a feed-driven post and
+    wasteful for the account's biggest search asset.
+
+    Same contract as ``update_body``: the same ``DEV_TO_API_KEY``, Forem
+    scopes the write to the key's own articles, only ``description`` is sent
+    so nothing else about the post is re-asserted, and ``published_at`` is
+    preserved so this never re-promotes the post. The caller checks for front
+    matter first, for the same reason ``update_body`` does.
+    """
+	url = f"https://dev.to/api/articles/{int(article_id)}"
+	try:
+		resp = requests.put(
+			url,
+			headers={
+				"api-key": api_key,
+				"Content-Type": "application/json",
+				"Accept": "application/vnd.forem.api-v1+json",
+			},
+			json={"article": {"description": str(description)[:150]}},
+			timeout=30,
+		)
+		resp.raise_for_status()
+		return {"success": True}
+	except Exception as exc:
+		log.warning("[devto] description update %s failed: %s", article_id, exc)
+		return {"success": False, "error": str(exc)[:200]}

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T05:28:06.435910+00:00",
-  "total_runs": 3453,
+  "last_run": "2026-12-22T06:28:04.190568+00:00",
+  "total_runs": 3454,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,82 +33,76 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Makes the measured-preferred problem-workaround shape the default editorial frame of every daily draft (structural rules in _SYSTEM plus a rewritten angle instruction in the user prompt), instead of relying on a soft appended archetype hint, because the audience data shows that shape outperforms everything else by more than 5x.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Two coordinated edits to the one prompt pair that writes every reader-facing article. (1) _SYSTEM CONTENT RULES gains the problem-workaround default frame as a structural requirement \u2014 open on a concrete failure, close with a working, runnable workaround \u2014 so the shape applies to every draft before archetype steering ever appends its hint. (2) The user prompt in _generate_article() replaces the generic 'Pick a specific practitioner angle' with an explicit default-frame instruction naming the failure-and-escape structure, which is what produced this account's only breakout post."
-      }
-    ],
+    "summary": "No change: every substantial reach lever the evidence points at is already an open review branch (115 pending, including the audience-steering and measured-archetype upgrades the PROMPT FOCUS names), the last 14 days show zero gate losses, and the only live friction (429 backfill skips, coverage rotation) is a known dead end or already converging \u2014 a 116th variation would waste a review branch.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "The doctrine's own channel table names this as the one cheap owner-only channel left: one manual edit covers every profile visitor permanently, on top of the 10,940 views the account has already earned.",
-        "owner_action": "Edit the Bio field at dev.to/settings to include the Solana address (Eo6iMN\u2026Kmfg).",
+        "title": "Merge the pending audience-steering branch instead of accumulating more",
+        "description": "115 distinct proposals sit unmerged while the binding step is reach. The strongest one (measured problem-workaround framing as default editorial direction, and the audience-guidance upgrade from 2026-12-22) directly serves the account's one proven archetype (414 avg vs under 80 for everything else). Merging converts a review backlog into published reach; proposing more variations does not.",
+        "owner_action": "Review and merge evolve/1.42.0-20261222-052938 (or the audience-guidance branch from 2026-12-22) so the next cycle can measure its effect instead of stacking a 116th open branch.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open https://dev.to/settings and paste a one-line bio that names what you write about plus the wallet address.",
-          "Step 2: save \u2014 no API call or bot change is involved; receipt_check and the dashboard will keep reporting the on-chain balance as the only meter."
+          "Step 1: open the pending evolve/* branches and merge the audience-steering / problem-workaround-default proposal.",
+          "Step 2: let one full daily cycle run; compare article_interest.avg_engagement for problem-workaround and article_daily before and after."
+        ]
+      },
+      {
+        "title": "Two-minute bio edit carrying the ask to every profile visit",
+        "description": "Restating the doctrine's own cheap exception: the dev.to profile bio is the only owner-only channel left that needs no account, no processor and no policy change, and it covers all 10,940 lifetime views' worth of profile traffic permanently.",
+        "owner_action": "Paste a one-line bio including the Solana address (Eo6iMN\u2026Kmfg) at https://dev.to/settings.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open https://dev.to/settings.",
+          "Step 2: set the Bio field to a short line naming the topics plus the wallet address, and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into the live receive path: publish into the shapes readers measurably prefer (Principle 5, step 2).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3j/3k discipline on the steering signal",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=19 avg_engagement=414.4 \u2014 the best row by far",
-      "next-best archetype is build-tutorial n=4 avg=77.0 \u2014 problem-workaround earns 5.4x the runner-up",
-      "article_stats.best_title='Reading Twitter Without X...' (problem-workaround shape) best_views=4388, 11x the account average of 130.2",
-      "article_stats.count=84 while problem-workaround holds only 19 posts and 'other' holds 30 at avg 61.1 \u2014 most drafts are still NOT written in the shape the audience proves it wants",
-      "article_rejects.counts total=133 with weak_title=18 and the PROMPT LEDGER naming _audience_guidance/_SYSTEM angle as the prompt to upgrade on outcome",
-      "preferred_archetypes()=['problem-workaround'], so the steering signal is unambiguous and backed by n=19 (above the n=3 sample floor, Principle 3j)"
+      "PROMPT FOCUS: 'no prompt lost a draft (last 14 days)' \u2014 the reject ledger has nothing current to fix",
+      "article_rejects.counts: llm_error=84 and empty_draft=25 dominate lifetime counts, i.e. the historical losses were infrastructure, not prompts; weak_title=18 is third and already has an open title-first retry branch",
+      "article_interest: problem-workaround n=19 avg_engagement=414.4 vs every other archetype under 80 \u2014 the steering mechanism already knows the answer, and a proposal making it the default framing is pending (2026-12-22, bot/earning/articles.py)",
+      "evolution_pending_review = true with 115 open branches \u2014 the reach step is bottlenecked on human review, not on proposal supply",
+      "backfill.skipped: 5 posts, all '429 Client Error' \u2014 retry loops are an explicitly known dead end; the next hourly cycle is the retry",
+      "receipt_check.covered/published_total = 50/85 with known_without_footer = 0 \u2014 the receive path verification is progressing normally, nothing broken to fix",
+      "wallet.received_total_usd = 0.0 with other_assets empty and payout.live = true \u2014 per the doctrine this means reach or audience fit, and the reach levers are already proposed"
     ],
-    "money_path": "reach-only: more drafts land in the archetype this audience actually reads (the one holding the 4,388-view evergreen), growing views over posts that already carry the tip footer. No change to the receive path itself.",
-    "verify": "Merge and read status.json next cycles: article_interest.archetypes should show problem-workaround's share of posts rising from 19/84 toward the majority of new publishes, and article_stats.avg_views trending up from 130.2. article_rejects.counts.fabricated should NOT rise \u2014 the added structural rule explicitly forbids inventing failures to fit the shape. Add a bot/tests.py case asserting a draft prompt string contains the problem-workaround default-frame instruction if you want a unit check.",
+    "money_path": "none \u2014 no change proposed; the pending branches, once merged, feed the existing receive path (footer on every publish plus backfill)",
+    "verify": "Next cycle: article_daily published = 1 continues, backfill.skipped drains as the 429s clear on their own, and after the owner merges the pending audience-steering branch, article_interest-driven framing should hold problem-workaround as preferred_archetypes with rising avg_engagement; receipt_check coverage should march toward coverage_complete = true",
     "error": null,
-    "branch": "evolve/1.42.0-20261222-052938",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "The doctrine's own channel table names this as the one cheap owner-only channel left: one manual edit covers every profile visitor permanently, on top of the 10,940 views the account has already earned.",
-      "owner_action": "Edit the Bio field at dev.to/settings to include the Solana address (Eo6iMN\u2026Kmfg).",
+      "title": "Merge the pending audience-steering branch instead of accumulating more",
+      "description": "115 distinct proposals sit unmerged while the binding step is reach. The strongest one (measured problem-workaround framing as default editorial direction, and the audience-guidance upgrade from 2026-12-22) directly serves the account's one proven archetype (414 avg vs under 80 for everything else). Merging converts a review backlog into published reach; proposing more variations does not.",
+      "owner_action": "Review and merge evolve/1.42.0-20261222-052938 (or the audience-guidance branch from 2026-12-22) so the next cycle can measure its effect instead of stacking a 116th open branch.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open https://dev.to/settings and paste a one-line bio that names what you write about plus the wallet address.",
-        "Step 2: save \u2014 no API call or bot change is involved; receipt_check and the dashboard will keep reporting the on-chain balance as the only meter."
+        "Step 1: open the pending evolve/* branches and merge the audience-steering / problem-workaround-default proposal.",
+        "Step 2: let one full daily cycle run; compare article_interest.avg_engagement for problem-workaround and article_daily before and after."
       ],
-      "discovered_at": "2026-12-22T05:29:38.421941+00:00"
+      "discovered_at": "2026-12-22T06:28:32.191979+00:00"
+    },
+    {
+      "title": "Two-minute bio edit carrying the ask to every profile visit",
+      "description": "Restating the doctrine's own cheap exception: the dev.to profile bio is the only owner-only channel left that needs no account, no processor and no policy change, and it covers all 10,940 lifetime views' worth of profile traffic permanently.",
+      "owner_action": "Paste a one-line bio including the Solana address (Eo6iMN\u2026Kmfg) at https://dev.to/settings.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: open https://dev.to/settings.",
+        "Step 2: set the Bio field to a short line naming the topics plus the wallet address, and save."
+      ],
+      "discovered_at": "2026-12-22T06:28:32.191979+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 196,
+  "last_cycle_seconds": 29,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2934,7 +2928,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T05:28:06.735477+00:00",
+    "checked_at": "2026-12-22T06:28:04.539877+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3388,8 +3382,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261222-052938",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 84,
     "total_views": 10940,
@@ -3756,7 +3750,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T05:31:22.151722+00:00",
+    "last_run": "2026-12-22T06:28:32.501870+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3766,30 +3760,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T05:31:22.388054+00:00",
+    "last_run": "2026-12-22T06:28:32.768412+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4579420,
-        "at": "2026-12-21T17:58:36.480862+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-21T17:58:36.480862+00:00",
-        "ok": true
-      },
-      {
-        "id": 4931682,
-        "at": "2026-12-21T17:58:36.480862+00:00",
-        "ok": true
-      },
-      {
-        "id": 4996282,
-        "at": "2026-12-21T17:58:36.480862+00:00",
-        "ok": true
-      },
       {
         "id": 4729472,
         "at": "2026-12-21T19:00:33.235499+00:00",
@@ -3996,11 +3970,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T05:31:22.388054+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-22T05:31:22.388054+00:00",
         "ok": true
@@ -4018,6 +3987,31 @@
       {
         "id": 5060054,
         "at": "2026-12-22T05:31:22.388054+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T06:28:32.768412+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-22T06:28:32.768412+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-22T06:28:32.768412+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-22T06:28:32.768412+00:00",
+        "ok": true
+      },
+      {
+        "id": 5321935,
+        "at": "2026-12-22T06:28:32.768412+00:00",
         "ok": true
       }
     ],
@@ -4039,7 +4033,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

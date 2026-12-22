@@ -41,6 +41,21 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen follow-ups: every N days, write a deeper sequel to the
+	# account's all-time top performer rather than only to a post that is
+	# currently hot. 0 disables the lane. These posts hold the search traffic
+	# (the top one holds 34x the account average), and the follow-up backlink
+	# routes that traffic onward into fresh work.
+	"evergreen_followup_days": 14,
+	# Lifetime views a post needs before it is treated as a proven evergreen
+	# winner worth a sequel. Well above followup_min_views on purpose: the
+	# lane must pick a magnet, not just a decent week.
+	"evergreen_min_views": 200,
+	# Evergreen follow-ups: every N days, write a deeper sequel to the
+	# account's all-time top performer rather than only to a post that is
+	# currently hot. 0 disables the lane. These posts hold the search traffic
+	# (the top one holds 34x the account average), and the follow-up backlink
+	# routes that traffic onward into fresh work.
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -379,7 +394,8 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	# Prefer following up a post that readers actually showed up for. A proven
 	# subject beats a cold trending guess, and the backlink compounds reach
 	# across both posts.
-	target = _followup_target(status, os.getenv("DEV_TO_API_KEY", "").strip())
+	api_key = os.getenv("DEV_TO_API_KEY", "").strip()
+	target = _followup_target(status, api_key)
 	if target:
 		log.info("[articles] following up %r (%d views)",
 				 target.get("title", "")[:60], target.get("page_views", 0))
@@ -388,6 +404,16 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+
+	evergreen = _evergreen_target(status, api_key)
+	if evergreen:
+		log.info("[articles] evergreen follow-up of %r (%d lifetime views)",
+				 evergreen.get("title", "")[:60], evergreen.get("page_views", 0))
+		followup = _generate_followup(llm, status, evergreen)
+		if followup:
+			followup["_evergreen_of"] = evergreen.get("id")
+			return followup
+		log.info("[articles] evergreen follow-up unusable -- falling back to a fresh source")
 
 	source = _pick_source(status)
 	if not source:
@@ -637,7 +663,7 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	return published
 
 
-def _followup_target(status: dict, api_key: str) -> Optional[dict]:
+def _followup_target(status: dict, api_key: str, published: list | None = None) -> Optional[dict]:
 	"""Pick a recent high-performing post worth a deeper second article.
 
     Returns None whenever there is nothing clearly worth following up, so the
@@ -651,7 +677,9 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 	# bot learns whether its articles are read, and that lesson is needed even
 	# when follow-ups are off -- the interest report steers source selection and
 	# the writing prompt on the fresh path too.
-	published = _refresh_stats(status, api_key)
+	published = published if published is not None else _refresh_stats(status, api_key)
+	if published is None:
+		published = []
 
 	if overrides.get("skip_followup"):
 		log.info("[articles] follow-up skipped by owner command")
@@ -677,6 +705,46 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
 				 cfg["followup_min_views"], cfg["followup_window_hours"])
 		return None
+	return best
+
+
+def _evergreen_target(status: dict, api_key: str) -> Optional[dict]:
+	"""Pick the all-time top post worth an occasional deeper sequel.
+
+    The 48-hour follow-up window mines what is hot *now*; it can never see the
+    evergreen winners that keep accruing search traffic for months. This lane
+    runs on a deterministic cadence and picks the highest lifetime-view post
+    not already followed up, gated by a view threshold so only proven magnets
+    qualify. Returns None on any quiet day -- stats failures must never block
+    the daily article.
+    """
+	from ._shared import parse_dt
+
+	cfg = _config()
+	days = int(cfg.get("evergreen_followup_days", 14) or 0)
+	if days <= 0 or not api_key:
+		return None
+	hist = _history(status)
+	stamp = str(hist.get("evergreen_followup_at") or "")
+	if stamp:
+		last = parse_dt(stamp)
+		if last and datetime.now(timezone.utc) - last < timedelta(days=days):
+			return None
+	published = _refresh_stats(status, api_key)
+	if not published:
+		return None
+	done = {i for i in list(hist.get("followed_up_ids", [])) + list(hist.get("evergreen_followup_ids", [])) if i is not None}
+	min_views = int(cfg.get("evergreen_min_views", 200) or 0)
+	best = None
+	for post in published:
+		if post.get("id") in done:
+			continue
+		if int(post.get("page_views") or 0) < min_views:
+			continue
+		if best is None or int(post.get("page_views") or 0) > int(best.get("page_views") or 0):
+			best = post
+	if not best:
+		log.info("[articles] no evergreen post cleared %d views -- fresh take instead", min_views)
 	return best
 
 

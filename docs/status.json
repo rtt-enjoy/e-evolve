@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T11:57:15.545881+00:00",
-  "total_runs": 3460,
+  "last_run": "2026-12-22T12:57:24.141364+00:00",
+  "total_runs": 3461,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -40,30 +40,7 @@
     "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 121
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -82,7 +59,7 @@
   "errors": [
     "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
   ],
-  "last_cycle_seconds": 445,
+  "last_cycle_seconds": 316,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2913,7 +2890,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T11:57:15.859794+00:00",
+    "checked_at": "2026-12-22T12:57:24.375739+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3735,7 +3712,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T12:04:40.165881+00:00",
+    "last_run": "2026-12-22T13:02:39.227245+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3745,30 +3722,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T12:04:40.274594+00:00",
+    "last_run": "2026-12-22T13:02:39.409196+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4421693,
-        "at": "2026-12-22T01:00:47.948211+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-22T01:00:47.948211+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-22T01:31:15.379302+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-22T01:31:15.379302+00:00",
-        "ok": true
-      },
       {
         "id": 4780785,
         "at": "2026-12-22T01:31:15.379302+00:00",
@@ -3975,11 +3932,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T12:04:40.274594+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-22T12:04:40.274594+00:00",
         "ok": true
@@ -3998,6 +3950,31 @@
         "id": 4552210,
         "at": "2026-12-22T12:04:40.274594+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T13:02:39.409196+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-22T13:02:39.409196+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-22T13:02:39.409196+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-22T13:02:39.409196+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-22T13:02:39.409196+00:00",
+        "ok": true
       }
     ],
     "published_total": 85,
@@ -4005,7 +3982,7 @@
     "unverified": 35,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.5
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4017,9 +3994,7 @@
     "live": true,
     "serving": "glm",
     "disabled_reason": null,
-    "calls": {
-      "glm": 1
-    },
+    "calls": {},
     "fallback": {
       "provider": "atria",
       "model": "Atria-Dawn",

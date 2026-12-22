@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T03:27:56.802602+00:00",
-  "total_runs": 3451,
+  "last_run": "2026-12-22T04:28:13.210864+00:00",
+  "total_runs": 3452,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,45 +33,45 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful lever the evidence supports is already parked in an open review branch awaiting a human merge, and stacking another overlapping variant on top is exactly the pattern the doctrine says to stop.",
+    "summary": "No change this cycle: the reach lever is already fully deployed as open review branches, the steering signal is healthy, and a new articles-side variation would add a 116th branch circling the same theme instead of moving anything.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge one parked reach proposal instead of waiting",
-        "description": "115 distinct proposals sit unmerged; the highest-evidence one is the audience-steering upgrade (problem-workforward at 5.4x the next archetype, n=19) or doubling the daily cap. Merging either moves reach immediately; adding more branches does not.",
-        "owner_action": "Review and merge evolve/1.42.0-20261222-022833 or one of the archetype-steering branches from the open list.",
+        "title": "Merge the strongest open reach proposal instead of minting another",
+        "description": "115 review branches are open and none merged; the daily article pipeline is idle against them. Reviewing and merging the top-ranked ones (audience-steering upgrade, subject lane, publish-cap doubling) converts already-written work into published posts and a wider funnel.",
+        "owner_action": "Review and merge the highest-value open evolve/* branches, starting with the audience-steering and subject-lane proposals, then delete the rest.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the branch list and merge the one proposal that upgrades _audience_guidance with measured view counts (it directly serves the measured 414-vs-77 archetype gap).",
-          "Step 2: Leave the five overlapping title-repair branches unmerged except at most one, so the title path does not accumulate dead variants."
+          "Step 1: List open branches (git branch -r | grep evolve/).",
+          "Step 2: Review the 2026-12-21/22 proposals touching bot/earning/articles.py that steer sourcing and drafting on measured article_interest.",
+          "Step 3: Merge in priority order and let one hourly cycle per merge report its effect in article_daily and article_rejects."
         ]
       },
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the only unbuilt no-account channel: one manual edit puts the ask on every profile visit permanently, including traffic landing on the 4388-view top post.",
-        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+        "title": "Put the wallet ask in the dev.to profile bio",
+        "description": "Every profile visitor permanently sees the receive address; the bot cannot do it because the Forem API has no user-update route. One manual edit covers all 84 posts' readers who click through to the profile.",
+        "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings/profile signed in as the publishing account.",
-          "Step 2: Append the address (USDT/USDC on Solana) with a one-line note, then save. The API cannot do this \u2014 Forem's users routes are read-only for this key."
+          "Step 1: Open dev.to/settings and copy the wallet address from payout_public.address.",
+          "Step 2: Add one line to the Bio, e.g. 'If a post saved you time, USDT/USDC tips: <address> (Solana).'",
+          "Step 3: Save; no bot-side change is needed and receipt_check continues to verify the article footers as before."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5), measured article shapes",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3j (steering signal sample discipline) and Principle 5 (measure the funnel)",
     "evidence": [
-      "wallet.received_total_usd = 0.0 with payout.live = true, so reach is the binding work",
-      "article_interest: problem-workaround n=19 avg=414.4 vs next-best 77.0 \u2014 the winning shape is already identified and already steered (open branches cover archetype-bonus scaling, audience-guidance upgrade, audience-matched source lane, measured subject-lane)",
-      "article_rejects.counts: weak_title = 18 and the 14-day ledger shows it as the last loss, but five distinct title repairs (title-first drafting, full-draft retry, deterministic salvage, ALL-CAPS repair, title-refresh lane) are already open \u2014 titles are saturated",
-      "llm_error = 84 is lifetime noise from before the fallback chain existed; llm_engine.calls shows glm:1 with live=true, disabled_reason=null, so the current pipeline is not losing drafts to it",
-      "receipt_check.covered / published_total = 50 / 85 is the verifier's normal multi-cycle build-up, not a fixable defect in this cycle",
-      "the publish window (06:00-12:00 UTC+9 = 21:00-03:00 UTC) already overlaps US afternoon/evening and EU evening, so a timing experiment has no supporting evidence",
-      "PROMPT FOCUS itself reports: no prompt lost a draft in the last 14 days"
+      "article_interest: problem-workaround n=19 avg=414.4 vs next-best build-tutorial n=4 avg=77.0 \u2014 the preferred archetype is measured and already steered via preferred_archetypes() = ['problem-workaround']",
+      "article_rejects: llm_error=84, weak_title=18, but PROMPT LEDGER reports no prompt lost a draft in the last 14 days \u2014 the gates are not currently costing posts",
+      "article_daily published=1 on 2026-12-22 \u2014 the daily article, follow-up lane, tag boost, high-traffic-tag guarantee, and audience guidance are all live and functioning",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 and five separate open proposals (title-first drafting, title retry, title salvage, title-refresh lane, title-evidence mechanism) already address exactly this",
+      "PRIOR PROPOSALS: 115 open branches already cover doubling the publish cap, audience-steering upgrades, subject/tag lanes, series and hub lanes, evergreen lanes, comment feedback, covers, internal links, and every title mechanism"
     ],
-    "money_path": "none \u2014 reach-only by definition this cycle; the receive path is verified and the constraint is merging one of the already-proposed reach mechanisms",
-    "verify": "Next cycle after a merge: article_interest preferred_archetypes should stay problem-workforward-weighted with rising n, and article_rejects.14-day weak_title count should fall if the parked title proposals merge; wallet.received_total_usd remains the only money field that can move",
+    "money_path": "none this cycle \u2014 reach mechanisms are already proposed in bulk and unmerged; the bottleneck is review capacity, not a missing capability",
+    "verify": "Next cycle: article_daily.published and article_interest should continue moving from the already-live pipeline once the strongest open branches are merged; no new status field is created because no code changes",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -79,30 +79,32 @@
   },
   "suggestions": [
     {
-      "title": "Merge one parked reach proposal instead of waiting",
-      "description": "115 distinct proposals sit unmerged; the highest-evidence one is the audience-steering upgrade (problem-workforward at 5.4x the next archetype, n=19) or doubling the daily cap. Merging either moves reach immediately; adding more branches does not.",
-      "owner_action": "Review and merge evolve/1.42.0-20261222-022833 or one of the archetype-steering branches from the open list.",
+      "title": "Merge the strongest open reach proposal instead of minting another",
+      "description": "115 review branches are open and none merged; the daily article pipeline is idle against them. Reviewing and merging the top-ranked ones (audience-steering upgrade, subject lane, publish-cap doubling) converts already-written work into published posts and a wider funnel.",
+      "owner_action": "Review and merge the highest-value open evolve/* branches, starting with the audience-steering and subject-lane proposals, then delete the rest.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the branch list and merge the one proposal that upgrades _audience_guidance with measured view counts (it directly serves the measured 414-vs-77 archetype gap).",
-        "Step 2: Leave the five overlapping title-repair branches unmerged except at most one, so the title path does not accumulate dead variants."
+        "Step 1: List open branches (git branch -r | grep evolve/).",
+        "Step 2: Review the 2026-12-21/22 proposals touching bot/earning/articles.py that steer sourcing and drafting on measured article_interest.",
+        "Step 3: Merge in priority order and let one hourly cycle per merge report its effect in article_daily and article_rejects."
       ],
-      "discovered_at": "2026-12-22T03:28:57.102468+00:00"
+      "discovered_at": "2026-12-22T04:28:39.999324+00:00"
     },
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the only unbuilt no-account channel: one manual edit puts the ask on every profile visit permanently, including traffic landing on the 4388-view top post.",
-      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+      "title": "Put the wallet ask in the dev.to profile bio",
+      "description": "Every profile visitor permanently sees the receive address; the bot cannot do it because the Forem API has no user-update route. One manual edit covers all 84 posts' readers who click through to the profile.",
+      "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings/profile signed in as the publishing account.",
-        "Step 2: Append the address (USDT/USDC on Solana) with a one-line note, then save. The API cannot do this \u2014 Forem's users routes are read-only for this key."
+        "Step 1: Open dev.to/settings and copy the wallet address from payout_public.address.",
+        "Step 2: Add one line to the Bio, e.g. 'If a post saved you time, USDT/USDC tips: <address> (Solana).'",
+        "Step 3: Save; no bot-side change is needed and receipt_check continues to verify the article footers as before."
       ],
-      "discovered_at": "2026-12-21T14:58:41.720213+00:00"
+      "discovered_at": "2026-12-22T04:28:39.999324+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 61,
+  "last_cycle_seconds": 27,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2934,7 +2936,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T03:27:57.059369+00:00",
+    "checked_at": "2026-12-22T04:28:13.406239+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3756,7 +3758,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T03:28:57.276703+00:00",
+    "last_run": "2026-12-22T04:28:40.121417+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3766,30 +3768,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T03:28:57.378818+00:00",
+    "last_run": "2026-12-22T04:28:40.322587+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-21T15:00:32.308577+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-21T15:58:53.560854+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-21T15:58:53.560854+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-21T15:58:53.560854+00:00",
-        "ok": true
-      },
       {
         "id": 5321935,
         "at": "2026-12-21T15:58:53.560854+00:00",
@@ -3996,11 +3978,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T03:28:57.378818+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-22T03:28:57.378818+00:00",
         "ok": true
@@ -4018,6 +3995,31 @@
       {
         "id": 5130466,
         "at": "2026-12-22T03:28:57.378818+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T04:28:40.322587+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-22T04:28:40.322587+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-22T04:28:40.322587+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-22T04:28:40.322587+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-22T04:28:40.322587+00:00",
         "ok": true
       }
     ],

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T17:49:06.912066+00:00",
-  "total_runs": 3466,
+  "last_run": "2026-12-22T18:49:25.282336+00:00",
+  "total_runs": 3467,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,31 +33,31 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the binding step (reach) is already covered by 29 open, unreviewed proposals from the last three days that between them occupy every meaningful lever the evidence supports \u2014 archetype-steered sourcing and angles, measured audience guidance, title mechanisms, series, cross-links, cover images, doubled cadence, comment feedback, and newsletter steering \u2014 so a thirtieth variation would add review load without adding reach.",
+    "summary": "No change this cycle: the evidence-supported reach levers are already written and parked on 119 open branches (archetype steering, audience guidance, title lanes, series, cross-links, covers, source lanes, doubled cadence, LLM retry), so a new proposal would be a near-duplicate; the binding constraint is review bandwidth, not ideas.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Review and merge the 29 open reach branches, best first",
-        "description": "The reach levers the evidence supports are already written and parked: archetype-steered sourcing, measured audience guidance, title mechanisms, series, cross-links, and doubled cadence. Merging two or three of the strongest ones moves reach more than any new proposal can; leaving them open means every future cycle either duplicates them or stalls.",
-        "owner_action": "Review evolve/* branches from 2026-12-20 onward and merge the subset that implements archetype-steered sourcing plus measured audience guidance; close the rest as duplicates.",
+        "title": "Merge the strongest parked reach branches instead of accumulating more",
+        "description": "The measured 414.4-vs-61.1 archetype signal, the LLM retry lane, and the title mechanisms are all already implemented on open evolve/* branches. Merging two or three of them puts the proven shapes in front of readers immediately; every further proposal either duplicates them or waits behind them.",
+        "owner_action": "Review evolve/* branches from 2026-12-20 onward and merge the archetype-steered sourcing, measured audience-guidance, and one-attempt-retry proposals; close the remaining near-duplicates.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: On each open evolve branch, check the diff touches only bot/earning/articles.py / devto.py / newsletter.py and keeps the gates intact.",
-          "Step 2: Merge the archetype-steering and audience-guidance proposals first (they consume the measured 414.4-vs-61.1 signal), then the title-lane one with the clearest test.",
-          "Step 3: Close the remaining near-duplicate title/caps branches so the ledger of open proposals stops steering future cycles in circles."
+          "Step 1: On each candidate branch, confirm the diff touches only bot/earning/articles.py, devto.py or newsletter.py, keeps every gate intact, and adds a test in bot/tests.py.",
+          "Step 2: Merge the archetype-steering and audience-guidance branches first \u2014 they consume the measured problem-workaround signal that article_interest is already reporting.",
+          "Step 3: Close the remaining near-duplicate title/cadence branches so the open-proposal ledger stops steering future cycles in circles."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5)",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); the receive path itself is verified (payout.live = true, known_without_footer = 0), so only reach work remains, and that work exists in unmerged branches.",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=19 avg_engagement=414.4 vs other n=30 avg=61.1 \u2014 steering signal is real and already consumed by _prefer_proven_archetypes and _audience_guidance",
-      "article_rejects.counts total=133 with last weak_title, but no prompt lost a draft in the last 14 days \u2014 the reject flood is historical, so no prompt redesign is currently binding",
-      "evolution_pending_review = true and last_evolution_branch = 'evolve/1.42.0-20261222-165047' \u2014 prior reach work is awaiting human review, not awaiting more proposals",
-      "PRIOR PROPOSALS list 29 distinct branches dated 2026-12-20..22, all serving the same step-4 reach task",
-      "receive path verified (payout.live=true, receipt_check.known_without_footer=0, backfill.remaining=0) \u2014 reach is correctly the remaining work, and the reach levers are filed"
+      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 the receive path is verified, so reach is the only remaining work",
+      "article_interest: problem-workaround avg 414.4 (n=19) vs other avg 61.1 \u2014 the measured steering signal is real and is exactly what the parked archetype-steering and audience-guidance branches implement",
+      "article_rejects.counts: llm_error=84 of 133 total rejects \u2014 the single largest draft loss, already covered by the parked 2026-12-21 two-attempt draft-call proposal",
+      "suggestions already carries 'Review and merge the 29 open reach branches, best first' \u2014 the system itself has identified review bandwidth as the bottleneck",
+      "119 prior proposals are open and none merged; PROMPT FOCUS reports no prompt lost a draft in the last 14 days, so a fresh prompt edit has no failure to answer"
     ],
-    "money_path": "none (maintenance of review hygiene): the receive path is live and verified end to end; additional proposal branches do not widen it, and merging the existing open reach proposals is what publishes more preferred-shape articles with the footer attached.",
-    "verify": "Next cycle: confirm article_daily.published continues at \u22651 with preferred_archetypes still ['problem-workaround'], and watch article_interest.rows for problem-workaround's share of new posts rise as the open proposals merge \u2014 no new status field is needed for a no-change cycle.",
+    "money_path": "none this cycle \u2014 the highest-leverage move is owner review-and-merge of parked reach branches, each of which routes reach into the already-live footer ask",
+    "verify": "Next cycle after the owner merges the archetype-steering and audience-guidance branches: status.article_interest and source steering should reflect the merged code, and status.llm_workflows remains unchanged; no new branch to review appears this cycle.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -68,20 +68,20 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the 29 open reach branches, best first",
-      "description": "The reach levers the evidence supports are already written and parked: archetype-steered sourcing, measured audience guidance, title mechanisms, series, cross-links, and doubled cadence. Merging two or three of the strongest ones moves reach more than any new proposal can; leaving them open means every future cycle either duplicates them or stalls.",
-      "owner_action": "Review evolve/* branches from 2026-12-20 onward and merge the subset that implements archetype-steered sourcing plus measured audience guidance; close the rest as duplicates.",
+      "title": "Merge the strongest parked reach branches instead of accumulating more",
+      "description": "The measured 414.4-vs-61.1 archetype signal, the LLM retry lane, and the title mechanisms are all already implemented on open evolve/* branches. Merging two or three of them puts the proven shapes in front of readers immediately; every further proposal either duplicates them or waits behind them.",
+      "owner_action": "Review evolve/* branches from 2026-12-20 onward and merge the archetype-steered sourcing, measured audience-guidance, and one-attempt-retry proposals; close the remaining near-duplicates.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: On each open evolve branch, check the diff touches only bot/earning/articles.py / devto.py / newsletter.py and keeps the gates intact.",
-        "Step 2: Merge the archetype-steering and audience-guidance proposals first (they consume the measured 414.4-vs-61.1 signal), then the title-lane one with the clearest test.",
-        "Step 3: Close the remaining near-duplicate title/caps branches so the ledger of open proposals stops steering future cycles in circles."
+        "Step 1: On each candidate branch, confirm the diff touches only bot/earning/articles.py, devto.py or newsletter.py, keeps every gate intact, and adds a test in bot/tests.py.",
+        "Step 2: Merge the archetype-steering and audience-guidance branches first \u2014 they consume the measured problem-workaround signal that article_interest is already reporting.",
+        "Step 3: Close the remaining near-duplicate title/cadence branches so the open-proposal ledger stops steering future cycles in circles."
       ],
-      "discovered_at": "2026-12-22T17:49:38.625447+00:00"
+      "discovered_at": "2026-12-22T18:49:41.208638+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 33,
+  "last_cycle_seconds": 16,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2882,7 +2882,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T17:49:07.302747+00:00",
+    "checked_at": "2026-12-22T18:49:25.486538+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3704,7 +3704,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T17:49:38.864718+00:00",
+    "last_run": "2026-12-22T18:49:41.366265+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3714,30 +3714,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T17:49:39.059263+00:00",
+    "last_run": "2026-12-22T18:49:41.477891+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-12-22T06:28:32.768412+00:00",
-        "ok": true
-      },
-      {
-        "id": 5321935,
-        "at": "2026-12-22T06:28:32.768412+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-22T07:28:49.344057+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-22T07:28:49.344057+00:00",
-        "ok": true
-      },
       {
         "id": 4931682,
         "at": "2026-12-22T07:28:49.344057+00:00",
@@ -3944,11 +3924,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T17:49:39.059263+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-22T17:49:39.059263+00:00",
         "ok": true
@@ -3967,6 +3942,31 @@
         "id": 4985893,
         "at": "2026-12-22T17:49:39.059263+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T18:49:41.477891+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-22T18:49:41.477891+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-22T18:49:41.477891+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-22T18:49:41.477891+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-22T18:49:41.477891+00:00",
+        "ok": true
       }
     ],
     "published_total": 85,
@@ -3974,7 +3974,7 @@
     "unverified": 35,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.4
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",

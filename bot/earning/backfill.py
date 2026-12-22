@@ -96,6 +96,84 @@ def needs_footer(post: dict, cfg: dict[str, Any] | None = None) -> bool:
 	return not payout.has_footer(body, cfg)
 
 
+def _related_pass(
+	posts: list,
+	status: dict,
+	key: str,
+	state: dict,
+	cfg: dict[str, Any],
+	action: dict[str, Any],
+) -> bool:
+	"""Route the back catalogue's standing traffic to the best current post.
+
+    The footer gave old readers a way to pay; this gives them somewhere to go
+    next. The account's view distribution is extremely top-heavy -- one
+    evergreen search post holds a large share of every reader this project has
+    -- and nothing linked that post to newer work, so its traffic terminated
+    at one article. When the footer job reports nothing to do, this appends a
+    single deterministic 'Related reading' line to the highest-traffic post
+    that does not already contain the link target (the account's measured
+    best article). Same safety rules as the footer pass: template text only,
+    no LLM call, front-matter bodies skipped, one write per cycle, stop on
+    the first failure. Posts already carrying the target URL are excluded by
+    content, so the same link is never written twice.
+
+    Returns True when quiet (nothing worth reporting as an action).
+    """
+	stats = status.get("article_stats") or {}
+	target_url = str(stats.get("best_url") or "").strip()
+	target_title = str(stats.get("best_title") or "").strip()
+	if not target_url or not target_title:
+		return True
+
+	candidates = []
+	for post in posts:
+		body = str(post.get("body_markdown") or "")
+		if post.get("id") is None or not body.strip():
+			continue
+		if devto.has_front_matter(body):
+			continue
+		if target_url in body:
+			continue
+		if int(post.get("page_views") or 0) <= 0:
+			continue
+		candidates.append(post)
+
+	if not candidates:
+		state["last_reason"] = "related_no_candidate"
+		return True
+
+	candidates.sort(key=lambda p: int(p.get("page_views") or 0), reverse=True)
+	updated = 0
+	for post in candidates[:1]:
+		body = str(post.get("body_markdown") or "")
+		new_body = body.rstrip() + (
+			"\n\n## Related reading\n\nIf this one was useful, "
+			f"[{target_title}]({target_url}) picks the story up from here.\n"
+		)
+		result = devto.update_body(int(post["id"]), new_body, key)
+		if result.get("success"):
+			updated += 1
+			state.setdefault("related_ids", []).append(post["id"])
+			log.info(
+				"[backfill] related reading linked on %s (%s views)",
+				str(post.get("title", ""))[:60], post.get("page_views"),
+			)
+		else:
+			state.setdefault("skipped", {})[str(post["id"])] = result.get("error", "")
+			break
+
+	limit = int(cfg.get("history_limit", 200))
+	state["related_ids"] = [i for i in state.get("related_ids", []) if i is not None][-limit:]
+	state["related_updated_total"] = int(state.get("related_updated_total", 0)) + updated
+	state["last_run"] = datetime.now(timezone.utc).isoformat()
+	state["last_reason"] = "related_updated" if updated else "related_update_failed"
+	action["success"] = updated > 0
+	action["updated"] = updated
+	action["_quiet"] = updated == 0
+	return updated == 0
+
+
 def run(llm: Any = None, status: dict | None = None) -> list[dict]:
 	"""Product entry point: ``run(llm, status)``, like every other product.
 
@@ -183,12 +261,17 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 		]
 
 		if not candidates:
-			action["success"] = True
-			action["_quiet"] = True
 			state["last_reason"] = "nothing_to_do"
 			state["last_run"] = datetime.now(timezone.utc).isoformat()
 			state["remaining"] = 0
 			log.info("[backfill] every published post already carries the footer")
+			# The footer job is done, so the same write capability runs the
+			# cross-link lane: old readers get a route to the newest work.
+			_related_pass(posts, status, key, state, cfg, action)
+			if not action.pop("_quiet", False):
+				return action
+			action["success"] = True
+			action["_quiet"] = True
 			return action
 
 		# Highest-traffic first: the whole point is the readers who are already

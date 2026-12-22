@@ -321,15 +321,22 @@ def publish(article: dict, api_key: str) -> dict:
 		"api-key": api_key,
 		"Content-Type": "application/json",
 	}
-	payload = {
-		"article": {
-			"title": article.get("title", "Untitled")[:80],
-			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
-			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
-		}
+	# A named dev.to Series gives each article page a sidebar listing every
+	# other post in the collection, so a reader who arrived at one post is
+	# shown the rest of the catalogue -- including the back catalogue's
+	# highest-traffic post. Omitted entirely when no series is set, so a
+	# product that does not declare one publishes exactly as before.
+	payload_article = {
+		"title": article.get("title", "Untitled")[:80],
+		"body_markdown": article.get("body_markdown", ""),
+		"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+		"published": True,
+		"tags": article.get("tags", ["python", "automation"])[:4],
 	}
+	series = str(article.get("series") or "").strip()
+	if series:
+		payload_article["series"] = series
+	payload = {"article": payload_article}
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)

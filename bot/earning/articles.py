@@ -43,6 +43,11 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# dev.to Series name. Every article carrying it joins one collection whose
+	# pages cross-link each other, so each post sells the rest of the catalogue
+	# to its own readers. Empty string disables it; owner-editable in
+	# config/strategy.json under articles.series_name without a code change.
+	"series_name": "Practical Fixes",
 }
 
 
@@ -486,6 +491,13 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
 	article["tags"] = _boost_tags(article.get("tags", []), preferred)
 
+	# Join the catalogue's collection so every page links the others. Set after
+	# the gates, like the footer: it is a reach decision, not something the
+	# model writes, and it must not be visible to any gate.
+	series = str(_config().get("series_name", "")).strip()
+	if series:
+		article["series"] = series
+
 	dup = _duplicate_reason(article, status)
 	if dup:
 		return _reject("duplicate", dup)
@@ -881,6 +893,11 @@ def _record_publish(status: dict, article: dict) -> None:
 		if not value:
 			continue
 		bounded_append(hist.setdefault(key, []), value, limit)
+
+	# Written so the reviewer can confirm from status.json alone that new
+	# posts are joining the collection, without opening dev.to.
+	if article.get("series"):
+		hist["series_name"] = article["series"]
 
 	# Remember which post we already mined for a follow-up, so the same winner is
 	# not followed up every cycle for as long as it stays the top performer.

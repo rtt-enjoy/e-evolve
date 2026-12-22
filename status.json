@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T02:27:53.956460+00:00",
-  "total_runs": 3450,
+  "last_run": "2026-12-22T03:27:56.802602+00:00",
+  "total_runs": 3451,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,22 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Doubling the daily publish cap to 2 articles: the receive path is verified end to end, the audience's preferred shape is measured (problem-workaround, 414.4 avg vs 61.1 baseline), and the binding step says to publish more into it \u2014 the one reach lever with no prior proposal occupying it.",
-    "changes_applied": [
-      {
-        "file": "config/strategy.json",
-        "reason": "The articles module already supports more than one publish per local day: run() publishes one article per hourly cycle and blocks via the daily cap 'state.published >= max_articles_per_cycle', so raising the cap turns the 6-hour morning window into a two-slot day with zero code change. This is the step's literal instruction \u2014 publish more \u2014 pointed at the measured-preferred archetype the existing steering already picks."
-      }
-    ],
+    "summary": "No change this cycle: every meaningful lever the evidence supports is already parked in an open review branch awaiting a human merge, and stacking another overlapping variant on top is exactly the pattern the doctrine says to stop.",
+    "changes_applied": [],
     "suggestions": [
       {
+        "title": "Merge one parked reach proposal instead of waiting",
+        "description": "115 distinct proposals sit unmerged; the highest-evidence one is the audience-steering upgrade (problem-workforward at 5.4x the next archetype, n=19) or doubling the daily cap. Merging either moves reach immediately; adding more branches does not.",
+        "owner_action": "Review and merge evolve/1.42.0-20261222-022833 or one of the archetype-steering branches from the open list.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the branch list and merge the one proposal that upgrades _audience_guidance with measured view counts (it directly serves the measured 414-vs-77 archetype gap).",
+          "Step 2: Leave the five overlapping title-repair branches unmerged except at most one, so the title path does not accumulate dead variants."
+        ]
+      },
+      {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the only unbuilt channel needing no account and no policy change, and it matters more as publishing volume rises: every new article sends readers to a profile that currently carries no ask. One manual edit covers every profile visit permanently, including search traffic landing on the 4388-view top post.",
+        "description": "Still the only unbuilt no-account channel: one manual edit puts the ask on every profile visit permanently, including traffic landing on the 4388-view top post.",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
         "secret_needed": null,
         "how_to": [
@@ -52,19 +57,21 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: 'publish more articles, in the shapes readers measurably prefer' (Principle 5, step 2). Reach-only, stated plainly.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5), measured article shapes",
     "evidence": [
-      "article_stats.count = 84, avg_views = 130.2 \u2014 the account publishes exactly 1 article/day (article_daily.published = 1)",
-      "article_interest: problem-workaround n=19 avg_engagement=414.4 vs 'other' n=30 avg=61.1 \u2014 a ~6.8x measured preference, and preferred_archetypes() = ['problem-workaround'] already steers sourcing and the writing prompt",
-      "payout.live = true, receipt_check.known_without_footer = 0 \u2014 every publish lands on a live receive path, so each additional article is an additional ask, not reach multiplied by zero",
-      "llm_engine live with 2 healthy calls this cycle and PROMPT FOCUS reports no prompt lost a draft in 14 days \u2014 the drafting pipeline has spare capacity to feed a second slot",
-      "backfill.remaining = 0 \u2014 nothing is competing with publishing for the cycle's API budget"
+      "wallet.received_total_usd = 0.0 with payout.live = true, so reach is the binding work",
+      "article_interest: problem-workaround n=19 avg=414.4 vs next-best 77.0 \u2014 the winning shape is already identified and already steered (open branches cover archetype-bonus scaling, audience-guidance upgrade, audience-matched source lane, measured subject-lane)",
+      "article_rejects.counts: weak_title = 18 and the 14-day ledger shows it as the last loss, but five distinct title repairs (title-first drafting, full-draft retry, deterministic salvage, ALL-CAPS repair, title-refresh lane) are already open \u2014 titles are saturated",
+      "llm_error = 84 is lifetime noise from before the fallback chain existed; llm_engine.calls shows glm:1 with live=true, disabled_reason=null, so the current pipeline is not losing drafts to it",
+      "receipt_check.covered / published_total = 50 / 85 is the verifier's normal multi-cycle build-up, not a fixable defect in this cycle",
+      "the publish window (06:00-12:00 UTC+9 = 21:00-03:00 UTC) already overlaps US afternoon/evening and EU evening, so a timing experiment has no supporting evidence",
+      "PROMPT FOCUS itself reports: no prompt lost a draft in the last 14 days"
     ],
-    "money_path": "Reach-only: the tip footer is attached to every publish by devto.publish after the gates, so a second daily article carries the same ask to a second audience slice. No change to the receive path itself.",
-    "verify": "Within 2 cycles, status.article_daily should show published = 2 for the local date (the existing daily cap check in articles.run already enforces the new cap across hourly cycles, and _record_publish fires per publish). Within 2 weeks, article_stats.count should climb ~2/day instead of ~1/day, and the problem-workaround row's count should grow fastest if steering holds. If llm_error rejects rise sharply, the second slot is simply skipped that day \u2014 the run() batch loop stops on the first failure by design.",
+    "money_path": "none \u2014 reach-only by definition this cycle; the receive path is verified and the constraint is merging one of the already-proposed reach mechanisms",
+    "verify": "Next cycle after a merge: article_interest preferred_archetypes should stay problem-workforward-weighted with rising n, and article_rejects.14-day weak_title count should fall if the parked title proposals merge; wallet.received_total_usd remains the only money field that can move",
     "error": null,
-    "branch": "evolve/1.42.0-20261222-022833",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -72,8 +79,19 @@
   },
   "suggestions": [
     {
+      "title": "Merge one parked reach proposal instead of waiting",
+      "description": "115 distinct proposals sit unmerged; the highest-evidence one is the audience-steering upgrade (problem-workforward at 5.4x the next archetype, n=19) or doubling the daily cap. Merging either moves reach immediately; adding more branches does not.",
+      "owner_action": "Review and merge evolve/1.42.0-20261222-022833 or one of the archetype-steering branches from the open list.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the branch list and merge the one proposal that upgrades _audience_guidance with measured view counts (it directly serves the measured 414-vs-77 archetype gap).",
+        "Step 2: Leave the five overlapping title-repair branches unmerged except at most one, so the title path does not accumulate dead variants."
+      ],
+      "discovered_at": "2026-12-22T03:28:57.102468+00:00"
+    },
+    {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the only unbuilt channel needing no account and no policy change, and it matters more as publishing volume rises: every new article sends readers to a profile that currently carries no ask. One manual edit covers every profile visit permanently, including search traffic landing on the 4388-view top post.",
+      "description": "Still the only unbuilt no-account channel: one manual edit puts the ask on every profile visit permanently, including traffic landing on the 4388-view top post.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings \u2014 about two minutes, once.",
       "secret_needed": null,
       "how_to": [
@@ -84,7 +102,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 41,
+  "last_cycle_seconds": 61,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2916,7 +2934,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T02:27:54.233291+00:00",
+    "checked_at": "2026-12-22T03:27:57.059369+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3370,8 +3388,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261222-022833",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 84,
     "total_views": 10940,
@@ -3738,7 +3756,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T02:28:34.095615+00:00",
+    "last_run": "2026-12-22T03:28:57.276703+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3748,30 +3766,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T02:28:34.317079+00:00",
+    "last_run": "2026-12-22T03:28:57.378818+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5296935,
-        "at": "2026-12-21T13:59:09.020438+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-21T15:00:32.308577+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-21T15:00:32.308577+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-21T15:00:32.308577+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-21T15:00:32.308577+00:00",
@@ -3978,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T02:28:34.317079+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-22T02:28:34.317079+00:00",
         "ok": true
@@ -4000,6 +3993,31 @@
       {
         "id": 5012890,
         "at": "2026-12-22T02:28:34.317079+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-22T03:28:57.378818+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-22T03:28:57.378818+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-22T03:28:57.378818+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-22T03:28:57.378818+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-22T03:28:57.378818+00:00",
         "ok": true
       }
     ],

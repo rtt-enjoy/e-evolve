@@ -5494,3 +5494,7 @@ Autonomous earnings generated every hourly cycle.
 - [ok] **ctf-bounty** action recorded
 - [ok] **research-feed** action recorded
 - [ok] **code_techs**: [Code-tech queue refreshed (68 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)
+
+### 2026-12-22 21:51 UTC
+
+- [ok] **dev.to**: [Running Research-Grade Math Models on a Laptop: What Breaks](https://dev.to/robust_true_try/running-research-grade-math-models-on-a-laptop-what-breaks-1j81) (est. $0.00)

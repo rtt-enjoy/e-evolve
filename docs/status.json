@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T05:23:34.514931+00:00",
-  "total_runs": 3479,
+  "last_run": "2026-12-23T06:23:35.836316+00:00",
+  "total_runs": 3480,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,105 +33,73 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds deterministic cover images to every published dev.to article: a new no-LLM generator renders the gate-approved title into a branded PNG card, and devto.publish attaches it as cover_image, because feed cards with images are the highest-leverage click lever the account has never used.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/covers.py",
-        "reason": "New editable module imported and called by devto.publish (an existing module), so it is not dead code. Generates a deterministic 1000x420 PNG cover from the already-gated title and tags: palette picked by title hash, big wrapped title text, tag line, accent bar. No LLM call and no invented content \u2014 the cover shows exactly the headline the gates approved, so it can never promise something the body does not deliver. Degrades to None on any failure."
-      },
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "The one call site where every product (articles and newsletter) converges after all gates have run, and where the payload is built. Attaching the cover here means no product had to change, the cover is derived from the gate-approved title (never a pre-gate one), and a third future product inherits it for free. The URL is sent as cover_image in the Forem payload and echoed on the result so the cycle log and status can show it worked."
-      }
-    ],
+    "summary": "No change this cycle: every substantive lever the evidence points to is already an open review branch, and the one gap the numbers expose (109 of 133 lost drafts from llm_error/empty_draft) is a mechanism fix already proposed, not a new idea to duplicate.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Add the pillow dependency when merging",
-        "description": "covers.py imports Pillow lazily and degrades to no-cover without it; with the dependency present the cover mechanism is live from the first merged cycle instead of silently skipped.",
-        "owner_action": "Confirm 'pillow' is in requirements.txt; if not, add the single line when merging this branch.",
+        "title": "Review and merge the parked reach branches in priority order",
+        "description": "Six coherent reach mechanisms (draft retry, measured exemplars, publish timing, series, archetype-default framing, cap increase) are fully written on open branches and are the only way publish volume rises; they cost the owner nothing but review time.",
+        "owner_action": "Review the open evolve/* branches this week and merge the draft-retry branch first (it addresses 109 of 133 lost drafts), then the archetype-default framing branch.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open requirements.txt and check for a pillow line.",
-          "Step 2: if absent, add 'pillow' on its own line and commit with the branch."
+          "Step 1: open the branch list and review evolve/1.42.0-20261223-052509 (covers) plus the 2026-12-21 two-attempt draft retry branch.",
+          "Step 2: merge the draft-retry branch first, then re-read article_rejects.counts after one cycle before merging prompt-side branches."
         ]
       },
       {
-        "title": "Set GITHUB_REPO if it is not already set",
-        "description": "The public cover URL is built from the GITHUB_REPO environment variable the dashboard code already reads; without it covers are skipped harmlessly rather than fabricated.",
-        "owner_action": "Ensure the GITHUB_REPO secret/env (owner/repo) is present in the workflow environment if it is not already.",
+        "title": "Two-minute profile bio edit (already researched in the doctrine)",
+        "description": "Puts the receive address on every profile visit permanently \u2014 the one cheap channel the bot cannot automate, verified non-automatable in the doctrine's channel table.",
+        "owner_action": "Paste the Solana address from status.payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: check the workflow env for GITHUB_REPO (bot/dashboard.py already uses it).",
-          "Step 2: if missing, add it as a plain env var pointing at this repository."
+          "Step 1: open dev.to/settings and edit the Bio field.",
+          "Step 2: paste the address [redacted] (Solana/USDT or USDC) and save; it then covers every profile visitor with no further work."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): win the click in the feed before the reader ever sees the body. The receive path is verified (payout.live=true, known_without_footer=0), so reach is the remaining work.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; publish more articles in the shapes readers prefer",
     "evidence": [
-      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 the receive path is clean, so step 4 (reach) binds",
-      "article_stats.count = 85, avg_views = 129.4, best_views = 4388 \u2014 reach is feed-click-limited, and dev.to renders cover_image on every feed card and social preview; nothing in the publish payload currently sets one",
-      "PROMPT FOCUS / article_rejects.counts: titles have ~8 open prior proposals circling them and the ledger shows no prompt lost a draft in 14 days \u2014 so this deliberately changes the click mechanism, not another title synonym",
-      "article_interest.best_archetype = problem-workaround with avg_engagement 416.5 vs account avg 129.4 \u2014 the content shape is already steered; what is unsteered is how the post looks in the feed card"
+      "article_rejects.counts total 133: llm_error=84, empty_draft=25 (together 82% of lost drafts are generation failures, not gate or prompt failures)",
+      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs next-best build-tutorial n=4 avg=77.0 \u2014 the steering signal is already strong and already wired into _audience_guidance, _prefer_proven_archetypes and _boost_tags",
+      "wallet.received_total_usd = 0.0 and receipt_check coverage incomplete, so attribution cannot yet rank anything beyond the archetype table that already steers",
+      "PRIOR PROPOSALS already contain: the two-attempt draft retry (2026-12-21), title-first drafting, the measured-exemplar prompt, the archetype-default framing, the audience-steering upgrade, publish-timing, doubling the cap \u2014 each targets exactly the gap the current evidence names"
     ],
-    "money_path": "reach-only: covers raise clicks on posts that already carry the verified tip footer (devto.publish attaches the footer on every path, covered posts are the whole catalogue), so more readers reach an existing ask. No new money mechanism.",
-    "verify": "Reviewer confirms on the diff and next cycle: (1) covers.attach is called from devto.publish and returns None harmlessly when GITHUB_REPO is unset, Pillow is missing, or generation fails \u2014 the publish payload then sends cover_image: null and nothing else changes; (2) next successful publish action in earnings-log/status carries cover_url, docs/covers/<slug>.png exists in the repo, and the live dev.to post shows the cover card in the feed. Note for the merge: add one line 'pillow' to requirements.txt if it is not already there \u2014 the module degrades to no-cover without it, it never blocks a publish.",
+    "money_path": "none this cycle \u2014 publishing more preferred-shape articles multiplies reach into an already-verified footer, but every mechanism that would raise publish volume is parked on an open branch awaiting the owner's review",
+    "verify": "Next cycle, article_rejects.counts should show llm_error/empty_draft falling relative to published count once the retry branch merges; article_interest rows for problem-workaround should keep growing n while 'other' shrinks as classification coverage improves.",
     "error": null,
-    "branch": "evolve/1.42.0-20261223-052509",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Add the pillow dependency when merging",
-      "description": "covers.py imports Pillow lazily and degrades to no-cover without it; with the dependency present the cover mechanism is live from the first merged cycle instead of silently skipped.",
-      "owner_action": "Confirm 'pillow' is in requirements.txt; if not, add the single line when merging this branch.",
+      "title": "Review and merge the parked reach branches in priority order",
+      "description": "Six coherent reach mechanisms (draft retry, measured exemplars, publish timing, series, archetype-default framing, cap increase) are fully written on open branches and are the only way publish volume rises; they cost the owner nothing but review time.",
+      "owner_action": "Review the open evolve/* branches this week and merge the draft-retry branch first (it addresses 109 of 133 lost drafts), then the archetype-default framing branch.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open requirements.txt and check for a pillow line.",
-        "Step 2: if absent, add 'pillow' on its own line and commit with the branch."
+        "Step 1: open the branch list and review evolve/1.42.0-20261223-052509 (covers) plus the 2026-12-21 two-attempt draft retry branch.",
+        "Step 2: merge the draft-retry branch first, then re-read article_rejects.counts after one cycle before merging prompt-side branches."
       ],
-      "discovered_at": "2026-12-23T05:25:09.777687+00:00"
+      "discovered_at": "2026-12-23T06:24:17.028997+00:00"
     },
     {
-      "title": "Set GITHUB_REPO if it is not already set",
-      "description": "The public cover URL is built from the GITHUB_REPO environment variable the dashboard code already reads; without it covers are skipped harmlessly rather than fabricated.",
-      "owner_action": "Ensure the GITHUB_REPO secret/env (owner/repo) is present in the workflow environment if it is not already.",
+      "title": "Two-minute profile bio edit (already researched in the doctrine)",
+      "description": "Puts the receive address on every profile visit permanently \u2014 the one cheap channel the bot cannot automate, verified non-automatable in the doctrine's channel table.",
+      "owner_action": "Paste the Solana address from status.payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: check the workflow env for GITHUB_REPO (bot/dashboard.py already uses it).",
-        "Step 2: if missing, add it as a plain env var pointing at this repository."
+        "Step 1: open dev.to/settings and edit the Bio field.",
+        "Step 2: paste the address [redacted] (Solana/USDT or USDC) and save; it then covers every profile visitor with no further work."
       ],
-      "discovered_at": "2026-12-23T05:25:09.777687+00:00"
+      "discovered_at": "2026-12-23T06:24:17.028997+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 214,
+  "last_cycle_seconds": 42,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2966,7 +2934,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T05:23:34.689066+00:00",
+    "checked_at": "2026-12-23T06:23:36.177967+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3420,8 +3388,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261223-052509",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 85,
     "total_views": 11002,
@@ -3788,7 +3756,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T05:27:07.612631+00:00",
+    "last_run": "2026-12-23T06:24:17.262641+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3798,30 +3766,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-23T05:27:07.825392+00:00",
+    "last_run": "2026-12-23T06:24:17.426949+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-22T18:49:41.477891+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-22T19:51:28.548579+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-22T19:51:28.548579+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-22T19:51:28.548579+00:00",
-        "ok": true
-      },
       {
         "id": 5314829,
         "at": "2026-12-22T19:51:28.548579+00:00",
@@ -4028,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T05:27:07.825392+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-23T05:27:07.825392+00:00",
         "ok": true
@@ -4051,6 +3994,31 @@
         "id": 5130466,
         "at": "2026-12-23T05:27:07.825392+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T06:24:17.426949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-23T06:24:17.426949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-23T06:24:17.426949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-23T06:24:17.426949+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-23T06:24:17.426949+00:00",
+        "ok": true
       }
     ],
     "published_total": 86,
@@ -4058,7 +4026,7 @@
     "unverified": 36,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.6
+    "oldest_check_age_hours": 10.5
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4071,7 +4039,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

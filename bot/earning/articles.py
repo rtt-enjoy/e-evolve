@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, tag_sources, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -794,6 +794,17 @@ def _pick_source(status: dict) -> Optional[dict]:
 
 	used_urls = set(_history(status).get("source_urls", []))
 	used_titles = set(_history(status).get("source_titles", []))
+
+	# Sources from the tags this audience has measurably read enter the pool
+	# first, so a quiet or off-interest trending day still offers a proven-
+	# interest lead. They are scored at the top trending candidate's level, so
+	# the archetype bonus below -- not provenance -- decides what wins.
+	pool = tag_sources.fetch(status)
+	if pool:
+		top = max((float(c.get("score", 0)) for c in candidates), default=0.0)
+		for item in pool:
+			item["score"] = top
+		candidates = pool + candidates
 
 	# Re-rank by what this audience has actually read. trending ranks by
 	# publisher authority and recency, which says nothing about whether *our*

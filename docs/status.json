@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T07:23:41.171219+00:00",
-  "total_runs": 3481,
+  "last_run": "2026-12-23T08:23:39.026564+00:00",
+  "total_runs": 3482,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,55 +33,36 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the binding step (reach into the preferred shape) is already covered by at least a dozen open, unmerged review branches that address exactly this evidence, and every remaining lever I can find in the editable code duplicates one of them \u2014 the highest-leverage action now is owner review bandwidth, not another branch.",
+    "summary": "No new change clears the bar this cycle: every substantive lever the evidence points to is already an open, unmerged review branch, so a new proposal would duplicate one of them rather than add reach.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Clear the reach-branch backlog instead of adding to it",
-        "description": "118 coherent, evidence-backed reach improvements sit unmerged while the binding step is reach. Review bandwidth, not idea supply, is now the constraint on publishing into the preferred shape; merging even a handful (e.g. the measured-exemplar prompt, the default problem-workaround framing, and the timing rota) would compound into the measured audience the attribution ledger needs.",
-        "owner_action": "Review and merge or close the open evolve/* branches, prioritising the 2026-12-21/12-22 reach cluster that steers sources and framing toward problem-workaround",
+        "title": "Triage and merge the 117 open review branches",
+        "description": "The bottleneck is no longer idea generation \u2014 it is human review. A single merge session picking the few coherent, evidence-backed branches (llm retry for the 84 llm_error losses, title-first drafting for weak_title, and the archetype-default framing for the 416.5-vs-61.4 engagement gap) ships more reach in one hour than another dozen unmerged proposals.",
+        "owner_action": "Review and merge (or close) the open evolve/* branches, starting with the two-attempt draft call, the title-first rewrite, and the measured-exemplar prompt.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches (git branch -r | grep evolve/) and read the diff summaries against the doctrine checklist",
-          "Step 2: Merge the ones that change source ranking, framing, or timing first \u2014 they act on every subsequent article",
-          "Step 3: Close branches that duplicate a merged one so future cycles stop re-deriving the same proposals"
-        ]
-      },
-      {
-        "title": "Set the newsletter niche_focus in config/strategy.json",
-        "description": "newsletter.py already angles every issue for a chosen audience when newsletter.niche_focus is set; it is empty today, so the weekly digest stays a general digest angled at nobody. Setting it to the measured audience (problem-workaround/self-hosting readers, per winning_tags: twitter, selfhosting, privacy, nginx) aims the second weekly product at the shape the account already wins with. No code, no secret.",
-        "owner_action": "Add \"niche_focus\" to the newsletter section of config/strategy.json naming the target reader",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open config/strategy.json, find the \"newsletter\" section",
-          "Step 2: Add e.g. \"niche_focus\": \"self-hosting and privacy-minded developers who fix concrete breakages\" \u2014 the writing prompt picks it up on the next issue automatically"
-        ]
-      },
-      {
-        "title": "One-time dev.to profile bio edit (already researched, still unclaimed)",
-        "description": "The doctrine's channel table records that the profile bio cannot be written via the API, and it is the one channel needing no account or policy change: one manual edit puts the ask on every profile visit permanently. The bot cannot do it; only the owner can.",
-        "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Sign in at dev.to/settings",
-          "Step 2: Paste a one-line bio carrying the address from status.payout_public.address",
-          "Step 3: Save \u2014 every profile visitor from any article now sees the receive path"
+          "Step 1: List open branches: gh pr list or git branch -r | grep evolve/",
+          "Step 2: Merge the 2026-12-21 'two-attempt draft call' branch first \u2014 it targets llm_error=84, the largest reject bucket",
+          "Step 3: Merge the title-first drafting branch next \u2014 it targets weak_title=18 and empty_draft=25",
+          "Step 4: Close the duplicated near-identical branches (ALL-CAPS title examples, repeated steering tweaks) so future cycles stop re-proposing them"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; publish more of the shapes readers prefer (Principle 5, step 2)",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): publish more of the shapes readers measurably prefer.",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs 'other' n=30 avg=61.4 \u2014 the preferred shape outperforms by ~6.8x and preferred_archetypes() returns exactly ['problem-workaround']",
-      "article_stats.best_views = 4388 (a problem-workaround post) \u2014 the audience preference is measured, not speculative",
-      "PRIOR PROPOSALS list 118 open review branches, of which 2026-12-21/12-22 alone contain: measured-exemplar prompts, default problem-workaround framing, upgraded audience-steering values, measured title-refresh, title-first drafting, subject-lane source ranking, tag-feed source lane, publish-timing rota, doubling the daily cap, evergreen follow-up lane, evergreen source lane, Series, cross-links, hub lane, and the archetype-declaration loop \u2014 each citing this same article_interest evidence",
-      "article_rejects.counts llm_error=84, weak_title=18: the only two large loss buckets each already have an open fix branch (2026-12-21 two-attempt draft call; 2026-12-23 title-rewrite rebuild), and the ledger confirms no prompt lost a draft in the last 14 days",
-      "receipt_check.coverage_complete = False and newsletter last published 2026-12-18 \u2014 nothing in the snapshot names a gap not already claimed by an open branch"
+      "wallet.received_total_usd = 0.0 with payout.live = true: the receive path is fine; the work is reach",
+      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs other n=30 avg=61.4 \u2014 the winning shape is already known and already steered (_audience_guidance + _prefer_proven_archetypes exist in articles.py)",
+      "article_rejects.counts: llm_error=84 of 133 \u2014 the single largest draft loss is transient LLM failure, not a prompt problem; the fix (two-attempt draft call) is an open branch dated 2026-12-21",
+      "PRIOR PROPOSALS lists 117 open branches covering: title-first drafting and title retries (weak_title=18), measured-exemplar and archetype-default framing (the problem-workahead steering), publish-timing experiment, Series, covers, internal cross-links, newsletter tag-reach, meta-refresh, tag-feed sourcing, follow-up lanes, and the daily-cap doubling",
+      "newsletter last published 2026-12-18T09:39 with min_interval_hours=168 \u2014 it is due and runs unattended; nothing to fix",
+      "receipt_check.covered 50/86 with coverage_complete building \u2014 verification is progressing by design, not stuck"
     ],
-    "money_path": "none this cycle (reach-only by construction; every proposed reach mechanism is already parked on an open branch awaiting review)",
-    "verify": "Not applicable \u2014 no code change proposed. If the owner merges one pending branch, the verify clause attached to it applies; the portfolio-level signal to watch next cycle is article_interest.problem-workaround avg_engagement holding above 400 while 'other' share falls below n=30.",
+    "money_path": "none this cycle \u2014 the highest-value move is merging already-proposed reach work, which multiplies an existing live receive path rather than adding a new one",
+    "verify": "Next cycle after the owner merges the pending branches: article_daily.published should move with max_articles_per_cycle, weak_title and llm_error rejects should drop in article_rejects.counts, and article_stats.avg_views should rise as posts land in the preferred problem-workaround shape.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.0"
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -89,43 +70,21 @@
   },
   "suggestions": [
     {
-      "title": "Clear the reach-branch backlog instead of adding to it",
-      "description": "118 coherent, evidence-backed reach improvements sit unmerged while the binding step is reach. Review bandwidth, not idea supply, is now the constraint on publishing into the preferred shape; merging even a handful (e.g. the measured-exemplar prompt, the default problem-workaround framing, and the timing rota) would compound into the measured audience the attribution ledger needs.",
-      "owner_action": "Review and merge or close the open evolve/* branches, prioritising the 2026-12-21/12-22 reach cluster that steers sources and framing toward problem-workaround",
+      "title": "Triage and merge the 117 open review branches",
+      "description": "The bottleneck is no longer idea generation \u2014 it is human review. A single merge session picking the few coherent, evidence-backed branches (llm retry for the 84 llm_error losses, title-first drafting for weak_title, and the archetype-default framing for the 416.5-vs-61.4 engagement gap) ships more reach in one hour than another dozen unmerged proposals.",
+      "owner_action": "Review and merge (or close) the open evolve/* branches, starting with the two-attempt draft call, the title-first rewrite, and the measured-exemplar prompt.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches (git branch -r | grep evolve/) and read the diff summaries against the doctrine checklist",
-        "Step 2: Merge the ones that change source ranking, framing, or timing first \u2014 they act on every subsequent article",
-        "Step 3: Close branches that duplicate a merged one so future cycles stop re-deriving the same proposals"
+        "Step 1: List open branches: gh pr list or git branch -r | grep evolve/",
+        "Step 2: Merge the 2026-12-21 'two-attempt draft call' branch first \u2014 it targets llm_error=84, the largest reject bucket",
+        "Step 3: Merge the title-first drafting branch next \u2014 it targets weak_title=18 and empty_draft=25",
+        "Step 4: Close the duplicated near-identical branches (ALL-CAPS title examples, repeated steering tweaks) so future cycles stop re-proposing them"
       ],
-      "discovered_at": "2026-12-23T07:24:47.804660+00:00"
-    },
-    {
-      "title": "Set the newsletter niche_focus in config/strategy.json",
-      "description": "newsletter.py already angles every issue for a chosen audience when newsletter.niche_focus is set; it is empty today, so the weekly digest stays a general digest angled at nobody. Setting it to the measured audience (problem-workaround/self-hosting readers, per winning_tags: twitter, selfhosting, privacy, nginx) aims the second weekly product at the shape the account already wins with. No code, no secret.",
-      "owner_action": "Add \"niche_focus\" to the newsletter section of config/strategy.json naming the target reader",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open config/strategy.json, find the \"newsletter\" section",
-        "Step 2: Add e.g. \"niche_focus\": \"self-hosting and privacy-minded developers who fix concrete breakages\" \u2014 the writing prompt picks it up on the next issue automatically"
-      ],
-      "discovered_at": "2026-12-23T07:24:47.804660+00:00"
-    },
-    {
-      "title": "One-time dev.to profile bio edit (already researched, still unclaimed)",
-      "description": "The doctrine's channel table records that the profile bio cannot be written via the API, and it is the one channel needing no account or policy change: one manual edit puts the ask on every profile visit permanently. The bot cannot do it; only the owner can.",
-      "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Sign in at dev.to/settings",
-        "Step 2: Paste a one-line bio carrying the address from status.payout_public.address",
-        "Step 3: Save \u2014 every profile visitor from any article now sees the receive path"
-      ],
-      "discovered_at": "2026-12-23T07:24:47.804660+00:00"
+      "discovered_at": "2026-12-23T08:24:00.691902+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 68,
+  "last_cycle_seconds": 22,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2960,7 +2919,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T07:23:41.546543+00:00",
+    "checked_at": "2026-12-23T08:23:39.277771+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3782,7 +3741,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T07:24:48.046723+00:00",
+    "last_run": "2026-12-23T08:24:00.856379+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3792,30 +3751,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-23T07:24:48.447492+00:00",
+    "last_run": "2026-12-23T08:24:00.982630+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-12-22T20:49:49.234940+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-22T21:51:01.827876+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-22T21:51:01.827876+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-22T21:51:01.827876+00:00",
-        "ok": true
-      },
       {
         "id": 5194050,
         "at": "2026-12-22T21:51:01.827876+00:00",
@@ -4022,11 +3961,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T07:24:48.447492+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-23T07:24:48.447492+00:00",
         "ok": true
@@ -4045,6 +3979,31 @@
         "id": 5060054,
         "at": "2026-12-23T07:24:48.447492+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T08:24:00.982630+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-23T08:24:00.982630+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-23T08:24:00.982630+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-23T08:24:00.982630+00:00",
+        "ok": true
+      },
+      {
+        "id": 5314829,
+        "at": "2026-12-23T08:24:00.982630+00:00",
+        "ok": true
       }
     ],
     "published_total": 86,
@@ -4052,7 +4011,7 @@
     "unverified": 36,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.6
+    "oldest_check_age_hours": 10.5
   },
   "llm_engine": {
     "main_provider": "glm",

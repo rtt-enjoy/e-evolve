@@ -244,6 +244,41 @@ actually turned up for. The subject is proven; do not re-explain it.
 
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
+# A retitling call is not a drafting call. It used to receive the full
+# drafting system prompt, and lost: weak_title is one of the top gate tallies,
+# with the last failure being the rewrite itself failing. A 300-token call
+# asked to obey a 200-line prompt spends its attention on STRUCTURE, CODE and
+# SOURCE HANDLING rules that cannot apply to a headline. This system prompt
+# holds only what a title needs, so the rewrite succeeds on its own terms.
+# The rules are the same ones _title_problems enforces -- the gate is
+# untouched; only the instruction that has to clear it changed.
+_TITLE_SYSTEM = """\
+You rewrite one headline for a developer article on dev.to. Nothing else.
+
+Respond with ONLY this JSON: {"title": "..."}
+
+TITLE RULES:
+- 25-70 characters. Longer is truncated in the dev.to feed and on social cards.
+- Lead with the concrete thing at stake: a reader scanning a feed must learn
+  what they gain or avoid within the first four words.
+- Use ONE of these proven shapes, whichever fits the article honestly:
+  * The specific failure: "The Postgres Index That Made Queries Slower"
+  * The corrected belief: "I Was Wrong About Async Context Managers"
+  * The concrete number: "Three Retry Bugs That Survive Code Review"
+  * The direct question a reader is already asking: "Why Is Your Docker Build Slow?"
+  * The mechanism revealed: "How Rate Limiters Actually Drop Your Requests"
+- Name a real technology, error, or mechanism. "Better Python Code" is invisible;
+  "Your Python Retry Loop Is Lying To You" is not.
+- Create a curiosity gap the article actually pays off. Never promise what the
+  body does not deliver.
+- Title Case The Important Words. Keep acronyms and product names in their real
+  casing ("PDF", "JSON", "GitHub").
+- BANNED: exclamation marks, "Ultimate", "Complete Guide", "You NEED to Know",
+  "Amazing", "Mind-blowing", "Secrets", "Hacks", "Top 10 ...", "A Deep Dive Into",
+  "Everything You Need To Know", any ALL-CAPS word, and colon-subtitle padding
+  ("Retries: A Practical Guide to Backoff in Python" -- pick the sharper half).
+"""
+
 
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
@@ -461,7 +496,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
-		better = _revise_title(llm, article, title_issues)
+		better = _revise_title(llm, article, title_issues, status)
 		if better:
 			article["title"] = better
 		else:
@@ -493,7 +528,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	return article
 
 
-def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
+def _revise_title(llm: Any, data: dict, problems: list[str], status: dict | None = None) -> Optional[str]:
 	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
 
@@ -507,17 +542,22 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"Current title: {data.get('title', '')}\n"
 		f"Problems with it: {'; '.join(problems)}\n\n"
 		f"Article opening for context:\n{opening}\n\n"
-		"Follow the TITLE rules in the system prompt exactly: "
-		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
-		"technology or failure, no clickbait words, no exclamation marks, no "
-		"ALL-CAPS, no colon-subtitle padding.\n\n"
+		"Rewrite the title so it earns clicks in the dev.to feed. Follow every "
+		"TITLE rule in the system prompt exactly. "
+		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters."
+		# The rewrite should land in the shape this account's readers measurably
+		# turn up for, not just a technically clean headline. Same evidence the
+		# drafting prompt gets; the guidance already scopes itself to the ANGLE
+		# and the TITLE and forbids mentioning the account or its statistics.
+		+ (_audience_guidance(status or {}) or "")
+		+ "\n\n"
 		'Respond with ONLY this JSON: {"title": "..."}'
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
-			out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=300)
+			out = llm.complete_json_for_role("post", prompt, system=_TITLE_SYSTEM, max_tokens=300)
 		else:
-			out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=300)
+			out = llm.complete_json(prompt, system=_TITLE_SYSTEM, max_tokens=300)
 	except Exception as exc:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None

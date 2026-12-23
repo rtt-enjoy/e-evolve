@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, issue_sources, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -790,6 +790,20 @@ def _pick_source(status: dict) -> Optional[dict]:
 		)
 	except Exception as exc:
 		log.warning("[articles] trending fetch failed: %s", exc)
+		candidates = []
+	# Documented-problem lane: real GitHub bug reports are the native source
+	# material for this account's measured best archetype (problem-workaround,
+	# avg 416.5 vs 77.0 for the next). Offered ahead of the trending pool and
+	# subject to the same used-URL/title dedupe below; the lane returns [] on
+	# any failure, so this degrades to exactly the old behaviour. It also gives
+	# the day an article when the trending fetch itself fails, which used to be
+	# a guaranteed no-publish cycle.
+	issue_lane = issue_sources.fetch_problem_sources()
+	if issue_lane:
+		log.info("[articles] %d documented-problem source(s) in the pool",
+				 len(issue_lane))
+	candidates = list(issue_lane) + list(candidates)
+	if not candidates:
 		return None
 
 	used_urls = set(_history(status).get("source_urls", []))

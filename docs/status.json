@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T17:06:09.949230+00:00",
-  "total_runs": 3490,
+  "last_run": "2026-12-23T17:20:41.969212+00:00",
+  "total_runs": 3491,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,74 +33,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a proven-interest source lane: the article product can now draw its source material from the top posts of the tags this account's readers measurably read (winning_tags), so reader preference steers sourcing directly instead of only nudging whatever generic trending happens to offer.",
+    "summary": "Adds a keyless Stack Overflow question lane to the article product: every third day (and as a fallback whenever trending yields nothing) the daily article is written from a real, high-score, answered Stack Overflow question \u2014 a source that is a problem-workaround by construction, aimed at the archetype this audience measurably reads 5x more than anything else.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "_pick_source only considers trending's candidates; blend in the proven-tag pool so reader-measured subjects shape sourcing, before the existing archetype re-rank which still governs ordering"
-      },
-      {
-        "file": "bot/earning/tag_sources.py",
-        "reason": "New editable module imported and called by articles._pick_source: keyless fetch of dev.to's weekly-top posts per winning tag, shaped like trending candidates, screened for prohibited content and own posts. No new secret, no LLM call, deterministic."
+        "file": "bot/earning/so_sources.py",
+        "reason": "New keyless source lane: picks the highest-traffic recent Stack Overflow question (score >= 5, at least one answer so a documented workaround exists to build on, not closed, not already used). Stack Exchange's anonymous API needs no secret and no owner action, so it tops the Principle 2 table. Question bodies are CC BY-SA; the article's mandatory '## Source' link to the question (enforced by articles._ensure_attribution) provides attribution."
       }
     ],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2)",
-    "evidence": [
-      "article_interest.best_archetype = 'problem-workaround' with avg_engagement = 416.5 (n=19) vs 61.4-77.0 for every other archetype",
-      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 measured subjects, led by a 4388-view post",
-      "article_stats.best_title = 'Reading Twitter Without X...' at 4388 views vs avg_views 129.4: reach is concentrated in sources matching proven reader interests",
-      "articles._prefer_proven_archetypes only re-ranks candidates trending already returned; a quiet or off-interest trending day offers no proven-interest source at all",
-      "payout.live = true and receipt_check.known_without_footer = 0, so the receive path is verified and reach is the binding work"
+    "suggestions": [
+      {
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Still the one cheap deferred channel: a single manual edit carries the ask on every profile visit permanently, and the Stack Overflow lane will send some readers to the profile via the author byline.",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the published Solana address.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings and paste the address line from status['payout_public'] into the bio.",
+          "Step 2: Save; no further maintenance -- the API cannot write this field (Forem users is show-only), which is why it stays an owner action."
+        ]
+      }
     ],
-    "money_path": "reach-only: more sources drawn from subjects this audience demonstrably reads, each published with the verified tip footer; no change to the receive path itself",
-    "verify": "Next cycle's logs should show '[tag_sources] N proven-tag source candidate(s)' from articles._pick_source, and when one is chosen the published article's Source section (and the earnings-log entry's source_title) credits a devto post under a winning tag; bot/tests.py already exercises _pick_source's dedupe path, and the new module is pure-fetch with a testable _item() mapper",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers prefer (Principle 5, step 2), via a new sourcing mechanism rather than another prompt synonym.",
+    "evidence": [
+      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs next-best build-tutorial n=4 avg=77.0 and 'other' n=30 avg=61.4",
+      "preferred_archetypes() = ['problem-workaround']",
+      "article_stats.count = 85, avg_views = 129.4, best 4388 is a problem-workaround post ('Reading Twitter Without X\u2026')",
+      "article_rejects.counts.total = 133 with no_source among the causes, i.e. sourcing, not the gates, limits how often the preferred shape ships",
+      "config: no new secret needed \u2014 api.stackexchange.com serves anonymous requests, same as the existing keyless feeds"
+    ],
+    "money_path": "Reach-only directly, but aimed at the proven archetype: more problem-workaround articles means more readers on posts that all carry the live footer, so it widens the top of the funnel into the existing receive path.",
+    "verify": "Import the new module in a REPL (it must parse and import), and next cycles: when tm_yday % 3 == 0 or a trending-dry day occurs, article_history.source_titles / source_urls gains a stackoverflow.com URL, the post publishes with a '## Source' section linking the question (guaranteed by _ensure_attribution), and article_daily.published still moves; article_interest should keep problem-workahead as the dominant archetype with a growing n. No reject-code increase expected; a 429/down API day silently falls back to trending, never blocks the daily article.",
     "error": null,
-    "branch": "evolve/1.41.1-20261223-170721",
-    "proposed_version": "1.41.1"
+    "branch": "evolve/1.42.0-20261223-172203",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one cheap deferred channel: a single manual edit carries the ask on every profile visit permanently, covering readers who arrive via the account page rather than a post.",
+      "description": "Still the one cheap deferred channel: a single manual edit carries the ask on every profile visit permanently, and the Stack Overflow lane will send some readers to the profile via the author byline.",
       "owner_action": "Edit the Bio field once at dev.to/settings to include the published Solana address.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and paste the address line from status['payout_public'] into the bio.",
-        "Step 2: Save; no further maintenance \u2014 the API cannot write this field (Forem users is show-only), which is why it stays an owner action."
+        "Step 2: Save; no further maintenance -- the API cannot write this field (Forem users is show-only), which is why it stays an owner action."
       ],
       "discovered_at": "2026-12-23T11:06:53.226560+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 183,
+  "last_cycle_seconds": 82,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2935,7 +2919,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T17:06:10.291609+00:00",
+    "checked_at": "2026-12-23T17:20:42.187804+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3389,7 +3373,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261223-170721",
+  "last_evolution_branch": "evolve/1.42.0-20261223-172203",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 85,
@@ -3757,25 +3741,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T17:09:12.741179+00:00",
+    "last_run": "2026-12-23T17:22:04.039137+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 2,
+    "with_footer": 2,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 3,
     "missing": [],
-    "last_run": "2026-12-23T17:09:12.922248+00:00",
+    "last_run": "2026-12-23T17:22:04.165064+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5012890,
-        "at": "2026-12-23T04:24:22.332446+00:00",
-        "ok": true
-      },
       {
         "id": 4848276,
         "at": "2026-12-23T05:27:07.825392+00:00",
@@ -3997,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T17:09:12.922248+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-23T17:09:12.922248+00:00",
         "ok": true
@@ -4020,6 +3994,16 @@
         "id": 4780785,
         "at": "2026-12-23T17:09:12.922248+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T17:22:04.165064+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-23T17:22:04.165064+00:00",
+        "ok": true
       }
     ],
     "published_total": 86,
@@ -4027,7 +4011,7 @@
     "unverified": 36,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.7
+    "oldest_check_age_hours": 11.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4040,7 +4024,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T09:23:48.003853+00:00",
-  "total_runs": 3483,
+  "last_run": "2026-12-23T10:06:01.330970+00:00",
+  "total_runs": 3484,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,58 +33,84 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
-    "error_type": "json"
-  },
-  "last_earning": {
-    "actions": [
+    "summary": "Adds a deterministic cross-product funnel: each daily article, after all gates, links the latest weekly digest issue when one is recent, so a reader who arrives on a one-off post has a recurring thing to return to instead of only the feed.",
+    "changes_applied": [
       {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
+        "file": "bot/earning/articles.py",
+        "reason": "Attach the digest pointer to the article just before publishing, after every gate has run, sourced from the real last published issue in status \u2014 never model-generated."
       },
       {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 67,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (67 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "file": "bot/earning/devto.py",
+        "reason": "Render the digest pointer into the published body next to the footer \u2014 the one place both products' publishes converge, after the gates, and report it on the action result so the reviewer can see it happened."
       }
     ],
+    "suggestions": [
+      {
+        "title": "Merge, do not generate: the reach levers already exist as open branches",
+        "description": "117 review branches already cover the prompt and reach space (title-first drafting, two-attempt draft call, archetype framing). One review session merging the strongest few ships more reach than another proposal can.",
+        "owner_action": "Review the open evolve/* branches and merge the two-attempt draft call (llm_error=84, the largest reject bucket) plus the title-first drafting branch (weak_title=18, empty_draft=25), closing near-duplicates.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List branches with `git branch -r | grep evolve/`.",
+          "Step 2: Merge the 2026-12-21 two-attempt draft call branch first.",
+          "Step 3: Merge the title-first rewrite branch next; close the near-identical ALL-CAPS title variants."
+        ]
+      },
+      {
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "The one deferred channel that needs no account, processor or policy change: one manual edit covers every profile visitor permanently, and profile visits are where readers who liked a post go next.",
+        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings and edit the Bio field.",
+          "Step 2: Paste the Solana address and save; receipt_check observes published posts, so confirm visually once."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): deepen the audience the publishing already earns, using an artifact that already exists.",
+    "evidence": [
+      "article_stats: 85 posts, 11002 views, avg 129.4, best 4388 \u2014 a large one-time audience with no recurring surface pointed at from the articles",
+      "newsletter last published 2026-12-18T09:39:15Z, 17 issues total \u2014 a live weekly product the daily articles never mention or link",
+      "receipt_check.covered / published_total = 50 / 86 and payout.live = true \u2014 the receive path is live and verified, so the binding work is reach",
+      "wallet.received_total_usd = 0.0 \u2014 more recurring readers are the cheapest way to multiply footer impressions on an already-verified ask"
+    ],
+    "money_path": "reach-only: no new ask is added; the mechanism routes article readers into the weekly digest, whose issues carry the same footer, so returning readers see the receive path more often.",
+    "verify": "Next cycle's published article (or `force articles 1`) ends with a '## Weekly digest' section linking exactly status.newsletter_daily.last_url, and the publish action dict reports digest_promo: true when the issue is under 9 days old (it reports false and appends nothing when the digest is stale or unpublished). Both are visible in earnings-log.md and docs/status.json; no gate, threshold, or prompt rule is touched.",
+    "error": null,
+    "branch": "evolve/1.42.0-20261223-100717",
+    "proposed_version": "1.42.0"
+  },
+  "last_earning": {
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Triage and merge the 117 open review branches",
-      "description": "The bottleneck is no longer idea generation \u2014 it is human review. A single merge session picking the few coherent, evidence-backed branches (llm retry for the 84 llm_error losses, title-first drafting for weak_title, and the archetype-default framing for the 416.5-vs-61.4 engagement gap) ships more reach in one hour than another dozen unmerged proposals.",
-      "owner_action": "Review and merge (or close) the open evolve/* branches, starting with the two-attempt draft call, the title-first rewrite, and the measured-exemplar prompt.",
+      "title": "Merge, do not generate: the reach levers already exist as open branches",
+      "description": "117 review branches already cover the prompt and reach space (title-first drafting, two-attempt draft call, archetype framing). One review session merging the strongest few ships more reach than another proposal can.",
+      "owner_action": "Review the open evolve/* branches and merge the two-attempt draft call (llm_error=84, the largest reject bucket) plus the title-first drafting branch (weak_title=18, empty_draft=25), closing near-duplicates.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches: gh pr list or git branch -r | grep evolve/",
-        "Step 2: Merge the 2026-12-21 'two-attempt draft call' branch first \u2014 it targets llm_error=84, the largest reject bucket",
-        "Step 3: Merge the title-first drafting branch next \u2014 it targets weak_title=18 and empty_draft=25",
-        "Step 4: Close the duplicated near-identical branches (ALL-CAPS title examples, repeated steering tweaks) so future cycles stop re-proposing them"
+        "Step 1: List branches with `git branch -r | grep evolve/`.",
+        "Step 2: Merge the 2026-12-21 two-attempt draft call branch first.",
+        "Step 3: Merge the title-first rewrite branch next; close the near-identical ALL-CAPS title variants."
       ],
-      "discovered_at": "2026-12-23T08:24:00.691902+00:00"
+      "discovered_at": "2026-12-23T10:07:17.525414+00:00"
+    },
+    {
+      "title": "Put the wallet address in the dev.to profile bio",
+      "description": "The one deferred channel that needs no account, processor or policy change: one manual edit covers every profile visitor permanently, and profile visits are where readers who liked a post go next.",
+      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open https://dev.to/settings and edit the Bio field.",
+        "Step 2: Paste the Solana address and save; receipt_check observes published posts, so confirm visually once."
+      ],
+      "discovered_at": "2026-12-23T10:07:17.525414+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
-  ],
-  "last_cycle_seconds": 413,
+  "errors": [],
+  "last_cycle_seconds": 77,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2935,7 +2961,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T09:23:48.377987+00:00",
+    "checked_at": "2026-12-23T10:06:01.690322+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3389,8 +3415,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261223-100717",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 85,
     "total_views": 11002,
@@ -3757,7 +3783,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T09:30:40.487003+00:00",
+    "last_run": "2026-12-23T10:07:17.760581+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3767,30 +3793,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-23T09:30:40.660094+00:00",
+    "last_run": "2026-12-23T10:07:17.955426+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5321935,
-        "at": "2026-12-22T22:00:02.861947+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-22T23:03:58.610082+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-22T23:03:58.610082+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-22T23:03:58.610082+00:00",
-        "ok": true
-      },
       {
         "id": 5226047,
         "at": "2026-12-22T23:03:58.610082+00:00",
@@ -3997,11 +4003,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T09:30:40.660094+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-23T09:30:40.660094+00:00",
         "ok": true
@@ -4020,6 +4021,31 @@
         "id": 4996282,
         "at": "2026-12-23T09:30:40.660094+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T10:07:17.955426+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-23T10:07:17.955426+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-23T10:07:17.955426+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-23T10:07:17.955426+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-23T10:07:17.955426+00:00",
+        "ok": true
       }
     ],
     "published_total": 86,
@@ -4027,7 +4053,7 @@
     "unverified": 36,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.5
+    "oldest_check_age_hours": 11.1
   },
   "llm_engine": {
     "main_provider": "glm",

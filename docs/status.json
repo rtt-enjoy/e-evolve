@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T18:21:09.657089+00:00",
-  "total_runs": 3492,
+  "last_run": "2026-12-23T19:20:42.901456+00:00",
+  "total_runs": 3493,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,29 +33,30 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the evidence does not support any edit that would not repeat one of the 123 open prior proposals, and the binding reach step has already absorbed the largest available levers.",
+    "summary": "No change this cycle: every substantive reach lever the evidence supports is already covered by an open review branch, the prompt that steers reach has lost zero drafts in 14 days, and a 124th variation would circle the same theme the directive warns against.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap deferred channel from the doctrine table: a single manual edit carries the ask on every profile visit permanently, at zero cost, and the byline is the one dev.to surface no article or newsletter code can write.",
-        "owner_action": "Edit the Bio field once at dev.to/settings to include the published Solana address from status['payout_public'].",
+        "title": "Merge one reach branch rather than accumulating more",
+        "description": "123 reach proposals sit unmerged while the account publishes 1 article/day into the proven problem-workaround shape. Each merged branch (e.g. Series, cover images, or the cap doubling) moves reach measurably; a 124th proposal does not.",
+        "owner_action": "Pick and merge the highest-value open reach branch from the review queue \u2014 the 2026-12-22 publish-cap doubling in config/strategy.json is the smallest diff with the largest expected effect.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and paste the address line from status['payout_public'] into the bio.",
-          "Step 2: Save. No maintenance afterwards \u2014 the Forem API cannot write this field (users is show-only), which is why it stays an owner action."
+          "Step 1: Review the open evolve/* branches from 2026-12-22, starting with the config-only cap-doubling proposal.",
+          "Step 2: Merge one per cycle so article_interest and article_stats can attribute any lift to a single change (Principle 5)."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; Principle 5, measure the funnel",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3j/5 discipline on the steering signal",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg=416.5 vs all other rows 43.8-77.0 \u2014 the audience signal is unambiguous and already feeds _audience_guidance(), _prefer_proven_archetypes() and _boost_tags()",
-      "article_rejects.counts total 133 is a lifetime tally; the PROMPT LEDGER states no prompt lost a draft in the last 14 days, so no gate is currently costing posts",
-      "receipt_check.covered/published_total = 50/86 with coverage_complete = None \u2014 the receive path observation is mid-rotation, not broken (known_without_footer = 0)",
-      "backfill.remaining = 0, payout.live = true, wallet.received_total_usd = 0.0 \u2014 the path is live and clean; the constraint is purely accumulated reach, which is a time-and-consistency problem, not a one-cycle code fix"
+      "article_interest.archetypes[0] = problem-workaround count=19 avg_engagement=416.5 \u2014 the preferred shape is already the default editorial framing (merged 2026-12-22) and _prefer_proven_archetypes already ranks sources toward it",
+      "prompt ledger + article_rejects: no gate lost a draft in the last 14 days \u2014 PROMPT FOCUS states this explicitly, so no prompt is failing and no redesign is warranted on evidence",
+      "PRIOR PROPOSALS (123 open branches) already contain: publish-cap doubling, Series, cover images, publish-timing experiment, measured exemplars, tag-reach in newsletter, evergreen follow-up/hub/meta-refresh lanes, cross-product funnel, cross-links, title-rewrite rebuild, and three new source lanes (GitHub issues, proven-interest, Stack Overflow)",
+      "RECENT MERGED PROPOSALS show Medium/social multi-channel is owner-shipped territory and no-code new files are dead ends per the inventory",
+      "payout.live = true, receipt_check.known_without_footer = 0, backfill.remaining = 0 \u2014 the receive path needs no work, so step 1 is clean and the binding step is purely reach"
     ],
-    "money_path": "none \u2014 the receive path is verified end to end; this cycle adds nothing because every substantive reach lever is already represented on an open review branch",
-    "verify": "No diff to verify. Next cycle should show receipt_check.coverage_complete resolving from None once the unauthenticated rotation resumes, and article_interest.sample_size growing past 85 as the daily article continues into problem-workaround framing.",
+    "money_path": "none this cycle \u2014 declining to add a redundant change avoids burning a review cycle on a duplicate of an open branch",
+    "verify": "No change shipped. Next cycle, compare article_daily.published and article_interest against whatever reach proposal the owner merges first; llm_engine.calls and article_rejects.recent remain the prompt-health witnesses and show nothing to fix.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -66,19 +67,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap deferred channel from the doctrine table: a single manual edit carries the ask on every profile visit permanently, at zero cost, and the byline is the one dev.to surface no article or newsletter code can write.",
-      "owner_action": "Edit the Bio field once at dev.to/settings to include the published Solana address from status['payout_public'].",
+      "title": "Merge one reach branch rather than accumulating more",
+      "description": "123 reach proposals sit unmerged while the account publishes 1 article/day into the proven problem-workaround shape. Each merged branch (e.g. Series, cover images, or the cap doubling) moves reach measurably; a 124th proposal does not.",
+      "owner_action": "Pick and merge the highest-value open reach branch from the review queue \u2014 the 2026-12-22 publish-cap doubling in config/strategy.json is the smallest diff with the largest expected effect.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and paste the address line from status['payout_public'] into the bio.",
-        "Step 2: Save. No maintenance afterwards \u2014 the Forem API cannot write this field (users is show-only), which is why it stays an owner action."
+        "Step 1: Review the open evolve/* branches from 2026-12-22, starting with the config-only cap-doubling proposal.",
+        "Step 2: Merge one per cycle so article_interest and article_stats can attribute any lift to a single change (Principle 5)."
       ],
-      "discovered_at": "2026-12-23T11:06:53.226560+00:00"
+      "discovered_at": "2026-12-23T19:20:59.516343+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 23,
+  "last_cycle_seconds": 18,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2913,7 +2914,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T18:21:09.950426+00:00",
+    "checked_at": "2026-12-23T19:20:43.169075+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3735,30 +3736,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T18:21:32.121546+00:00",
+    "last_run": "2026-12-23T19:20:59.787491+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-23T18:21:32.317222+00:00",
+    "last_run": "2026-12-23T19:21:00.070357+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5130466,
-        "at": "2026-12-23T05:27:07.825392+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-23T06:24:17.426949+00:00",
-        "ok": true
-      },
       {
         "id": 4800078,
         "at": "2026-12-23T06:24:17.426949+00:00",
@@ -3980,11 +3971,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T18:21:32.317222+00:00",
-        "ok": true
-      },
-      {
         "id": 4908316,
         "at": "2026-12-23T18:21:32.317222+00:00",
         "ok": true
@@ -3997,6 +3983,21 @@
       {
         "id": 5012890,
         "at": "2026-12-23T18:21:32.317222+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T19:21:00.070357+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-23T19:21:00.070357+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-23T19:21:00.070357+00:00",
         "ok": true
       }
     ],

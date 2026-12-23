@@ -5540,3 +5540,7 @@ Autonomous earnings generated every hourly cycle.
 - [ok] **ctf-bounty** action recorded
 - [ok] **research-feed** action recorded
 - [ok] **code_techs**: [Code-tech queue refreshed (68 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)
+
+### 2026-12-23 21:22 UTC
+
+- [ok] **dev.to**: [Your GPU Sits Idle Because Tokenization Blocks the Pipeline](https://dev.to/robust_true_try/your-gpu-sits-idle-because-tokenization-blocks-the-pipeline-3nnd) (est. $0.00)

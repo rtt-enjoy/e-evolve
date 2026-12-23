@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T21:20:56.914371+00:00",
-  "total_runs": 3495,
+  "last_run": "2026-12-23T22:20:57.742936+00:00",
+  "total_runs": 3496,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,45 +33,50 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful lever the evidence supports is already claimed by an open review branch, and the largest measured losses are mechanical (LLM call failures), not a prompt or gate this branch may retune.",
-    "changes_applied": [],
+    "summary": "Adds a deterministic title-salvage mechanism to articles._finalize: when the LLM title rewrite fails, the draft is no longer discarded \u2014 a title is built deterministically from the article's own outcome-stating first section heading, gated by the same _title_problems check, so weak_title stops killing bodies that already passed every other gate.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Two coordinated edits: (1) in _finalize, when _revise_title fails, try the new deterministic salvage before rejecting; (2) add _salvage_title next to _revise_title. weak_title has burned 18 drafts, and the system prompt already requires every section heading to state an outcome in sentence case under 8 words \u2014 so the body's own first heading is frequently a title-grade sentence the gate never gets to see because the rewrite call fails first."
+      }
+    ],
     "suggestions": [
       {
         "title": "Add the wallet ask to the dev.to profile bio (2 minutes, one-time)",
-        "description": "Carries the receive path on every profile visit forever \u2014 including the 85 posts' readers who click through to the byline. The doctrine table names this the one cheap owner-action exception; the API research is already recorded there.",
+        "description": "Carries the receive path on every profile visit permanently; the doctrine table names it the one cheap owner-action exception and the API research is already recorded there.",
         "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-          "Step 2: Append a short ask plus the Solana address published in payout_public.address.",
+          "Step 2: Append a short ask plus the Solana address shown in payout_public.address.",
           "Step 3: Save. No recurring work; the ask is live on every profile visit thereafter."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; Principle 3j sample discipline on the steering signal; PROMPT LEDGER discipline (fix the mechanism, never the gate).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel): each weak_title reject is one post and one footer ask that never ships. Doctrine: fix the mechanism, not another prompt synonym.",
     "evidence": [
-      "article_rejects.counts total=133: llm_error=84 (63%), empty_draft=25, weak_title=18 \u2014 the dominant losses are upstream of every prompt and every gate",
-      "PROMPT FOCUS: 'no prompt lost a draft (last 14 days)' \u2014 the graded prompts are not the binding constraint",
-      "preferred_archetypes() = ['problem-workaround'] with n=19 and avg_engagement=416.5 vs next archetype 77.0 \u2014 the steering signal is healthy and already wired into _prefer_proven_archetypes and _audience_guidance",
-      "payout.live=true, backfill.remaining=0, receipt_check.covered/published_total=50/86 with known_without_footer=0 \u2014 the receive path is verified and coverage is accumulating on schedule (ceil(86/5) cycles)",
-      "Prior proposals (123 open branches) already claim: draft-prompt redesign, title-rewrite rebuild, title-first retry, two-attempt draft call, newsletter tag-reach steering, series, covers, publish-timing rotation, source lanes (Stack Overflow, GitHub issues, tag sources), cross-product funnel, evergreen meta-refresh, comment feedback loop, archive hub"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "article_rejects.counts weak_title = 18 lifetime lost drafts (of 133 total)",
+      "article_stats.count = 86 vs total_runs = 3496 \u2014 publishing days are being lost to rejects",
+      "article_interest problem-workaround avg_engagement = 417.0 (n=19) \u2014 every salvaged draft is a chance to land in the archetype readers measurably prefer"
     ],
-    "money_path": "none \u2014 no change proposed; existing path remains live on 86/86 posts with coverage verified incrementally",
-    "verify": "Next cycle's status.json: article_rejects.counts should show whether llm_error keeps dominating; any merged open branch (e.g. the two-attempt draft or title-rewrite rebuild) should move llm_error/weak_title down over a 14-day window",
+    "money_path": "Reach into a live receive path: each draft saved becomes a published post carrying the validated tip footer, so lost drafts stop being lost tip surfaces. Receive path itself unchanged (payout.live = true).",
+    "verify": "Next cycles: article_rejects.counts.weak_title should stop growing (last 14-day window shows 0 new weak_title after merge while drafts still get produced), and article_daily.published should be 1 on days that previously ended in a weak_title reject. The mechanism is deterministic and testable in isolation: _salvage_title on a body whose first heading is '## Cache the expensive call' yields a title that passes _title_problems, and returns None (still rejecting) when no heading exists or every candidate fails the gate \u2014 no gate is loosened.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261223-222129",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "dev.to",
+        "platform": "mrr-ideas",
         "success": true,
-        "title": "Your GPU Sits Idle Because Tokenization Blocks the Pipeline",
-        "url": "https://dev.to/robust_true_try/your-gpu-sits-idle-because-tokenization-blocks-the-pipeline-3nnd",
+        "idea_count": 2,
+        "refused_count": 18,
+        "llm": true,
         "estimated_usd": 0.0,
-        "source_url": "https://blog.cloudflare.com/tepd-disaggregation/",
-        "source_title": "Beyond prefill-decode: scaling open-weight multimodal LLMs\u00a0with TEPD disaggregation"
+        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
+        "url": "status.json#mrr_ideas"
       }
     ],
     "total_usd": 0.0
@@ -79,19 +84,19 @@
   "suggestions": [
     {
       "title": "Add the wallet ask to the dev.to profile bio (2 minutes, one-time)",
-      "description": "Carries the receive path on every profile visit forever \u2014 including the 85 posts' readers who click through to the byline. The doctrine table names this the one cheap owner-action exception; the API research is already recorded there.",
+      "description": "Carries the receive path on every profile visit permanently; the doctrine table names it the one cheap owner-action exception and the API research is already recorded there.",
       "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-        "Step 2: Append a short ask plus the Solana address published in payout_public.address.",
+        "Step 2: Append a short ask plus the Solana address shown in payout_public.address.",
         "Step 3: Save. No recurring work; the ask is live on every profile visit thereafter."
       ],
       "discovered_at": "2026-12-23T21:21:22.249352+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 68,
+  "last_cycle_seconds": 48,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2908,7 +2913,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T21:20:57.345785+00:00",
+    "checked_at": "2026-12-23T22:20:58.075781+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3170,7 +3175,7 @@
   },
   "mrr_ideas": {
     "enabled": true,
-    "last_refresh_at": "2026-12-21T22:03:40.395529+00:00",
+    "last_refresh_at": "2026-12-23T22:21:29.993087+00:00",
     "refresh_hours": 48,
     "constraints": [
       "Runs on GitHub Actions free tier: hourly, outbound-only, no always-on server.",
@@ -3179,43 +3184,44 @@
       "No outreach. Cold email, DMs, and social posting are refused in code.",
       "Can research, analyse, draft, and publish articles to dev.to. That is the whole surface."
     ],
-    "summary": "The single best angle is a hand-verified, research-first dev.to article series targeting one narrow niche \u2014 CI/CD pipeline cost and flakiness fixes for small Node.js teams on GitHub Actions \u2014 where each article doubles as a productized deliverable: a deep-dive teardown that ends in a question to find buyers inbound, plus a paid GitHub Actions workflow/template bundle (the Notion/digital-template model, since templates are fully creatable inside this stack, whereas a paid newsletter requires an audience the owner does not have). The owner publishes free teardowns to dev.to, and sells the deep version \u2014 annotated workflow YAML files with a written runbook \u2014 as one-time or bundled purchases on a storefront they must open and ID-verify by hand. Pricing stays honest: the owner charges per-template or a small monthly library rate, with no MRR promises.",
+    "summary": "The honest answer: with research-and-publish-to-dev.to as the entire surface, the only recurring revenue that fits is a paid technical newsletter whose substance IS the research pipeline \u2014 a weekly deep-dive digest for a narrow dev niche (best fit: CI/CD pipeline cost and flakiness reduction for small Node.js teams). The bot drafts and publishes the free articles that build the byline; the paid tier is a bundled, deeper version the owner sells by hand once a reader base exists. Nothing here can acquire customers or charge money \u2014 both happen manually, outside the stack.",
     "ranked_ideas": [
       {
-        "name": "Notion / digital template store (GitHub Actions workflow templates)",
-        "why_this_stack_fits": "The stack can research repos, analyse workflow configs, and publish proof-of-work articles to dev.to; the product itself (workflow YAML + runbook docs) is pure authored content, needing no channel or server.",
-        "narrow_niche": "Small Node.js/TypeScript teams whose GitHub Actions CI runs are slow or flaky (cached builds, matrix trimming, flaky-test retries), not 'DevOps' broadly.",
-        "first_proof_artifact": "One free dev.to teardown article: pick a real, popular open-source Node repo, analyse its workflow for waste/flakiness, show the corrected YAML, and end the article with a question inviting readers to share their own pipeline pain.",
-        "who_pays": "Solo maintainers and two-to-ten-person Node.js product teams who already pay GitHub and whose CI minutes bill overage.",
-        "monthly_price_usd": "9 per template one-time, or 19/month for the annotated template library subscription",
-        "runway_to_first_dollar": "4-8 weeks",
-        "owner_must_do_by_hand": "Open a storefront (Gumroad, Polar, etc.) and pass its government-ID verification by hand; then create the product listing and either use its API afterward or simply update it manually. Optionally print a Tron tip address in each article, which needs no account at all. The owner must also read replie",
-        "discovered_at": "2026-12-21T22:03:40.395529+00:00"
+        "name": "Paid newsletter: weekly CI/CD cost & flakiness deep-dives for Node.js teams",
+        "why_this_stack_fits": "dev.to's audience is exactly Node.js/DevOps developers, and hourly GitHub Actions research runs can analyse real pipeline pain points into publishable deep-dives with zero infrastructure.",
+        "narrow_niche": "Small Node.js teams (2-15 devs) whose GitHub Actions bills are growing and whose CI is flaky \u2014 not 'DevOps' broadly, not 'JavaScript' broadly.",
+        "first_proof_artifact": "Ten published dev.to articles, each dissecting one concrete CI cost or flakiness problem (e.g. cache miss costs, retry storms, matrix-job waste), with a short paid-tier sample issue attached to each.",
+        "who_pays": "Tech leads / founding engineers at small Node.js product teams who already read the free articles and want the full weekly breakdowns.",
+        "monthly_price_usd": "10",
+        "runway_to_first_dollar": "6-12 weeks (3+ months is honest if the byline starts from zero)",
+        "owner_must_do_by_hand": "Open a payment account (Gumroad/Substack/Polar/Stripe), pass government-ID verification \u2014 none pays crypto. Optionally publish a Tron wallet address for tips, which needs no account. Reply to reader comments manually. There is no automation here for acquisition or billing.",
+        "discovered_at": "2026-12-23T22:21:29.993087+00:00"
       },
       {
-        "name": "Paid newsletter (secondary, only after the store has traction)",
-        "why_this_stack_fits": "dev.to is the only audience-builder in this stack, so a paid newsletter only works once the free teardown series has accumulated a real byline readership \u2014 the writing and publishing surface covers the production side entirely.",
-        "narrow_niche": "A monthly deep-dive on GitHub Actions cost + flakiness incidents across popular open-source Node projects ('what broke, what it cost, the fix'), not a general DevOps newsletter.",
-        "first_proof_artifact": "Three free dev.to teardowns published on a fixed schedule plus a visible subscriber count on the byline \u2014 verify independently that enough readers exist before charging.",
-        "who_pays": "Engineers at Node.js shops who own CI/CD upkeep and want the digested research rather than doing it themselves.",
-        "monthly_price_usd": "10-15 per month",
-        "runway_to_first_dollar": "8-12 weeks (requires the free series to earn readers first)",
-        "owner_must_do_by_hand": "Open the payment/newsletter account (Gumroad, Substack, or Polar) and pass government-ID verification by hand \u2014 none of them pays out in crypto. The owner must curate the paid edition's framing, answer reader replies, and decide pricing; the bot can only research, draft, and publish.",
-        "discovered_at": "2026-12-21T22:03:40.395529+00:00"
+        "name": "Template store: CI/CD workflow templates + the articles that teach them",
+        "why_this_stack_fits": "The bot can draft the tutorials; the owner hand-creates a small set of tested GitHub Actions workflow templates as Gumroad products once an account exists, and each free article links to its companion template.",
+        "narrow_niche": "Node.js maintainers of open-source libraries who need 'just works' GitHub Actions setups for npm publish, coverage badges, and release automation \u2014 not generic 'Notion templates'.",
+        "first_proof_artifact": "One complete, tested, documented workflow template (e.g. npm trusted-publishing release pipeline) shipped free alongside a full tutorial article, before any paid bundle exists.",
+        "who_pays": "Open-source Node.js maintainers and small agencies setting up repos repeatedly.",
+        "monthly_price_usd": "5-9 (library subscription to a growing template set)",
+        "runway_to_first_dollar": "8-12 weeks",
+        "owner_must_do_by_hand": "Open the Gumroad account, pass ID verification, and create each product listing manually (API updates only work after the verified account exists). Or publish a tips wallet address. Testing each template on a real repo is manual.",
+        "discovered_at": "2026-12-23T22:21:29.993087+00:00"
       }
     ],
     "validation_steps": [
-      "Publish the first free teardown to dev.to and end it with an explicit question ('What does your CI bill look like? What breaks most often?') so responses arrive inbound only.",
-      "Verify independently \u2014 check dev.to article stats by hand \u2014 whether the teardown gets meaningful views or comments; if not after 3 articles, the niche is wrong and must be narrowed (e.g., switch to Python or monorepo-specific pain) before anything is sold.",
-      "Reply by hand to every commenter and note which problems repeat across three or more readers; those repeated problems become the first paid template.",
-      "Join the GitHub Actions and Node.js communities the owner already belongs to (or can join as a member) and discuss the teardown topic in existing threads by hand \u2014 the code here refuses cold outreach, DMs, and social posting, so validation must be inbound or in-community only."
+      "Publish 5-10 free dev.to articles on specific CI cost/flakiness problems; end each article with a direct question ('What's your worst Actions bill surprise?') and invite comments \u2014 comments and follows are the inbound signal.",
+      "Search dev.to for existing top articles on GitHub Actions costs; read their comments to find the exact recurring complaints and phrasings buyers use (pure research, no contact).",
+      "Post discussion threads by hand in communities the owner already belongs to (e.g. a dev.to #discuss thread, or any Slack/Discord they're already a member of) asking about CI bill pain \u2014 hand-posted, one at a time, is allowed; the bot never posts socially.",
+      "Track which of the 10 articles gets saves, follows, and comment volume over 4 weeks; the topic with the highest engagement rate is the niche \u2014 verify engagement counts on dev.to directly rather than trusting any claimed numbers.",
+      "Only after 10+ inbound comments/follows on one topic: offer a paid sample issue to those same commenters via the article itself ('full version available for $10/mo \u2014 link in bio/storefront'), never via DMs."
     ],
     "owner_actions": [
-      "Pick the niche (Node.js GitHub Actions CI waste) and publish teardown article #1 to dev.to this week, ending in a question.",
-      "Commit a GitHub Actions workflow (hourly cron, outbound-only) that researches popular open-source Node repos, analyses their workflow files for caching/matrix/flakiness issues, and drafts the next teardown for owner review.",
-      "Track views and comments by hand across the first three articles and verify independently whether demand justifies a paid product.",
-      "Once demand is confirmed, open and ID-verify a Gumroad or Polar account by hand, then list the first annotated workflow template at $9 (or a $19/month library) \u2014 created via its API or manually, after verification.",
-      "Write the first paid template: corrected YAML for one repeated problem plus a one-page runbook, published behind the storefront link appended to the free teardown article."
+      "Pick the niche this week: audit GitHub Actions pricing docs and flakiness complaints in dev.to comment sections, and commit to one (recommended: Node.js CI cost/flakiness).",
+      "Publish the first 3 deep-dive articles (bot drafts, owner reviews and hits publish by hand), each ending in a reader question.",
+      "Open a Gumroad account and complete ID verification manually \u2014 this is the only path to charging money, and it cannot be automated.",
+      "In parallel, build the first proof artifact: one tested, documented GitHub Actions template repo plus its tutorial article.",
+      "Set a calendar check every 2 weeks: count inbound comments/follows per article; if zero traction after 6 articles, change niche \u2014 do not scale effort into an unvalidated topic."
     ],
     "viable": [
       {
@@ -3362,8 +3368,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261223-222129",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
     "total_views": 11032,
@@ -3730,35 +3736,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T21:22:03.984924+00:00",
+    "last_run": "2026-12-23T22:21:45.369905+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-23T21:22:04.153661+00:00",
+    "last_run": "2026-12-23T22:21:45.539623+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5200499,
-        "at": "2026-12-23T07:24:48.447492+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-23T07:24:48.447492+00:00",
-        "ok": true
-      },
-      {
-        "id": 5060054,
-        "at": "2026-12-23T07:24:48.447492+00:00",
-        "ok": true
-      },
       {
         "id": 4729472,
         "at": "2026-12-23T08:24:00.982630+00:00",
@@ -3980,11 +3971,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T21:22:04.153661+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-23T21:22:04.153661+00:00",
         "ok": true
@@ -3992,6 +3978,26 @@
       {
         "id": 5130466,
         "at": "2026-12-23T21:22:04.153661+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T22:21:45.539623+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-23T22:21:45.539623+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-23T22:21:45.539623+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-23T22:21:45.539623+00:00",
         "ok": true
       }
     ],
@@ -4013,7 +4019,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

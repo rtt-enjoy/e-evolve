@@ -592,12 +592,22 @@ def _audience_guidance(status: dict) -> str:
 		"AUDIENCE EVIDENCE -- measured from this account's own published posts, "
 		"not a guess. Weight it above your instinct about what 'should' do well:",
 	]
+	archetypes = {str(a.get("archetype", "")): a
+	              for a in (report.get("archetypes") or []) if isinstance(a, dict)}
 	for rank, name in enumerate(preferred):
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
-		lines.append(f"- The '{name}' kind {lead}. {hint}")
+		row = archetypes.get(name) or {}
+		evidence = ""
+		n = int(row.get("count") or 0)
+		avg = float(row.get("avg_views") or 0.0)
+		best = str(row.get("best_title") or "")
+		if n and avg:
+			evidence = (f" Measured here: {n} posts, {avg:.0f} average views"
+				            + (f", best performer: '{best}'." if best else "."))
+		lines.append(f"- The '{name}' kind {lead}. {hint}{evidence}")
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
@@ -697,6 +707,11 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
+		# The fresh path gets measured audience evidence; a sequel about this
+		# account's best-performing post deserves it at least as much. Without
+		# this block the follow-up path was the one writing prompt in the product
+		# steered by nothing but the parent post's raw view count.
+		+ _audience_guidance(status)
 	)
 
 	try:

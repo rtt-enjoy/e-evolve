@@ -214,6 +214,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		log.info("[newsletter] removed %d fabricated spec table(s)", dropped)
 
 	issue["body_markdown"] = _ensure_sources(issue["body_markdown"], items)
+	issue["body_markdown"] = devto.github_embeds(issue["body_markdown"])
 
 	problems = _digest_problems(issue["body_markdown"], items, cfg)
 	if problems:

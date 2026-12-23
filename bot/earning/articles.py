@@ -440,6 +440,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# Normalize first: it deterministically fixes stray '#' headings and fence
 	# artifacts, so we never spend free-tier LLM calls revising those.
 	article = devto.normalize(data)
+	article["body_markdown"] = devto.github_embeds(article["body_markdown"])
 
 	# Drop invented spec tables before anything else looks at the body. This is
 	# deterministic, so it costs no LLM call -- and asking the model to "fix"
@@ -476,6 +477,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 			vetted_title = article.get("title", "")
 			article = devto.normalize(revised)
 			article["title"] = vetted_title
+			article["body_markdown"] = devto.github_embeds(article["body_markdown"])
 			article["body_markdown"], _ = devto.strip_fabricated_tables(article["body_markdown"])
 			if devto.fabrication_problems(article["body_markdown"]):
 				return _reject("revision_fabricated")

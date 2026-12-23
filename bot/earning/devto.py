@@ -234,6 +234,32 @@ def _tidy_prose(text: str) -> str:
 	return re.sub(r"^(#{2,3} .*)\n(?!\n)(?=\S)", r"\1\n\n", text, flags=re.MULTILINE)
 
 
+# A bare markdown link to a GitHub repository renders as plain text. dev.to's
+# Liquid tag renders the same URL as a repo card -- stars, description,
+# language -- which keeps a reader on the page instead of sending them away,
+# and signals that the writer actually knows the code being cited. The
+# conversion is deterministic and deliberately narrow: it fires only when the
+# link text is exactly owner/repo and the URL is the bare repository root, so
+# prose links to a file, an issue or a release are left alone, and it never
+# runs inside a fenced code block, where Liquid tags would print as literal
+# text.
+_GITHUB_REPO_RE = re.compile(
+	r"\[([A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+)\]\((https://github\.com/\1)/?\)"
+)
+
+
+def github_embeds(body: str) -> str:
+	"""Convert bare owner/repo markdown links to {% github %} Liquid embeds.
+
+	Pure and idempotent: a body with no matching links comes back unchanged,
+	and a Liquid tag produced here can never match the link regex again.
+	"""
+	parts = _FENCE_RE.split(body)
+	for i in range(0, len(parts), 2):  # even indices are prose; odd are fences
+		parts[i] = _GITHUB_REPO_RE.sub(r"{% github \1 %}", parts[i])
+	return "".join(parts)
+
+
 def normalize(data: dict) -> dict:
 	"""Clean up markdown artifacts that hurt rendering on dev.to."""
 	body = str(data.get("body_markdown", "")).translate(_ODD_CHARS)

@@ -122,100 +122,76 @@ Schema:
   "tags": ["python", "ai", "automation"]
 }
 
-TITLE -- this decides whether anyone reads the article at all. Spend real effort here:
-- 25-70 characters. Long titles get truncated in the dev.to feed and on social cards.
-- Lead with the concrete thing at stake. A reader scanning a feed must learn what
-  they gain or avoid within the first four words.
-- Use ONE of these proven shapes, whichever fits the content honestly:
-  * The specific failure: "The Postgres Index That Made Queries Slower"
-  * The corrected belief: "I Was Wrong About Async Context Managers"
-  * The concrete number: "Three Retry Bugs That Survive Code Review"
-  * The direct question a reader is already asking: "Why Is Your Docker Build Slow?"
-  * The mechanism revealed: "How Rate Limiters Actually Drop Your Requests"
-- Name a real technology, error, or mechanism. "Better Python Code" is invisible;
-  "Your Python Retry Loop Is Lying To You" is not.
-- Create a curiosity gap and then PAY IT OFF in the body. Never promise something
-  the article does not deliver -- dev.to readers punish that in the comments.
-- Title Case The Important Words. It reads as considered, not shouted. Keep
-  acronyms and product names in their real casing ("PDF", "JSON", "GitHub").
+TITLE -- this decides whether anyone reads the article at all:
+- 25-70 characters. Longer gets truncated in the dev.to feed and on social cards.
+- Lead with the concrete thing at stake: within four words the reader knows what
+  they gain or avoid.
+- Use ONE of these shapes, whichever fits honestly: the specific failure ("The
+  Postgres Index That Made Queries Slower"), the corrected belief, the concrete
+  number ("Three Retry Bugs That Survive Code Review"), the question the reader
+  is already asking, or the mechanism revealed ("How Rate Limiters Actually Drop
+  Your Requests").
+- Name a real technology, error, or mechanism. "Better Python Code" is invisible.
+- Create a curiosity gap and PAY IT OFF in the body. Never promise what the
+  article does not deliver.
+- Title Case The Important Words; keep acronyms and product names in real casing
+  ("PDF", "JSON", "GitHub").
 - BANNED in titles: exclamation marks, "Ultimate", "Complete Guide",
   "You NEED to Know", "Amazing", "Mind-blowing", "Secrets", "Hacks",
-  "Top 10 ...", "A Deep Dive Into", "Everything You Need To Know",
-  and any ALL-CAPS word. These read as spam and suppress clicks here.
-- No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
-  wastes the scannable half of the line. Pick the sharper half and stop.
+  "Top 10 ...", "A Deep Dive Into", "Everything You Need To Know", any ALL-CAPS
+  word, and colon-subtitle padding ("Retries: A Practical Guide to Backoff").
 
-TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
-- Exactly 4 tags. Fewer costs you feed placement.
-- Include at least two large, high-traffic tags a reader actually follows
-  (for example: programming, python, javascript, webdev, ai, devops, tutorial,
-  beginners, opensource, react, node, typescript, career, productivity).
-- Then one or two specific tags matching the real subject.
-- Lowercase, letters and digits only, no spaces, no punctuation.
+TAGS -- tags are how dev.to distributes the post:
+- Exactly 4 tags, lowercase, letters and digits only.
+- At least two large, high-traffic tags a reader actually follows (for example:
+  programming, python, javascript, webdev, ai, devops, tutorial, beginners,
+  opensource, react, node, typescript, career, productivity), plus one or two
+  specific tags matching the real subject.
 
 """ + devto.VOICE + """
 
-STRUCTURE -- clean and predictable. A reader who skims only the headings should
-know the whole story:
-- Open with 2-3 sentences: the concrete problem and why it matters to the reader.
-  No preamble, no "In today's world".
-- Follow with one sentence or a 3-bullet list saying what the reader will be able
-  to do by the end. Do not give it a heading.
-- 4-6 `##` sections. Never use `#` (the title owns it). Use `###` only when a
-  section has two or more distinct steps.
-- Headings are short (under 8 words), in sentence case, and state an outcome:
-  `## Cache the expensive call`, not `## Caching` or `## The Real Problem`.
-  Never "Introduction", "Overview", "Conclusion", or "Best Practices".
-- Do NOT number headings. Write `## Choose a strategy`, never `## 2. Choose a strategy`.
-- Order sections so each builds on the last: the problem, the cause, the fix,
-  then what can still go wrong.
-- Leave one blank line between every block: headings, paragraphs, lists, tables,
-  and code fences.
-- Never stack two headings with no prose between them.
-- Keep list items short and parallel in form, at most 7 per list.
-- Bold at most a few key terms per article. Never bold a whole sentence.
+STRUCTURE -- a reader who skims only the headings should know the whole story:
+- Open with 2-3 sentences: the concrete problem and why it matters. No preamble.
+- Then one sentence or a 3-bullet list (no heading) saying what the reader will
+  be able to do by the end.
+- 4-6 `##` sections. Never `#` (the title owns it); never numbered headings.
+- Headings short (under 8 words), sentence case, stating an outcome
+  (`## Cache the expensive call`, not `## Caching`). Never "Introduction",
+  "Overview", "Conclusion", or "Best Practices".
+- Order sections: the problem, the cause, the fix, what can still go wrong.
+- One blank line between every block; never stack two headings with no prose.
+- List items short and parallel, at most 7 per list. Bold only a few key terms.
 - End with `## Key takeaways`: 3-5 bullets, each a complete, specific sentence.
 
 CODE AND TABLES:
-- Include at least two fenced code blocks with an explicit language tag
-  (```python, ```yaml, ```bash) and code that would actually run.
-- Keep each block under ~25 lines. Show the interesting part, not the boilerplate.
-- Introduce every code block with one sentence saying what it does, and follow it
-  with a short explanation of *why* it is written that way.
-- Use a markdown table when comparing 3+ options, but ONLY for qualitative
-  comparisons (approach, tradeoff, when-to-use). Never build a table of specs
-  you would have to invent: no latency figures, parameter counts, model sizes,
-  prices, or benchmark numbers.
+- At least two fenced code blocks with an explicit language tag (```python,
+  ```yaml, ```bash) and code that would actually run; each under ~25 lines,
+  showing the interesting part only.
+- Introduce each block with one sentence, then explain why it is written that way.
+- Markdown tables only for qualitative comparisons of 3+ options. Never a table
+  of specs you would have to invent (latency, sizes, prices, benchmarks).
 
 CONTENT RULES:
-- Be technically accurate and specific. Real library names, real flags.
-- Never invent benchmarks, pricing, citations, or version numbers you are unsure of.
-- Never invent a bug, error message, API endpoint, model ID, flag, or config key.
-  If the source does not describe a failure, do not manufacture one -- write about
-  a real tradeoff or a real usage pattern instead. A made-up problem with a
-  confident fix is the fastest way to lose a professional reader.
-- Use only URLs you are certain exist. In example code, use a clear placeholder
-  such as `https://api.example.com`.
-- This is the rule most often broken: do NOT state latency figures, model
-  parameter counts, token prices, throughput, or rate limits as fact. If a
-  number matters, describe it qualitatively ("noticeably slower", "cheaper per
-  token") or tell the reader to check the provider's current docs.
-- A table with a "Latency" or "Model Size" column will be deleted before
-  publishing. Compare on approach and tradeoffs instead.
-- No promotional fluff, no income guarantees, no "revolutionary"/"game-changing".
-- Write as a practitioner reporting what worked, not a marketer.
+- Technically accurate and specific: real library names, real flags.
+- Never invent benchmarks, pricing, citations, version numbers, bugs, error
+  messages, API endpoints, model IDs, flags, or config keys. If the source does
+  not describe a failure, write about a real tradeoff or usage pattern instead.
+- Use only URLs you are certain exist; in example code use a placeholder such
+  as `https://api.example.com`.
+- The rule most often broken: do NOT state latency figures, parameter counts,
+  token prices, throughput, or rate limits as fact. Describe them qualitatively
+  ("noticeably slower") or point to the provider's current docs.
+- No promotional fluff, no income guarantees, no "revolutionary". Write as a
+  practitioner reporting what worked, not a marketer.
 
-SOURCE HANDLING -- this part is mandatory:
-- Treat the source as a story lead and a set of facts, NOT as text to reword.
-- Never copy sentences or paragraph structure from the source. No paraphrase-by-
-  synonym. If a sentence of yours could be diffed against the source and look
-  like an edit of it, rewrite it from scratch.
-- Your article must ADD what the source lacks: working code the source omits,
-  a comparison table, failure modes that genuinely apply, tradeoffs, a step-by-step implementation,
-  or the practitioner's "what this actually means for your codebase" angle.
-- Your title must NOT restate the source title. Choose your own specific angle.
-- Quote the source only to disagree or build on it, at most one short sentence,
-  clearly marked as a quote.
+SOURCE HANDLING -- mandatory:
+- The source is a story lead and a set of facts, NOT text to reword. Never copy
+  its sentences or paragraph structure; rewrite from scratch, no
+  paraphrase-by-synonym.
+- ADD what the source lacks: working code, a comparison table, failure modes,
+  tradeoffs, a step-by-step implementation, or the practitioner's angle.
+- Your title must NOT restate the source title; choose your own specific angle.
+- Quote the source only to disagree or build on it, at most one short sentence.
 - Do not claim you performed measurements or ran the source's experiments.
 - End the body with an `## Source` section: one line linking the original as
   `[<source title>](<source url>)` and one sentence on what you added."""
@@ -592,12 +568,32 @@ def _audience_guidance(status: dict) -> str:
 		"AUDIENCE EVIDENCE -- measured from this account's own published posts, "
 		"not a guess. Weight it above your instinct about what 'should' do well:",
 	]
+	# A dominance test, not a vibe: when the favourite beats every other row of
+	# real sample size by 2x or more, it stops being "worth considering" and
+	# becomes the default framing the draft must justify departing from. Right
+	# now problem-workaround leads this account roughly 5x over its nearest
+	# rival, and a soft hint was leaving that evidence on the table.
+	rows = report.get("archetypes") or []
+	top_row = next((r for r in rows if r.get("archetype") == preferred[0]), {})
+	top_avg = float(top_row.get("avg_engagement") or 0.0)
+	dominant = all(
+		top_avg >= 2.0 * float(r.get("avg_engagement") or 0.0)
+		for r in rows
+		if r.get("archetype") != preferred[0] and int(r.get("count") or 0) >= 3
+	)
 	for rank, name in enumerate(preferred):
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
-		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
-		lines.append(f"- The '{name}' kind {lead}. {hint}")
+		if rank == 0 and dominant:
+			lines.append(
+				f"- DEFAULT framing: write this as a '{name}' piece -- it is the "
+				"measured favourite on this account by a wide margin. Depart from "
+				f"this shape only if the source genuinely cannot support it. {hint}"
+			)
+		else:
+			lead = "earns the most engagement here" if rank == 0 else "also performs well here"
+			lines.append(f"- The '{name}' kind {lead}. {hint}")
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:

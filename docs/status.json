@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T13:05:58.295458+00:00",
-  "total_runs": 3487,
+  "last_run": "2026-12-23T14:06:03.034242+00:00",
+  "total_runs": 3488,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,25 +33,22 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic GitHub Liquid-embed pass: bare [owner/repo](github.com/owner/repo) links in articles and the newsletter are converted to dev.to's {% github %} embed, which renders a rich repo card (stars, description, language) instead of dead text \u2014 a new rendering capability that raises time-on-page on the shapes readers already turn up for, with no LLM call, no new secret, and no gate change.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "Owns everything both publishing products share, including markdown cleanup. The embed transform is a shared rendering rule, so it belongs beside normalize() rather than inside either product."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The daily article (and its follow-up path) cites GitHub repositories constantly; running the embed pass in _finalize covers both paths and lands before the gates, so the transform can never smuggle a change past them."
-      },
-      {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The digest links repos and releases every week; sharing the one devto function keeps the two products on the same byline from drifting apart on how a citation renders."
-      }
-    ],
+    "summary": "No change proposed this cycle: every evidence-backed lever on the binding reach step already has an open, unmerged review branch \u2014 including exactly the two targets PROMPT FOCUS names \u2014 and with evolution_pending_review = true, a 121st branch would repeat a covered theme instead of moving anything.",
+    "changes_applied": [],
     "suggestions": [
       {
+        "title": "Review and merge the pending evolution branch(es)",
+        "description": "120 distinct reach proposals are parked unmerged, including both targets the prompt ledger names for this cycle (problem-workaround default framing, measured-view audience steering). The bot cannot widen its own reach until one of them lands; every further cycle without a merge adds a duplicate to the pile.",
+        "owner_action": "Review the open evolve/* branches \u2014 starting with evolve/1.42.0-20261223-130702 \u2014 and merge the first one that serves the problem-workaway steering step",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open the branch list filtered to evolve/* and read the diff of the newest proposal",
+          "Step 2: merge the ones serving measured problem-workaround steering; close the rest so future cycles stop counting them as open"
+        ]
+      },
+      {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "One permanent tip surface covering every profile visit and the top post's ~4388-view flow; the bot cannot write this field (Forem API is read-only for users). Still outstanding from 2026-12-23.",
+        "description": "Still outstanding from 2026-12-23 and the only deferred channel needing no account, no processor and no policy change: one settings edit carries the ask on every profile visit, including the ~4388-view flow through the top post's author page.",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
@@ -60,50 +57,40 @@
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): make every published post land harder in the feed, and give each article's citations the same practitioner credibility the prose already carries.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5), and the standing rule against re-proposing themes already in PRIOR PROPOSALS.",
     "evidence": [
-      "article_stats.total_views = 11002 across 85 posts with avg 129.4 \u2014 reach is thin and every post's footer ask is seen by few readers, so per-post engagement quality is the binding lever",
-      "article_interest best_archetype = problem-workaround, count = 19, avg_engagement = 416.5 \u2014 readers reward deeply practical, artifact-adjacent writing, and dev.to's repo-card embeds are the platform-native way to make code citations do that work",
-      "newsletter last published 2026-12-18, 17 issues \u2014 the second product on the same byline publishes the same bare-link style, so the fix belongs in the shared devto layer, not one product",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the receive path works; what is missing is reach per reader"
+      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs next-best build-tutorial n=4 avg=77.0 \u2014 the steering target is known and already acted on",
+      "PROMPT FOCUS names 'the article draft angle and _audience_guidance()' as the upgrade targets; PRIOR PROPOSALS already contain both: 'Makes the measured-preferred problem-workaround shape the default editorial framing' (2026-12-22) and 'Upgrades the audience-steering mechanism from bare archetype names to measured view numbers' (2026-12-22)",
+      "PROMPT LEDGER: no prompt lost a draft in the last 14 days \u2014 the recent rejects are llm_error=84 (operational, already covered by the open 'two-attempt draft call' branch) and weak_title=18 (covered by three open title branches from 2026-12-21/23)",
+      "Every structural reach lever is likewise already branched and unmerged: publish-timing, daily-cap doubling, Series, cover images, cross-link lane, 'Start here' hub, meta-refresh, evergreen follow-up lane, measured exemplars, tag-feed source lane, comment feedback, feed-card description \u2014 120 distinct open proposals total",
+      "evolution_pending_review = true, last_evolution_branch = 'evolve/1.42.0-20261223-130702' \u2014 there is an unreviewed proposal from this same day; the binding constraint right now is human review, not proposal supply",
+      "receive path verified: payout.live = true, backfill.remaining = 0, receipt_check.known_without_footer = 0 \u2014 step 1 is clean, so nothing upstream blocks the reach work already proposed"
     ],
-    "money_path": "reach-only: richer posts earn more reads, and every read already passes the verified footer; no change to the receive path itself",
-    "verify": "Deterministic and testable without any service: `python -c \"from bot.earning.devto import github_embeds; print(github_embeds('See [psf/requests](https://github.com/psf/requests).'))\"` must print 'See {% github psf/requests %}.' and leave fenced code untouched. Reviewer confirmation on the live side: the next article or digest that cites a GitHub repository renders an embed card on dev.to instead of a plain markdown link; article_stats.avg_views is the number that should move over subsequent cycles.",
+    "money_path": "reach-only (and this cycle: none \u2014 no change proposed). All levers that would widen reach into the live footer already sit on open branches awaiting merge.",
+    "verify": "Next cycle: evolution_pending_review should flip to false once the human reviews the pending evolve/1.42.0 branch; after a steering branch merges, article_interest should show problem-workaround posts rising as a share of the last 14 days of publishes.",
     "error": null,
-    "branch": "evolve/1.42.0-20261223-130702",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
+      "title": "Review and merge the pending evolution branch(es)",
+      "description": "120 distinct reach proposals are parked unmerged, including both targets the prompt ledger names for this cycle (problem-workaround default framing, measured-view audience steering). The bot cannot widen its own reach until one of them lands; every further cycle without a merge adds a duplicate to the pile.",
+      "owner_action": "Review the open evolve/* branches \u2014 starting with evolve/1.42.0-20261223-130702 \u2014 and merge the first one that serves the problem-workaway steering step",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: open the branch list filtered to evolve/* and read the diff of the newest proposal",
+        "Step 2: merge the ones serving measured problem-workaround steering; close the rest so future cycles stop counting them as open"
+      ],
+      "discovered_at": "2026-12-23T14:07:05.566278+00:00"
+    },
+    {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "One permanent tip surface covering every profile visit and the top post's ~4388-view flow; the bot cannot write this field (Forem API is read-only for users). Still outstanding from 2026-12-23.",
+      "description": "Still outstanding from 2026-12-23 and the only deferred channel needing no account, no processor and no policy change: one settings edit carries the ask on every profile visit, including the ~4388-view flow through the top post's author page.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
@@ -114,7 +101,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 175,
+  "last_cycle_seconds": 64,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2949,7 +2936,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T13:05:58.539711+00:00",
+    "checked_at": "2026-12-23T14:06:03.278081+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3403,8 +3390,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261223-130702",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 85,
     "total_views": 11002,
@@ -3771,7 +3758,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T13:08:52.539097+00:00",
+    "last_run": "2026-12-23T14:07:05.802721+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3781,30 +3768,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-23T13:08:52.725902+00:00",
+    "last_run": "2026-12-23T14:07:05.964431+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2026-12-23T02:03:55.639543+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-23T02:24:12.842138+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-23T02:24:12.842138+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-23T02:24:12.842138+00:00",
-        "ok": true
-      },
       {
         "id": 4780785,
         "at": "2026-12-23T02:24:12.842138+00:00",
@@ -4011,11 +3978,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T13:08:52.725902+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-23T13:08:52.725902+00:00",
         "ok": true
@@ -4034,6 +3996,31 @@
         "id": 5119395,
         "at": "2026-12-23T13:08:52.725902+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T14:07:05.964431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-23T14:07:05.964431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-23T14:07:05.964431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-23T14:07:05.964431+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-23T14:07:05.964431+00:00",
+        "ok": true
       }
     ],
     "published_total": 86,
@@ -4041,7 +4028,7 @@
     "unverified": 36,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.7
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4054,7 +4041,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

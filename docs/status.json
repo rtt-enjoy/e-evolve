@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-22T22:59:32.175789+00:00",
-  "total_runs": 3472,
+  "last_run": "2026-12-22T23:59:34.670076+00:00",
+  "total_runs": 3473,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,119 +33,78 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful lever within the editable files is already parked on one of 119 unmerged review branches, and the binding evidence (llm_error=84) is owned by an open branch and a protected file.",
+    "summary": "No change this cycle: the binding reach step is already covered by ~30 open, unmerged proposals, the prompt ledger shows no prompt lost a draft in 14 days, and the one large untackled loss (llm_error=84, 63% of rejects) already has an open proposal awaiting review \u2014 adding a 120th variation would only widen the review backlog that is the actual bottleneck.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Add the Solana tip address to the dev.to profile bio",
-        "description": "Puts the receive path on the one surface every profile visitor sees, permanently, covering all 86+ posts and the byline itself \u2014 the doctrine's channel table names this as the only cheap row still unbuilt, and the API research already recorded that it cannot be automated.",
-        "owner_action": "Paste the payout address (and one short 'tips keep these write-ups coming' line) into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+        "title": "Review and merge the open proposal backlog, starting with the two-attempt draft retry",
+        "description": "84 of 133 lifetime draft losses are llm_error \u2014 each one is a post and a tip ask that never shipped. A single merged retry mechanism recovers more reach than any new proposal can, and ~119 open branches currently compete for the same review attention, so merging clears the path for future cycles to propose genuinely new levers instead of circling.",
+        "owner_action": "Open the review branches from PRIOR PROPOSALS and merge the strongest few, beginning with 'Adds a two-attempt draft call' (2026-12-21) and the measured-exemplar prompt upgrade.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Sign in at dev.to and open https://dev.to/settings/profile.",
-          "Step 2: Paste the address [redacted] (Solana, USDT/USDC) into the Bio and save; receipt_check's unauthenticated reads will confirm it renders publicly."
+          "Step 1: List open evolve/* branches with `gh pr list` or `git branch --list 'evolve/*'`.",
+          "Step 2: Merge the two-attempt draft-call proposal first \u2014 it targets llm_error=84, the largest reject count.",
+          "Step 3: Merge at most one prompt-shape proposal per week so article_interest can attribute the effect."
         ]
       },
       {
-        "title": "Triage the 119 open review branches instead of waiting for new proposals",
-        "description": "Reach improvements (measured exemplars, follow-ups, series, tag steering, title-first drafting, the llm_error retry) already exist as proposed diffs; merging even a handful converts parked work into published posts and a wider ask, which is the actual binding constraint.",
-        "owner_action": "Review and merge or close the open evolve/* branches, starting with the two-attempt llm_error fix (63% of lost drafts) and the archetype-steering set.",
+        "title": "Add the receive address to the dev.to profile bio (one-time, two minutes)",
+        "description": "Carries the ask on every profile visit permanently \u2014 including the 11,002 lifetime views' worth of readers who land on the profile rather than a single post. Confirmed non-automatable in the doctrine's API research; only the owner can do it.",
+        "owner_action": "Paste the Solana address from status.payout_public into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches matching 'evolve/*' on the repository.",
-          "Step 2: Merge the llm_error retry branch first, then one archetype-steering branch per cycle so article_interest can attribute each change separately."
-        ]
-      },
-      {
-        "title": "Choose a niche_focus for the weekly newsletter",
-        "description": "newsletter.py already supports a per-issue audience angle (config key niche_focus, currently empty) and the measured audience is clear: practical problem-workaround readers in selfhosting/privacy (best post 4,388 views, winning tags twitter/selfhosting/privacy/nginx). Setting it angles every future issue for the readers who actually show up.",
-        "owner_action": "Add a niche_focus value (e.g. 'developers who self-host and care about privacy') under config/strategy.json \u2192 newsletter.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open config/strategy.json and find the 'newsletter' section.",
-          "Step 2: Set \"niche_focus\" to one audience phrase; the next weekly issue angles each story for that reader with no other change."
+          "Step 1: Open https://dev.to/settings, edit the Bio field.",
+          "Step 2: Paste the address [redacted] (Solana, USDT/USDC).",
+          "Step 3: Save; receipt_check and the wallet balance will observe the effect with no code change."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); checked against the full open-proposal ledger before concluding",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel)",
     "evidence": [
-      "article_rejects.counts: llm_error=84 of 133 total (63% of lost drafts) \u2014 but the two-attempt draft-call fix is already an open 2026-12-21 branch, and the retry/fallback engine itself (bot/llm.py) is protected and already has a live atria fallback",
-      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs every other archetype 43.8-77.0 \u2014 the archetype-steering lever (_audience_guidance, _prefer_proven_archetypes, measured exemplars, tag-reach) is covered by at least 8 open branches from 2026-12-20/21/22",
-      "article_stats.best_views = 4388 (Nitter/selfhosting post), winning_tags = [twitter, selfhosting, privacy, nginx, infosec, computervision] \u2014 the follow-up, evergreen-refresh, hub, cross-link and series mechanisms that exploit this are all open branches",
-      "receipt_check.covered/published_total = 50/86, coverage_complete = None \u2014 but receipt_check.py and backfill.py are in this cycle's omitted set and retry loops are a known dead end",
-      "PROMPT FOCUS: no prompt lost a draft in the last 14 days \u2014 the ledger's own instruction is that prompt upgrades fire on a measured loss, and there is none",
-      "last_evolution_branch = null and evolution_pending_review = false: 119 proposed branches sit unmerged, so the bottleneck is review throughput, not idea supply"
+      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs next-best build-tutorial n=4 avg=77.0 \u2014 the steering signal is already known and every steering mechanism is already proposed",
+      "article_rejects.counts total=133 with llm_error=84 \u2014 the dominant draft loss is transient LLM failure, not any gate or prompt",
+      "PROMPT FOCUS: no prompt lost a draft (last 14 days) \u2014 no prompt redesign clears the evidence bar",
+      "PRIOR PROPOSALS: 119 distinct open branches, including a two-attempt draft call (2026-12-21), audience steering upgrades, tag-reach, series, cross-links, and timing \u2014 every lever this brief could name is already parked for human review",
+      "evolution_pending_review = false and last_evolution_branch = null \u2014 the review pipeline drains each cycle, so open branches are the queue, and the rate-limiting resource is human review, not proposal supply"
     ],
-    "money_path": "none (no change proposed); a merge of the open branches is what moves reach",
-    "verify": "Next cycle's article_rejects.counts should show llm_error shrinking once the open two-attempt branch merges; article_interest rows for the steered archetypes should show rising n and avg_engagement as the steering branches merge. No new status fields from this cycle.",
+    "money_path": "reach-only (no change proposed)",
+    "verify": "Next cycle: article_rejects.counts.llm_error should stop growing if the two-attempt proposal is merged; preferred_archetypes and avg_views are the fields the already-open reach proposals move. Nothing this proposal adds can be verified because nothing ships.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Add the Solana tip address to the dev.to profile bio",
-      "description": "Puts the receive path on the one surface every profile visitor sees, permanently, covering all 86+ posts and the byline itself \u2014 the doctrine's channel table names this as the only cheap row still unbuilt, and the API research already recorded that it cannot be automated.",
-      "owner_action": "Paste the payout address (and one short 'tips keep these write-ups coming' line) into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+      "title": "Review and merge the open proposal backlog, starting with the two-attempt draft retry",
+      "description": "84 of 133 lifetime draft losses are llm_error \u2014 each one is a post and a tip ask that never shipped. A single merged retry mechanism recovers more reach than any new proposal can, and ~119 open branches currently compete for the same review attention, so merging clears the path for future cycles to propose genuinely new levers instead of circling.",
+      "owner_action": "Open the review branches from PRIOR PROPOSALS and merge the strongest few, beginning with 'Adds a two-attempt draft call' (2026-12-21) and the measured-exemplar prompt upgrade.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Sign in at dev.to and open https://dev.to/settings/profile.",
-        "Step 2: Paste the address [redacted] (Solana, USDT/USDC) into the Bio and save; receipt_check's unauthenticated reads will confirm it renders publicly."
+        "Step 1: List open evolve/* branches with `gh pr list` or `git branch --list 'evolve/*'`.",
+        "Step 2: Merge the two-attempt draft-call proposal first \u2014 it targets llm_error=84, the largest reject count.",
+        "Step 3: Merge at most one prompt-shape proposal per week so article_interest can attribute the effect."
       ],
-      "discovered_at": "2026-12-22T23:00:25.279224+00:00"
+      "discovered_at": "2026-12-23T00:00:08.853448+00:00"
     },
     {
-      "title": "Triage the 119 open review branches instead of waiting for new proposals",
-      "description": "Reach improvements (measured exemplars, follow-ups, series, tag steering, title-first drafting, the llm_error retry) already exist as proposed diffs; merging even a handful converts parked work into published posts and a wider ask, which is the actual binding constraint.",
-      "owner_action": "Review and merge or close the open evolve/* branches, starting with the two-attempt llm_error fix (63% of lost drafts) and the archetype-steering set.",
+      "title": "Add the receive address to the dev.to profile bio (one-time, two minutes)",
+      "description": "Carries the ask on every profile visit permanently \u2014 including the 11,002 lifetime views' worth of readers who land on the profile rather than a single post. Confirmed non-automatable in the doctrine's API research; only the owner can do it.",
+      "owner_action": "Paste the Solana address from status.payout_public into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches matching 'evolve/*' on the repository.",
-        "Step 2: Merge the llm_error retry branch first, then one archetype-steering branch per cycle so article_interest can attribute each change separately."
+        "Step 1: Open https://dev.to/settings, edit the Bio field.",
+        "Step 2: Paste the address [redacted] (Solana, USDT/USDC).",
+        "Step 3: Save; receipt_check and the wallet balance will observe the effect with no code change."
       ],
-      "discovered_at": "2026-12-22T23:00:25.279224+00:00"
-    },
-    {
-      "title": "Choose a niche_focus for the weekly newsletter",
-      "description": "newsletter.py already supports a per-issue audience angle (config key niche_focus, currently empty) and the measured audience is clear: practical problem-workaround readers in selfhosting/privacy (best post 4,388 views, winning tags twitter/selfhosting/privacy/nginx). Setting it angles every future issue for the readers who actually show up.",
-      "owner_action": "Add a niche_focus value (e.g. 'developers who self-host and care about privacy') under config/strategy.json \u2192 newsletter.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open config/strategy.json and find the 'newsletter' section.",
-        "Step 2: Set \"niche_focus\" to one audience phrase; the next weekly issue angles each story for that reader with no other change."
-      ],
-      "discovered_at": "2026-12-22T23:00:25.279224+00:00"
+      "discovered_at": "2026-12-23T00:00:08.853448+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 267,
+  "last_cycle_seconds": 35,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2981,7 +2940,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-22T22:59:32.343844+00:00",
+    "checked_at": "2026-12-22T23:59:35.077409+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3803,7 +3762,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-22T23:03:58.468574+00:00",
+    "last_run": "2026-12-23T00:00:09.117618+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3813,30 +3772,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-22T23:03:58.610082+00:00",
+    "last_run": "2026-12-23T00:00:09.324028+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4552210,
-        "at": "2026-12-22T12:04:40.274594+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-22T13:02:39.409196+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-22T13:02:39.409196+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-22T13:02:39.409196+00:00",
-        "ok": true
-      },
       {
         "id": 4356423,
         "at": "2026-12-22T13:02:39.409196+00:00",
@@ -4043,11 +3982,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-22T23:03:58.610082+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-22T23:03:58.610082+00:00",
         "ok": true
@@ -4065,6 +3999,31 @@
       {
         "id": 5226047,
         "at": "2026-12-22T23:03:58.610082+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T00:00:09.324028+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-23T00:00:09.324028+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-23T00:00:09.324028+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-23T00:00:09.324028+00:00",
+        "ok": true
+      },
+      {
+        "id": 5119395,
+        "at": "2026-12-23T00:00:09.324028+00:00",
         "ok": true
       }
     ],
@@ -4086,7 +4045,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

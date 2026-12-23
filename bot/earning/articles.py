@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -337,6 +337,21 @@ def _publish_once(
 		}], False
 
 	results = []
+
+	# Cross-product funnel: a one-off article currently sends each reader back
+	# to the feed and nothing else, while a weekly digest already publishes
+	# under the same byline (17 issues and counting). When the latest issue is
+	# recent, attach a pointer so a reader who liked this post has a recurring
+	# thing to return to. Deterministic and post-gate like the footer: the URL
+	# is the real published one from status, never something the model wrote.
+	news = status.get("newsletter_daily") or {}
+	last_at = parse_dt(news.get("published_at"))
+	last_url = str(news.get("last_url") or "")
+	if last_at and last_url and (datetime.now(timezone.utc) - last_at) <= timedelta(days=9):
+		article["_digest_promo"] = {
+			"title": str(news.get("last_title") or "the latest issue"),
+			"url": last_url,
+		}
 
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)

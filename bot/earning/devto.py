@@ -313,6 +313,18 @@ def publish(article: dict, api_key: str) -> dict:
     footer is appended to what they approved.
     """
 	article = payout.add_footer(dict(article))
+	# Same posture as the footer: a deterministic, post-gate append with no
+	# LLM call, pointing at a URL this bot itself published. Dropped silently
+	# when no recent issue exists, so a stale link can never ship.
+	promo = article.pop("_digest_promo", None)
+	if isinstance(promo, dict) and str(promo.get("url") or "").startswith("https://dev.to/"):
+		body = str(article.get("body_markdown") or "")
+		if promo["url"] not in body:
+			article["body_markdown"] = body.rstrip() + (
+				"\n\n## Weekly digest\n\nI also write a short weekly digest of what "
+				"shipped in tech. The latest issue is ["
+				+ str(promo.get("title") or "here") + "](" + promo["url"] + ").\n"
+			)
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.
 	article["title"] = fix_title_casing(article.get("title", "")) or "Untitled"
@@ -342,6 +354,7 @@ def publish(article: dict, api_key: str) -> dict:
 			"success": True,
 			"title": article.get("title", "Untitled"),
 			"url": article_url,
+			"digest_promo": bool(promo),
 			# Still 0.0, and still for the original reason: a non-zero constant
 			# here fabricates earnings. dev.to pays nothing for a post.
 			#

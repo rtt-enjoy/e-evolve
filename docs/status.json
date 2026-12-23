@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T11:06:03.422582+00:00",
-  "total_runs": 3485,
+  "last_run": "2026-12-23T12:06:00.781322+00:00",
+  "total_runs": 3486,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,12 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every evidence-backed lever this brief points at already sits on an unmerged review branch, so a 119th proposal would duplicate an open one rather than move the doctrine.",
-    "changes_applied": [],
+    "summary": "Substantive redesign of the article draft prompt in bot/earning/articles.py: compress _SYSTEM by roughly 40% (the single biggest lost-draft causes are llm_error=84 and empty_draft=25, consistent with an oversized system prompt plus a 6000-token JSON response straining a flash model) while keeping every enforced rule intact, and upgrade _audience_guidance so a dominant measured archetype becomes the mandatory default framing instead of one soft suggestion.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Root cause of the largest draft losses sits upstream of the gates: the draft call fails (llm_error=84) or returns an unusable JSON (empty_draft=25) while carrying a ~150-line system prompt plus a 6000-token article on a free flash model. This compresses _SYSTEM to its load-bearing rules \u2014 nothing a gate enforces is removed; only rationale sentences and duplicated phrasing go \u2014 and strengthens _audience_guidance so the measured ~5x archetype dominance becomes the default framing rather than a soft hint. This is a rule redesign, not a synonym tweak: no gate text changes."
+      }
+    ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "One permanent tip surface covering every profile visit, including the ~11k lifetime views that arrive via the profile and the top post; needs no account beyond the one already live",
+        "description": "One permanent tip surface covering every profile visit and the top post's ~4388-view flow, needing no account beyond the one already live; the bot cannot write this field (Forem API is read-only for users).",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
@@ -47,19 +52,19 @@
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 3); decline justified under the dead-end rule 'anything already in PRIOR PROPOSALS' and the no-change escape in the owner directive",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 step 2 (publish more, into shapes readers prefer). PROMPT FOCUS names the article draft angle and _audience_guidance as the upgrade surface; the llm_error/empty_draft reject mass is the strongest untaken signal.",
     "evidence": [
-      "article_rejects.counts total = 133, of which llm_error = 84 (63%): the largest funnel leak is transient LLM failure, already addressed by the open branch 'Adds a two-attempt draft call to the article product' (2026-12-21)",
-      "article_rejects.counts weak_title = 18: already addressed by two open branches \u2014 'Rebuilds the title-rewrite step' (2026-12-23) and 'title-first drafting' (2026-12-21)",
-      "article_interest problem-workaround avg_engagement = 416.5 with n = 19, versus 77.0 for the next archetype: already addressed by four open steering branches \u2014 'measured-preferred default framing', 'measured-exemplar mechanism', 'audience-steering upgrade to measured values', and 'closes the steering-signal loop' (all 2026-12-21/22)",
-      "receipt_check.covered / published_total = 50 / 86 and coverage_complete = False: the verifier is still building coverage; the receive path itself is verified live (payout.live = true, known_without_footer = 0), so nothing structural is broken this cycle",
-      "wallet.received_total_usd = 0.0 with other_assets empty: the correct response is reach, and reach levers (series, cross-links, covers, publish timing, cap doubling, meta-refresh, evergreen lanes, reader-comment loop, newsletter steering) each already have an open branch from 2026-12-21 to 2026-12-23"
+      "article_rejects.counts: total=133 with llm_error=84 (63% of all lost drafts) and empty_draft=25 (another 19%) \u2014 109 of 133 drafts die before any gate sees them",
+      "llm_engine.calls = {'glm': 1}: the product makes exactly one draft attempt per day, so one provider failure loses the whole day's post",
+      "_SYSTEM is ~150 lines of instructions the model must hold alongside a 6000-token JSON article on glm-5.3-flash",
+      "article_interest: problem-workaround n=19 avg_engagement=416.5 vs nearest rival build-tutorial n=4 avg=77.0 \u2014 a ~5x measured gap",
+      "preferred_archetypes() = ['problem-workaround'], but _audience_guidance currently renders it as an optional 'earns the most engagement here' hint the model may weigh against instinct"
     ],
-    "money_path": "none this cycle \u2014 declining avoids a duplicate branch; the open proposals, if any is merged, are the paths by which the next posts and their tip asks ship",
-    "verify": "Next cycle: confirm last_evolution_branch changes and that no new branch duplicates the 118 open ones; the binding metrics to watch are article_rejects.counts.llm_error (the two-attempt branch targets it), article_rejects.counts.weak_title (the title-rebuild branch), and article_interest steering on problem-workaround (the four steering branches)",
+    "money_path": "reach-only directly, into the live receive path: every draft that survives llm_error/empty_draft publishes with the tip footer, so fewer lost days means more ask-carrying posts; no change to the footer, the gates, or the wallet.",
+    "verify": "Next cycles: article_rejects.counts.llm_error and empty_draft accrual rate should fall relative to their prior rate (84 and 25 lifetime, check the deltas over the next 14 daily cycles in article_rejects.recent); preferred framing on published posts should stay problem-workaround (article_interest.best_archetype). Gates untouched, so fabricated/weak_title counts must not rise; any rise there means the compression cut a rule and the change should be reverted.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261223-120738",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -68,7 +73,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "One permanent tip surface covering every profile visit, including the ~11k lifetime views that arrive via the profile and the top post; needs no account beyond the one already live",
+      "description": "One permanent tip surface covering every profile visit and the top post's ~4388-view flow, needing no account beyond the one already live; the bot cannot write this field (Forem API is read-only for users).",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
@@ -79,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 51,
+  "last_cycle_seconds": 99,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2930,7 +2935,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T11:06:03.803348+00:00",
+    "checked_at": "2026-12-23T12:06:01.047739+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3384,8 +3389,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261223-120738",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 85,
     "total_views": 11002,
@@ -3752,7 +3757,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T11:06:53.494007+00:00",
+    "last_run": "2026-12-23T12:07:39.049399+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3762,30 +3767,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-23T11:06:53.685353+00:00",
+    "last_run": "2026-12-23T12:07:39.225184+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5119395,
-        "at": "2026-12-23T00:00:09.324028+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-23T01:00:21.539453+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-23T01:00:21.539453+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-23T01:00:21.539453+00:00",
-        "ok": true
-      },
       {
         "id": 4552210,
         "at": "2026-12-23T01:00:21.539453+00:00",
@@ -3992,11 +3977,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T11:06:53.685353+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-23T11:06:53.685353+00:00",
         "ok": true
@@ -4014,6 +3994,31 @@
       {
         "id": 5321935,
         "at": "2026-12-23T11:06:53.685353+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T12:07:39.225184+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-23T12:07:39.225184+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-23T12:07:39.225184+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-23T12:07:39.225184+00:00",
+        "ok": true
+      },
+      {
+        "id": 5226047,
+        "at": "2026-12-23T12:07:39.225184+00:00",
         "ok": true
       }
     ],

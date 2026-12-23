@@ -18,7 +18,7 @@ from typing import Any
 
 import requests
 
-from . import payout
+from . import covers, payout
 
 log = logging.getLogger(__name__)
 
@@ -316,6 +316,11 @@ def publish(article: dict, api_key: str) -> dict:
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.
 	article["title"] = fix_title_casing(article.get("title", "")) or "Untitled"
+	# Feed-card reach: a deterministic cover from the gate-approved title.
+	# None (and cover_image omitted) whenever generation cannot run, so this
+	# can never block or alter a publish.
+	cover_url = covers.attach(article)
+
 	url = "https://dev.to/api/articles"
 	headers = {
 		"api-key": api_key,
@@ -328,6 +333,7 @@ def publish(article: dict, api_key: str) -> dict:
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],
+			**({"cover_image": cover_url} if cover_url else {}),
 		}
 	}
 	
@@ -342,6 +348,7 @@ def publish(article: dict, api_key: str) -> dict:
 			"success": True,
 			"title": article.get("title", "Untitled"),
 			"url": article_url,
+			"cover_url": cover_url,
 			# Still 0.0, and still for the original reason: a non-zero constant
 			# here fabricates earnings. dev.to pays nothing for a post.
 			#

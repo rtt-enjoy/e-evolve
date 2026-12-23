@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T10:06:01.330970+00:00",
-  "total_runs": 3484,
+  "last_run": "2026-12-23T11:06:03.422582+00:00",
+  "total_runs": 3485,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,52 +33,33 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic cross-product funnel: each daily article, after all gates, links the latest weekly digest issue when one is recent, so a reader who arrives on a one-off post has a recurring thing to return to instead of only the feed.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Attach the digest pointer to the article just before publishing, after every gate has run, sourced from the real last published issue in status \u2014 never model-generated."
-      },
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "Render the digest pointer into the published body next to the footer \u2014 the one place both products' publishes converge, after the gates, and report it on the action result so the reviewer can see it happened."
-      }
-    ],
+    "summary": "No change this cycle: every evidence-backed lever this brief points at already sits on an unmerged review branch, so a 119th proposal would duplicate an open one rather than move the doctrine.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge, do not generate: the reach levers already exist as open branches",
-        "description": "117 review branches already cover the prompt and reach space (title-first drafting, two-attempt draft call, archetype framing). One review session merging the strongest few ships more reach than another proposal can.",
-        "owner_action": "Review the open evolve/* branches and merge the two-attempt draft call (llm_error=84, the largest reject bucket) plus the title-first drafting branch (weak_title=18, empty_draft=25), closing near-duplicates.",
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "One permanent tip surface covering every profile visit, including the ~11k lifetime views that arrive via the profile and the top post; needs no account beyond the one already live",
+        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List branches with `git branch -r | grep evolve/`.",
-          "Step 2: Merge the 2026-12-21 two-attempt draft call branch first.",
-          "Step 3: Merge the title-first rewrite branch next; close the near-identical ALL-CAPS title variants."
-        ]
-      },
-      {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "The one deferred channel that needs no account, processor or policy change: one manual edit covers every profile visitor permanently, and profile visits are where readers who liked a post go next.",
-        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the Bio field.",
-          "Step 2: Paste the Solana address and save; receipt_check observes published posts, so confirm visually once."
+          "Step 1: open dev.to/settings and edit the Bio field",
+          "Step 2: paste the address from status.payout_public.address so profile visitors see the same ask the article footers carry"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): deepen the audience the publishing already earns, using an artifact that already exists.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 3); decline justified under the dead-end rule 'anything already in PRIOR PROPOSALS' and the no-change escape in the owner directive",
     "evidence": [
-      "article_stats: 85 posts, 11002 views, avg 129.4, best 4388 \u2014 a large one-time audience with no recurring surface pointed at from the articles",
-      "newsletter last published 2026-12-18T09:39:15Z, 17 issues total \u2014 a live weekly product the daily articles never mention or link",
-      "receipt_check.covered / published_total = 50 / 86 and payout.live = true \u2014 the receive path is live and verified, so the binding work is reach",
-      "wallet.received_total_usd = 0.0 \u2014 more recurring readers are the cheapest way to multiply footer impressions on an already-verified ask"
+      "article_rejects.counts total = 133, of which llm_error = 84 (63%): the largest funnel leak is transient LLM failure, already addressed by the open branch 'Adds a two-attempt draft call to the article product' (2026-12-21)",
+      "article_rejects.counts weak_title = 18: already addressed by two open branches \u2014 'Rebuilds the title-rewrite step' (2026-12-23) and 'title-first drafting' (2026-12-21)",
+      "article_interest problem-workaround avg_engagement = 416.5 with n = 19, versus 77.0 for the next archetype: already addressed by four open steering branches \u2014 'measured-preferred default framing', 'measured-exemplar mechanism', 'audience-steering upgrade to measured values', and 'closes the steering-signal loop' (all 2026-12-21/22)",
+      "receipt_check.covered / published_total = 50 / 86 and coverage_complete = False: the verifier is still building coverage; the receive path itself is verified live (payout.live = true, known_without_footer = 0), so nothing structural is broken this cycle",
+      "wallet.received_total_usd = 0.0 with other_assets empty: the correct response is reach, and reach levers (series, cross-links, covers, publish timing, cap doubling, meta-refresh, evergreen lanes, reader-comment loop, newsletter steering) each already have an open branch from 2026-12-21 to 2026-12-23"
     ],
-    "money_path": "reach-only: no new ask is added; the mechanism routes article readers into the weekly digest, whose issues carry the same footer, so returning readers see the receive path more often.",
-    "verify": "Next cycle's published article (or `force articles 1`) ends with a '## Weekly digest' section linking exactly status.newsletter_daily.last_url, and the publish action dict reports digest_promo: true when the issue is under 9 days old (it reports false and appends nothing when the digest is stale or unpublished). Both are visible in earnings-log.md and docs/status.json; no gate, threshold, or prompt rule is touched.",
+    "money_path": "none this cycle \u2014 declining avoids a duplicate branch; the open proposals, if any is merged, are the paths by which the next posts and their tip asks ship",
+    "verify": "Next cycle: confirm last_evolution_branch changes and that no new branch duplicates the 118 open ones; the binding metrics to watch are article_rejects.counts.llm_error (the two-attempt branch targets it), article_rejects.counts.weak_title (the title-rebuild branch), and article_interest steering on problem-workaround (the four steering branches)",
     "error": null,
-    "branch": "evolve/1.42.0-20261223-100717",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -86,31 +67,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge, do not generate: the reach levers already exist as open branches",
-      "description": "117 review branches already cover the prompt and reach space (title-first drafting, two-attempt draft call, archetype framing). One review session merging the strongest few ships more reach than another proposal can.",
-      "owner_action": "Review the open evolve/* branches and merge the two-attempt draft call (llm_error=84, the largest reject bucket) plus the title-first drafting branch (weak_title=18, empty_draft=25), closing near-duplicates.",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "One permanent tip surface covering every profile visit, including the ~11k lifetime views that arrive via the profile and the top post; needs no account beyond the one already live",
+      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List branches with `git branch -r | grep evolve/`.",
-        "Step 2: Merge the 2026-12-21 two-attempt draft call branch first.",
-        "Step 3: Merge the title-first rewrite branch next; close the near-identical ALL-CAPS title variants."
+        "Step 1: open dev.to/settings and edit the Bio field",
+        "Step 2: paste the address from status.payout_public.address so profile visitors see the same ask the article footers carry"
       ],
-      "discovered_at": "2026-12-23T10:07:17.525414+00:00"
-    },
-    {
-      "title": "Put the wallet address in the dev.to profile bio",
-      "description": "The one deferred channel that needs no account, processor or policy change: one manual edit covers every profile visitor permanently, and profile visits are where readers who liked a post go next.",
-      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the Bio field.",
-        "Step 2: Paste the Solana address and save; receipt_check observes published posts, so confirm visually once."
-      ],
-      "discovered_at": "2026-12-23T10:07:17.525414+00:00"
+      "discovered_at": "2026-12-23T11:06:53.226560+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 77,
+  "last_cycle_seconds": 51,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2961,7 +2930,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T10:06:01.690322+00:00",
+    "checked_at": "2026-12-23T11:06:03.803348+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3415,8 +3384,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261223-100717",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 85,
     "total_views": 11002,
@@ -3783,7 +3752,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-23T10:07:17.760581+00:00",
+    "last_run": "2026-12-23T11:06:53.494007+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3793,30 +3762,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-23T10:07:17.955426+00:00",
+    "last_run": "2026-12-23T11:06:53.685353+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5226047,
-        "at": "2026-12-22T23:03:58.610082+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-23T00:00:09.324028+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-23T00:00:09.324028+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-23T00:00:09.324028+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-12-23T00:00:09.324028+00:00",
@@ -4023,11 +3972,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-23T10:07:17.955426+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-23T10:07:17.955426+00:00",
         "ok": true
@@ -4045,6 +3989,31 @@
       {
         "id": 5194050,
         "at": "2026-12-23T10:07:17.955426+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-23T11:06:53.685353+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-23T11:06:53.685353+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-23T11:06:53.685353+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-23T11:06:53.685353+00:00",
+        "ok": true
+      },
+      {
+        "id": 5321935,
+        "at": "2026-12-23T11:06:53.685353+00:00",
         "ok": true
       }
     ],

@@ -465,7 +465,18 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		if better:
 			article["title"] = better
 		else:
-			return _reject("weak_title", ", ".join(title_issues))
+			# The rewrite call failed or its output still failed the gate. The
+			# body itself already passed fabrication, tone and format checks --
+			# discarding it over a headline wastes a finished draft and the
+			# footer ask on it. The structure rules require every section
+			# heading to state an outcome, so the first heading is often
+			# title-grade already. Try it deterministically before rejecting.
+			salvaged = _salvage_title(article["body_markdown"])
+			if salvaged:
+				article["title"] = salvaged
+				log.info("[articles] title salvaged from first heading: %r", salvaged)
+			else:
+				return _reject("weak_title", ", ".join(title_issues))
 
 	problems = _format_problems(article["body_markdown"])
 	if problems:
@@ -531,6 +542,29 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		return None
 	log.info("[articles] title improved: %r", candidate)
 	return candidate
+
+
+def _salvage_title(body: str, cfg: dict | None = None) -> Optional[str]:
+	"""Build a gate-passing title from the body's own first section heading.
+
+	Purely deterministic: no LLM call, so it costs nothing when it succeeds and
+	nothing when it fails. The structure rules demand headings that state an
+	outcome in sentence case, under 8 words -- the same properties a good title
+	needs. Candidates are tried in order (first heading, then second) and each
+	must pass the SAME ``_title_problems`` gate the original title failed; the
+	gate is never bypassed or softened, only given a better input. Returns None
+	when no heading produces a clean title, and the caller rejects as before.
+	"""
+	cfg = cfg or _config()
+	for line in re.findall(r"^## (.+)$", str(body or ""), re.MULTILINE)[:2]:
+		candidate = devto.fix_title_casing(line.strip())
+		if not candidate:
+			continue
+		# A bare heading lacks the article's subject, so the concrete thing at
+		# stake may be missing; if the gate says so, the next candidate tries.
+		if not _title_problems(candidate, cfg):
+			return candidate
+	return None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

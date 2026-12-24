@@ -41,6 +41,13 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen revisit: when nothing clears the recent window, the follow-up
+	# lane may instead go deeper on an all-time top performer. The high view
+	# floor keeps this to posts the audience has genuinely proven (the current
+	# best holds 4388 views against a 128 average), and followed_up_ids still
+	# limits it to one revisit per post, ever.
+	"evergreen_revisit_min_views": 300,
+	"evergreen_revisit_window_hours": 87600,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -673,6 +680,22 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		min_views=1 if forced else int(cfg["followup_min_views"]),
 		exclude_ids=done,
 	)
+	if not best and not forced:
+		# Nothing recent earned a sequel. Fall back to the account's all-time
+		# top performer: the back catalogue is evergreen search traffic and
+		# holds the audience's biggest proven subject, which the 48-hour
+		# window above structurally cannot reach. A 300-view floor keeps this
+		# to clear winners, and the done-list below still allows one revisit
+		# per post, ever.
+		best = devto_stats.top_performer(
+			published,
+			within_hours=int(cfg["evergreen_revisit_window_hours"]),
+			min_views=int(cfg["evergreen_revisit_min_views"]),
+			exclude_ids=done,
+		)
+		if best:
+			log.info("[articles] revisiting all-time top performer %r (%d views)",
+					 best.get("title", "")[:60], best.get("page_views", 0))
 	if not best:
 		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
 				 cfg["followup_min_views"], cfg["followup_window_hours"])

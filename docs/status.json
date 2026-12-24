@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T03:17:09.195922+00:00",
-  "total_runs": 3502,
+  "last_run": "2026-12-24T04:17:18.011982+00:00",
+  "total_runs": 3503,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,31 +33,42 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No new branch: every lever the evidence names is already covered by an open, unmerged proposal \u2014 most importantly llm_error=84 (63% of all 133 lost drafts, the single largest measured loss) is exactly what the open 'two-attempt draft call' branch fixes, and the next-largest losses (weak_title=18, empty_draft=25) plus every audience-steering, sourcing, timing, and newsletter angle the article_interest data supports each have pending branches from 2026-12-21..24; adding a 129th variant on the same files would bury the reviewable fix, not add reach.",
+    "summary": "No change this cycle: the binding reach problem (84 of 133 drafts lost to llm_error) is already fixed on an open, unmerged review branch (the two-attempt draft call), and every other substantive reach lever the evidence supports \u2014 measured archetype steering, measured exemplars, tag-source lanes, series, cross-links, title salvage \u2014 already sits on one of 128 open branches; opening a near-duplicate branch on the same evidence would add review noise, not reach. The one untaken, evidence-backed reach action is the owner's two-minute profile-bio edit, surfaced in suggestions.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Review and merge the two pending throughput branches",
-        "description": "The measured funnel says 109 of 133 lost drafts (llm_error 84 + weak_title 18 + a few empty) die before publication, and fixes for both already sit unmerged on review branches from this cycle. Merging them is the highest-leverage reach action available: each recovered draft is a daily post carrying the verified tip footer to the problem-workaround audience the account measurably over-indexes on.",
-        "owner_action": "Open evolve/1.42.0-20261224-030103 and the 'two-attempt draft call' branch, review the diffs, and merge whichever passes review.",
+        "title": "Merge the two-attempt draft call branch (the 84-draft fix)",
+        "description": "llm_error has burned 84 of 133 lost drafts. A second attempt on transient LLM failure converts a silent no-publish day into a footered post reaching the problem-workaround audience \u2014 the single largest recoverable reach loss in the system.",
+        "owner_action": "Review the 'two-attempt draft call' review branch and merge it if the diff is clean.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Check out evolve/1.42.0-20261224-030103 and read the diff against main; confirm it only touches bot/earning/articles.py.",
-          "Step 2: Run python -m bot.tests (or the test subset for articles) on the branch.",
-          "Step 3: Merge if clean; next cycle, watch article_rejects.counts.llm_error and weak_title in status.json to confirm the loss rates flatten."
+          "Step 1: Check out the branch and confirm it only touches bot/earning/articles.py and adds one retry around the draft call.",
+          "Step 2: Run the article tests on the branch.",
+          "Step 3: Merge; next cycle, confirm article_rejects.counts.llm_error has stopped climbing."
+        ]
+      },
+      {
+        "title": "Add the wallet address to the dev.to profile bio",
+        "description": "The doctrine's channel table names this the one cheap exception: a permanent ask on every profile visit, no account, no processor, no policy change \u2014 two minutes of owner action that code cannot perform (Forem's users API is show-only).",
+        "owner_action": "Open dev.to/settings and paste the published receive address (payout_public.address, Solana USDT/USDC) into the Bio field once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Go to https://dev.to/settings/profile.",
+          "Step 2: Append to the bio: 'Support this work \u2014 USDT/USDC on Solana: <address>'.",
+          "Step 3: Save; the ask then rides on every profile visit from every article byline permanently."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel): the receive path is verified (payout.live=true, known_without_footer=0), so the binding work is draft throughput and reader fit, and the funnel data says the bottleneck is draft loss, not prompt angle.",
+    "direction": "Checklist step 4 \u2014 reach into the live receive path; Principle 5 (measure the funnel); Principle 3h (profile bio row, the one cheap owner-action channel)",
     "evidence": [
-      "article_rejects.counts: llm_error=84 of total=133 \u2014 the dominant gate loss, and a lost draft is one post and one tip ask that never ships",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 already covered by the open title-salvage branch",
-      "article_interest: problem-workaround n=19 avg_engagement=417.0 vs account avg_views=128.3 \u2014 steering toward it is implemented and pending in multiple open branches",
-      "last_evolution_branch = 'evolve/1.42.0-20261224-030103', evolution_pending_review = true \u2014 a proposal from this same cycle is already awaiting the human decision that unblocks throughput",
-      "wallet.received_total_usd = 0.0 with other_assets empty \u2014 consistent with a reach problem, which is a throughput problem while llm_error discards ~84 draft-days"
+      "article_rejects.counts: llm_error=84 of total 133 \u2014 63% of lost drafts die before any prompt rule matters, and the fix is already drafted on the 'two-attempt draft call' branch",
+      "receipt_check.covered/published_total = 50/87 and coverage_complete = False \u2014 receive path coverage work is mid-rotation, not a lever code can accelerate",
+      "wallet.received_total_usd = 0.0 with wallet.other_assets empty and payout.live = true \u2014 the constraint is reach, and the highest-reach unmerged work is the pending branch",
+      "article_interest: problem-workaround n=19 avg_engagement=417.0 vs engineering-culture n=4 avg=43.8 \u2014 steering mechanisms exploiting this are already proposed on open branches",
+      "payout_public.address is published on articles, newsletter and dashboard, but the dev.to profile bio (a permanent ask surface seen by every profile visitor) still has no address \u2014 the doctrine's one remaining no-secret channel needs an owner settings edit, not code"
     ],
-    "money_path": "none (maintenance/no-change): the receive path is live and verified; the lever that would move reach is merging the already-pending throughput fixes, not another branch.",
-    "verify": "After the owner merges the open two-attempt draft-call branch, article_rejects.counts.llm_error should stop growing at its current rate (84 and climbing) while article_daily.published holds at 1/day; after merging the title-salvage branch, weak_title should flatten from 18.",
+    "money_path": "none this cycle \u2014 the money-relevant change (recovering 84 llm_error drafts per their rate, each carrying the verified footer) already exists on the open branch the owner has not merged; starting a parallel implementation would duplicate it",
+    "verify": "Next cycle after the pending branch merges: status.article_rejects.counts.llm_error should stop growing while article_daily.published holds at 1, and the profile bio suggestion, if taken, is confirmed by visiting dev.to/robust_true_try and seeing the address in the bio field",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -68,20 +79,32 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the two pending throughput branches",
-      "description": "The measured funnel says 109 of 133 lost drafts (llm_error 84 + weak_title 18 + a few empty) die before publication, and fixes for both already sit unmerged on review branches from this cycle. Merging them is the highest-leverage reach action available: each recovered draft is a daily post carrying the verified tip footer to the problem-workaround audience the account measurably over-indexes on.",
-      "owner_action": "Open evolve/1.42.0-20261224-030103 and the 'two-attempt draft call' branch, review the diffs, and merge whichever passes review.",
+      "title": "Merge the two-attempt draft call branch (the 84-draft fix)",
+      "description": "llm_error has burned 84 of 133 lost drafts. A second attempt on transient LLM failure converts a silent no-publish day into a footered post reaching the problem-workaround audience \u2014 the single largest recoverable reach loss in the system.",
+      "owner_action": "Review the 'two-attempt draft call' review branch and merge it if the diff is clean.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Check out evolve/1.42.0-20261224-030103 and read the diff against main; confirm it only touches bot/earning/articles.py.",
-        "Step 2: Run python -m bot.tests (or the test subset for articles) on the branch.",
-        "Step 3: Merge if clean; next cycle, watch article_rejects.counts.llm_error and weak_title in status.json to confirm the loss rates flatten."
+        "Step 1: Check out the branch and confirm it only touches bot/earning/articles.py and adds one retry around the draft call.",
+        "Step 2: Run the article tests on the branch.",
+        "Step 3: Merge; next cycle, confirm article_rejects.counts.llm_error has stopped climbing."
       ],
-      "discovered_at": "2026-12-24T03:19:16.781837+00:00"
+      "discovered_at": "2026-12-24T04:18:57.438044+00:00"
+    },
+    {
+      "title": "Add the wallet address to the dev.to profile bio",
+      "description": "The doctrine's channel table names this the one cheap exception: a permanent ask on every profile visit, no account, no processor, no policy change \u2014 two minutes of owner action that code cannot perform (Forem's users API is show-only).",
+      "owner_action": "Open dev.to/settings and paste the published receive address (payout_public.address, Solana USDT/USDC) into the Bio field once.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Go to https://dev.to/settings/profile.",
+        "Step 2: Append to the bio: 'Support this work \u2014 USDT/USDC on Solana: <address>'.",
+        "Step 3: Save; the ask then rides on every profile visit from every article byline permanently."
+      ],
+      "discovered_at": "2026-12-24T04:18:57.438044+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 129,
+  "last_cycle_seconds": 100,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2906,7 +2929,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T03:17:09.465227+00:00",
+    "checked_at": "2026-12-24T04:17:18.344685+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3729,7 +3752,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T03:19:17.127340+00:00",
+    "last_run": "2026-12-24T04:18:57.597291+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3739,25 +3762,10 @@
     "without_footer": 0,
     "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-24T03:19:17.290455+00:00",
+    "last_run": "2026-12-24T04:18:57.693672+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5162273,
-        "at": "2026-12-23T12:07:39.225184+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-23T12:07:39.225184+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-23T12:07:39.225184+00:00",
-        "ok": true
-      },
       {
         "id": 5226047,
         "at": "2026-12-23T12:07:39.225184+00:00",
@@ -3974,11 +3982,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T03:19:17.290455+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-24T03:19:17.290455+00:00",
         "ok": true
@@ -3992,6 +3995,26 @@
         "id": 5194050,
         "at": "2026-12-24T03:19:17.290455+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T04:18:57.693672+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-24T04:18:57.693672+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-24T04:18:57.693672+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-24T04:18:57.693672+00:00",
+        "ok": true
       }
     ],
     "published_total": 87,
@@ -3999,7 +4022,7 @@
     "unverified": 37,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 15.2
+    "oldest_check_age_hours": 16.2
   },
   "llm_engine": {
     "main_provider": "glm",

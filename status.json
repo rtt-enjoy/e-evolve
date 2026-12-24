@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T19:46:28.349275+00:00",
-  "total_runs": 3520,
+  "last_run": "2026-12-24T20:46:25.015684+00:00",
+  "total_runs": 3521,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,82 +33,61 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a periodic evergreen pillar-guide lane to the article product: every 21st published post, the daily slot writes one coherent problem-workaround guide that pulls the account's proven top posts on a shared tag into a single searchable article linking each of them \u2014 converting scattered ~128-view posts into one hub built on the measured best archetype.",
+    "summary": "Extends the follow-up mechanism beyond its 48-hour window so the account's proven evergreen winners \u2014 led by the 4,388-view Nitter post \u2014 get a deeper sequel, instead of the follow-up lane only ever chasing the last two days of traffic.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The pillar lane belongs in the article product: it occupies the daily article slot on a cadence, reuses _finalize's gates, _refresh_stats's data and the shared publish path. Four edits: config defaults, the dispatch hook in _generate_article, the new lane functions, and the mark recorded on publish so a pillar cannot fire twice per threshold."
+        "reason": "The follow-up lane is the only mechanism that writes a sequel to a post readers already proved they want, but _followup_target hard-codes within_hours=followup_window_hours (48h), so it can never revisit the account's all-time top performer \u2014 which is where this audience's 4,388-view winner and its problem-workaround appetite actually live. Add a config-gated evergreen-revisit fallback: when the 48-hour window yields nothing, try the same selector over the full catalogue at a much higher view floor (300) so only clearly proven winners qualify. The existing followed_up_ids exclusion keeps it to one revisit per post, and the forced ('force followup') path is left untouched."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "One manual edit carries the ask on every profile visit forever; the API research in the doctrine confirms it cannot be automated.",
+        "description": "One manual edit carries the ask on every profile visit and on the profile of the highest-traffic evergreen posts' author page, permanently; the API research in the doctrine confirms it cannot be automated.",
         "owner_action": "Paste the Solana address and a one-line ask into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
           "Step 2: Paste the wallet address from payout_public.address with one short line about supporting the work.",
-          "Step 3: Save; no other change is needed and it persists across all future posts."
+          "Step 3: Save; it persists across all future posts and profile visits."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more of the shapes readers measurably prefer (problem-workaround avg 417 vs account avg 128.3) without touching the receive path or any gate.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish into the shapes readers measurably prefer; the audience's single proven winner is evergreen search traffic, which the follow-up path structurally cannot revisit.",
     "evidence": [
-      "article_interest: problem-workaround count=19 avg_engagement=417.0, ~3x the account average 128.3; preferred_archetypes()=['problem-workaround']",
-      "article_stats: count=86, avg_views=128.3, best_views=4388 \u2014 reach is top-heavy and evergreen, but each new post averages only ~128 views on its own",
-      "receipt_check.known_without_footer = 0 and payout.live = true, so the receive path is clean and reach is the remaining work",
-      "no new secret or owner action is needed: the pillar lane reuses DEV_TO_API_KEY stats already fetched every cycle and the existing publish path"
+      "article_stats.best_views = 4388 ('Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024') \u2014 an evergreen search-driven problem-workaround post",
+      "article_interest: problem-workaround n=19 avg_engagement=417.0 vs every other archetype under 80 \u2014 the audience shows up for this shape",
+      "articles._followup_target calls devto_stats.top_performer(within_hours=followup_window_hours=48): the mechanism can only follow up a post from the last two days, so the account's biggest traffic magnet is unreachable by the one lane built for proven subjects",
+      "followup_min_views = 40 while the proven winner holds 4388 views \u2014 the threshold was tuned for recent posts, not all-time performers",
+      "followed_up_ids history in article_history prevents any post being followed up twice, so the change cannot loop on one winner",
+      "wallet.received_total_usd = 0.0 with payout.live = true and receipt_check coverage incomplete \u2014 reach is the remaining work"
     ],
-    "money_path": "reach-only. The pillar article ships through the same devto.publish footer path, so its readers get the existing ask; nothing in the receive path changes.",
-    "verify": "status.json next cycle: article_history.pillar_marks should contain 86 (current article_stats.count) and one published result should be the pillar guide (logged as 'pillar guide on ...'); thereafter a new mark appears only every 21 posts, and that post's page_views can be tracked in article_interest like any other. Fails visibly: if the LLM output is unusable the lane returns None and the normal trending article publishes instead, so reach never regresses.",
+    "money_path": "reach-only: the sequel carries the tip footer (attached by devto.publish after the gates) and links inline back to the highest-traffic post, which already carries a footer \u2014 no receive-path change.",
+    "verify": "config/strategy.json remains untouched (defaults carry the new keys); reviewer reads the diff against the two exact search/replace pairs and can confirm behaviour from status.json next cycle: when no post clears the 48-hour window, article_history.followed_up_ids gains the evergreen winner's id and the cycle log/status action shows a follow-up published against the 4,388-view post instead of 'no post cleared 40 views in 48h'. The single-visit guard means the cycle after that reverts to the fresh-take path.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-194740",
+    "branch": "evolve/1.42.0-20261224-204712",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "One manual edit carries the ask on every profile visit forever; the API research in the doctrine confirms it cannot be automated.",
+      "description": "One manual edit carries the ask on every profile visit and on the profile of the highest-traffic evergreen posts' author page, permanently; the API research in the doctrine confirms it cannot be automated.",
       "owner_action": "Paste the Solana address and a one-line ask into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
         "Step 2: Paste the wallet address from payout_public.address with one short line about supporting the work.",
-        "Step 3: Save; no other change is needed and it persists across all future posts."
+        "Step 3: Save; it persists across all future posts and profile visits."
       ],
       "discovered_at": "2026-12-24T19:47:40.948309+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 170,
+  "last_cycle_seconds": 48,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2947,7 +2926,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T19:46:28.606233+00:00",
+    "checked_at": "2026-12-24T20:46:25.209654+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3402,7 +3381,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-194740",
+  "last_evolution_branch": "evolve/1.42.0-20261224-204712",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
@@ -3770,7 +3749,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T19:49:18.299641+00:00",
+    "last_run": "2026-12-24T20:47:12.602905+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3780,30 +3759,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T19:49:18.454664+00:00",
+    "last_run": "2026-12-24T20:47:12.730550+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4853251,
-        "at": "2026-12-24T09:21:01.439377+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-24T09:21:01.439377+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-24T09:21:01.439377+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-24T10:18:01.821602+00:00",
-        "ok": true
-      },
       {
         "id": 4503417,
         "at": "2026-12-24T10:18:01.821602+00:00",
@@ -4010,11 +3969,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T19:49:18.454664+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-24T19:49:18.454664+00:00",
         "ok": true
@@ -4032,6 +3986,31 @@
       {
         "id": 5226047,
         "at": "2026-12-24T19:49:18.454664+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T20:47:12.730550+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-24T20:47:12.730550+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-24T20:47:12.730550+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-24T20:47:12.730550+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-24T20:47:12.730550+00:00",
         "ok": true
       }
     ],
@@ -4053,7 +4032,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

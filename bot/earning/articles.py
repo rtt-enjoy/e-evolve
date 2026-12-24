@@ -606,9 +606,25 @@ def _audience_guidance(status: dict) -> str:
 			"shape unless the source genuinely demands it."
 		)
 
+	# Tags are dev.to's distribution mechanism, and this account has measured
+	# which ones its readers turn up on. Steer the tag choice with the same
+	# evidence that steers the angle, instead of leaving it to the model's
+	# instinct about what a story "should" be tagged.
+	winners = [
+		str(t) for t in (status.get("article_stats", {}) or {}).get("winning_tags", [])
+		if str(t).strip()
+	]
+	if winners:
+		lines.append(
+			"TAGS -- posts on these tags have earned the most readers on this "
+			"account: " + ", ".join(winners[:6]) + ". When the subject genuinely "
+			"fits one of them, include it. Never force a tag onto a subject it "
+			"does not match -- a wrong tag reaches nobody and reads as spam."
+		)
+
 	lines.append(
-		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
-		"the account, or its statistics anywhere in the article."
+		"Apply this to the ANGLE, the TITLE and the TAGS. Do not mention this "
+		"evidence, the account, or its statistics anywhere in the article."
 	)
 	return "\n".join(lines)
 
@@ -1085,6 +1101,15 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 		if slug and slug not in clean:
 			clean.append(slug)
 
+	# First guarantee a tag measured to earn readers on this account. It must
+	# come before the static high-traffic check: a post with four generic but
+	# high-traffic tags passes that check while carrying none of the tags this
+	# audience has actually shown up on. Swapping the last (weakest) tag keeps
+	# dev.to's 4-tag limit and preserves the model's specific subject tags.
+	if preferred and not any(t in preferred for t in clean):
+		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), preferred[0])
+		clean = clean[:3] + [boost]
+		log.info("[articles] swapped in measured winning tag %r for reach", boost)
 	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
 		# Prefer a tag proven on this account, else fall back to the broadest one.
 		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")

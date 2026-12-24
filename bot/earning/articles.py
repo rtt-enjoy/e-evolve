@@ -395,6 +395,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
 
+	# Audience evidence sits inside the instruction block, and the JSON-only
+	# reminder is the LAST line the model reads. Appending the guidance after
+	# "JSON only." left a paragraph of measured statistics as the final text of
+	# the prompt, burying the output-schema instruction it was meant to close with.
+	audience = _audience_guidance(status)
 	prompt = (
 		"Write your own substantially better article on the subject of this trending piece.\n\n"
 		f"SOURCE TITLE: {source.get('title', '')}\n"
@@ -405,8 +410,9 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"tradeoffs, and failure modes the source does not cover. Do not reword the "
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
-		"TITLE and TAGS rules. JSON only."
-		+ _audience_guidance(status)
+		"TITLE and TAGS rules."
+		+ audience
+		+ "\nRespond with ONLY a single JSON object matching the schema in the system prompt."
 	)
 
 	try:
@@ -586,6 +592,18 @@ def _audience_guidance(status: dict) -> str:
 	if not preferred:
 		return ""
 
+	# Measured, not named. "Write a problem-workaround" tells the model a
+	# category; the multiplier and the archetype's own best title tell it how
+	# much that category is worth here and what concreteness looks like when
+	# it wins. The exemplar steers STYLE only -- the guard below forbids
+	# reusing its subject, which would trip the duplicate gate anyway.
+	rows = {
+		str(row.get("archetype")): row
+		for row in (report.get("archetypes") or [])
+		if isinstance(row, dict)
+	}
+	baseline = float((status.get("article_stats") or {}).get("avg_views") or 0)
+
 	lines = [
 		"",
 		"",
@@ -596,13 +614,27 @@ def _audience_guidance(status: dict) -> str:
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
+		row = rows.get(name) or {}
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
-		lines.append(f"- The '{name}' kind {lead}. {hint}")
+		fact = ""
+		avg_views = float(row.get("avg_views") or 0)
+		n = int(row.get("count") or 0)
+		if baseline > 0 and avg_views > 0:
+			fact = (f" Posts of this kind average {avg_views:.0f} views here across "
+					f"{n} posts, {avg_views / baseline:.1f}x the account average.")
+		exemplar = str(row.get("best_title") or "")
+		if exemplar:
+			fact += (f" The best-performing one was titled {exemplar!r} -- match that "
+					 "concreteness of wording, never its subject.")
+		lines.append(f"- The '{name}' kind {lead}.{fact} {hint}")
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
+		weak_row = rows.get(weak) or {}
+		weak_avg = float(weak_row.get("avg_views") or 0)
+		detail = f" (about {weak_avg:.0f} avg views)" if baseline > 0 and weak_avg > 0 else ""
 		lines.append(
-			f"- The '{weak}' kind has earned the least engagement here. Avoid that "
+			f"- The '{weak}' kind has earned the least engagement here{detail}. Avoid that "
 			"shape unless the source genuinely demands it."
 		)
 

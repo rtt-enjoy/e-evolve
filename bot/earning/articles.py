@@ -725,9 +725,26 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# File the sequel under a dev.to series so a reader who finishes it has a
+	# next post to open. Named from the parent's first tag, so one series per
+	# subject area accumulates rather than one series per article pair.
+	article["series"] = _series_name(target)
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
+
+
+def _series_name(target: dict) -> str:
+	"""Deterministic series name for a follow-up, from the parent's own tag.
+
+    No LLM call: a series is navigation, not prose, and a model asked to name
+    one would produce a different name per sequel, fragmenting the collection
+    it exists to build. Falls back to a general name when the parent carries
+    no tag.
+	"""
+	tags = [str(t).strip() for t in (target.get("tags") or []) if str(t).strip()]
+	subject = tags[0].title() if tags else "Deep Dives"
+	return f"Working Fixes: {subject}"[:80]
 
 
 def _source_for_followup(status: dict, target: dict) -> dict:

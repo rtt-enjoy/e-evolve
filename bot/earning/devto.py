@@ -321,15 +321,21 @@ def publish(article: dict, api_key: str) -> dict:
 		"api-key": api_key,
 		"Content-Type": "application/json",
 	}
-	payload = {
-		"article": {
-			"title": article.get("title", "Untitled")[:80],
-			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
-			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
-		}
+	payload_article = {
+		"title": article.get("title", "Untitled")[:80],
+		"body_markdown": article.get("body_markdown", ""),
+		"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+		"published": True,
+		"tags": article.get("tags", ["python", "automation"])[:4],
 	}
+	# A series name files the post under a collection page on the author
+	# profile (Forem creates it on first use). Pure reach: it costs nothing,
+	# needs no extra call, and gives a reader who liked one post a place to
+	# find its sequels. Products set it; publish only carries it.
+	series = str(article.get("series") or "").strip()
+	if series:
+		payload_article["series"] = series[:80]
+	payload = {"article": payload_article}
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)
@@ -342,6 +348,7 @@ def publish(article: dict, api_key: str) -> dict:
 			"success": True,
 			"title": article.get("title", "Untitled"),
 			"url": article_url,
+			"series": article.get("series", ""),
 			# Still 0.0, and still for the original reason: a non-zero constant
 			# here fabricates earnings. dev.to pays nothing for a post.
 			#

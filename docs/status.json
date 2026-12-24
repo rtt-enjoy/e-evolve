@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T10:41:05.296365+00:00",
-  "total_runs": 3510,
+  "last_run": "2026-12-24T11:41:07.767757+00:00",
+  "total_runs": 3511,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,33 +33,44 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a measured monthly 'reader favourites' roundup lane: once every 30 days (and once now, with a 5x-over-average top post already proven), the article product writes one new themed guide that funnels readers from a single fresh post into the account's highest-traffic back catalogue, every linked post of which already carries the verified tip footer.",
+    "summary": "No change proposed this cycle: every meaningful lever serving the binding reach step is already covered by an open review branch, and PROMPT FOCUS reports zero prompt-lost drafts in the last 14 days, so a new proposal would only add a 133rd variation of an unmerged idea.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio (already researched)",
-        "description": "One permanent edit covers every profile visitor \u2014 the doctrine table records that Forem exposes no API writer, so this is the one cheap owner-only channel left.",
+        "title": "Triage and merge the open evolution review queue",
+        "description": "132 proposal branches are parked unmerged. Several (measured archetype steering, title-salvage, source lanes) directly serve the binding reach step and are grounded in the same problem-workaround evidence; each unmerged week is a week the measured 5x archetype preference is not being acted on in production.",
+        "owner_action": "Review and merge or close the open evolve/* branches, starting with the audience-steering and title-salvage ones, so the mechanism lands instead of accruing variants.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches with `gh pr list --state open` (or `git branch -r | grep evolve/`) and group them by theme using their summaries.",
+          "Step 2: Merge one representative per theme, preferring the proposals that touch the mechanism over ones that add examples, and close the rest as superseded.",
+          "Step 3: After merging, watch article_interest and article_rejects in the next status.json to confirm the intended movement."
+        ]
+      },
+      {
+        "title": "Put the receive address in the dev.to profile bio (still unmerged, still the cheapest owner channel)",
+        "description": "One two-minute edit covers every profile visitor permanently and cannot be automated (Forem exposes no API writer \u2014 researched and recorded in the doctrine table).",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the address from status.payout_public (Eo6iMN\u2026Kmfg, Solana SPL) with a one-line note."
+          "Step 2: Paste the address from status.payout_public (Eo6iMN\u2026Kmfg) with a one-line note."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); the account's reach is extremely top-heavy (best post 4388 views vs 128.3 average), so a new post that routes readers into the proven winners multiplies the receive path's exposure per article.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): publish more of what readers measurably prefer",
     "evidence": [
-      "article_stats.best_views = 4388 vs article_stats.avg_views = 128.3 (top-heavy distribution: one post holds ~40% of all 11032 views)",
-      "article_stats.count = 86, preferred_archetypes() = ['problem-workaround'] with n=19 avg_engagement=417.0 (valid sample, Principle 3j satisfied)",
-      "payout.live = true, wallet.received_total_usd = 0.0 \u2014 the receive path is verified, so the work is routing more readers onto it",
-      "article_daily.published = 1 \u2014 one new post per day currently points at nothing but itself",
-      "prompt-focus: no prompt lost a draft in the last 14 days (llm_error=84 is outside the window and already has an open branch)"
+      "article_interest: problem-workaround n=19 avg_engagement=417.0 vs every other archetype 43.8-77.0 \u2014 the preference is measured and large",
+      "preferred_archetypes() = ['problem-workaround'] and the steering pipeline it feeds (source re-rank via _ARCHETYPE_BONUS, _audience_guidance in the draft prompt, winning-tag boost in _finalize) is already live in bot/earning/articles.py",
+      "article_rejects: PROMPT FOCUS says no prompt lost a draft in the last 14 days \u2014 the writing prompts are currently healthy, so a prompt redesign has no loss to fix",
+      "PRIOR PROPOSALS (132 open branches) already cover, among others: archetype-default framing (2026-12-22), measured-exemplar exemplars in the prompt (2026-12-22), steering upgrade from names to measured values (2026-12-22), declared archetypes (2026-12-24), audience-evidence redesign (2026-12-24), proven-interest/tag/issue/SO source lanes, title salvage and title-rewrite rebuild, bonus publish slot, publish-timing rotation, evergreen follow-up and meta-refresh lanes, series, covers, cross-product funnel, and the newsletter deterministic sections",
+      "wallet.received_total_usd = 0.0 with other_assets = {} \u2014 reach is the work, and the reach levers above are awaiting human merge decisions, not more proposals"
     ],
-    "money_path": "Reach into the live receive path: the roundup itself ships the footer via devto.publish, and its inline links send readers to the highest-traffic posts, which already carry the footer observed by receipt_check \u2014 more readers standing in front of the published Solana address.",
-    "verify": "Python parses and imports; bot/tests.py-adjacent behaviour: a new status field article_roundup.last_at appears after the first roundup publishes, article_daily.published=1 that cycle, and the published post's body contains >=3 links to the account's top post URLs (all footer-covered per receipt_check.covered). Next cycles skip until roundup_interval_days elapses.",
+    "money_path": "reach-only (indirect): the receive path is live and verified; reach gains come from merging the already-proposed branches, not from a new branch",
+    "verify": "Next cycle should show article_rejects staying flat on prompt-driven gates and, once any of the archetype/sourcing branches merge, article_interest's problem-workaround row growing its n while holding avg_engagement well above 100",
     "error": null,
     "branch": null,
-    "proposed_version": "1.42.0"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -67,19 +78,31 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio (already researched)",
-      "description": "One permanent edit covers every profile visitor \u2014 the doctrine table records that Forem exposes no API writer, so this is the one cheap owner-only channel left.",
+      "title": "Triage and merge the open evolution review queue",
+      "description": "132 proposal branches are parked unmerged. Several (measured archetype steering, title-salvage, source lanes) directly serve the binding reach step and are grounded in the same problem-workaround evidence; each unmerged week is a week the measured 5x archetype preference is not being acted on in production.",
+      "owner_action": "Review and merge or close the open evolve/* branches, starting with the audience-steering and title-salvage ones, so the mechanism lands instead of accruing variants.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches with `gh pr list --state open` (or `git branch -r | grep evolve/`) and group them by theme using their summaries.",
+        "Step 2: Merge one representative per theme, preferring the proposals that touch the mechanism over ones that add examples, and close the rest as superseded.",
+        "Step 3: After merging, watch article_interest and article_rejects in the next status.json to confirm the intended movement."
+      ],
+      "discovered_at": "2026-12-24T11:42:39.722232+00:00"
+    },
+    {
+      "title": "Put the receive address in the dev.to profile bio (still unmerged, still the cheapest owner channel)",
+      "description": "One two-minute edit covers every profile visitor permanently and cannot be automated (Forem exposes no API writer \u2014 researched and recorded in the doctrine table).",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the address from status.payout_public (Eo6iMN\u2026Kmfg, Solana SPL) with a one-line note."
+        "Step 2: Paste the address from status.payout_public (Eo6iMN\u2026Kmfg) with a one-line note."
       ],
-      "discovered_at": "2026-12-24T10:42:17.159505+00:00"
+      "discovered_at": "2026-12-24T11:42:39.722232+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 73,
+  "last_cycle_seconds": 92,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2918,7 +2941,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T10:41:05.607035+00:00",
+    "checked_at": "2026-12-24T11:41:07.972037+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3741,7 +3764,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T10:42:17.383636+00:00",
+    "last_run": "2026-12-24T11:42:39.863494+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3751,30 +3774,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T10:42:17.566145+00:00",
+    "last_run": "2026-12-24T11:42:39.989730+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4800078,
-        "at": "2026-12-23T21:22:04.153661+00:00",
-        "ok": true
-      },
-      {
-        "id": 5130466,
-        "at": "2026-12-23T21:22:04.153661+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-23T22:21:45.539623+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-23T22:21:45.539623+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-23T22:21:45.539623+00:00",
@@ -3981,11 +3984,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T10:42:17.566145+00:00",
-        "ok": true
-      },
-      {
         "id": 4908316,
         "at": "2026-12-24T10:42:17.566145+00:00",
         "ok": true
@@ -4003,6 +4001,31 @@
       {
         "id": 5012890,
         "at": "2026-12-24T10:42:17.566145+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T11:42:39.989730+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-24T11:42:39.989730+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-24T11:42:39.989730+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-24T11:42:39.989730+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-24T11:42:39.989730+00:00",
         "ok": true
       }
     ],
@@ -4024,7 +4047,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

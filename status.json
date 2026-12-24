@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T22:57:53.002034+00:00",
-  "total_runs": 3524,
+  "last_run": "2026-12-24T23:57:56.949546+00:00",
+  "total_runs": 3525,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,42 +33,42 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds dev.to Series support so proven problem-workaround posts (and their follow-ups) accumulate into a browsable collection page, turning one-shot sequels into a reader funnel instead of isolated links.",
+    "summary": "Once the footer backfill is complete (remaining: 0), backfill gains a measured title-tuning phase: once a week it retitles one old, low-traffic post whose live headline fails the same deterministic title gate drafts pass, so the account's proven problem-workaround headline style is applied to real published posts with before/after views recorded.",
     "changes_applied": [
       {
         "file": "bot/earning/devto.py",
-        "reason": "Forem's article payload accepts a 'series' name that files the post under a collection page on the author profile. Adding it at the one publish call site means both products can use it and no post ships without the gates or footer \u2014 series assignment rides the same already-authenticated POST, no new secret, no new endpoint."
+        "reason": "update_body can currently only replace a body. Adding an optional title parameter lets the back catalogue's headline be improved without touching prose; absent keys are left alone by Forem, so existing callers (backfill footer sync) behave exactly as before."
       },
       {
-        "file": "bot/earning/articles.py",
-        "reason": "The follow-up path is where proven-interest posts get sequels; tagging each sequel with a series derived from the parent's winning tag collects the account's strongest shape (problem-workaround) into one browsable page that outlives any single backlink. Deterministic, no LLM call."
+        "file": "bot/earning/backfill.py",
+        "reason": "This module owns work on the back catalogue and its run() is already called by bot/main.py, so the tuning phase needs no orchestrator change and no new uncalled module. The phase fires only on the nothing_to_do branch, so it cannot compete with footer coverage; it reuses articles._title_problems / _titles_overlap / _SYSTEM as gates so no rule is duplicated or softened, and llm \u2014 already a parameter of run() and deliberately unused until now \u2014 powers the rewrite."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit \u2014 and profile visits are exactly where a new dev.to Series page sends readers next. The two compose.",
+        "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit, and profile visits are where readers land after a retitled or back-catalogue post draws them in.",
         "owner_action": "Paste the Solana address and a one-line ask into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
           "Step 2: Paste the address from payout_public.address with one short line about supporting the work.",
-          "Step 3: Save; it persists across all future posts, series pages, and profile visits."
+          "Step 3: Save; it persists across all future posts and profile visits."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path: publish more of the shape readers prefer and keep them reading (Principle 5, measure the funnel).",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified, so reach is the remaining work; this improves the click-through half of reach on posts that already exist, not just on new ones.",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=418.1 vs next archetype 76.2 \u2014 the account's audience is concentrated in one shape",
-      "article_stats.best_views=4398 ('Reading Twitter Without X...') \u2014 top-heavy, evergreen problem-workaround traffic that a follow-up only reaches via one inline backlink",
-      "articles.py _generate_followup already mines proven winners, but each sequel links only its parent; readers who want 'the next one' have no surface to browse to",
-      "receipt_check.covered/published_total = 50/88 and wallet.received_total_usd = 0.0 \u2014 receive path verified, so the remaining work is pure reach",
-      "article_rejects.counts: weak_title=18 with last reject weak_title \u2014 prompt levers have been tried repeatedly (see 139 open branches circling articles.py); this is a distribution lever instead"
+      "backfill.remaining = 0 and backfill.last_reason = 'nothing_to_do' \u2014 the footer channel is complete, leaving the cycle free for the next reach lever",
+      "article_stats.avg_views = 127.1 vs best_views = 4398 \u2014 reach is won or lost per-post in the feed, where only the title is visible",
+      "article_interest: problem-workaround n=19 avg_engagement=418.1 vs every other archetype under 80 \u2014 a measured headline shape that live low-view posts were never steered toward",
+      "article_rejects.counts weak_title = 18 \u2014 titles that fail the deterministic gate demonstrably cost readership, and nothing currently fixes such titles after publication",
+      "devto.update_body exists and is already used by backfill, but only ever sends body_markdown \u2014 there is no mechanism to improve a published headline"
     ],
-    "money_path": "reach-only: series pages widen the funnel onto the same already-verified footer (every post in a series carries the tip address); no change to the receive path itself.",
-    "verify": "Unit-testable: devto.publish includes payload['article']['series'] when the article carries one and omits it otherwise (pure dict check, no HTTP). Live signal next cycle: when the follow-up path fires, the devto result dict gains a 'series' field persisted in the earnings log, and the article appears under a named series on the dev.to author page \u2014 visible to the reviewer without any API the bot doesn't already call.",
+    "money_path": "reach-only: better titles on already-published posts carry more readers to the footer that is already verified live on them; no new ask and no new surface.",
+    "verify": "Next cycle, status['backfill']['title_tuner'] appears with last_reason (expected 'retitled' or a named skip reason); a retitled post is recorded in title_tuner.history with views_at_change, and that post's page_views in article_stats should move over the following weeks \u2014 the before/after pair is the measurement. Python parses and imports; all gates reused unchanged.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-225819",
+    "branch": "evolve/1.42.0-20261224-235919",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -78,19 +78,19 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit \u2014 and profile visits are exactly where a new dev.to Series page sends readers next. The two compose.",
+      "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit, and profile visits are where readers land after a retitled or back-catalogue post draws them in.",
       "owner_action": "Paste the Solana address and a one-line ask into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
         "Step 2: Paste the address from payout_public.address with one short line about supporting the work.",
-        "Step 3: Save; it persists across all future posts, series pages, and profile visits."
+        "Step 3: Save; it persists across all future posts and profile visits."
       ],
       "discovered_at": "2026-12-24T19:47:40.948309+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 27,
+  "last_cycle_seconds": 83,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2933,7 +2933,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T22:57:53.262676+00:00",
+    "checked_at": "2026-12-24T23:57:57.202034+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3388,7 +3388,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-225819",
+  "last_evolution_branch": "evolve/1.42.0-20261224-235919",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 87,
@@ -3756,7 +3756,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T22:58:19.391500+00:00",
+    "last_run": "2026-12-24T23:59:19.668508+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3766,30 +3766,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T22:58:19.616437+00:00",
+    "last_run": "2026-12-24T23:59:19.868074+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5130466,
-        "at": "2026-12-24T12:44:01.441132+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-24T12:44:01.441132+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-24T13:41:40.173212+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-24T13:41:40.173212+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-24T13:41:40.173212+00:00",
@@ -3996,11 +3976,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T22:58:19.616437+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-24T22:58:19.616437+00:00",
         "ok": true
@@ -4019,6 +3994,31 @@
         "id": 5012890,
         "at": "2026-12-24T22:58:19.616437+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T23:59:19.868074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-24T23:59:19.868074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-24T23:59:19.868074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-24T23:59:19.868074+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-24T23:59:19.868074+00:00",
+        "ok": true
       }
     ],
     "published_total": 88,
@@ -4026,7 +4026,7 @@
     "unverified": 38,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.2
+    "oldest_check_age_hours": 10.3
   },
   "llm_engine": {
     "main_provider": "glm",

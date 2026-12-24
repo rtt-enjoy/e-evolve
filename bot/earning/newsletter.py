@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, devto_stats, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -127,7 +127,8 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		log.warning("[newsletter] no LLM available — publishing nothing")
 		return []
 
-	issue = _generate_issue(llm, status, cfg)
+	links = _evergreen_links(status, api_key)
+	issue = _generate_issue(llm, status, cfg, links)
 	if not issue:
 		return [{
 			"platform": _PLATFORM,
@@ -138,6 +139,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	linked = issue.pop("_linked", [])
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
@@ -150,6 +152,9 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["last_item_count"] = len(items)
 		state["last_title"] = issue.get("title", "")
 		state["last_url"] = result.get("url", "")
+		state["last_linked"] = [l["url"] for l in linked]
+		for l in linked:
+			bounded_append(hist_for_links(status), l["url"], int(cfg["history_limit"]))
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
 		_record_issue(status, items, int(cfg["history_limit"]))
@@ -157,7 +162,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	return [result]
 
 
-def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
+def _generate_issue(llm: Any, status: dict, cfg: dict, links: list | None = None) -> Optional[dict]:
 	"""Build one digest from fresh trending stories.
 
     Returns None when too few unused sources are available or the LLM output
@@ -221,6 +226,8 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		return None
 
 	issue["_items"] = items
+	_append_more_from_blog(issue, links or [])
+	issue["_linked"] = list(links or [])
 	return issue
 
 
@@ -343,3 +350,74 @@ def _digest_problems(body: str, items: list[dict], cfg: dict) -> list[str]:
 	problems.extend(devto.fabrication_problems(body))
 	problems.extend(devto.tone_problems(body))
 	return problems
+
+
+def hist_for_links(status: dict) -> dict:
+	"""The bounded list of own posts this product has already linked.
+
+	Kept separate from the featured-story history on purpose: the exclusion
+	here is 'already routed readers here', not 'already covered this story'.
+	"""
+	return _history(status).setdefault("linked_urls", [])
+
+
+def _evergreen_links(status: dict, api_key: str, limit: int = 3) -> list[dict]:
+	"""The account's top-viewed posts not yet routed to by a past issue.
+
+	Reach into the live receive path (Principle 3c applied forward): the
+	number of readers is top-heavy -- one post holds most of the account's
+	traffic -- and those posts are the ones carrying the tip footer, so a
+	weekly reader who has never seen them is the cheapest reach left.
+	Deterministic and best-effort: any failure returns [], because links are
+	an enhancement and must never block an issue from publishing.
+	"""
+	if not api_key:
+		return []
+	try:
+		published = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.info("[newsletter] evergreen links skipped: %s", exc)
+		return []
+	if not published:
+		return []
+	own = set(devto.own_post_urls(status))
+	already = set(hist_for_links(status))
+	ranked = sorted(
+		(p for p in published if str(p.get("url", "")) and str(p.get("url", "")) not in own),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)
+	out: list[dict] = []
+	for post in ranked:
+		url = str(post.get("url", ""))
+		if not url or url in already or any(l["url"] == url for l in out):
+			continue
+		out.append({
+			"url": url,
+			"title": str(post.get("title", "")).strip() or url,
+			"views": int(post.get("page_views") or 0),
+		})
+		if len(out) >= limit:
+			break
+	return out
+
+
+def _append_more_from_blog(issue: dict, links: list[dict]) -> None:
+	"""Append own-post links after every gate has run.
+
+	Same pattern as the payout footer: the gates judge what the model wrote;
+	this section is added to what they approved, so it cannot pad the word
+	count or trip a tone check. Never mentions the account's statistics.
+	"""
+	if not links:
+		return
+	lines = "\n".join(f"- [{l['title']}]({l['url']})" for l in links)
+	issue["body_markdown"] = (
+		str(issue.get("body_markdown", "")).rstrip()
+		+ "\n\n## More from this blog\n\n"
+		+ "If one of this week's stories hit close to home, these posts on "
+		+ "this blog go deeper:\n\n"
+		+ lines
+		+ "\n"
+	)
+	log.info("[newsletter] linked %d own post(s) for evergreen reach", len(links))

@@ -43,6 +43,14 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# Measured bonus slot. When article_interest names a shape this audience
+	# clearly prefers, the day gets one extra attempt that publishes ONLY if
+	# the freshly picked trending source genuinely is that shape. The check
+	# is deterministic and runs before the LLM call, so a day with no such
+	# source costs nothing and records no reject. Set the archetype to ""
+	# (or the bonus to 0) to return to one article per day.
+	"bonus_slot_archetype": "problem-workaround",
+	"bonus_max_per_day": 1,
 }
 
 
@@ -282,7 +290,11 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	forced = int(status.get("_overrides", {}).get("force_articles", 0) or 0)
 	if state.get("date") == today and not forced:
 		published_today = state.get("published", 0)
-		if published_today >= int(cfg["max_articles_per_cycle"]):
+		# The bonus slot raises today's ceiling above max_articles_per_cycle,
+		# but only while a preferred archetype is configured for it.
+		bonus_cap = (int(cfg.get("bonus_max_per_day", 0) or 0)
+					 if str(cfg.get("bonus_slot_archetype", "") or "") else 0)
+		if published_today >= int(cfg["max_articles_per_cycle"]) + bonus_cap:
 			log.info("[articles] Already published %d article(s) today — skipping", published_today)
 			return []
 	if forced:
@@ -296,10 +308,17 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	# published one: `forced` was read as a truthy cap-bypass and the count was
 	# discarded. Each attempt is independent -- it picks its own unused source
 	# -- so the batch is just the single-article path run N times.
-	wanted = forced if forced else 1
+	# The first attempt is the ordinary daily article. Extra attempts are
+	# bonus slots: they publish only when the source turns out to be the
+	# measured preferred shape, so reach grows exactly where the evidence
+	# says readers are. 'force articles N' keeps its literal meaning.
+	bonus_archetype = str(cfg.get("bonus_slot_archetype", "") or "")
+	wanted = forced if forced else 1 + (int(cfg.get("bonus_max_per_day", 0) or 0) if bonus_archetype else 0)
 	results: list[dict] = []
 	for attempt in range(wanted):
-		batch, published = _publish_once(llm, status, devto_api_key, state, today)
+		bonus = not forced and attempt > 0
+		batch, published = _publish_once(llm, status, devto_api_key, state, today,
+										 require_archetype=bonus_archetype if bonus else None)
 		results.extend(batch)
 		if not published:
 			# Stop the batch on the first failure. Sources are consumed from one
@@ -318,12 +337,20 @@ def _publish_once(
 	devto_api_key: str,
 	state: dict[str, Any],
 	today: str,
+	require_archetype: str | None = None,
 ) -> tuple[list[dict], bool]:
 	"""Generate and publish a single article. Returns (results, published)."""
 	global _LAST_REJECT, _LAST_DETAIL
 	_LAST_REJECT = ""
 	_LAST_DETAIL = ""
-	article = _generate_article(llm, status)
+	article = _generate_article(llm, status, require_archetype=require_archetype)
+	if isinstance(article, dict) and article.get("_skipped"):
+		# A bonus slot whose source is not the preferred shape declines
+		# silently: this is the mechanism working, not a lost draft, so it
+		# must not pollute article_rejects.counts.
+		log.info("[articles] bonus slot skipped -- no fresh %s source",
+				 str(require_archetype))
+		return [], False
 	if not article:
 		code = _LAST_REJECT or "unknown"
 		_record_reject(status, code, _LAST_DETAIL)
@@ -366,7 +393,8 @@ def _publish_once(
 	return results, published
 
 
-def _generate_article(llm: Any, status: dict) -> Optional[dict]:
+def _generate_article(llm: Any, status: dict,
+					  require_archetype: str | None = None) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
     Returns None when no fresh source is available or the LLM fails. Publishing
@@ -392,6 +420,16 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	source = _pick_source(status)
 	if not source:
 		return _reject("no_source")
+
+	# Bonus-slot gate, placed before the LLM call on purpose. Only the
+	# freshly picked source is judged -- the pool is never filtered, so a
+	# quiet news day still serves the ordinary daily article. classify() is
+	# the same deterministic classifier the source-order steering already
+	# uses, so the two agree on what a 'problem-workaround story' is.
+	if require_archetype and devto_stats.classify(str(source.get("title", ""))) != require_archetype:
+		log.info("[articles] bonus slot declined source %r (not a %s story)",
+				 str(source.get("title", ""))[:60], require_archetype)
+		return {"_skipped": True}
 
 	log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
 

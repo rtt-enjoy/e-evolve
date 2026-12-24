@@ -138,6 +138,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	promoted = issue.pop("_promoted", None)
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
@@ -150,6 +151,8 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["last_item_count"] = len(items)
 		state["last_title"] = issue.get("title", "")
 		state["last_url"] = result.get("url", "")
+		if promoted and promoted.get("url"):
+			state["last_promoted_post"] = promoted
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
 		_record_issue(status, items, int(cfg["history_limit"]))
@@ -214,6 +217,11 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		log.info("[newsletter] removed %d fabricated spec table(s)", dropped)
 
 	issue["body_markdown"] = _ensure_sources(issue["body_markdown"], items)
+	issue["body_markdown"] = _own_desk_section(issue["body_markdown"], status)
+	issue["_promoted"] = {
+		"title": str((status.get("article_stats") or {}).get("best_title") or ""),
+		"url": str((status.get("article_stats") or {}).get("best_url") or ""),
+	}
 
 	problems = _digest_problems(issue["body_markdown"], items, cfg)
 	if problems:
@@ -291,6 +299,28 @@ def _record_issue(status: dict, items: list[dict], limit: int) -> None:
 			if not value:
 				continue
 			bounded_append(hist.setdefault(key, []), value, limit)
+
+
+def _own_desk_section(body: str, status: dict) -> str:
+	"""Append one related link to this account's own best-read article.
+
+    Every digest reader is a reader the article footers want, and the
+    account's best-performing post carries the footer already, so a pointer
+    to it is reach into a live receive path at zero marginal cost.
+    Deterministic: no LLM call, no view counts, and never a mention of the
+    account's statistics -- just a plain related read, like any other link
+    in the issue.
+    """
+	stats = status.get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	title = str(stats.get("best_title") or "").strip()
+	if not url or not title or url in body:
+		return body
+	return body.rstrip() + (
+		"\n\n## From this desk\n\n"
+		"For a deeper read on one of these themes: "
+		f"[{title}]({url}).\n"
+	)
 
 
 def _ensure_sources(body: str, items: list[dict]) -> str:

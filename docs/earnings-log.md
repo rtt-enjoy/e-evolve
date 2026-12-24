@@ -5590,3 +5590,7 @@ Autonomous earnings generated every hourly cycle.
 - [ok] **ctf-bounty** action recorded
 - [ok] **research-feed** action recorded
 - [ok] **code_techs**: [Code-tech queue refreshed (68 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)
+
+### 2026-12-24 21:47 UTC
+
+- [ok] **dev.to**: [Why a Near-Frontier Open Model Can Beat the API](https://dev.to/robust_true_try/why-a-near-frontier-open-model-can-beat-the-api-1ooi) (est. $0.00)

@@ -606,6 +606,23 @@ def _audience_guidance(status: dict) -> str:
 			"shape unless the source genuinely demands it."
 		)
 
+	# The shapeless pool is the account's largest and weakest: posts that name
+	# no concrete failure or outcome earn about half the reach of the rest.
+	# Steering the ANGLE is not enough if the draft can still drift generic,
+	# so say what the losing posts share. Same sample discipline as sourcing:
+	# only a row with n >= 5 below half the account average earns the line.
+	rows = {str(r.get("archetype")): r for r in (report.get("archetypes") or []) if isinstance(r, dict)}
+	shapeless = rows.get("other") or {}
+	baseline = float((status.get("article_stats") or {}).get("avg_views") or 0)
+	if (int(shapeless.get("count") or 0) >= 5 and baseline > 0
+			and float(shapeless.get("avg_engagement") or 0) < 0.5 * baseline):
+		lines.append(
+			"- On this account, pieces that read as general commentary have drawn "
+			"about half the readership of pieces anchored on a specific failure. "
+			"Whatever your angle, name the concrete broken thing or measurable "
+			"outcome in the title and the first section -- never write a survey."
+		)
+
 	lines.append(
 		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
 		"the account, or its statistics anywhere in the article."
@@ -852,13 +869,57 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
 			 for i, name in enumerate(preferred)}
 
+	# Mirror of the bonus: demote shapes this audience has measurably ignored.
+	# Bonus alone was half a mechanism -- it lifted the winner but left the
+	# losing shapes at parity, so among comparable sources an unclassified
+	# candidate still surfaced. 36% of this account's posts sit in 'other'
+	# earning about half the account average, and that starts at sourcing.
+	# Demotion obeys the same discipline as the interest report itself
+	# (Principle 3j): only a row with its own sample (count >= 5) and a
+	# genuinely losing average (below half the account's overall engagement)
+	# earns a penalty, and the penalty stays below the top bonus so it
+	# re-orders comparable sources rather than overturning a strong one.
+	demotion = _demoted_archetypes(status)
+
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
-		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
+		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0)
+				 + demotion.get(kind, 0.0))
 
 	ordered = sorted(candidates, key=key)
 	log.info("[articles] source order steered toward %s", ", ".join(preferred))
+	if demotion:
+		log.info("[articles] source order demoted %s",
+				 ", ".join(sorted(demotion)))
 	return ordered
+
+
+def _demoted_archetypes(status: dict) -> dict[str, float]:
+	"""Archetypes this account's own readers have measurably passed over.
+
+	Pure function over the persisted interest report, so the ranking stays
+	deterministic and testable. A shape is demoted only when it has enough of
+	its own posts to speak (n >= 5) AND its average engagement is below half
+	the account's overall average -- one thin unlucky row must never steer
+	sourcing, which is exactly the self-reinforcing loop the doctrine warns
+	about in Principle 3j. The penalty is a fraction of _ARCHETYPE_BONUS, so
+	it nudges ordering among comparable candidates and never filters: a quiet
+	news day still publishes from whatever the pool holds.
+	"""
+	report = status.get("article_interest") or {}
+	baseline = float((status.get("article_stats") or {}).get("avg_views") or 0)
+	if baseline <= 0:
+		return {}
+	demotion: dict[str, float] = {}
+	for row in report.get("archetypes") or []:
+		if not isinstance(row, dict):
+			continue
+		name = str(row.get("archetype") or "")
+		count = int(row.get("count") or 0)
+		avg = float(row.get("avg_engagement") or 0)
+		if name and count >= 5 and avg < 0.5 * baseline:
+			demotion[name] = -_ARCHETYPE_BONUS / 2.0
+	return demotion
 
 
 def _history(status: dict) -> dict:

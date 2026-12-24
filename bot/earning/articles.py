@@ -395,17 +395,36 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
 
+	# A two-sentence feed summary is not enough raw material to write a better
+	# article from: the model fills the gap with generic prose (weak titles) or
+	# invented specifics (the fabrication gate). When the summary is thin, read
+	# the source's public page -- the same keyless call the bodyless-source path
+	# already makes -- and give the model a bounded excerpt as evidence. A failed
+	# read leaves the summary as it was, so the source stays usable either way.
+	excerpt = ""
+	if len(str(source.get("summary", "") or "")) < 600:
+		try:
+			text = trending.fetch_source_text(source)
+			if text and len(text) > len(str(source.get("summary", "") or "")):
+				source["summary"] = text
+		except Exception as exc:
+			log.info("[articles] source text fetch failed, using feed summary: %s", exc)
+	excerpt = str(source.get("summary", "") or "")
+
 	prompt = (
 		"Write your own substantially better article on the subject of this trending piece.\n\n"
 		f"SOURCE TITLE: {source.get('title', '')}\n"
 		f"SOURCE URL: {source.get('url', '')}\n"
 		f"SOURCE PUBLISHER: {source.get('source', '')}\n"
-		f"SOURCE SUMMARY: {source.get('summary', '') or '(no summary provided; rely on the title)'}\n\n"
-		"Pick a specific practitioner angle on this subject. Add working code, "
-		"tradeoffs, and failure modes the source does not cover. Do not reword the "
-		"source. Your title must differ from the source title. Follow every "
-		"formatting and source-handling rule in the system prompt, including the "
-		"TITLE and TAGS rules. JSON only."
+		f"SOURCE SUMMARY: {excerpt[:4000] or '(no summary provided; rely on the title)'}\n\n"
+		"Ground every claim in what the source material above actually says. Use "
+		"its concrete details -- names, flags, error messages, code shapes -- as "
+		"the skeleton of your angle, then add the working code, tradeoffs, and "
+		"failure modes it does not cover. If the material does not support a "
+		"specific claim, leave the claim out rather than generalising. Do not "
+		"reword the source. Your title must differ from the source title. Follow "
+		"every formatting and source-handling rule in the system prompt, "
+		"including the TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
 	)
 

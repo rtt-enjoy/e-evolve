@@ -366,6 +366,40 @@ def _publish_once(
 	return results, published
 
 
+def _call_post_llm(llm: Any, prompt: str, system: str, max_tokens: int = 6000) -> Any:
+	"""One post-role LLM call, retried once on a transient failure.
+
+    The lifetime reject tally puts llm_error at 84 of 133 lost drafts -- nearly
+    two-thirds of everything the quality gates never even saw, and far ahead of
+    weak_title (18) and fabricated (5). Free-tier models fail transiently
+    (timeouts, truncated connections, empty responses) far more often than they
+    fail twice in a row, so one immediate retry of the identical call recovers
+    most of those days. This is a mechanism fix, not a prompt fix: no rewrite
+    of the TITLE rules can touch a call that never returned.
+
+    Deliberately one retry, not a loop. An hourly schedule is already the
+    backstop -- the next cycle picks a fresh source and tries again -- and the
+    dead-end rule against retry loops is about hammering throttled HTTP
+    endpoints (dev.to, Reddit), which this is not: one extra call to the LLM
+    provider on a failure the cycle would otherwise end on.
+
+    Raises only after the second failure, so callers keep their existing
+    exception handling and reject reporting unchanged.
+    """
+	last: Exception | None = None
+	for attempt in (1, 2):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				return llm.complete_json_for_role(
+					"post", prompt, system=system, max_tokens=max_tokens)
+			return llm.complete_json(prompt, system=system, max_tokens=max_tokens)
+		except Exception as exc:
+			last = exc
+			log.warning("[articles] LLM call failed (attempt %d/2): %s", attempt, exc)
+	assert last is not None
+	raise last
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -410,10 +444,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+		data = _call_post_llm(llm, prompt, _SYSTEM)
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
@@ -700,11 +731,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+		data = _call_post_llm(llm, prompt, _FOLLOWUP_SYSTEM)
 	except Exception as exc:
 		log.warning("[articles] follow-up generation failed: %s", exc)
 		return None

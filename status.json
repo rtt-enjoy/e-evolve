@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T07:17:22.323824+00:00",
-  "total_runs": 3506,
+  "last_run": "2026-12-24T08:17:20.760219+00:00",
+  "total_runs": 3507,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Redesigns the article draft's audience-steering mechanism: audience evidence moves ahead of the JSON-only instruction (it is currently the last thing the model reads, burying the schema reminder), and the guidance now carries measured view multiples and the archetype's own best-performing title as a concreteness exemplar instead of bare archetype names.",
+    "summary": "Adds a one-retry wrapper around the post-role LLM call, because llm_error has silently cost 84 of 133 lost drafts -- the largest draft-loss mechanism in the system, and one no prompt edit can fix.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The fresh-article prompt currently ends with '...including the TITLE and TAGS rules. JSON only.' and then appends _audience_guidance(status), so the last text the model reads is audience evidence and the schema reminder is buried mid-prompt. This reorders the prompt so audience guidance sits inside the instruction block and the JSON-only instruction is restored as the final line."
+        "reason": "The fresh-article path loses the day's draft on the first transient LLM exception. A single immediate retry of the same call converts most of the 84 llm_error losses into published posts without touching any gate, prompt, or cadence."
       }
     ],
     "suggestions": [
@@ -52,17 +52,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2), and PROMPT FOCUS: upgrade the article draft angle and _audience_guidance() steered by article_interest.",
+    "direction": "Checklist step 4 -- reach into a live receive path; Principle 5 (measure the funnel): the top of the funnel is leaking harder at the LLM stage than at every quality gate combined.",
     "evidence": [
-      "article_interest: problem-workaround avg_engagement=417.0 n=19 vs account avg_views=128.3 \u2014 the audience signal is strong but the steering prompt passes only the archetype name and a static hint",
-      "article_rejects.last = 'weak_title' \u2014 the title/angle is the stage losing drafts",
-      "article_interest.archetypes carry avg_views and best_title per row (e.g. problem-workaround avg_views=399.9, best_title='Reading Twitter Without X...') \u2014 measured facts the current guidance throws away",
-      "PROMPT FOCUS: no prompt lost a draft in 14 days; upgrade on outcome, draft angle and _audience_guidance()"
+      "article_rejects.counts: llm_error=84 of total 133 (63%), vs weak_title=18, fabricated=5",
+      "receive path verified: payout.live=true, receipt_check.known_without_footer=0",
+      "article_stats: 86 posts, 11032 views, best 4388 -- every salvaged draft ships a footer to a live audience",
+      "PROMPT FOCUS: no prompt lost a draft in the last 14 days -- prompt tweaks are not where the losses are; lifetime counts point at the call mechanism",
+      "llm_engine.calls={'glm': 1} on a cycle that produced an article -- the serving model succeeds once then the cycle ends; transient failures burn the whole day"
     ],
-    "money_path": "reach-only: more drafts landing in the measured-preferred problem-workaround shape with failure-first titles means more readers on posts that carry the live footer",
-    "verify": "A test is not added (bot/tests.py omitted this cycle); verification is via status fields over the next cycles: article_interest.archetypes[problem-workaround].count should rise above 19 while its avg_engagement stays well above the account average, and article_rejects.counts.weak_title should stop growing faster than publishes. If the redesigned guidance causes drift toward inventions, article_rejects.counts.fabricated will move \u2014 the fabrication gate is untouched.",
+    "money_path": "Each saved draft is one more published article carrying the validated Solana tip footer; 84 lost drafts were 84 asks that never shipped. Direct receive-path multiplier, reach into a live ask.",
+    "verify": "Next cycles: article_rejects.counts.llm_error should grow much slower than the historical rate (84 lifetime, currently the dominant code), and article_daily.published should hold at 1 on days where a single transient model failure previously killed the draft. The mechanism is deterministic and testable: _call_post_llm retries exactly once on exception and raises after the second failure.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-071843",
+    "branch": "evolve/1.42.0-20261224-081759",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -83,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 83,
+  "last_cycle_seconds": 39,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2906,7 +2907,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T07:17:22.633083+00:00",
+    "checked_at": "2026-12-24T08:17:21.002476+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3361,7 +3362,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-071843",
+  "last_evolution_branch": "evolve/1.42.0-20261224-081759",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
@@ -3729,40 +3730,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T07:18:44.090860+00:00",
+    "last_run": "2026-12-24T08:17:59.284416+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T07:18:44.276196+00:00",
+    "last_run": "2026-12-24T08:17:59.599941+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5217583,
-        "at": "2026-12-23T15:06:59.890789+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-23T15:06:59.890789+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-23T17:09:12.922248+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-23T17:09:12.922248+00:00",
-        "ok": true
-      },
       {
         "id": 4503417,
         "at": "2026-12-23T17:09:12.922248+00:00",
@@ -3974,11 +3955,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T07:18:44.276196+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-24T07:18:44.276196+00:00",
         "ok": true
@@ -3992,6 +3968,31 @@
         "id": 5226047,
         "at": "2026-12-24T07:18:44.276196+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T08:17:59.599941+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-24T08:17:59.599941+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-24T08:17:59.599941+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-24T08:17:59.599941+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-24T08:17:59.599941+00:00",
+        "ok": true
       }
     ],
     "published_total": 87,
@@ -3999,7 +4000,7 @@
     "unverified": 37,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 16.2
+    "oldest_check_age_hours": 15.1
   },
   "llm_engine": {
     "main_provider": "glm",

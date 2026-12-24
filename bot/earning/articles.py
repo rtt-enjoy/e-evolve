@@ -428,6 +428,48 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		return _reject("too_similar")
 
 	article["_source"] = source
+	_attach_related(article, status)
+	return article
+
+
+def _attach_related(article: dict, status: dict) -> dict:
+	"""Link the account's proven posts from the end of a new article.
+
+	Runs after every gate, on our own data: the titles and URLs come from
+	devto_stats, so nothing here can fabricate a figure or break the voice.
+	The view distribution is top-heavy -- one post holds ~40% of all views --
+	and every high-traffic post carries the receive footer, so an internal
+	link from each new post is reach routed straight into the receive path.
+	Deterministic and silent: a missing or thin stats snapshot appends
+	nothing rather than a weak section.
+	"""
+	stats = status.get("article_stats") or {}
+	top = [p for p in (stats.get("top_posts") or []) if p.get("url")]
+	if len(top) < 2:
+		return article
+	own_url = str(article.get("_source") or {}).get("url", "")
+	body = str(article.get("body_markdown", ""))
+	links = []
+	for p in top:
+		url = str(p["url"]).strip()
+		title = str(p.get("title") or "").strip()
+		if not url or not title or url in body:
+			continue
+		if url == own_url:
+			continue
+		links.append(f"- [{title}]({url})")
+		if len(links) >= 3:
+			break
+	if not links:
+		return article
+	section = "\n\n## More from this desk\n\n" + "\n".join(links) + "\n"
+	marker = "\n## Source"
+	idx = body.rfind(marker)
+	if idx == -1:
+		article["body_markdown"] = body.rstrip() + section
+	else:
+		article["body_markdown"] = body[:idx] + "\n" + section.lstrip("\n") + body[idx:].lstrip("\n")
+	log.info("[articles] attached %d internal link(s) to proven posts", len(links))
 	return article
 
 
@@ -625,6 +667,22 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 		return []
 	status["article_stats"] = devto_stats.summarize(published)
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
+	# Keep the individual proven posts, not just aggregates. The view
+	# distribution is extremely top-heavy, so these few URLs are most of the
+	# account's reach, and every one of them carries the tip footer. Readers
+	# of a new post should be able to walk to them without leaving dev.to.
+	status["article_stats"]["top_posts"] = [
+		{
+			"title": str(p.get("title") or ""),
+			"url": str(p.get("url") or ""),
+			"page_views": int(p.get("page_views") or 0),
+		}
+		for p in sorted(
+			(p for p in published if p.get("url")),
+			key=lambda p: int(p.get("page_views") or 0),
+			reverse=True,
+		)[:5]
+	]
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)

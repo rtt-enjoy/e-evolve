@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T14:41:21.022189+00:00",
-  "total_runs": 3514,
+  "last_run": "2026-12-24T15:41:13.949360+00:00",
+  "total_runs": 3515,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,21 +33,45 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a measured retry budget to the daily article slot: when a draft dies at a gate or the LLM call fails, the cycle now attempts the next unused source instead of publishing nothing for the whole day \u2014 directly serving the binding reach step, since 63% of lost drafts (84 of 133 rejects) were recoverable-with-a-second-try failures, not 'no source found'.",
+    "summary": "No change this cycle: every substantive reach lever the evidence supports already sits on an open, unmerged review branch \u2014 133 of them, most from the last three days, covering audience steering, source lanes, follow-ups, titles, timing, series, covers, cross-linking, bonus slots, and the doubled cap. Adding another variation would repeat the exact failure mode the owner directive names; the bottleneck is merge review, not idea supply.",
     "changes_applied": [],
-    "suggestions": [],
-    "direction": "Checklist step 4 / Principle 5 step 2: publish more articles, in the shapes readers prefer (problem-workaround, avg 417 vs account avg 128).",
-    "evidence": [
-      "article_rejects.counts total = 133 with llm_error = 84 and empty_draft = 25 (draft- or call-level losses, not 'no fresh source')",
-      "article_daily = {'date': '2026-12-24', 'published': 1} \u2014 the slot caps at one attempt; a single failure publishes nothing all day",
-      "article_stats.count = 86, avg_views = 128.3, preferred_archetypes() = ['problem-workaround'] \u2014 every recovered day is a chance to publish into the winning shape",
-      "wallet.received_total_usd = 0.0 with the receive path verified live, so reach is the binding work"
+    "suggestions": [
+      {
+        "title": "Merge, don't multiply: pick one open reach branch",
+        "description": "Unblocks the ~130 coordinated proposals already written and reviewed-pending; every week they sit unmerged is a week of single-article, cold-sourced publishing against an audience that measurably prefers problem-workaround (417 avg vs ~60 for everything else).",
+        "owner_action": "Review and merge (or close) the open evolve/* branches in batches, starting with the llm_error-retry and title-salvage ones, since llm_error (84) and weak_title (18) are the two largest lost-draft causes.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open evolve/* branches and close the near-duplicates by theme, keeping one per idea.",
+          "Step 2: Merge the winner per theme; article_stats and article_rejects will show within 1-2 weeks whether the theme earns its keep.",
+          "Step 3: Close any theme whose merged branch does not move avg_views after 14 days."
+        ]
+      },
+      {
+        "title": "Two-minute bio edit: put the receive address on the profile",
+        "description": "The one channel row needing no account, no processor, and no policy change; it carries the ask on every profile visit permanently and is the only deferred row the doctrine table itself recommends.",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the full Solana address from status['payout_public']['address'].",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings and paste the payout note plus the full address.",
+          "Step 2: Save; confirm by opening the profile once \u2014 receipt_check reads articles only, so it will not observe this surface."
+        ]
+      }
     ],
-    "money_path": "reach-only: each recovered day ships an article carrying the tip footer into the audience's preferred problem-workaround shape; money still enters only via the existing on-chain receive path.",
-    "verify": "New status field article_daily.attempts (and state['last_attempts'] visible next cycle) shows 1 on a normal success and >1 on a day that recovered; new unit-style check in review: articles.run stops retrying on 'no_source'/'no_llm' rejects and only retries recoverable ones (logic isolated in _retryable_reject so it can be exercised directly). Next cycles should show article_daily.published=1 on days whose last_reason would previously have been llm_error/empty_draft/weak_title.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); also step 1's standing warning that 'built' has twice meant 'not actually reaching readers'",
+    "evidence": [
+      "receive path verified: payout.live = true, wallet.received_total_usd = 0.0, wallet.other_assets = {} \u2014 reach is the remaining work",
+      "article_interest: problem-workaround n=19 avg_engagement=417.0 vs other rows 43.8-77.0; preferred_archetypes() = ['problem-workaround']",
+      "article_rejects.counts total 133: llm_error=84, empty_draft=25, weak_title=18 \u2014 109/133 lost before any gate on content quality",
+      "PRIOR PROPOSALS (open, unmerged) already cover: measured bonus publish slot, doubled daily cap, audience-steering redesign, title-salvage mechanism, Stack Overflow / GitHub-issue / tag source lanes, deterministic cross-links, series, covers, timing rotation, exemplar prompts, evergreen rerouting",
+      "suggestions still carries the profile-bio row (discovered_at 2026-12-24), the one cheap owner action the doctrine table itself flags as worth two minutes",
+      "backfill.skipped = 5 posts with 429 errors \u2014 per standing doctrine, the next hourly cycle is the retry; not a defect"
+    ],
+    "money_path": "none \u2014 a no-change cycle; the receive path is live and verified, and the already-proposed reach work sits waiting for a merge decision",
+    "verify": "Next cycle, read article_rejects.counts and the outcome of whichever open branch the owner merges first: if the llm_error-retry branch merges, llm_error should fall from 84 as a share of new rejects; if any reach branch merges, article_stats.avg_views and the problem-workaround row's n should climb. Merging any one of the open branches is the highest-leverage action available this cycle; a 134th proposal is not.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.42.0"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -55,19 +79,31 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Covers every profile visitor permanently \u2014 the one cheap channel row the doctrine table itself flags as worth two minutes, still undone.",
-      "owner_action": "Edit the Bio field once at dev.to/settings to include the published Solana address.",
+      "title": "Merge, don't multiply: pick one open reach branch",
+      "description": "Unblocks the ~130 coordinated proposals already written and reviewed-pending; every week they sit unmerged is a week of single-article, cold-sourced publishing against an audience that measurably prefers problem-workaround (417 avg vs ~60 for everything else).",
+      "owner_action": "Review and merge (or close) the open evolve/* branches in batches, starting with the llm_error-retry and title-salvage ones, since llm_error (84) and weak_title (18) are the two largest lost-draft causes.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings, paste the payout note plus the masked-to-full address from status['payout_public']['address'].",
-        "Step 2: Save; receipt_check will not observe it (it reads articles only), so confirm by opening the profile once."
+        "Step 1: List open evolve/* branches and close the near-duplicates by theme, keeping one per idea.",
+        "Step 2: Merge the winner per theme; article_stats and article_rejects will show within 1-2 weeks whether the theme earns its keep.",
+        "Step 3: Close any theme whose merged branch does not move avg_views after 14 days."
       ],
-      "discovered_at": "2026-12-24T12:42:11.204037+00:00"
+      "discovered_at": "2026-12-24T15:41:39.804117+00:00"
+    },
+    {
+      "title": "Two-minute bio edit: put the receive address on the profile",
+      "description": "The one channel row needing no account, no processor, and no policy change; it carries the ask on every profile visit permanently and is the only deferred row the doctrine table itself recommends.",
+      "owner_action": "Edit the Bio field once at dev.to/settings to include the full Solana address from status['payout_public']['address'].",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open https://dev.to/settings and paste the payout note plus the full address.",
+        "Step 2: Save; confirm by opening the profile once \u2014 receipt_check reads articles only, so it will not observe this surface."
+      ],
+      "discovered_at": "2026-12-24T15:41:39.804117+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 42,
+  "last_cycle_seconds": 27,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2922,7 +2958,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T14:41:21.275343+00:00",
+    "checked_at": "2026-12-24T15:41:14.151523+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3745,40 +3781,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T14:42:01.409641+00:00",
+    "last_run": "2026-12-24T15:41:40.109472+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T14:42:01.637818+00:00",
+    "last_run": "2026-12-24T15:41:40.280405+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4971614,
-        "at": "2026-12-24T03:03:41.147103+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-24T03:03:41.147103+00:00",
-        "ok": true
-      },
-      {
-        "id": 5314829,
-        "at": "2026-12-24T03:03:41.147103+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-24T03:19:17.290455+00:00",
-        "ok": true
-      },
       {
         "id": 4662663,
         "at": "2026-12-24T03:19:17.290455+00:00",
@@ -3990,11 +4006,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T14:42:01.637818+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-24T14:42:01.637818+00:00",
         "ok": true
@@ -4008,6 +4019,31 @@
         "id": 4931682,
         "at": "2026-12-24T14:42:01.637818+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T15:41:40.280405+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-24T15:41:40.280405+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-24T15:41:40.280405+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-24T15:41:40.280405+00:00",
+        "ok": true
+      },
+      {
+        "id": 5332163,
+        "at": "2026-12-24T15:41:40.280405+00:00",
+        "ok": true
       }
     ],
     "published_total": 87,
@@ -4015,7 +4051,7 @@
     "unverified": 37,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.6
+    "oldest_check_age_hours": 12.4
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -337,6 +337,14 @@ def publish(article: dict, api_key: str) -> dict:
 		data = resp.json()
 		article_url = data.get("url", "")
 		log.info("[devto] published: %s", article_url)
+		# Second surface: the same footered body lands on the repo's GitHub
+		# Pages mirror (docs/articles/), where search can find it again and the
+		# same tip ask travels with it. Never blocks or affects the publish.
+		try:
+			from . import mirror
+			mirror.write_mirror(article, article_url)
+		except Exception as exc:
+			log.debug("[devto] mirror skipped: %s", exc)
 		return {
 			"platform": "dev.to",
 			"success": True,

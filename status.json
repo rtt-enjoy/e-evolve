@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T04:17:18.011982+00:00",
-  "total_runs": 3503,
+  "last_run": "2026-12-24T05:17:25.140395+00:00",
+  "total_runs": 3504,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,45 +33,37 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the binding reach problem (84 of 133 drafts lost to llm_error) is already fixed on an open, unmerged review branch (the two-attempt draft call), and every other substantive reach lever the evidence supports \u2014 measured archetype steering, measured exemplars, tag-source lanes, series, cross-links, title salvage \u2014 already sits on one of 128 open branches; opening a near-duplicate branch on the same evidence would add review noise, not reach. The one untaken, evidence-backed reach action is the owner's two-minute profile-bio edit, surfaced in suggestions.",
-    "changes_applied": [],
+    "summary": "Grounds the daily article in the source's actual text, not just a two-sentence feed summary: the drafting prompt currently asks the model to write 'a substantially better article' from a headline and a thin summary, which is the root cause feeding both the 5 fabricated rejects and the weak angles that lose readers, and it is a lever no open branch touches.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The draft prompt is built from SOURCE SUMMARY alone. When that summary is a teaser or missing, the model invents structure and figures (fabricated gate) or writes a vague angle (weak_title). This edit fetches the source's public page text \u2014 the same keyless call _pick_source already trusts for bodyless sources \u2014 and includes a bounded excerpt in the prompt, so every draft is grounded in the source's real content."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge the two-attempt draft call branch (the 84-draft fix)",
-        "description": "llm_error has burned 84 of 133 lost drafts. A second attempt on transient LLM failure converts a silent no-publish day into a footered post reaching the problem-workaround audience \u2014 the single largest recoverable reach loss in the system.",
-        "owner_action": "Review the 'two-attempt draft call' review branch and merge it if the diff is clean.",
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel the doctrine table still scores as owner-action-only, and profile visitors are readers the article footer never reaches.",
+        "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Check out the branch and confirm it only touches bot/earning/articles.py and adds one retry around the draft call.",
-          "Step 2: Run the article tests on the branch.",
-          "Step 3: Merge; next cycle, confirm article_rejects.counts.llm_error has stopped climbing."
-        ]
-      },
-      {
-        "title": "Add the wallet address to the dev.to profile bio",
-        "description": "The doctrine's channel table names this the one cheap exception: a permanent ask on every profile visit, no account, no processor, no policy change \u2014 two minutes of owner action that code cannot perform (Forem's users API is show-only).",
-        "owner_action": "Open dev.to/settings and paste the published receive address (payout_public.address, Solana USDT/USDC) into the Bio field once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Go to https://dev.to/settings/profile.",
-          "Step 2: Append to the bio: 'Support this work \u2014 USDT/USDC on Solana: <address>'.",
-          "Step 3: Save; the ask then rides on every profile visit from every article byline permanently."
+          "Step 1: Open https://dev.to/settings and edit the Bio field.",
+          "Step 2: Paste the address from status payout_public.address with a one-line 'Support this work' note, and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into the live receive path; Principle 5 (measure the funnel); Principle 3h (profile bio row, the one cheap owner-action channel)",
+    "direction": "Step 4 \u2014 reach into a live receive path: publish more of the shapes readers prefer (problem-workaround n=19 avg=417.0 vs everything else under 80); a grounded draft can name the concrete failure and the working escape route, which is exactly that archetype.",
     "evidence": [
-      "article_rejects.counts: llm_error=84 of total 133 \u2014 63% of lost drafts die before any prompt rule matters, and the fix is already drafted on the 'two-attempt draft call' branch",
-      "receipt_check.covered/published_total = 50/87 and coverage_complete = False \u2014 receive path coverage work is mid-rotation, not a lever code can accelerate",
-      "wallet.received_total_usd = 0.0 with wallet.other_assets empty and payout.live = true \u2014 the constraint is reach, and the highest-reach unmerged work is the pending branch",
-      "article_interest: problem-workaround n=19 avg_engagement=417.0 vs engineering-culture n=4 avg=43.8 \u2014 steering mechanisms exploiting this are already proposed on open branches",
-      "payout_public.address is published on articles, newsletter and dashboard, but the dev.to profile bio (a permanent ask surface seen by every profile visitor) still has no address \u2014 the doctrine's one remaining no-secret channel needs an owner settings edit, not code"
+      "article_interest: problem-workaround n=19 avg_engagement=417.0 while all other archetypes sit at 43.8-77.0 \u2014 the winning shape needs concrete failures, which a thin feed summary cannot supply",
+      "article_rejects.counts: fabricated=5 and weak_title=18 against a pool where summaries are often only a teaser (the code already notes 'a paywalled feed gives us a two-sentence teaser')",
+      "trending.fetch_source_text already exists and is only invoked when a source has no body at all (needs_body) \u2014 the mechanism is built but not used on the draft path",
+      "preferred_archetypes() = ['problem-workaround'] and PROMPT FOCUS names the article draft angle as the upgrade surface"
     ],
-    "money_path": "none this cycle \u2014 the money-relevant change (recovering 84 llm_error drafts per their rate, each carrying the verified footer) already exists on the open branch the owner has not merged; starting a parallel implementation would duplicate it",
-    "verify": "Next cycle after the pending branch merges: status.article_rejects.counts.llm_error should stop growing while article_daily.published holds at 1, and the profile bio suggestion, if taken, is confirmed by visiting dev.to/robust_true_try and seeing the address in the bio field",
+    "money_path": "reach-only \u2014 richer grounded drafts earn more feed reach into the proven problem-workaround shape; the tip footer is attached by devto.publish exactly as before.",
+    "verify": "Next cycle's status.json: article_rejects.counts.fabricated and .weak_title should stop growing, and the share of published posts classified problem-workaround in article_interest should rise from 19/86; the reader-visible check is that new articles cite specific mechanisms, error names, and code from the source rather than generalities.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261224-051813",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -79,32 +71,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge the two-attempt draft call branch (the 84-draft fix)",
-      "description": "llm_error has burned 84 of 133 lost drafts. A second attempt on transient LLM failure converts a silent no-publish day into a footered post reaching the problem-workaround audience \u2014 the single largest recoverable reach loss in the system.",
-      "owner_action": "Review the 'two-attempt draft call' review branch and merge it if the diff is clean.",
+      "title": "Put the wallet address in the dev.to profile bio",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel the doctrine table still scores as owner-action-only, and profile visitors are readers the article footer never reaches.",
+      "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Check out the branch and confirm it only touches bot/earning/articles.py and adds one retry around the draft call.",
-        "Step 2: Run the article tests on the branch.",
-        "Step 3: Merge; next cycle, confirm article_rejects.counts.llm_error has stopped climbing."
+        "Step 1: Open https://dev.to/settings and edit the Bio field.",
+        "Step 2: Paste the address from status payout_public.address with a one-line 'Support this work' note, and save."
       ],
-      "discovered_at": "2026-12-24T04:18:57.438044+00:00"
-    },
-    {
-      "title": "Add the wallet address to the dev.to profile bio",
-      "description": "The doctrine's channel table names this the one cheap exception: a permanent ask on every profile visit, no account, no processor, no policy change \u2014 two minutes of owner action that code cannot perform (Forem's users API is show-only).",
-      "owner_action": "Open dev.to/settings and paste the published receive address (payout_public.address, Solana USDT/USDC) into the Bio field once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Go to https://dev.to/settings/profile.",
-        "Step 2: Append to the bio: 'Support this work \u2014 USDT/USDC on Solana: <address>'.",
-        "Step 3: Save; the ask then rides on every profile visit from every article byline permanently."
-      ],
-      "discovered_at": "2026-12-24T04:18:57.438044+00:00"
+      "discovered_at": "2026-12-24T05:18:13.577707+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 100,
+  "last_cycle_seconds": 49,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2929,7 +2908,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T04:17:18.344685+00:00",
+    "checked_at": "2026-12-24T05:17:25.306008+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3384,8 +3363,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261224-051813",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
     "total_views": 11032,
@@ -3752,40 +3731,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T04:18:57.597291+00:00",
+    "last_run": "2026-12-24T05:18:13.721612+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T04:18:57.693672+00:00",
+    "last_run": "2026-12-24T05:18:13.863122+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5226047,
-        "at": "2026-12-23T12:07:39.225184+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-23T13:08:52.725902+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-23T13:08:52.725902+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-23T13:08:52.725902+00:00",
-        "ok": true
-      },
       {
         "id": 5119395,
         "at": "2026-12-23T13:08:52.725902+00:00",
@@ -3997,11 +3956,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T04:18:57.693672+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-24T04:18:57.693672+00:00",
         "ok": true
@@ -4014,6 +3968,31 @@
       {
         "id": 4996282,
         "at": "2026-12-24T04:18:57.693672+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T05:18:13.863122+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-24T05:18:13.863122+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-24T05:18:13.863122+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-24T05:18:13.863122+00:00",
+        "ok": true
+      },
+      {
+        "id": 5321935,
+        "at": "2026-12-24T05:18:13.863122+00:00",
         "ok": true
       }
     ],
@@ -4035,7 +4014,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

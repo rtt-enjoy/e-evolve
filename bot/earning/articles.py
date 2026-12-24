@@ -574,6 +574,77 @@ _ARCHETYPE_ANGLES = {
 }
 
 
+# Measured title shapes. _SYSTEM names five proven headline shapes; this is
+# the feedback loop that says which of them THIS audience actually clicks.
+# Archetype steering measures the shape of the body; nothing measured the
+# shape of the headline, which is the part a reader sees in the feed. First
+# matching rule wins, so the order is the claim-strength order. "other" is
+# classified but never steered on.
+_TITLE_SHAPE_RULES = [
+	("direct-question", lambda t: t.rstrip().endswith("?")),
+	("concrete-number", lambda t: bool(re.search(
+		r"\b\d|\b(one|two|three|five|seven)\b", t, re.I))),
+	("corrected-belief", lambda t: bool(re.search(
+		r"\b(wrong|myth|stop|actually|truth|mistake|regret|no longer)\b", t, re.I))),
+	("specific-failure", lambda t: bool(re.search(
+		r"\b(break|breaks|broke|broken|fails?|failing|slower|waste|lying|traps?|costs you)\b",
+		 t, re.I))),
+	("mechanism", lambda t: bool(re.search(
+		r"\bhow\b.*\b(works?|actually|really)\b", t, re.I))),
+]
+
+# A shape needs its own posts before it can steer: the interest report draws
+# the same line at n=3, and a headline pattern riding on the account's sample
+# would entrench itself exactly the way Principle 3j describes.
+_MIN_SHAPE_SAMPLE = 5
+
+
+def _classify_title_shape(title: str) -> str:
+	"""Which of the system prompt's proven headline shapes a title follows."""
+	text = str(title or "").strip()
+	for name, test in _TITLE_SHAPE_RULES:
+		try:
+			if test(text):
+				return name
+		except Exception:
+			continue
+	return "other"
+
+
+def _title_shape_report(published: list) -> dict:
+	"""Per headline shape: how many posts, and how many views each earns.
+
+	Pure bookkeeping over the published list ``_refresh_stats`` already holds.
+	Never raises and never invents a number -- every figure here is a dev.to
+	view count the account itself earned.
+	"""
+	rows: dict[str, list[int]] = {}
+	for post in published if isinstance(published, list) else []:
+		views = int(post.get("page_views") or 0)
+		shape = _classify_title_shape(post.get("title", ""))
+		rows.setdefault(shape, []).append(views)
+	if not rows:
+		return {}
+	total = [v for views in rows.values() for v in views]
+	shapes = sorted(
+		(
+			{
+				"shape": name,
+				"count": len(vs),
+				"avg_views": round(sum(vs) / len(vs), 1),
+				"best_views": max(vs),
+			}
+			for name, vs in rows.items()
+		),
+		key=lambda r: -r["avg_views"],
+	)
+	return {
+		"shapes": shapes,
+		"account_avg_views": round(sum(total) / len(total), 1) if total else 0.0,
+		"min_sample": _MIN_SHAPE_SAMPLE,
+	}
+
+
 def _audience_guidance(status: dict) -> str:
 	"""Extra prompt text describing what this account's readers actually read.
 
@@ -598,6 +669,22 @@ def _audience_guidance(status: dict) -> str:
 			continue
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
+
+	# Headline shape, measured. Same sample discipline as the archetypes: a
+	# shape with fewer posts than ``min_sample`` rides on the account's luck,
+	# not its own, and "other" is a bucket, not a shape to imitate.
+	shape_stats = status.get("title_shape_stats") or {}
+	account_avg = float(shape_stats.get("account_avg_views") or 0.0)
+	min_sample = int(shape_stats.get("min_sample") or _MIN_SHAPE_SAMPLE)
+	for row in (shape_stats.get("shapes") or [])[:2]:
+		if row.get("shape") == "other" or int(row.get("count") or 0) < min_sample:
+			continue
+		lines.append(
+			f"- Titles of the '{row['shape']}' headline shape earn the most clicks "
+			f"here ({row['count']} posts, {row['avg_views']:.0f} average views vs "
+			f"{account_avg:.0f} account average). Lead with that headline shape "
+			"when it fits the content honestly."
+		)
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
@@ -628,6 +715,10 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# The headline decides whether the body is ever opened, so it gets its own
+	# measured report, next to the archetype one. Classified locally -- no LLM
+	# call, no extra API request: the same posts already carry title and views.
+	status["title_shape_stats"] = _title_shape_report(published)
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T17:41:25.650908+00:00",
-  "total_runs": 3517,
+  "last_run": "2026-12-24T17:46:21.553082+00:00",
+  "total_runs": 3518,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,21 +33,36 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen-sequel lane to the follow-up mechanism: when no recent post clears the follow-up bar, the daily article becomes a deeper sequel to the account's all-time top performer (4388 views), the one proven subject the 48-hour follow-up window can never touch.",
-    "changes_applied": [],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish into the shapes and subjects this audience measurably turns up for (Principle 5, step 2).",
-    "evidence": [
-      "article_stats.best_views = 4388 ('Reading Twitter Without X...') while avg_views = 128.3 \u2014 reach is extremely top-heavy on one proven subject",
-      "article_interest: problem-workaround count=19 avg_engagement=417.0 vs next-best build-tutorial avg=77.0 \u2014 that subject's shape is the audience's clear preference",
-      "articles.followup_window_hours = 48 (default) and followup_min_views = 40: the all-time best post is long past the window, so the follow-up mechanism structurally can never mine it",
-      "payout.live = true and wallet at $0.00 \u2014 the receive path is live; the binding work is reach, and every new post carries the footer",
-      "PROMPT FOCUS: no prompt lost a draft in 14 days \u2014 prompt edits are not the lever; the mechanism that reaches proven readers is"
+    "summary": "Adds the missing feedback loop for the half of reach that decides whether a body is ever read: title SHAPE. Archetypes measure the editorial body, but nothing measures which headline shape this audience actually clicks, so the five shapes in _SYSTEM are taught by assertion and never corrected by evidence. This classifies each published post's title shape locally (no LLM), records measured per-shape views into a new status field, and feeds the proven shapes into the draft prompt with sample-size discipline.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Adds the deterministic title-shape classifier and measured report (new functions), writes the report into status in _refresh_stats where the published list with per-post views is already in hand, and extends _audience_guidance so the draft prompt leads with the headline shape this account measurably clicks \u2014 with a minimum sample per shape so a thin row never steers (Principle 3j)."
+      }
     ],
-    "money_path": "Reach into the live receive path: the sequel is published through devto.publish, so it ships with the tip footer, and it points readers at the subject already proven to draw 5x the account's average traffic.",
-    "verify": "Next cycle where no post clears 40 views within 48h: instead of 'no post cleared ... writing a fresh take', the published result carries followup_of set to the top performer's article id (visible in earnings-log.md / action results), and article_history.followed_up_ids gains that id so it can never sequel the same post twice. Rejected-draft counts should be unchanged: this lane reuses the same _finalize gates and produces no extra LLM calls beyond the normal follow-up path.",
+    "suggestions": [
+      {
+        "title": "Put the tip address in the dev.to profile bio",
+        "description": "Still the one cheap channel row the doctrine table marks owner-only: one edit carries the ask on every profile visit permanently, and 86 posts of byline traffic currently shows visitors no way to pay.",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the Solana address already published in payout_public.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open dev.to/settings and paste the address from docs/status.json payout_public.address into the Bio.",
+          "Step 2: save; no bot change is needed \u2014 the bio is a passive surface receipt_check and the dashboard do not need to touch."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 (reach into a live receive path) with Principle 5 and Principle 3j \u2014 upgrade the prompt that writes what readers see, steered by measured evidence with the same sample discipline as the interest report.",
+    "evidence": [
+      "article_interest steers body archetypes (problem-workaround n=19 avg=417.0) but no status field measures title shapes at all",
+      "article_stats.count = 86 with avg_views 128.3 and best_views 4388 \u2014 a ~34x spread the current steering cannot attribute to headline shape",
+      "PROMPT FOCUS: upgrade the article draft angle and _audience_guidance() on outcome; no prompt lost a draft in 14 days, so the lever is the writing instruction, not a gate",
+      "article_rejects.counts weak_title = 18 \u2014 title quality is the second-largest prompt-side loss, and _revise_title rewrites blind to which shapes convert on this account"
+    ],
+    "money_path": "reach-only: better-measured headlines put more readers on articles that already carry the verified tip footer; no change to the receive path itself",
+    "verify": "Next cycle status.json should contain a new title_shape_stats object with per-shape count/avg_views/best_views and account_avg_views; when a shape clears the 5-post sample, the article draft prompt will carry a 'measured title shape' line (visible in logs as audience guidance). Later, watch article_interest avg_engagement and article_stats.avg_views move against the account average as drafts lead with the measured-winning shape.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261224-174713",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -57,18 +72,18 @@
   "suggestions": [
     {
       "title": "Put the tip address in the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row the doctrine table marks as owner-only, needing no account, no processor and no policy change.",
+      "description": "Still the one cheap channel row the doctrine table marks owner-only: one edit carries the ask on every profile visit permanently, and 86 posts of byline traffic currently shows visitors no way to pay.",
       "owner_action": "Edit the Bio field once at dev.to/settings to include the Solana address already published in payout_public.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open dev.to/settings and paste the address from docs/status.json payout_public.address into the Bio.",
-        "Step 2: save; receipt_check's unauthenticated reads and the dashboard need no change \u2014 the bio is a passive surface."
+        "Step 2: save; no bot change is needed \u2014 the bio is a passive surface receipt_check and the dashboard do not need to touch."
       ],
       "discovered_at": "2026-12-24T16:42:27.193539+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 42,
+  "last_cycle_seconds": 53,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2915,7 +2930,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T17:41:25.926963+00:00",
+    "checked_at": "2026-12-24T17:46:21.803359+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3370,8 +3385,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261224-174713",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
     "total_views": 11032,
@@ -3738,7 +3753,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T17:42:06.591586+00:00",
+    "last_run": "2026-12-24T17:47:14.097591+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3748,30 +3763,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T17:42:06.920976+00:00",
+    "last_run": "2026-12-24T17:47:14.223448+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5321935,
-        "at": "2026-12-24T05:18:13.863122+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-24T06:20:28.365654+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-24T06:20:28.365654+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-24T06:20:28.365654+00:00",
-        "ok": true
-      },
       {
         "id": 5250337,
         "at": "2026-12-24T06:20:28.365654+00:00",
@@ -3978,11 +3973,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T17:42:06.920976+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-24T17:42:06.920976+00:00",
         "ok": true
@@ -4001,6 +3991,31 @@
         "id": 5194050,
         "at": "2026-12-24T17:42:06.920976+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T17:47:14.223448+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-24T17:47:14.223448+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-24T17:47:14.223448+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-24T17:47:14.223448+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-24T17:47:14.223448+00:00",
+        "ok": true
       }
     ],
     "published_total": 87,
@@ -4008,7 +4023,7 @@
     "unverified": 37,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.4
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import declared, devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -119,6 +119,7 @@ Schema:
   "title": "concrete, curiosity-driving title (25-70 chars)",
   "description": "one-sentence summary (max 150 chars)",
   "body_markdown": "full article in markdown",
+  "archetype": "which shape this article is, exactly one of: problem-workaround | build-tutorial | security-privacy | myth-correction | surprising-behavior | engineering-culture",
   "tags": ["python", "ai", "automation"]
 }
 
@@ -627,7 +628,8 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
-	status["article_interest"] = devto_stats.interest_report(published)
+	status["article_interest"] = declared.merged_report(
+		status, published, devto_stats.interest_report(published))
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -872,6 +874,9 @@ def _record_publish(status: dict, article: dict) -> None:
 	hist = _history(status)
 	limit = int(_config()["history_limit"])
 	source = article.get("_source") or {}
+	# The model's own label of the shape it wrote. This is what turns the
+	# archetype steering into a first-hand signal instead of a title guess.
+	declared.record(status, article.get("title", ""), article.get("archetype", ""))
 
 	for key, value in (
 		("source_urls", trending._canonical_url(source.get("url", ""))),

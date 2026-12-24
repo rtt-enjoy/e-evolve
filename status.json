@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-23T23:59:04.936989+00:00",
-  "total_runs": 3498,
+  "last_run": "2026-12-24T00:59:05.180573+00:00",
+  "total_runs": 3499,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,15 +33,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Extends the measured-audience steering so the follow-up path gets it too, and upgrades _audience_guidance from bare archetype names to evidence-backed instructions carrying the account's own measured numbers \u2014 the highest-scoring product shape (problem-workaround, avg 417 views vs 59.7 for 'other') currently steers only fresh drafts.",
+    "summary": "Adds a deterministic evergreen-rerouting lane to the weekly newsletter: each issue appends a 'More from this blog' section linking the account's top-viewed footer-bearing posts, routing the newsletter audience onto the posts that already carry the receive path.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Upgrade _audience_guidance to a substantive redesign: instead of a bare archetype name plus a static hint, it now emits the account's own measured numbers (post count, average views, best-performing title) per preferred archetype and states the sample size, so the model sees the 7x spread (417 avg vs 59.7) as evidence rather than a label. This is the exact upgrade the PROMPT FOCUS names."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The follow-up prompt is the only draft path with no audience evidence, despite being written about the account's proven winners. Appending the same _audience_guidance block there makes the measured steering mechanism cover every writing prompt in the product, closing the structural gap rather than stacking another rule beside it."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The newsletter is the only product that publishes weekly to the same byline without ever linking the account's own catalogue. Adding a deterministic, post-gate section (same pattern as the payout footer: appended after the gates, so it cannot pad word counts or trip tone checks) routes each issue's readers to the top-viewed posts, which are the ones carrying the receive path. No LLM call, no new secret, no owner action."
       }
     ],
     "suggestions": [
@@ -56,46 +52,21 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 step 2 and Principle 3j (steering signal with sample discipline).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5 step 2); Principle 3c's lesson applied forward: reach the readers who are already somewhere, on the posts that already carry the ask.",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg=417.0 vs 'other' n=31 avg=59.7 \u2014 a 7x spread the prompts should be exploiting everywhere",
-      "PROMPT FOCUS: 'Upgrade on outcome: the article draft angle and _audience_guidance(), steered by article_interest'",
-      "Code gap: _audience_guidance(status) is appended only in _generate_article's fresh-source prompt; _generate_followup builds its prompt without it, so follow-ups \u2014 written about the account's single best-performing posts \u2014 get zero audience evidence",
-      "_audience_guidance currently emits only archetype names plus a qualitative hint; the report it reads already holds avg_views and best_title per archetype and those numbers are discarded",
-      "follow-up path exists and is active: _followup_target fires whenever a post clears followup_min_views=40, and best_views=4388 shows such posts exist",
-      "receipt_check.covered/published_total = 50/87 with receive path verified, so per the doctrine reach is the remaining work"
+      "receipt_check.covered / published_total = 50 / 87 and payout.live = true \u2014 receive path verified, so the binding work is reach",
+      "article_stats.avg_views = 128.3 but best_views = 4388 \u2014 traffic is top-heavy and concentrates on evergreen posts, yet the follow-up lane only fires within followup_window_hours = 48, so month-old winners are never re-surfaced",
+      "newsletter published 17 issues (last 2026-12-18), each reaching a fresh audience that currently gets zero links to the account's own footer-bearing catalogue",
+      "article_interest best_archetype = 'problem-workaround', avg_engagement = 417.0 \u2014 the winners the lane would route to are exactly the proven shapes"
     ],
-    "money_path": "reach-only (per doctrine Principle 5: reach is the remaining work while the wallet is a real $0.00 on a verified receive path; the footer already rides every publish)",
-    "verify": "Next cycle's behavior: (1) any published follow-up article is now generated under the AUDIENCE EVIDENCE block \u2014 reviewer can confirm by reading the follow-up's archetype/tag alignment against article_interest; (2) fresh drafts carry per-archetype measured numbers, visible in prompt logs and in dev.toStats alignment of the next published piece to problem-workaround. bot/tests.py already covers _audience_guidance; a reviewer rerun of the existing guidance tests plus a check that the follow-up prompt string now includes 'AUDIENCE EVIDENCE' confirms the wiring (followup prompts are assembled in _generate_followup, trivially greppable in the diff).",
+    "money_path": "No new ask is created; this routes the weekly newsletter's readers onto the highest-traffic posts that already carry the tip footer, widening the audience on the live receive path (reach-only beyond that).",
+    "verify": "New status field newsletter_daily.last_linked (and newsletter_history.linked_urls) should appear next cycle with up to 3 URLs of the account's top-viewed posts, and the published issue body should contain a '## More from this blog' section with those links; over following cycles, views on those linked posts should rise in article_stats.",
     "error": null,
-    "branch": "evolve/1.42.0-20261223-235930",
+    "branch": "evolve/1.42.0-20261224-005955",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 13
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -112,7 +83,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 123,
+  "last_cycle_seconds": 51,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2943,7 +2914,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-23T23:59:05.103663+00:00",
+    "checked_at": "2026-12-24T00:59:05.633896+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3398,7 +3369,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261223-235930",
+  "last_evolution_branch": "evolve/1.42.0-20261224-005955",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
@@ -3766,30 +3737,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T00:01:07.510978+00:00",
+    "last_run": "2026-12-24T00:59:55.630528+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-24T00:01:07.622641+00:00",
+    "last_run": "2026-12-24T00:59:55.880330+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2026-12-23T09:30:40.660094+00:00",
-        "ok": true
-      },
-      {
-        "id": 4996282,
-        "at": "2026-12-23T09:30:40.660094+00:00",
-        "ok": true
-      },
       {
         "id": 4971614,
         "at": "2026-12-23T10:07:17.955426+00:00",
@@ -4011,11 +3972,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T00:01:07.622641+00:00",
-        "ok": true
-      },
-      {
         "id": 4729472,
         "at": "2026-12-24T00:01:07.622641+00:00",
         "ok": true
@@ -4029,6 +3985,21 @@
         "id": 4931682,
         "at": "2026-12-24T00:01:07.622641+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T00:59:55.880330+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-24T00:59:55.880330+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-24T00:59:55.880330+00:00",
+        "ok": true
       }
     ],
     "published_total": 87,
@@ -4036,7 +4007,7 @@
     "unverified": 37,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 14.5
+    "oldest_check_age_hours": 14.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4049,7 +4020,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

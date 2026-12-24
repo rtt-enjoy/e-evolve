@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T16:41:30.552205+00:00",
-  "total_runs": 3516,
+  "last_run": "2026-12-24T17:41:25.650908+00:00",
+  "total_runs": 3517,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,63 +33,25 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Re-weights the article source-selection mechanism and the audience guidance so the account stops feeding its largest, weakest pool: 31 of 86 posts are unclassified 'other' pieces earning 59.7 avg engagement against problem-workaround's 417, and source ranking today only bonuses proven shapes without demoting the shapes that measurably lose.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Two coordinated edits in the module that owns sourcing and audience steering. (1) _prefer_proven_archetypes currently only adds a bonus for proven archetypes; it now also demotes \u2014 never filters \u2014 candidates whose classified shape has a sufficiently sampled, sufficiently underperforming row in article_interest, so the 36% of output landing in the shapeless 'other' pool stops being sourced at parity with the shape that earns 6.5x. (2) _audience_guidance gains one evidence-backed line instructing every draft to anchor on a named concrete failure or outcome, addressing the writing side of the same loss without touching any gate."
-      }
-    ],
-    "suggestions": [
-      {
-        "title": "Put the tip address in the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row the doctrine table marks as owner-only, needing no account, no processor and no policy change.",
-        "owner_action": "Edit the Bio field once at dev.to/settings to include the Solana address already published in payout_public.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open dev.to/settings and paste the address from docs/status.json payout_public.address into the Bio.",
-          "Step 2: save; receipt_check's unauthenticated reads and the dashboard need no change \u2014 the bio is a passive surface."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of the shapes readers measurably prefer, with article_interest as a control input under the sample discipline of Principle 3j.",
+    "summary": "Adds an evergreen-sequel lane to the follow-up mechanism: when no recent post clears the follow-up bar, the daily article becomes a deeper sequel to the account's all-time top performer (4388 views), the one proven subject the 48-hour follow-up window can never touch.",
+    "changes_applied": [],
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish into the shapes and subjects this audience measurably turns up for (Principle 5, step 2).",
     "evidence": [
-      "article_interest: archetype 'other' count=31, avg_engagement=59.7 (36% of all posts, roughly half the account average)",
-      "article_interest: 'problem-workaround' count=19, avg_engagement=417.0 (6.5x the account avg)",
-      "article_stats.avg_views = 128.3, so the 0.5x demotion threshold (64.15) cleanly separates 'other' (59.7) and 'surprising-behavior' (63.9) from the proven shapes",
-      "article_stats: 86 posts, 11032 views, best 4388 \u2014 reach is the whole remaining funnel while wallet.received_total_usd = 0.0 and the receive path is verified live"
+      "article_stats.best_views = 4388 ('Reading Twitter Without X...') while avg_views = 128.3 \u2014 reach is extremely top-heavy on one proven subject",
+      "article_interest: problem-workaround count=19 avg_engagement=417.0 vs next-best build-tutorial avg=77.0 \u2014 that subject's shape is the audience's clear preference",
+      "articles.followup_window_hours = 48 (default) and followup_min_views = 40: the all-time best post is long past the window, so the follow-up mechanism structurally can never mine it",
+      "payout.live = true and wallet at $0.00 \u2014 the receive path is live; the binding work is reach, and every new post carries the footer",
+      "PROMPT FOCUS: no prompt lost a draft in 14 days \u2014 prompt edits are not the lever; the mechanism that reaches proven readers is"
     ],
-    "money_path": "reach-only: every published post already carries the verified tip footer, so reach gained here multiplies an existing ask; no new receive surface.",
-    "verify": "Next cycles: article_interest's 'other' count should stop growing while problem-workaround's count rises (per-archetype counts are already persisted), and the new log lines '[articles] source order steered...' plus the demotion summary appear in cycle logs. The demotion only activates for archetype rows with count >= 5 and avg_engagement under half the account average, so it is off until the signal clears Principle 3j's noise floor \u2014 a reviewer can confirm activation by the new 'demoted' log line.",
+    "money_path": "Reach into the live receive path: the sequel is published through devto.publish, so it ships with the tip footer, and it points readers at the subject already proven to draw 5x the account's average traffic.",
+    "verify": "Next cycle where no post clears 40 views within 48h: instead of 'no post cleared ... writing a fresh take', the published result carries followup_of set to the top performer's article id (visible in earnings-log.md / action results), and article_history.followed_up_ids gains that id so it can never sequel the same post twice. Rejected-draft counts should be unchanged: this lane reuses the same _finalize gates and produces no extra LLM calls beyond the normal follow-up path.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-164227",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 120
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -106,7 +68,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 161,
+  "last_cycle_seconds": 42,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2953,7 +2915,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T16:41:30.783719+00:00",
+    "checked_at": "2026-12-24T17:41:25.926963+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3408,8 +3370,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-164227",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 86,
     "total_views": 11032,
@@ -3776,7 +3738,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T16:44:10.553912+00:00",
+    "last_run": "2026-12-24T17:42:06.591586+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3786,30 +3748,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T16:44:10.731267+00:00",
+    "last_run": "2026-12-24T17:42:06.920976+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-12-24T04:18:57.693672+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-24T05:18:13.863122+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-24T05:18:13.863122+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-24T05:18:13.863122+00:00",
-        "ok": true
-      },
       {
         "id": 5321935,
         "at": "2026-12-24T05:18:13.863122+00:00",
@@ -4016,11 +3958,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T16:44:10.731267+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-24T16:44:10.731267+00:00",
         "ok": true
@@ -4038,6 +3975,31 @@
       {
         "id": 5314829,
         "at": "2026-12-24T16:44:10.731267+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T17:42:06.920976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-24T17:42:06.920976+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-24T17:42:06.920976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-24T17:42:06.920976+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-24T17:42:06.920976+00:00",
         "ok": true
       }
     ],
@@ -4059,7 +4021,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

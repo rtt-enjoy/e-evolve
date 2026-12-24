@@ -41,6 +41,14 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen pillar guides. Every `pillar_every` published posts, the daily
+	# slot writes one coherent guide that gathers the account's proven posts on
+	# its strongest shared tag. 0 disables the lane.
+	"pillar_every": 21,
+	# A tag cluster qualifies only with enough posts and enough proven reach
+	# that the pillar is built on evidence, not one lucky article.
+	"pillar_min_posts": 5,
+	"pillar_min_views": 100,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -388,6 +396,13 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+
+	# Periodic evergreen pillar guide from the account's own proven posts.
+	# Runs before the trending pick so it owns the daily slot; any failure
+	# falls through to a normal fresh take, so reach never regresses.
+	pillar = _pillar_article(llm, status)
+	if pillar:
+		return pillar
 
 	source = _pick_source(status)
 	if not source:
@@ -780,6 +795,106 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	return article
 
 
+def _pillar_cluster(published: list, cfg: dict) -> Optional[dict]:
+	"""Best tag cluster of proven posts worth a pillar guide, or None.
+
+	A cluster is the set of this account's posts sharing one tag that each
+	cleared ``pillar_min_views``. It needs ``pillar_min_posts`` of them so a
+	single hit (Principle 3j: a thin row rides on the account's sample) can
+	not steer a whole article.
+	"""
+	min_posts = int(cfg.get("pillar_min_posts", 5))
+	min_views = int(cfg.get("pillar_min_views", 100))
+	clusters: dict[str, list] = {}
+	for post in published or []:
+		if int(post.get("page_views") or 0) < min_views:
+			continue
+		for tag in (post.get("tags") or []):
+			clusters.setdefault(str(tag), []).append(post)
+	best: Optional[tuple[str, int, list]] = None
+	for tag, posts in clusters.items():
+		if len(posts) < min_posts:
+			continue
+		total = sum(int(p.get("page_views") or 0) for p in posts)
+		if best is None or total > best[1]:
+			best = (tag, total, posts)
+	if not best:
+		return None
+	tag, total, posts = best
+	posts.sort(key=lambda p: int(p.get("page_views") or 0), reverse=True)
+	return {"tag": tag, "total_views": total, "posts": posts[:6]}
+
+
+def _pillar_article(llm: Any, status: dict) -> Optional[dict]:
+	"""Every ``pillar_every`` posts, write one evergreen guide from proven posts.
+
+	New posts average ~128 views while the account's best posts compound for
+	months. A pillar guide is the mechanism that turns the proven backlog into
+	a new, searchable, linked hub -- the problem-workaround shape readers here
+	measurably prefer, built on real traffic rather than a guess. Returns None
+	whenever the cadence, the stats, or the cluster do not qualify, and on any
+	LLM failure, so the normal trending article always publishes instead.
+	"""
+	cfg = _config()
+	every = int(cfg.get("pillar_every", 0) or 0)
+	if every <= 0 or not llm:
+		return None
+	hist = _history(status)
+	marks = [m for m in (hist.get("pillar_marks") or []) if isinstance(m, int)]
+	count = int((status.get("article_stats") or {}).get("count") or 0)
+	if (marks and count - marks[-1] < every) or (not marks and count < every):
+		return None
+
+	published = _refresh_stats(status, os.getenv("DEV_TO_API_KEY", "").strip())
+	cluster = _pillar_cluster(published or [], cfg)
+	if not cluster:
+		return None
+	posts = cluster["posts"]
+	listed = "\n".join(
+		f"- {p.get('title', '')} -- {p.get('url', '')} ({p.get('page_views', 0)} views)"
+		for p in posts
+	)
+	prompt = (
+		"Write ONE evergreen pillar guide for the topic below. It is a new, "
+		"standalone article that pulls together what my earlier posts on this "
+		"topic each covered separately, and goes beyond them.\n\n"
+		f"TOPIC TAG: {cluster['tag']}\n\n"
+		"MY EARLIER POSTS ON THIS TOPIC (real, already published):\n"
+		f"{listed}\n\n"
+		"Rules:\n"
+		"- Organise by problem and fix, the way a reader who has read none of "
+		"them needs it. Do not summarise each post in turn.\n"
+		"- Link each listed post exactly once, inline, where its detail belongs.\n"
+		"- Do not reuse any listed post's title or phrasing. New structure, new "
+		"prose, working code.\n"
+		"- Follow every TITLE, TAGS, STRUCTURE and SOURCE HANDLING rule in the "
+		"system prompt. For the '## Source' section, list the linked posts as "
+		"further reading instead of an external article.\n"
+		"JSON only."
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] pillar generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		return None
+
+	# Empty url keeps _ensure_attribution from inventing a citation; the prompt
+	# already requires the further-reading links. All quality gates still run.
+	source = {"title": "", "url": "", "source": "own-archive", "summary": ""}
+	article = _finalize(llm, data, source, status)
+	if not article:
+		return None
+	article["_source"] = source
+	article["_pillar_count"] = count
+	log.info("[articles] pillar guide on %r from %d proven posts", cluster["tag"], len(posts))
+	return article
+
+
 def _pick_source(status: dict) -> Optional[dict]:
 	"""Return the best trending candidate that has not been used before."""
 	try:
@@ -887,6 +1002,11 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+	# Record the pillar mark at publish time, not at generation time, so a
+	# failed publish cannot burn the threshold and skip the next pillar.
+	pillar_count = article.get("_pillar_count")
+	if pillar_count is not None:
+		bounded_append(hist.setdefault("pillar_marks", []), int(pillar_count), limit)
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

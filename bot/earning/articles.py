@@ -205,6 +205,26 @@ CONTENT RULES:
 - No promotional fluff, no income guarantees, no "revolutionary"/"game-changing".
 - Write as a practitioner reporting what worked, not a marketer.
 
+EVERGREEN SEARCH -- most readers of this account arrive from a search engine
+months after publishing, not from the dev.to feed. Write so the article is
+findable then, not only today:
+- Pick an angle that matches a query a developer would actually type: the tool
+  name plus a problem word ("alternatives", "error", "slow", "self-host",
+  "configure", "migrate"), or the failure itself phrased the way a stuck
+  reader would search it.
+- Put the searched term in the TITLE or in one `##` heading, in its natural
+  wording. A heading like `## Nitter alternatives that still work` keeps working
+  in search; `## Finding a New Home` does not.
+- Use the real names of the tools, flags and error strings the SOURCE
+  describes, exactly as the source gives them. Never invent an error message or
+  a version number to make a heading more searchable -- if the source does not
+  contain the exact string, write the general symptom instead.
+- Explain the general problem in plain terms in the opening, so the article
+  answers the reader who searched the symptom but not the specific tool.
+- Prefer content that stays true after this week's news: a workaround, a
+  comparison of approaches, a setup that survives updates. Time-stamped news
+  angles expire; these rules are about the shapes that keep earning views.
+
 SOURCE HANDLING -- this part is mandatory:
 - Treat the source as a story lead and a set of facts, NOT as text to reword.
 - Never copy sentences or paragraph structure from the source. No paraphrase-by-

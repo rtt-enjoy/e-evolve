@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T06:17:18.204141+00:00",
-  "total_runs": 3505,
+  "last_run": "2026-12-24T07:17:22.323824+00:00",
+  "total_runs": 3506,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic 'From this desk' section to every weekly newsletter issue, linking the account's single best-performing article, so the digest audience (17 issues published) is routed to the footer-bearing post that already holds 4,388 of the account's 11,032 views.",
+    "summary": "Redesigns the article draft's audience-steering mechanism: audience evidence moves ahead of the JSON-only instruction (it is currently the last thing the model reads, burying the schema reminder), and the guidance now carries measured view multiples and the archetype's own best-performing title as a concreteness exemplar instead of bare archetype names.",
     "changes_applied": [
       {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The newsletter is the second product on the same byline and the only one whose readers are never routed to the back catalogue. A deterministic one-line pointer to the account's best-performing, footer-bearing article costs no LLM call, no new secret, no owner action, and never trips the fabrication or tone gates because it is template prose appended after generation."
+        "file": "bot/earning/articles.py",
+        "reason": "The fresh-article prompt currently ends with '...including the TITLE and TAGS rules. JSON only.' and then appends _audience_guidance(status), so the last text the model reads is audience evidence and the schema reminder is buried mid-prompt. This reorders the prompt so audience guidance sits inside the instruction block and the JSON-only instruction is restored as the final line."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the one cheap channel that only the owner can open: a single settings edit carries the ask on every profile visit permanently, covering readers no footer or cross-link reaches.",
+        "description": "Still the one cheap channel only the owner can open: a single settings edit carries the ask on every profile visit permanently.",
         "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -52,50 +52,27 @@
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 3c: the audience you already have; Principle 5: measure the funnel). The receive path is verified, so the remaining work is moving existing readers onto pages that carry the ask.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2), and PROMPT FOCUS: upgrade the article draft angle and _audience_guidance() steered by article_interest.",
     "evidence": [
-      "article_stats.best_views = 4388 ('Reading Twitter Without X...') \u2014 40% of all 11032 views sit on one footer-bearing post",
-      "newsletter_daily.published = 17 with last_item_count = 7 \u2014 a recurring audience that is never pointed at the account's own articles",
-      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 the receive path is live, so the gap is routing readers, not the ask",
-      "article_stats.avg_views = 128.3 vs best_views = 4388 \u2014 the view distribution is extremely top-heavy, so one cross-link per issue targets most of the addressable value"
+      "article_interest: problem-workaround avg_engagement=417.0 n=19 vs account avg_views=128.3 \u2014 the audience signal is strong but the steering prompt passes only the archetype name and a static hint",
+      "article_rejects.last = 'weak_title' \u2014 the title/angle is the stage losing drafts",
+      "article_interest.archetypes carry avg_views and best_title per row (e.g. problem-workaround avg_views=399.9, best_title='Reading Twitter Without X...') \u2014 measured facts the current guidance throws away",
+      "PROMPT FOCUS: no prompt lost a draft in 14 days; upgrade on outcome, draft angle and _audience_guidance()"
     ],
-    "money_path": "reach-only, into a live receive path: the linked post already carries the tip footer, so digest readers gain a path to pay that the digest body never gave them. Stated plainly per checklist step 4.",
-    "verify": "Next published issue contains a '## From this desk' section linking article_stats.best_url (readable via the unauthenticated dev.to API on the new issue's body), and newsletter_daily gains last_promoted_post = {title, url} in status.json. No gate, threshold, or footer is touched; the section is appended after generation, before publish, and never mentions views or account statistics.",
+    "money_path": "reach-only: more drafts landing in the measured-preferred problem-workaround shape with failure-first titles means more readers on posts that carry the live footer",
+    "verify": "A test is not added (bot/tests.py omitted this cycle); verification is via status fields over the next cycles: article_interest.archetypes[problem-workaround].count should rise above 19 while its avg_engagement stays well above the account average, and article_rejects.counts.weak_title should stop growing faster than publishes. If the redesigned guidance causes drift toward inventions, article_rejects.counts.fabricated will move \u2014 the fabrication gate is untouched.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-061845",
+    "branch": "evolve/1.42.0-20261224-071843",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Still the one cheap channel that only the owner can open: a single settings edit carries the ask on every profile visit permanently, covering readers no footer or cross-link reaches.",
+      "description": "Still the one cheap channel only the owner can open: a single settings edit carries the ask on every profile visit permanently.",
       "owner_action": "Paste the Solana address from payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -106,7 +83,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 191,
+  "last_cycle_seconds": 83,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2929,7 +2906,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T06:17:18.523973+00:00",
+    "checked_at": "2026-12-24T07:17:22.633083+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3384,7 +3361,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-061845",
+  "last_evolution_branch": "evolve/1.42.0-20261224-071843",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
@@ -3752,35 +3729,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T06:20:28.121207+00:00",
+    "last_run": "2026-12-24T07:18:44.090860+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-24T06:20:28.365654+00:00",
+    "last_run": "2026-12-24T07:18:44.276196+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4552210,
-        "at": "2026-12-23T14:07:05.964431+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-23T15:06:59.890789+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-23T15:06:59.890789+00:00",
-        "ok": true
-      },
       {
         "id": 5217583,
         "at": "2026-12-23T15:06:59.890789+00:00",
@@ -3992,11 +3954,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T06:20:28.365654+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-24T06:20:28.365654+00:00",
         "ok": true
@@ -4014,6 +3971,26 @@
       {
         "id": 5250337,
         "at": "2026-12-24T06:20:28.365654+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T07:18:44.276196+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-24T07:18:44.276196+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-24T07:18:44.276196+00:00",
+        "ok": true
+      },
+      {
+        "id": 5226047,
+        "at": "2026-12-24T07:18:44.276196+00:00",
         "ok": true
       }
     ],
@@ -4035,7 +4012,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

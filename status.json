@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T09:17:24.313549+00:00",
-  "total_runs": 3508,
+  "last_run": "2026-12-24T10:17:28.266039+00:00",
+  "total_runs": 3509,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,81 +33,75 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Opens a brand-new, policy-clean reach surface: every published dev.to article is deterministically mirrored as a static HTML page on the GitHub Pages site the repo already serves, carrying the same tip footer, so search traffic gets a second route to the article and the receive path without any new secret or account.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "One call site covers every product: publish() is where both articles and the newsletter converge after all gates and after payout.add_footer, so the mirrored body always carries the tip footer and the vetted title. The call is wrapped so a mirror failure can never affect a publish."
-      }
-    ],
+    "summary": "No change this cycle: every meaningful reach lever the evidence supports is already an open, unmerged review branch (132 distinct proposals), and the binding constraint on reach is now human review throughput, not proposal supply \u2014 adding proposal #133 would waste a cycle and bury the strongest candidates deeper.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Confirm GitHub Pages serves docs/ and survives the frontend build",
-        "description": "The mirror assumes the Pages site already publishes docs/ (as the dashboard does) and that the Vite build does not clean files it did not generate. One check by the owner settles both and turns the mirror from local files into a reachable surface.",
-        "owner_action": "After the next publish, open https://<owner>.github.io/<repo>/articles/ and confirm the page renders; if the Vite build wipes docs/articles, add the folder to the build's exclude/copy list.",
+        "title": "Add the wallet ask to the dev.to profile bio (already researched, still not done)",
+        "description": "One permanent, zero-cost receive surface covering every profile visit, including visitors arriving from search or the top post; the doctrine table names it the only cheap owner-action exception left.",
+        "owner_action": "Paste the Solana address and a one-line 'tips keep this going' sentence into the Bio field at dev.to/settings, once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the Pages URL /articles/ after the next cycle publishes an article.",
-          "Step 2: If it 404s, check the Pages source setting (deploy from /docs on the default branch) and whether the frontend build step deletes docs/articles; if it does, exclude that folder from the build clean."
+          "Step 1: Open dev.to/settings, paste payout_public.address into the Bio with a short ask in the style of payout_public.note.",
+          "Step 2: No further action \u2014 receipt_check and the wallet poll will show whether any receipt follows."
+        ]
+      },
+      {
+        "title": "Review and merge or close the 132 open evolution branches",
+        "description": "The strongest reach work of the last weeks (measured archetype steering with sample guards, title-salvage, follow-up steering) is parked unmerged; the review queue, not the idea generator, is the bottleneck on reach. Merging the few best branches converts months of proposals into published reach.",
+        "owner_action": "Set aside one review session: merge the highest-evidence open branches (measured audience steering, title salvage, evergreen follow-up lane) and close the rest so future cycles stop circling them.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the evolve/* branches newest-first and read each proposal's evidence and verify fields.",
+          "Step 2: Merge those whose verify field names a status field you want to see move; close the duplicates with a one-line note so the evolution engine stops re-proposing them."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2); every no-secret/no-owner-action channel row in the doctrine table is already built on dev.to, so this extends the live receive path onto a surface the project already owns but never used for articles.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; served here by refusing to add noise to a saturated review pipeline and by surfacing the two owner actions that actually unblock reach (bio ask, and merging the strongest open branch).",
     "evidence": [
-      "payout.live = true and wallet.received_total_usd = 0.0, so reach is the binding work",
-      "article_stats = 86 posts, 11032 views, one evergreen post holds 4388 of them \u2014 reach compounds on surfaces readers find via search, which is exactly what a static mirror adds",
-      "channel table: every row needing no secret and no owner action is marked built \u2014 but all of them live only on dev.to; the repo's own GitHub Pages site (dashboard already published from docs/) carries no article and no ask",
-      "RECENT MERGED/PRIOR proposals show 131 branches circling dev.to-side levers (steering, titles, series, covers, timing, source lanes); no proposal touches the Pages surface the repo already controls",
-      "newsletter and articles both end in devto.publish, so one edit covers every published product"
+      "PRIOR PROPOSALS = 132 distinct open branches, none merged, all reach-themed (archetype steering, title salvage, source lanes, series, covers, timing, doubling the publish cap)",
+      "article_interest = problem-workaround avg_engagement 417.0 (n=19) vs next-best 77.0 \u2014 the steering signal already exists and the prompts that act on it are already proposed against",
+      "article_rejects.total = 133 with no gate dominant in the last 14 days (PROMPT FOCUS: 'no prompt lost a draft')",
+      "article_stats = 86 posts, avg_views 128.3, best 4388 \u2014 a healthy reach baseline; marginal prompt edits will not move it",
+      "last_evolution_branch = 'evolve/1.42.0-20261224-091911' and evolution_pending_review = true \u2014 a proposal is already sitting unreviewed",
+      "newsletter_daily.published = 17, last 2026-12-18 \u2014 the second product runs on cadence and needs no fix"
     ],
-    "money_path": "Reach into a live receive path: each mirrored page carries the identical tip footer (attached by payout.add_footer before publish), so search-reachable GitHub Pages visitors get the same wallet ask \u2014 a second receive surface, not a new one.",
-    "verify": "Next successful publish writes docs/articles/<slug>.html plus a regenerated docs/articles/index.html (visible in the branch diff immediately; live on Pages after Pages rebuilds). The publish action logs '[mirror] wrote ...'. bot cannot append to bot/tests.py (file not readable this cycle), so the reviewer confirms by opening the Pages URL /articles/ after the next cycle and checking the tip footer is present in the mirrored body.",
+    "money_path": "none (maintenance): no code change, so no new path for money; the existing verified footer-on-every-post path is untouched and the receive path stays live.",
+    "verify": "Next cycle's status.json: evolution_pending_review should reflect only the already-open branch (no new branch created), and the owner-merge decision is the observable \u2014 after merging any of the reach branches, article_stats.count and avg_views are the fields that should move over the following weeks; wallet.received_total_usd is the only field that confirms money.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-091911",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Confirm GitHub Pages serves docs/ and survives the frontend build",
-      "description": "The mirror assumes the Pages site already publishes docs/ (as the dashboard does) and that the Vite build does not clean files it did not generate. One check by the owner settles both and turns the mirror from local files into a reachable surface.",
-      "owner_action": "After the next publish, open https://<owner>.github.io/<repo>/articles/ and confirm the page renders; if the Vite build wipes docs/articles, add the folder to the build's exclude/copy list.",
+      "title": "Add the wallet ask to the dev.to profile bio (already researched, still not done)",
+      "description": "One permanent, zero-cost receive surface covering every profile visit, including visitors arriving from search or the top post; the doctrine table names it the only cheap owner-action exception left.",
+      "owner_action": "Paste the Solana address and a one-line 'tips keep this going' sentence into the Bio field at dev.to/settings, once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the Pages URL /articles/ after the next cycle publishes an article.",
-        "Step 2: If it 404s, check the Pages source setting (deploy from /docs on the default branch) and whether the frontend build step deletes docs/articles; if it does, exclude that folder from the build clean."
+        "Step 1: Open dev.to/settings, paste payout_public.address into the Bio with a short ask in the style of payout_public.note.",
+        "Step 2: No further action \u2014 receipt_check and the wallet poll will show whether any receipt follows."
       ],
-      "discovered_at": "2026-12-24T09:19:11.794185+00:00"
+      "discovered_at": "2026-12-24T10:18:01.410238+00:00"
+    },
+    {
+      "title": "Review and merge or close the 132 open evolution branches",
+      "description": "The strongest reach work of the last weeks (measured archetype steering with sample guards, title-salvage, follow-up steering) is parked unmerged; the review queue, not the idea generator, is the bottleneck on reach. Merging the few best branches converts months of proposals into published reach.",
+      "owner_action": "Set aside one review session: merge the highest-evidence open branches (measured audience steering, title salvage, evergreen follow-up lane) and close the rest so future cycles stop circling them.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the evolve/* branches newest-first and read each proposal's evidence and verify fields.",
+        "Step 2: Merge those whose verify field names a status field you want to see move; close the duplicates with a one-line note so the evolution engine stops re-proposing them."
+      ],
+      "discovered_at": "2026-12-24T10:18:01.410238+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 218,
+  "last_cycle_seconds": 34,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2946,7 +2940,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T09:17:24.649135+00:00",
+    "checked_at": "2026-12-24T10:17:28.480103+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3401,8 +3395,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-091911",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 86,
     "total_views": 11032,
@@ -3769,7 +3763,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T09:21:01.105887+00:00",
+    "last_run": "2026-12-24T10:18:01.684634+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3779,25 +3773,10 @@
     "without_footer": 0,
     "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-24T09:21:01.439377+00:00",
+    "last_run": "2026-12-24T10:18:01.821602+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4908316,
-        "at": "2026-12-23T18:21:32.317222+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-23T18:21:32.317222+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-23T18:21:32.317222+00:00",
-        "ok": true
-      },
       {
         "id": 4848276,
         "at": "2026-12-23T19:21:00.070357+00:00",
@@ -4014,11 +3993,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T09:21:01.439377+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-24T09:21:01.439377+00:00",
         "ok": true
@@ -4031,6 +4005,26 @@
       {
         "id": 4820198,
         "at": "2026-12-24T09:21:01.439377+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T10:18:01.821602+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-24T10:18:01.821602+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-24T10:18:01.821602+00:00",
+        "ok": true
+      },
+      {
+        "id": 4780785,
+        "at": "2026-12-24T10:18:01.821602+00:00",
         "ok": true
       }
     ],
@@ -4052,7 +4046,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

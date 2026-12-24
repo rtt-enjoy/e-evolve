@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T00:59:05.180573+00:00",
-  "total_runs": 3499,
+  "last_run": "2026-12-24T01:59:07.615956+00:00",
+  "total_runs": 3500,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic evergreen-rerouting lane to the weekly newsletter: each issue appends a 'More from this blog' section linking the account's top-viewed footer-bearing posts, routing the newsletter audience onto the posts that already carry the receive path.",
+    "summary": "Adds a measured bonus publish slot to articles.run: on top of the fixed daily article, the product earns one extra attempt per day that publishes only when the freshly picked trending source genuinely classifies as the audience's measurably preferred archetype (problem-workaround, avg 417.0 engagement on n=19 vs 59.7-77.0 for every other shape), so reach scales exactly where this account's evidence says readers turn up.",
     "changes_applied": [
       {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The newsletter is the only product that publishes weekly to the same byline without ever linking the account's own catalogue. Adding a deterministic, post-gate section (same pattern as the payout footer: appended after the gates, so it cannot pad word counts or trip tone checks) routes each issue's readers to the top-viewed posts, which are the ones carrying the receive path. No LLM call, no new secret, no owner action."
+        "file": "bot/earning/articles.py",
+        "reason": "Owns the daily cap, the publish loop, and source picking \u2014 the three places the bonus slot must integrate. The archetype check runs deterministically (devto_stats.classify, already used by _prefer_proven_archetypes) immediately after _pick_source and before any LLM call, so a non-matching source costs nothing and records no reject."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Every profile visitor permanently sees the ask; the doctrine table already scores this as the one cheap owner-only row and the API research proving the bot cannot automate it is recorded there.",
+        "description": "Still the one cheap owner-only row on the doctrine channel table: one settings edit carries the ask on every profile visit permanently, which matters more now that the account publishes up to two posts a day and every extra reader is a reader of a verified receive path.",
         "owner_action": "Paste the payout address from docs/status.json payout_public into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -52,18 +52,19 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5 step 2); Principle 3c's lesson applied forward: reach the readers who are already somewhere, on the posts that already carry the ask.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 step 2 (publish into the shapes readers measurably prefer) and Principle 3j (steer on rows backed by their own sample size).",
     "evidence": [
-      "receipt_check.covered / published_total = 50 / 87 and payout.live = true \u2014 receive path verified, so the binding work is reach",
-      "article_stats.avg_views = 128.3 but best_views = 4388 \u2014 traffic is top-heavy and concentrates on evergreen posts, yet the follow-up lane only fires within followup_window_hours = 48, so month-old winners are never re-surfaced",
-      "newsletter published 17 issues (last 2026-12-18), each reaching a fresh audience that currently gets zero links to the account's own footer-bearing catalogue",
-      "article_interest best_archetype = 'problem-workaround', avg_engagement = 417.0 \u2014 the winners the lane would route to are exactly the proven shapes"
+      "article_interest: problem-workaround n=19 avg_engagement=417.0 vs next-best build-tutorial n=4 avg=77.0 \u2014 the strongest row by both effect and sample size",
+      "devto_stats.preferred_archetypes() = ['problem-workaround'] already steers source ORDER and the writing prompt, but the daily cap (max_articles_per_cycle=1, article_daily.published=1) means the preferred shape still gets at most one post per day",
+      "article_stats: 86 posts, avg 128.3 views, best 4388 \u2014 one proven-shape post outperforms the account average by ~3x, so a second slot reserved for that shape is the highest-yield reach lever left",
+      "article_daily = {'date': '2026-12-24', 'published': 1, ...} \u2014 the cap, not sourcing, is what stops a second proven-shape post",
+      "llm_error=84 dominates article_rejects, so the bonus attempt must abort BEFORE the LLM call when the source is not the preferred shape \u2014 the design below checks the archetype deterministically right after source pick, costing zero LLM spend when it declines"
     ],
-    "money_path": "No new ask is created; this routes the weekly newsletter's readers onto the highest-traffic posts that already carry the tip footer, widening the audience on the live receive path (reach-only beyond that).",
-    "verify": "New status field newsletter_daily.last_linked (and newsletter_history.linked_urls) should appear next cycle with up to 3 URLs of the account's top-viewed posts, and the published issue body should contain a '## More from this blog' section with those links; over following cycles, views on those linked posts should rise in article_stats.",
+    "money_path": "reach-only into the live receive path: every extra post goes through devto.publish, which attaches the validated Solana tip footer after all gates, so added reach multiplies an already-verified ask.",
+    "verify": "Next cycle's status.json: article_daily.published can now read 2 on a day when a problem-workaround source exists (and stays 1 otherwise); article_rejects.counts gains no new code because the bonus slot declines silently before any gate or LLM call; existing state logic (carried per-day count, stop-on-first-failure batch) already supports it unchanged.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-005955",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261224-020114",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -72,7 +73,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Every profile visitor permanently sees the ask; the doctrine table already scores this as the one cheap owner-only row and the API research proving the bot cannot automate it is recorded there.",
+      "description": "Still the one cheap owner-only row on the doctrine channel table: one settings edit carries the ask on every profile visit permanently, which matters more now that the account publishes up to two posts a day and every extra reader is a reader of a verified receive path.",
       "owner_action": "Paste the payout address from docs/status.json payout_public into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -83,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 51,
+  "last_cycle_seconds": 127,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2914,7 +2915,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T00:59:05.633896+00:00",
+    "checked_at": "2026-12-24T01:59:07.811534+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3369,7 +3370,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-005955",
+  "last_evolution_branch": "evolve/1.41.1-20261224-020114",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 86,
@@ -3737,7 +3738,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T00:59:55.630528+00:00",
+    "last_run": "2026-12-24T02:01:14.276129+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3747,20 +3748,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-24T00:59:55.880330+00:00",
+    "last_run": "2026-12-24T02:01:14.470597+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4971614,
-        "at": "2026-12-23T10:07:17.955426+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-23T10:07:17.955426+00:00",
-        "ok": true
-      },
       {
         "id": 4662663,
         "at": "2026-12-23T10:07:17.955426+00:00",
@@ -3987,11 +3978,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T00:59:55.880330+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-24T00:59:55.880330+00:00",
         "ok": true
@@ -4000,6 +3986,21 @@
         "id": 4368781,
         "at": "2026-12-24T00:59:55.880330+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-24T02:01:14.470597+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-24T02:01:14.470597+00:00",
+        "ok": true
+      },
+      {
+        "id": 5332163,
+        "at": "2026-12-24T02:01:14.470597+00:00",
+        "ok": true
       }
     ],
     "published_total": 87,
@@ -4007,7 +4008,7 @@
     "unverified": 37,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 14.9
+    "oldest_check_age_hours": 15.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4020,7 +4021,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

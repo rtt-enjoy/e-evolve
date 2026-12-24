@@ -48,10 +48,10 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from . import _shared, devto, devto_stats, payout
+from . import _shared, articles, devto, devto_stats, payout
 
 log = logging.getLogger(__name__)
 
@@ -62,6 +62,12 @@ DEFAULTS: dict[str, Any] = {
 	# stays well clear of Forem's article-update rate limit.
 	"max_per_cycle": 3,
 	"history_limit": 200,
+	# Measured title tuning: once footer coverage is complete, retitle at most
+	# one old, low-traffic post whose live headline fails the title gate.
+	# 168h keeps this to one experiment a week so the before/after views of
+	# each change stay readable against the noise.
+	"title_tuning_enabled": True,
+	"title_tune_interval_hours": 168,
 }
 
 
@@ -109,7 +115,7 @@ def run(llm: Any = None, status: dict | None = None) -> list[dict]:
     an idle cycle does not pad ``last_earning`` with noise.
     """
 	status = status if isinstance(status, dict) else {}
-	action = _run(status, os.getenv("DEV_TO_API_KEY", ""))
+	action = _run(status, os.getenv("DEV_TO_API_KEY", ""), llm=llm)
 	# Nothing to report when the path is simply already complete or switched
 	# off; those are states, not actions.
 	if action.get("_quiet"):
@@ -118,7 +124,9 @@ def run(llm: Any = None, status: dict | None = None) -> list[dict]:
 	return [action]
 
 
-def _run(status: dict, api_key: str = "", published: list | None = None) -> dict:
+def _run(
+	status: dict, api_key: str = "", published: list | None = None, llm: Any = None
+) -> dict:
 	"""Append the support footer to already-published posts that lack one.
 
     ``published`` is the article list ``articles._refresh_stats`` already
@@ -183,12 +191,21 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 		]
 
 		if not candidates:
-			action["success"] = True
-			action["_quiet"] = True
 			state["last_reason"] = "nothing_to_do"
 			state["last_run"] = datetime.now(timezone.utc).isoformat()
 			state["remaining"] = 0
 			log.info("[backfill] every published post already carries the footer")
+			# Footer coverage is complete, so the cycle is free to work on the
+			# other half of these posts' reach: the headline. A retitled post is
+			# a real action and must be reported, not swallowed as quiet.
+			tuned = _tune_titles(llm, status, state, posts, api_key)
+			action["success"] = True
+			if tuned:
+				action["title_tuned"] = True
+				tuner = state.get("title_tuner") or {}
+				action["title"] = str((tuner.get("history") or [{}])[-1].get("new_title", ""))
+			else:
+				action["_quiet"] = True
 			return action
 
 		# Highest-traffic first: the whole point is the readers who are already
@@ -246,3 +263,127 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 		log.warning("[backfill] skipped: %s", exc)
 		action["error"] = str(exc)[:200]
 		return action
+
+
+# --- Measured title tuning ---------------------------------------------------
+# Views are won or lost in the dev.to feed before the body is ever opened,
+# and this account's own rejects (weak_title, 18 drafts) prove which headlines
+# fail. Nothing could fix such a headline after publication -- so the channel
+# that already owns the back catalogue now retitles one measured
+# underperformer a week. Rules, matching the rest of this module:
+# - Only posts older than a week with under 150 views, never the same post
+#   twice, one change per run, once a week. High-traffic posts are never
+#   touched, so the experiment cannot damage the reach it is trying to grow.
+# - The new title must pass the same deterministic gate drafts pass
+#   (articles._title_problems) and must clearly differ from the old one. No
+#   gate is added, removed, or softened for this path.
+# - Views at the moment of the change are recorded, so later cycles can read
+#   whether a change moved reach instead of assuming it did (Principle 5).
+
+_TITLE_TUNE_MIN_AGE_DAYS = 7
+_TITLE_TUNE_MAX_VIEWS = 150
+
+
+def _tune_titles(
+	llm: Any, status: dict, state: dict, posts: list, api_key: str
+) -> bool:
+	"""Retitle one measured underperformer. True when a title was changed."""
+	cfg = config()
+	if not cfg.get("title_tuning_enabled", True):
+		return False
+	tuner = state.setdefault("title_tuner", {
+		"last_run": None, "last_reason": None, "retitled_ids": [], "history": [],
+	})
+	if not llm or not str(api_key or "").strip():
+		tuner["last_reason"] = "no_llm_or_key"
+		return False
+	interval = max(1, int(cfg.get("title_tune_interval_hours", 168)))
+	if _shared.hours_until_due(tuner, "last_run", interval) > 0:
+		return False
+
+	now = datetime.now(timezone.utc)
+	done = {i for i in tuner.get("retitled_ids", []) if i is not None}
+	pool = []
+	for post in posts:
+		pid = post.get("id")
+		if pid is None or pid in done:
+			continue
+		body = str(post.get("body_markdown") or "")
+		if not body.strip() or devto.has_front_matter(body):
+			continue
+		views = int(post.get("page_views") or 0)
+		if views > _TITLE_TUNE_MAX_VIEWS:
+			continue
+		stamp = _shared.parse_dt(post.get("published_at"))
+		if not stamp or now - stamp < timedelta(days=_TITLE_TUNE_MIN_AGE_DAYS):
+			continue
+		title = str(post.get("title") or "").strip()
+		# A clean headline is left alone: this tunes measured failures of the
+		# existing gate, not titles a model merely prefers.
+		if not title or not articles._title_problems(title):
+			continue
+		pool.append((views, post))
+	if not pool:
+		tuner["last_reason"] = "no_underperformer_with_a_weak_title"
+		return False
+
+	# Highest views first among the underperformers: the biggest prize that
+	# is still safe to touch.
+	pool.sort(key=lambda pair: pair[0], reverse=True)
+	views, post = pool[0]
+	old_title = str(post.get("title") or "").strip()
+
+	prompt = (
+		"Rewrite ONLY the title of this already-published article so it earns "
+		"clicks in the dev.to feed.\n\n"
+		f"Current title: {old_title}\n"
+		f"Problems with it: {'; '.join(articles._title_problems(old_title))}\n\n"
+		f"Article opening for context:\n"
+		f"{' '.join(str(post.get('body_markdown') or '').split()[:120])}\n\n"
+		"Readers of this account respond best to a concrete broken situation "
+		"plus a working escape route. Name the real technology and the real "
+		"problem the article actually covers. Do not invent a failure the "
+		"article does not describe.\n\n"
+		'Respond with ONLY this JSON: {"title": "..."}'
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			out = llm.complete_json_for_role(
+				"post", prompt, system=articles._SYSTEM, max_tokens=300)
+		else:
+			out = llm.complete_json(prompt, system=articles._SYSTEM, max_tokens=300)
+	except Exception as exc:
+		log.warning("[backfill] title tune LLM call failed: %s", exc)
+		tuner["last_reason"] = "llm_error"
+		return False
+
+	candidate = str((out or {}).get("title", "")).strip()
+	if not candidate or articles._title_problems(candidate):
+		tuner["last_reason"] = "candidate_failed_title_gate"
+		return False
+	if articles._titles_overlap(candidate, old_title):
+		tuner["last_reason"] = "candidate_too_close_to_old_title"
+		return False
+
+	result = devto.update_body(
+		int(post["id"]), str(post.get("body_markdown") or ""), api_key, title=candidate)
+	tuner["last_run"] = now.isoformat()
+	if not result.get("success"):
+		tuner["last_reason"] = "update_failed"
+		return False
+
+	tuner["last_reason"] = "retitled"
+	tuner.setdefault("retitled_ids", []).append(post["id"])
+	tuner.setdefault("history", []).append({
+		"id": post["id"],
+		"old_title": old_title,
+		"new_title": candidate,
+		"views_at_change": views,
+		"at": now.isoformat(),
+	})
+	limit = int(cfg.get("history_limit", 200))
+	del tuner["history"][:-limit]
+	del tuner["retitled_ids"][:-limit]
+	log.info("[backfill] retitled %r -> %r (%d views at change)",
+			 old_title[:60], candidate[:60], views)
+	return True

@@ -383,7 +383,9 @@ def has_front_matter(body: str) -> bool:
 	return bool(_FRONT_MATTER_RE.match(body or ""))
 
 
-def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
+def update_body(
+	article_id: int, body_markdown: str, api_key: str, title: str | None = None
+) -> dict:
 	"""Replace the body of one already-published article.
 
     ``PUT /api/articles/{id}``, authenticated with the same ``DEV_TO_API_KEY``
@@ -401,6 +403,11 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
     re-promote anything.
     """
 	url = f"https://dev.to/api/articles/{int(article_id)}"
+	# Forem leaves absent keys alone on update, so an optional title rewrite
+	# cannot touch the tags or description of a post already earning traffic.
+	payload_article: dict[str, Any] = {"body_markdown": body_markdown}
+	if title:
+		payload_article["title"] = title
 	try:
 		resp = requests.put(
 			url,
@@ -409,7 +416,7 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
 				"Content-Type": "application/json",
 				"Accept": "application/vnd.forem.api-v1+json",
 			},
-			json={"article": {"body_markdown": body_markdown}},
+			json={"article": payload_article},
 			timeout=30,
 		)
 		resp.raise_for_status()

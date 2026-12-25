@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-25T22:48:08.213864+00:00",
-  "total_runs": 3550,
+  "last_run": "2026-12-25T22:58:02.677167+00:00",
+  "total_runs": 3551,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,87 +34,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the receive path is verified and clean, the steering signal is healthy and already locked onto the winning shape, no prompt lost a draft in 14 days, and every substantive reach lever the evidence supports is already sitting in an open review branch \u2014 a 158th overlapping proposal would add review load, not reach.",
-    "changes_applied": [],
+    "summary": "Adds the missing tag-level feedback loop: tags are dev.to's distribution mechanism, yet steering is archetype-only and tag choice still leans on a static high-traffic list, so this computes per-tag engagement from the article list already fetched each cycle and makes both the tag boost and the writing prompt prefer tags that have measurably earned readers.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "One cohesive feature in the module that owns sourcing, steering and tagging: (1) compute per-tag engagement from the `published` list _refresh_stats already holds \u2014 no extra API call; (2) make _boost_tags fill unused slots and pick the boost tag from measured per-tag evidence instead of a static set plus unlabeled winning_tags; (3) tell the writing prompt which tags have actually earned readers here; (4) enforce the n>=3 sample floor so a thin tag cannot promote itself (Principle 3j). No gate is touched."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Triage the 157-branch review backlog before the next evolution run",
-        "description": "Every reach lever the evidence names \u2014 title mechanisms, follow-up widening, archetype steering, new keyless dev.to surfaces, sourcing lanes \u2014 already exists as an unmerged proposal from recent cycles. Merging the best few (or closing the rest) is worth more reach per hour than any new proposal, and it un-duplicates the review queue so future cycles stop re-proposing the same ideas.",
-        "owner_action": "Review and merge-or-close the open evolve/* branches, prioritising the title-evidence, follow-up-window, and audience-steering ones that directly serve the problem-workaround lead.",
+        "title": "Put the tip address in the dev.to profile bio",
+        "description": "The one cheap unbuilt surface: a single manual edit covers every profile visitor permanently and needs no account, processor or policy change. The API research is already recorded in the doctrine table so no cycle re-derives it.",
+        "owner_action": "Open dev.to/settings and paste the Solana address (or the dashboard tip URL) into the Bio field once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches with `gh pr list` or `git branch -r | grep evolve/`.",
-          "Step 2: Merge the highest-value few and delete the rest, so PRIOR PROPOSALS stops listing dead themes future cycles must avoid."
-        ]
-      },
-      {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt receive surface: a two-minute manual edit carries the ask on every profile visit permanently, needs no account, no processor, and no policy change \u2014 the doctrine's channel table names it the single exception among the deferred rows.",
-        "owner_action": "Paste the published Solana address into the Bio field at https://dev.to/settings.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the address already published in payout_public and save; no further maintenance."
+          "Step 1: Sign in at dev.to and go to settings.",
+          "Step 2: Paste the published address '[redacted]' into the Bio field and save. Done -- it carries the ask on every profile visit from then on."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5), with Principle 3j discipline on the steering signal",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel) and Principle 3j (a steering signal needs sample discipline)",
     "evidence": [
-      "payout.live = true and receipt_check.known_without_footer = 0, so the receive path needs no work",
-      "preferred_archetypes() = ['problem-workaround'] with n=19 and avg_engagement 419.6 \u2014 the archetype loop is steering correctly on a healthy sample, satisfying the Principle 3j count check",
-      "article_rejects in the last 14 days show zero prompt-gate losses (the ledger names no prompt as a loser); llm_error=84 is lifetime, and the retry-wrapper fix for it is already an open branch (2026-12-24)",
-      "weak_title=18 lifetime with last reject 'and the rewrite failed' \u2014 but the title-evidence and deterministic title-salvage fixes for exactly this are already open branches (2026-12-25)",
-      "157 distinct proposals are open for review, covering follow-ups, title mechanisms, audience steering, new dev.to surfaces (listings, series, comments, cover images, feed descriptions), sourcing lanes, internal linking, and measurement loops \u2014 including at least a dozen circling this cycle's exact brief (steer publishing into problem-workaround)",
-      "backfill.skipped shows five 429s; retry/backoff for dev.to 429s is a listed dead end \u2014 the next hourly cycle is the retry",
-      "wallet.received_total_usd = 0.0 with other_assets empty: reach, not the ask, is the constraint \u2014 and reach work is precisely what the open backlog already contains"
+      "article_interest has archetype rows only \u2014 no per-tag engagement anywhere in status, while doctrine and prompt ledger call tags 'how dev.to distributes the post'",
+      "article_interest.archetypes: problem-workaround n=19 avg_engagement=419.6 vs next-best 76.2 \u2014 a 5.5x spread that tag choice can compound or waste",
+      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 several are niche slugs, and _boost_tags only consults them if they happen to be in the static _HIGH_TRAFFIC_TAGS set, with no view evidence and no sample size",
+      "article_stats: 89 posts, avg 125.0 views, best 4428 \u2014 top-heavy distribution means picking the right tag is a large multiple on reach",
+      "receipt_check known_without_footer = 0 and payout.live = true, so the receive path is clean and reach is the remaining work"
     ],
-    "money_path": "none \u2014 this is a deliberate no-op; the merged backlog, not a new branch, is what moves reach",
-    "verify": "Next cycle's status should show receipt_check.coverage_complete progress, article_daily.published = 1 from the already-merged mechanisms, and \u2014 once the owner acts on the suggestions \u2014 evolution_pending_review falling as branches are dispositioned. No new field is introduced by this cycle.",
+    "money_path": "reach-only: wider feed distribution puts more readers in front of the footer already verified on 100% of observed published posts; no change to the receive path itself",
+    "verify": "Next cycle, status.article_interest.by_tag should appear as a list of rows {tag, count, avg_views} with count >= 3 (Principle 3j floor), sorted by avg_views; and published articles should show the boost log line 'added proven tag' when a draft arrives with fewer than 4 high-traffic tags. Behaviour is deterministic and pure \u2014 the helper can be exercised directly with a fake published list.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261225-225856",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "mrr-ideas",
-        "success": true,
-        "idea_count": 2,
-        "refused_count": 18,
-        "llm": true,
-        "estimated_usd": 0.0,
-        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
-        "url": "status.json#mrr_ideas"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Triage the 157-branch review backlog before the next evolution run",
-      "description": "Every reach lever the evidence names \u2014 title mechanisms, follow-up widening, archetype steering, new keyless dev.to surfaces, sourcing lanes \u2014 already exists as an unmerged proposal from recent cycles. Merging the best few (or closing the rest) is worth more reach per hour than any new proposal, and it un-duplicates the review queue so future cycles stop re-proposing the same ideas.",
-      "owner_action": "Review and merge-or-close the open evolve/* branches, prioritising the title-evidence, follow-up-window, and audience-steering ones that directly serve the problem-workaround lead.",
+      "title": "Put the tip address in the dev.to profile bio",
+      "description": "The one cheap unbuilt surface: a single manual edit covers every profile visitor permanently and needs no account, processor or policy change. The API research is already recorded in the doctrine table so no cycle re-derives it.",
+      "owner_action": "Open dev.to/settings and paste the Solana address (or the dashboard tip URL) into the Bio field once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches with `gh pr list` or `git branch -r | grep evolve/`.",
-        "Step 2: Merge the highest-value few and delete the rest, so PRIOR PROPOSALS stops listing dead themes future cycles must avoid."
+        "Step 1: Sign in at dev.to and go to settings.",
+        "Step 2: Paste the published address '[redacted]' into the Bio field and save. Done -- it carries the ask on every profile visit from then on."
       ],
-      "discovered_at": "2026-12-25T22:48:49.632133+00:00"
-    },
-    {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap unbuilt receive surface: a two-minute manual edit carries the ask on every profile visit permanently, needs no account, no processor, and no policy change \u2014 the doctrine's channel table names it the single exception among the deferred rows.",
-      "owner_action": "Paste the published Solana address into the Bio field at https://dev.to/settings.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the address already published in payout_public and save; no further maintenance."
-      ],
-      "discovered_at": "2026-12-25T20:48:50.058126+00:00"
+      "discovered_at": "2026-12-25T22:58:56.254119+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 57,
+  "last_cycle_seconds": 55,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2970,7 +2941,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-25T22:48:08.523246+00:00",
+    "checked_at": "2026-12-25T22:58:03.042322+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3438,8 +3409,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261225-225856",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 89,
     "total_views": 11122,
@@ -3806,7 +3777,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-25T22:49:04.290420+00:00",
+    "last_run": "2026-12-25T22:58:56.556398+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3816,30 +3787,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-25T22:49:04.410712+00:00",
+    "last_run": "2026-12-25T22:58:56.809262+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2026-12-25T11:42:19.972831+00:00",
-        "ok": true
-      },
-      {
-        "id": 5296935,
-        "at": "2026-12-25T12:38:55.220500+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-25T12:38:55.220500+00:00",
-        "ok": true
-      },
-      {
-        "id": 5130466,
-        "at": "2026-12-25T12:38:55.220500+00:00",
-        "ok": true
-      },
       {
         "id": 4985893,
         "at": "2026-12-25T12:38:55.220500+00:00",
@@ -4046,11 +3997,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-25T22:49:04.410712+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-25T22:49:04.410712+00:00",
         "ok": true
@@ -4069,6 +4015,31 @@
         "id": 4780785,
         "at": "2026-12-25T22:49:04.410712+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T22:58:56.809262+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-25T22:58:56.809262+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-25T22:58:56.809262+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-25T22:58:56.809262+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-25T22:58:56.809262+00:00",
+        "ok": true
       }
     ],
     "published_total": 90,
@@ -4076,7 +4047,7 @@
     "unverified": 40,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 10.3
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4089,7 +4060,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

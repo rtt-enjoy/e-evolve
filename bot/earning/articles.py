@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import requests
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -680,9 +681,75 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 	return best
 
 
+def _reader_questions(status: dict, target: dict) -> list[str]:
+	"""Real questions readers asked in the comments of the post being followed up.
+
+    The follow-up already knows the subject earns readers; this adds what those
+    readers explicitly wanted next, which is stronger audience evidence than any
+    archetype statistic. Keyless Forem read (`GET /api/comments?a_id=`), the same
+    open endpoint receipt_check-style observers use -- no new secret. Extraction
+    is deterministic (question-bearing prose, bounded length), never an LLM call:
+    a model asked to summarise comments would invent questions nobody asked.
+    Any failure returns [] and records nothing, so the follow-up degrades to its
+    current behaviour and a comments outage never costs the day's article.
+    """
+	art_id = target.get("id")
+	if art_id is None:
+		return []
+	try:
+		resp = requests.get(
+			"https://dev.to/api/comments",
+			params={"a_id": int(art_id), "per_page": 30},
+			timeout=20,
+		)
+		if resp.status_code != 200:
+			return []
+		items = resp.json()
+	except Exception as exc:
+		log.info("[articles] reader comments unavailable for %s: %s", art_id, exc)
+		return []
+
+	questions: list[str] = []
+	for c in items if isinstance(items, list) else []:
+		if not isinstance(c, dict):
+			continue
+		raw = str(c.get("body_html") or c.get("body_markdown") or "")
+		body = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)).strip()
+		if len(body) < 15 or len(body) > 400 or "?" not in body:
+			continue
+		q = body[:200]
+		if q not in questions:
+			questions.append(q)
+		if len(questions) >= 5:
+			break
+
+	status["reader_questions"] = {
+		"last_post_id": art_id,
+		"last_seeded": len(questions),
+		"at": datetime.now(timezone.utc).isoformat(),
+	}
+	if questions:
+		log.info("[articles] seeding follow-up with %d real reader question(s)", len(questions))
+	return questions
+
+
+def _reader_question_block(questions: list[str]) -> str:
+	"""The prompt section carrying reader questions. Empty when there are none."""
+	if not questions:
+		return ""
+	lines = "\n".join(f"- {q}" for q in questions)
+	return (
+		"\n\nREADER QUESTIONS -- real questions readers left on the earlier post. "
+		"Answer one or two of them directly and substantively in the body. Do not "
+		"quote them, mention comments, or refer to this list anywhere in the "
+		"article:\n" + lines + "\n"
+	)
+
+
 def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	"""Write a deeper sequel to a post that earned views. None if unusable."""
 	source = _source_for_followup(status, target)
+	questions = _reader_questions(status, target)
 	prompt = (
 		"Write a follow-up article that goes deeper than my earlier post below.\n\n"
 		f"MY EARLIER POST TITLE: {target.get('title', '')}\n"
@@ -690,8 +757,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		f"MY EARLIER POST SUMMARY: {target.get('description', '') or '(none)'}\n"
 		f"IT EARNED: {target.get('page_views', 0)} views, "
 		f"{target.get('reactions', 0)} reactions, {target.get('comments', 0)} comments\n"
-		f"TAGS THAT WORKED: {', '.join(target.get('tags', [])) or '(none)'}\n\n"
-		f"ORIGINAL EXTERNAL SOURCE: {source.get('title', '')} — {source.get('url', '')}\n\n"
+		f"TAGS THAT WORKED: {', '.join(target.get('tags', [])) or '(none)'}\n"
+		+ _reader_question_block(questions)
+		+ f"ORIGINAL EXTERNAL SOURCE: {source.get('title', '')} — {source.get('url', '')}\n\n"
 		"Readers showed up for this subject, so do not re-explain the basics. Go "
 		"one level deeper: production edge cases, what is harder than it looks, "
 		"what you would do differently, or the problem a reader hits right after "

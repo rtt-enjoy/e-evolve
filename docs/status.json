@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-24T23:57:56.949546+00:00",
-  "total_runs": 3525,
+  "last_run": "2026-12-25T00:58:17.179545+00:00",
+  "total_runs": 3526,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,21 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Once the footer backfill is complete (remaining: 0), backfill gains a measured title-tuning phase: once a week it retitles one old, low-traffic post whose live headline fails the same deterministic title gate drafts pass, so the account's proven problem-workaround headline style is applied to real published posts with before/after views recorded.",
+    "summary": "Extends the proven archetype-steering loop to the weekly newsletter: story ordering (top billing) and a measured audience note now follow article_interest, which the digest currently ignores entirely despite publishing to the same 11k-view audience.",
     "changes_applied": [
       {
-        "file": "bot/earning/devto.py",
-        "reason": "update_body can currently only replace a body. Adding an optional title parameter lets the back catalogue's headline be improved without touching prose; absent keys are left alone by Forem, so existing callers (backfill footer sync) behave exactly as before."
-      },
-      {
-        "file": "bot/earning/backfill.py",
-        "reason": "This module owns work on the back catalogue and its run() is already called by bot/main.py, so the tuning phase needs no orchestrator change and no new uncalled module. The phase fires only on the nothing_to_do branch, so it cannot compete with footer coverage; it reuses articles._title_problems / _titles_overlap / _SYSTEM as gates so no rule is duplicated or softened, and llm \u2014 already a parameter of run() and deliberately unused until now \u2014 powers the rewrite."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The weekly digest is the second product on the same byline and the same receive path, but it is the only writing prompt that ignores article_interest. Three coordinated edits in this one file: import devto_stats, apply proven-interest ordering plus a measured audience note to the digest prompt, and stamp the steering decision into newsletter_daily so the effect is observable in status.json."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit, and profile visits are where readers land after a retitled or back-catalogue post draws them in.",
+        "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit, and profile visits are where readers land after a digest or article draws them in.",
         "owner_action": "Paste the Solana address and a one-line ask into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -57,18 +53,18 @@
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified, so reach is the remaining work; this improves the click-through half of reach on posts that already exist, not just on new ones.",
+    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into the shapes readers measurably prefer; article_interest as a control input across every product on the byline.",
     "evidence": [
-      "backfill.remaining = 0 and backfill.last_reason = 'nothing_to_do' \u2014 the footer channel is complete, leaving the cycle free for the next reach lever",
-      "article_stats.avg_views = 127.1 vs best_views = 4398 \u2014 reach is won or lost per-post in the feed, where only the title is visible",
-      "article_interest: problem-workaround n=19 avg_engagement=418.1 vs every other archetype under 80 \u2014 a measured headline shape that live low-view posts were never steered toward",
-      "article_rejects.counts weak_title = 18 \u2014 titles that fail the deterministic gate demonstrably cost readership, and nothing currently fixes such titles after publication",
-      "devto.update_body exists and is already used by backfill, but only ever sends body_markdown \u2014 there is no mechanism to improve a published headline"
+      "article_interest.preferred_archetypes() = ['problem-workaround'], n=19, avg_engagement=418.1 vs 76.2 for the runner-up \u2014 a 5.5x measured preference",
+      "PROMPT LEDGER: newsletter digest prompt carries no audience guidance and no archetype steering \u2014 only the articles product is steered",
+      "newsletter last published 2026-12-18, 17 issues, last_item_count=7 \u2014 a weekly product writing 7 story sections per issue with no input from what this audience reads",
+      "article_stats.total_views = 11062 \u2014 the digest shares the byline and the footer-carrying publish path (devto.publish), so steering it is reach into a live receive path",
+      "PROMPT FOCUS: no prompt lost a draft in 14 days; upgrade on outcome, steered by article_interest"
     ],
-    "money_path": "reach-only: better titles on already-published posts carry more readers to the footer that is already verified live on them; no new ask and no new surface.",
-    "verify": "Next cycle, status['backfill']['title_tuner'] appears with last_reason (expected 'retitled' or a named skip reason); a retitled post is recorded in title_tuner.history with views_at_change, and that post's page_views in article_stats should move over the following weeks \u2014 the before/after pair is the measurement. Python parses and imports; all gates reused unchanged.",
+    "money_path": "The newsletter publishes through devto.publish, which attaches the tip footer after the gates; steering the digest toward the proven problem-workaround shape raises the odds each of its 7 sections earns a reader who reaches that footer. Reach into the live receive path, not a new one.",
+    "verify": "Deterministic and testable by inspection: two new pure helpers (_lead_with_proven_interest, _audience_note) reorder/annotate only when preferred_archetypes returns rows, exactly like articles._prefer_proven_archetypes. Next cycle, status.newsletter_daily.lead_story_archetype should read 'problem-workaround' on the next issue, and the issue's section order in its body should lead with a problem-workaround-classified story; over subsequent issues, newsletter_digest views can be compared against the 17 unsteered issues.",
     "error": null,
-    "branch": "evolve/1.42.0-20261224-235919",
+    "branch": "evolve/1.42.0-20261225-005938",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -78,7 +74,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit, and profile visits are where readers land after a retitled or back-catalogue post draws them in.",
+      "description": "Still the cheapest unbuilt receive surface: one manual edit carries the ask on every profile visit, and profile visits are where readers land after a digest or article draws them in.",
       "owner_action": "Paste the Solana address and a one-line ask into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -2933,7 +2929,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-24T23:57:57.202034+00:00",
+    "checked_at": "2026-12-25T00:58:17.481805+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3388,7 +3384,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261224-235919",
+  "last_evolution_branch": "evolve/1.42.0-20261225-005938",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 87,
@@ -3756,7 +3752,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-24T23:59:19.668508+00:00",
+    "last_run": "2026-12-25T00:59:39.186163+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3766,30 +3762,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-24T23:59:19.868074+00:00",
+    "last_run": "2026-12-25T00:59:39.361595+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-12-24T13:41:40.173212+00:00",
-        "ok": true
-      },
-      {
-        "id": 5060054,
-        "at": "2026-12-24T13:41:40.173212+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-24T14:42:01.637818+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-24T14:42:01.637818+00:00",
-        "ok": true
-      },
       {
         "id": 4931682,
         "at": "2026-12-24T14:42:01.637818+00:00",
@@ -3996,11 +3972,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-24T23:59:19.868074+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-24T23:59:19.868074+00:00",
         "ok": true
@@ -4018,6 +3989,31 @@
       {
         "id": 5296935,
         "at": "2026-12-24T23:59:19.868074+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T00:59:39.361595+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-25T00:59:39.361595+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-25T00:59:39.361595+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-25T00:59:39.361595+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-25T00:59:39.361595+00:00",
         "ok": true
       }
     ],

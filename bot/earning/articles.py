@@ -484,7 +484,8 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
-	article["tags"] = _boost_tags(article.get("tags", []), preferred)
+	proven = (status.get("article_interest") or {}).get("by_tag") or []
+	article["tags"] = _boost_tags(article.get("tags", []), preferred, proven)
 
 	dup = _duplicate_reason(article, status)
 	if dup:
@@ -606,6 +607,14 @@ def _audience_guidance(status: dict) -> str:
 			"shape unless the source genuinely demands it."
 		)
 
+	proven_tags = [str(r.get("tag", "")) for r in (report.get("by_tag") or [])[:3]]
+	if proven_tags:
+		lines.append(
+			"- Tags are distribution, not labels. The tags that have earned the "
+			f"most readers on this account are: {', '.join(proven_tags)}. "
+			"Include the ones that honestly fit the subject."
+		)
+
 	lines.append(
 		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
 		"the account, or its statistics anywhere in the article."
@@ -628,6 +637,39 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Tags are dev.to's distribution mechanism, but the archetype report says
+	# nothing about them. Computed here from the same fetched list, so the
+	# tag decision gets the same measured evidence the archetype decision
+	# already has -- no extra API call, no new module.
+	status["article_interest"]["by_tag"] = _tag_engagement(published)
+
+
+def _tag_engagement(published: list) -> list[dict]:
+	"""Per-tag average views over the published catalogue, best first.
+
+    A tag with fewer than 3 posts is riding on the account's sample, not its
+    own (Principle 3j), so it is dropped rather than promoted -- the same
+    discipline ``devto_stats.preferred_archetypes`` applies to archetypes.
+    Without that floor, one lucky post would steer every future tag choice.
+	"""
+	buckets: dict[str, dict] = {}
+	for post in published if isinstance(published, list) else []:
+		if not isinstance(post, dict):
+			continue
+		views = int(post.get("page_views") or 0)
+		for tag in post.get("tags") or []:
+			key = re.sub(r"[^a-z0-9]", "", str(tag).lower())
+			if not key:
+				continue
+			slot = buckets.setdefault(key, {"tag": key, "count": 0, "total": 0})
+			slot["count"] += 1
+			slot["total"] += views
+	rows = [
+		{"tag": s["tag"], "count": s["count"],
+		 "avg_views": round(s["total"] / s["count"], 1)}
+		for s in buckets.values() if s["count"] >= 3
+	]
+	return sorted(rows, key=lambda r: (-r["avg_views"], r["tag"]))
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -1071,7 +1113,8 @@ _HIGH_TRAFFIC_TAGS = {
 }
 
 
-def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
+def _boost_tags(tags: list[str], preferred: list[str],
+                proven: list[dict] | None = None) -> list[str]:
 	"""Guarantee the post lands in at least one high-traffic tag.
 
     dev.to distributes almost entirely by tag. A technically perfect article
@@ -1085,9 +1128,22 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 		if slug and slug not in clean:
 			clean.append(slug)
 
+	proven_order = [str(r.get("tag", "")) for r in (proven or [])]
+	# Fill unused slots from the tags that have measurably earned readers on
+	# this account (n >= 3 posts each), then the account's winning tags. A
+	# draft carrying fewer than 4 tags is leaving feed placement on the table,
+	# and the best tag to add is the one with evidence, not a guess.
+	for candidate in proven_order + [str(t) for t in preferred]:
+		if len(clean) >= 4:
+			break
+		if candidate and candidate not in clean and candidate in _HIGH_TRAFFIC_TAGS:
+			clean.append(candidate)
+			log.info("[articles] added proven tag %r for reach", candidate)
+
 	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
 		# Prefer a tag proven on this account, else fall back to the broadest one.
-		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")
+		boost = (next((t for t in proven_order if t in _HIGH_TRAFFIC_TAGS), None)
+				 or next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming"))
 		# Drop the weakest (last) tag rather than exceeding dev.to's 4-tag limit.
 		clean = [boost] + clean[:3]
 		log.info("[articles] added high-traffic tag %r for reach", boost)

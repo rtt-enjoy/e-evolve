@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-25T11:38:03.398853+00:00",
-  "total_runs": 3538,
+  "last_run": "2026-12-25T12:37:55.581698+00:00",
+  "total_runs": 3539,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,85 +34,62 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a keyless search-demand sourcing lane: when the trending pool is exhausted, the article product now drafts from a Google Trends daily-trend term and its linked news article, because this account's single best post (4398 views vs 127 avg) is exactly the search-intent shape ('Reading Twitter Without X / Nitter Alternatives'), and search-intent topics are the one demand signal the current source pool never sees.",
+    "summary": "Adds a deterministic, keyless cover-image lane: every article and newsletter issue gets an SVG feed card generated from its title, uploaded as a static file the dashboard already serves, and attached to the dev.to publish payload \u2014 attacking the click-through half of reach that titles alone cannot carry.",
     "changes_applied": [
       {
-        "file": "bot/earning/search_trends.py",
-        "reason": "New sourcing lane. New editable module is valid here because the existing editable articles.py imports and calls it (dead-end rule satisfied). Keyless Google Trends daily RSS (no secret, no owner action, policy-clean read-only fetch), each trend carries a linked news article with a real URL, which keeps SOURCE HANDLING and the attribution gates fully intact."
+        "file": "bot/earning/cover.py",
+        "reason": "New editable module that builds and stores a deterministic SVG cover per article. devto.publish imports and calls it, so it is live code, not dead code. No secret, no LLM call, no network write beyond the existing Pages deploy of docs/."
       },
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Wire the lane in at the one place that owns sourcing: when the trending pool is exhausted inside _pick_source, fall through to a search-demand source instead of rejecting the day's post. All existing gates, dedupe history, and the footer path apply unchanged because the source dict has the same shape."
+        "file": "bot/earning/devto.py",
+        "reason": "devto.publish is the one call site every product converges on, so attaching the cover there gives articles and the newsletter the feed card without either product drifting apart. The payload gains cover_image only when one exists, so behaviour is unchanged when GITHUB_REPO is unset."
       }
     ],
     "suggestions": [
       {
-        "title": "Two-minute profile bio edit carries the ask on every profile visit",
-        "description": "The channel table's one cheap exception: a Bio edit at dev.to/settings puts the receive address in front of every profile visitor permanently, with no account, processor or policy change. The bot cannot do it \u2014 Forem's users API is read-only and the only writer is super-admin gated.",
-        "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once.",
+        "title": "Confirm GitHub Pages serves docs/ from the default branch",
+        "description": "The cover URLs are only live if Pages is enabled for the docs/ folder; if it is not, cover_image is skipped silently and the feed stays cardless.",
+        "owner_action": "Check Settings > Pages shows the docs/ folder deployed, or enable it once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings, edit the Bio field.",
-          "Step 2: Add one line with the Solana address from status.payout_public.address and save."
+          "Step 1: Open the repository's Settings > Pages.",
+          "Step 2: If not already deployed, set the source to the branch that runs the bot, serving from the /docs directory."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5): publish more articles in shapes readers measurably prefer. Reach-only; every article published through this lane still carries the footer attached in devto.publish, so it feeds the live receive path.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified (payout.live=true, known_without_footer=0), wallet is a real $0.00, so the remaining work is getting more readers to the footer, and the feed card is the surface a reader sees before the title is even read.",
     "evidence": [
-      "article_stats.best_views = 4398 ('Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024') vs article_stats.avg_views = 127.1 \u2014 a 34x outlier whose title is a literal search query, the only post of its shape in the catalogue",
-      "article_stats.count = 87 but _pick_source draws from a fixed 40-candidate trending pool with history_limit 200, so once used URLs accumulate the lane returns no_source and the day's post never ships; article_rejects shows the pool exhausting is real downtime on this path",
-      "trending's sources rank by publisher authority and recency \u2014 neither measures what people are actively searching for, which is the demand signal that produced the account's only breakout post",
-      "payout.live = true and wallet.received_total_usd = 0.0 \u2014 receive path is verified, so reach is the remaining work",
-      "PROMPT FOCUS: no prompt lost a draft in 14 days, so the lever is sourcing/angle, not another prompt edit (150 prior proposals already circle title and archetype steering)"
+      "article_stats.avg_views = 127.1 while best_views = 4398: reach is won or lost at the feed card, where one post converted and the rest did not",
+      "article_rejects.counts.weak_title = 18 beside weak-title prompt rules already in _SYSTEM: the title gate is the click lever, and dev.to's feed renders image + title together, so half that lever (the card) is currently blank",
+      "article_interest.best_archetype = 'problem-workaround', avg_engagement = 418.1 (n=19): the content works; the packaging in the feed is the untested variable",
+      "llm_engine.live = true with no new secret used: cover.py is pure deterministic SVG, no API, no account, no owner action",
+      "bot/dashboard.py already serves docs/ on GitHub Pages: the hosting for the image exists and costs nothing"
     ],
-    "money_path": "reach-only \u2014 the lane widens the top of the funnel into the already-verified footer receive path; no change to the ask, the meter, or the gates",
-    "verify": "New status field status[\"search_trends\"] = {fetched, usable, last_term, last_at} appears this cycle; when the trending pool next exhausts, the daily article publishes from a trends term and article result carries source 'google-trends', with its URL recorded in article_history.source_urls so it can never repeat. Parse and screen logic is deterministic and pure (no LLM call), so a reviewer can confirm by running articles.run once and checking the field.",
+    "money_path": "reach-only \u2014 the cover raises feed click-through, which multiplies the existing verified receive path (footer on every post); no change to the ask itself",
+    "verify": "Next cycle's published action records carry a 'cover' URL, and opening the published dev.to post shows a rendered card image instead of the blank default; the pure function cover.build(title, tags) is deterministic and inspectable in review without any network call.",
     "error": null,
-    "branch": "evolve/1.42.0-20261225-114035",
+    "branch": "evolve/1.42.0-20261225-123854",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Two-minute profile bio edit carries the ask on every profile visit",
-      "description": "The channel table's one cheap exception: a Bio edit at dev.to/settings puts the receive address in front of every profile visitor permanently, with no account, processor or policy change. The bot cannot do it \u2014 Forem's users API is read-only and the only writer is super-admin gated.",
-      "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once.",
+      "title": "Confirm GitHub Pages serves docs/ from the default branch",
+      "description": "The cover URLs are only live if Pages is enabled for the docs/ folder; if it is not, cover_image is skipped silently and the feed stays cardless.",
+      "owner_action": "Check Settings > Pages shows the docs/ folder deployed, or enable it once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings, edit the Bio field.",
-        "Step 2: Add one line with the Solana address from status.payout_public.address and save."
+        "Step 1: Open the repository's Settings > Pages.",
+        "Step 2: If not already deployed, set the source to the branch that runs the bot, serving from the /docs directory."
       ],
-      "discovered_at": "2026-12-25T11:40:35.823127+00:00"
+      "discovered_at": "2026-12-25T12:38:54.932163+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 257,
+  "last_cycle_seconds": 60,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2941,7 +2918,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-25T11:38:03.736107+00:00",
+    "checked_at": "2026-12-25T12:37:55.859719+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3410,7 +3387,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261225-114035",
+  "last_evolution_branch": "evolve/1.42.0-20261225-123854",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 87,
@@ -3778,7 +3755,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-25T11:42:19.698201+00:00",
+    "last_run": "2026-12-25T12:38:55.106945+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3788,30 +3765,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-25T11:42:19.972831+00:00",
+    "last_run": "2026-12-25T12:38:55.220500+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-25T00:59:39.361595+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-25T02:00:51.510310+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-25T02:00:51.510310+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-25T02:00:51.510310+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-25T02:00:51.510310+00:00",
@@ -4018,11 +3975,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-25T11:42:19.972831+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-25T11:42:19.972831+00:00",
         "ok": true
@@ -4041,6 +3993,31 @@
         "id": 4356423,
         "at": "2026-12-25T11:42:19.972831+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T12:38:55.220500+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-25T12:38:55.220500+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-25T12:38:55.220500+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-25T12:38:55.220500+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-25T12:38:55.220500+00:00",
+        "ok": true
       }
     ],
     "published_total": 89,
@@ -4048,7 +4025,7 @@
     "unverified": 39,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.7
+    "oldest_check_age_hours": 10.6
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4061,7 +4038,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -13,7 +13,15 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+# Submodules are imported by full path instead of `from . import ...` so this
+# module can be loaded first from bot/earning/__init__.py without a circular
+# import: the package is still partially initialized at that point, so attribute
+# lookups on it (which `from . import x` performs) fail. Importing by path
+# resolves through sys.modules and does not need the package attributes.
+import bot.earning.devto as devto  # noqa: E402
+import bot.earning.devto_stats as devto_stats  # noqa: E402
+import bot.earning.trending as trending  # noqa: E402
+
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -900,7 +908,6 @@ def _record_reject(status: dict, code: str, detail: str = "") -> None:
 	rec = status.setdefault("article_rejects", {})
 	rec["last_reason"] = code
 	rec["last_detail"] = _REJECTS.get(code, code)
-	from datetime import datetime, timezone
 	rec["last_at"] = datetime.now(timezone.utc).isoformat()
 	counts = rec.setdefault("counts", {})
 	counts[code] = int(counts.get(code, 0)) + 1
@@ -1121,23 +1128,6 @@ def _format_problems(body: str, cfg: dict | None = None) -> list[str]:
 	return problems
 
 
-# Phrases that read as hype, filler, or condescension. The owner asked for a
-# clear, clean, friendly tone, and these are the specific tics that break it.
-
-
-
-
-# Numbers the model has no way to know and reliably invents: latency figures,
-# parameter counts, prices per token, context windows. Prose outside code blocks
-# only -- real numbers inside code (timeouts, retries) are fine.
-
-
-
-
-
-
-
-
 def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 	"""Ask the model to fix specific formatting violations. Returns None on failure."""
 	prompt = (
@@ -1168,7 +1158,3 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
-
-
-
-

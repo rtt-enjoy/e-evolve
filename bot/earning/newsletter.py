@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, listings, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -153,6 +153,14 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
 		_record_issue(status, items, int(cfg["history_limit"]))
+
+		# The listings channel rides this weekly cycle: one cadence-guarded,
+		# template-built listing per period for the account's best post. Quiet
+		# on cooldown, refusal, or nothing-to-list, so it never pads the log.
+		try:
+			listings.run(status, api_key)
+		except Exception as exc:
+			log.warning("[newsletter] listings pass failed: %s", exc)
 
 	return [result]
 

@@ -145,6 +145,14 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
 
+DESCRIPTION -- the one-sentence summary shown under the title in the dev.to feed
+  and on social cards. A reader who has just been hooked by the title reads this
+  next; it either confirms the click or ends it.
+- One concrete sentence, 80-150 characters, stating the outcome, failure, or
+  what the reader will be able to do.
+- Never a vague restatement of the title ("A look at X and some useful tips").
+- No hype, no cliffhanger, no ellipsis. Say the thing.
+
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.
 - Include at least two large, high-traffic tags a reader actually follows
@@ -479,6 +487,10 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 			article["body_markdown"], _ = devto.strip_fabricated_tables(article["body_markdown"])
 			if devto.fabrication_problems(article["body_markdown"]):
 				return _reject("revision_fabricated")
+
+	# The feed card is title + description; the title already has a gate and a
+	# rewrite path, so the description gets at least a deterministic guarantee.
+	article["description"] = _ensure_description(article)
 
 	article = _ensure_attribution(article, source)
 
@@ -967,6 +979,49 @@ def _ensure_attribution(article: dict, source: dict) -> dict:
 	)
 	article["body_markdown"] = body
 	return article
+
+
+_DESC_MIN = 40
+_DESC_MAX = 150
+
+
+def _ensure_description(article: dict) -> str:
+	"""Return a feed-card summary of 40-150 characters, deriving one if needed.
+
+    The description is shown under the title in the dev.to feed and on social
+    cards, so it is half of the click decision -- yet nothing checked it. An
+    empty one silently fell back to a truncated title at publish time, and an
+    overlong one was cut mid-word. This passes a good one through untouched,
+    and otherwise derives a summary from the article's own opening -- the
+    paragraph that states the concrete problem -- which costs no LLM call and
+    cannot fabricate anything, because it only ever quotes the approved body.
+    """
+	given = str(article.get("description", "") or "").strip()
+	if _DESC_MIN <= len(given) <= _DESC_MAX:
+		return given
+	prose = devto.strip_code_blocks(str(article.get("body_markdown", "")))
+	prose = prose.split("## Source")[0]
+	paragraph = next(
+		(p.strip() for p in re.split(r"\n\s*\n", prose)
+		 if p.strip() and not re.match(r"\s*[#>|*-]", p.strip())),
+		"",
+	)
+	paragraph = re.sub(r"\s+", " ", paragraph)
+	if paragraph:
+		sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s", paragraph) if s.strip()]
+		out = ""
+		for sentence in sentences:
+			candidate = f"{out} {sentence}".strip()
+			if len(candidate) > _DESC_MAX:
+				break
+			out = candidate
+			if len(out) >= _DESC_MIN:
+				break
+		if len(out) >= _DESC_MIN:
+			return out
+	# Last resort: the title is at least accurate, if not an improvement.
+	fallback = (given or str(article.get("title", "")).strip())[:_DESC_MAX]
+	return fallback.rsplit(" ", 1)[0].strip() if len(given or "") > _DESC_MAX else fallback
 
 
 # Title patterns that suppress clicks on dev.to. These are not merely hype -- the

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-25T14:37:55.755898+00:00",
-  "total_runs": 3541,
+  "last_run": "2026-12-25T15:37:59.068393+00:00",
+  "total_runs": 3542,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,81 +34,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a comment-engagement reach mechanism: the bot now answers real reader questions on its own dev.to articles, the one on-platform reach surface nothing published can reach today and the only channel dev.to's own ranking rewards that is currently unused.",
+    "summary": "Redesigns the audience-steering mechanism so both consumers of article_interest (the writing prompt's AUDIENCE EVIDENCE and the source-ranking bonus) enforce Principle 3j sample discipline and weight by measured engagement magnitude instead of rank order, because today below-average shapes are praised as preferences and thin rows can feed themselves.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Wire the mechanism in where bot/main.py already calls a product, so it runs unattended. Comment replies are deliberately placed before the morning publish window: a question at 14:00 should not wait until tomorrow's 06:00. [fix: The module-level `from . import devto, devto_stats, engagement, trending` ran while bot/earning/__init__.py was still importing this module, causing a circular import; the sibling submodules are now imported lazily via a _mods() helper (and the system prompt, which needed devto.VOICE at import time, is built on call).]"
+        "reason": "_audience_guidance() is the writing-side consumer of article_interest and currently repeats preferred_archetypes() verbatim: any row it returns gets an 'earns the most/also performs well here' line even when that row's own count is thin or its avg_views is below the account average (security-privacy 76.2, myth-correction 59.3 vs 127.1). This is the exact self-reinforcing loop Principle 3j describes. The redesign gates each row on count>=3 and above-average engagement, phrases the strength as a measured multiple of the account average (problem-workaround is ~3x, not merely 'first'), and cites the archetype's own best-performing title as a concrete example to study \u2014 the outcome upgrade the PROMPT FOCUS points at. The worst-archetype warning now also requires count>=3 so a noise row is never warned away from."
       }
     ],
     "suggestions": [
       {
-        "title": "Answer the unanswered comments already on the back catalogue",
-        "description": "The engagement module only looks 72h back. The highest-traffic posts (4398 views on the Nitter guide) almost certainly carry old questions; ten minutes of manual replies there serves the readers the footer already reaches.",
-        "owner_action": "Open the comment sections of the top 5 posts by views on dev.to and reply to any unanswered question by hand, once.",
+        "title": "Put the tip address in the dev.to profile bio (the one cheap owner-only channel)",
+        "description": "The doctrine's channel table names this the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, and profile visits are reach the footer never sees.",
+        "owner_action": "Open dev.to/settings and paste the receive address from status['payout_public']['address'] into the Bio field, once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open each of the top posts from article_stats.best_url and the next four by views.",
-          "Step 2: Reply to any comment with a question; the module will keep the newest 72h covered from then on."
+          "Step 1: Copy the address from the dashboard's tip card or status.json payout_public.address.",
+          "Step 2: Paste it at the end of the Bio at https://dev.to/settings; the API cannot write this field (users is show-only in Forem's routes), which is why it stays an owner action."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; the receive path is verified and the wallet is a real $0.00, so reach is the remaining work.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3j (a steering signal needs sample discipline) and Principle 5 (publish into the shapes readers measurably prefer)",
     "evidence": [
-      "wallet.received_total_usd = 0.0 with wallet.error = None and payout.live = true: the path works, nobody is arriving at the ask",
-      "article_stats: 87 posts, 11062 views, avg 127.1 \u2014 reach per post is the bottleneck, not the receive path",
-      "article_interest best_archetype = problem-workaround (418.1 avg) proves readers turn up and ask how to apply the fix \u2014 exactly where comment questions accumulate",
-      "article_rejects.counts total 133 with no gate dominating the last 14 days (PROMPT FOCUS: no prompt lost a draft) \u2014 a prompt edit is not the binding lever; a new reach mechanism is",
-      "channel table: every row needing no secret and no owner action is marked built \u2014 yet dev.to's comment surface on our own posts is unbuilt and needs neither"
+      "article_interest.archetypes: problem-workaround count=19 avg_views=400.9 (3.2x account average) vs security-privacy count=12 avg_views=76.2 and myth-correction count=6 avg=59.3 \u2014 both below article_stats.avg_views=127.1, yet preferred_archetypes()=['problem-workaround'] feeds _audience_guidance's 'also performs well here' line and the flat 12/8/4 source ladder praises every rank",
+      "_audience_guidance() emits 'also performs well here' for any row preferred_archetypes returns, with no count or average check \u2014 exactly the self-reinforcing thin-row failure Principle 3j names",
+      "other archetype n=31 avg_views=41.2: a third of the catalogue is unmeasured shape, so the account average of 127.1 is itself depressed \u2014 which makes more rows look 'above average' than actually earn it, another reason to gate on magnitude not rank",
+      "article_stats.best_views=4398 (Nitter guide, problem-workaround) vs avg 127.1: the distribution proves magnitude matters; a flat rank ladder (12/8/4 points) erases a 5x engagement gap",
+      "receive path clean (payout.live=true, known_without_footer=0, remaining=0), so reach quality is the remaining lever"
     ],
-    "money_path": "reach-only, stated plainly per step 4: replies raise engagement on posts that already carry the footer, so more readers reach an existing ask. No new receive surface, no estimates.",
-    "verify": "New status[\"engagement\"] subtree: replied_total, last_replied_at, and recent[] (article, commenter, question excerpt) should appear next cycle after a real question lands on a recent post; bot/tests-style check is that engagement.run with a fake llm and fake devto replies produces one gated reply and records it, and never replies twice to the same comment id (history guard).",
+    "money_path": "reach-only: the footer is already verified on 50/89 observed posts; this widens the funnel of readers who reach it by steering publishing toward the one shape that measurably earns 3x the account average and away from shapes that underperform it",
+    "verify": "No prompt loses drafts to gates either way, so confirm by output: next cycle, the '[articles] source order steered toward ...' log line must list only archetypes with count>=3 and avg_views above the account average (right now it would also praise below-average rows preferred_archetypes returns); and the AUDIENCE EVIDENCE block appended to the draft prompt must carry the ratio phrasing and the archetype's best_title as a studied example, with no 'also performs well here' line for any row under 127.1 avg views. Watch article_interest next cycles: below-average archetypes should stop accumulating steering-driven posts, and problem-workaround's share of new publishes should rise; article_rejects.counts should not move (no gate changed).",
     "error": null,
-    "branch": "evolve/1.41.1-20261225-144352",
-    "proposed_version": "1.41.1"
+    "branch": "evolve/1.42.0-20261225-153911",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Answer the unanswered comments already on the back catalogue",
-      "description": "The engagement module only looks 72h back. The highest-traffic posts (4398 views on the Nitter guide) almost certainly carry old questions; ten minutes of manual replies there serves the readers the footer already reaches.",
-      "owner_action": "Open the comment sections of the top 5 posts by views on dev.to and reply to any unanswered question by hand, once.",
+      "title": "Put the tip address in the dev.to profile bio (the one cheap owner-only channel)",
+      "description": "The doctrine's channel table names this the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, and profile visits are reach the footer never sees.",
+      "owner_action": "Open dev.to/settings and paste the receive address from status['payout_public']['address'] into the Bio field, once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open each of the top posts from article_stats.best_url and the next four by views.",
-        "Step 2: Reply to any comment with a question; the module will keep the newest 72h covered from then on."
+        "Step 1: Copy the address from the dashboard's tip card or status.json payout_public.address.",
+        "Step 2: Paste it at the end of the Bio at https://dev.to/settings; the API cannot write this field (users is show-only in Forem's routes), which is why it stays an owner action."
       ],
-      "discovered_at": "2026-12-25T14:43:52.062964+00:00"
+      "discovered_at": "2026-12-25T15:39:11.230961+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 456,
+  "last_cycle_seconds": 73,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2937,7 +2914,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-25T14:37:56.070950+00:00",
+    "checked_at": "2026-12-25T15:37:59.427475+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3406,7 +3383,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261225-144352",
+  "last_evolution_branch": "evolve/1.42.0-20261225-153911",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 87,
@@ -3774,7 +3751,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-25T14:45:30.944517+00:00",
+    "last_run": "2026-12-25T15:39:11.468992+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3784,30 +3761,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-25T14:45:31.100701+00:00",
+    "last_run": "2026-12-25T15:39:11.678485+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5332163,
-        "at": "2026-12-25T03:10:28.584607+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-25T04:10:45.598325+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-25T04:10:45.598325+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-25T04:10:45.598325+00:00",
-        "ok": true
-      },
       {
         "id": 5314829,
         "at": "2026-12-25T04:10:45.598325+00:00",
@@ -4014,11 +3971,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-25T14:45:31.100701+00:00",
-        "ok": true
-      },
-      {
         "id": 4727685,
         "at": "2026-12-25T14:45:31.100701+00:00",
         "ok": true
@@ -4037,6 +3989,31 @@
         "id": 5060054,
         "at": "2026-12-25T14:45:31.100701+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T15:39:11.678485+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-25T15:39:11.678485+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-25T15:39:11.678485+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-25T15:39:11.678485+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-12-25T15:39:11.678485+00:00",
+        "ok": true
       }
     ],
     "published_total": 89,
@@ -4044,7 +4021,7 @@
     "unverified": 39,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.6
+    "oldest_check_age_hours": 11.5
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4057,7 +4034,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 6
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

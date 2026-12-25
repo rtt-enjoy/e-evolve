@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-25T20:48:04.753944+00:00",
-  "total_runs": 3548,
+  "last_run": "2026-12-25T21:48:02.363528+00:00",
+  "total_runs": 3549,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,11 +34,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic title-salvage mechanism to articles: when the LLM title rewrite fails, the draft's own content is mined for a headline that passes the same gate, instead of discarding a body that already cleared fabrication, tone and format.",
+    "summary": "Makes the follow-up to a proven high-traffic post an extra daily post instead of the day's only article, so the account publishes into the shape readers measurably prefer without displacing the fresh-take pipeline.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "weak_title kills an entire gate-passed draft when one cheap LLM rewrite fails. Add a deterministic last resort that tries (1) the sharper half of a colon-padded title \u2014 the exact fix the gate itself names in its reason string \u2014 and (2) an outcome-stating body heading, title-cased, both re-judged by the unchanged gate before use. Change the instruction/mechanism, never the gate."
+        "reason": "The follow-up lane must publish as an additional post with its own once-per-day counter, before the fresh lane runs (so _followup_target's stats refresh still steers source ranking and audience guidance)."
       }
     ],
     "suggestions": [
@@ -51,54 +51,32 @@
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
           "Step 2: Paste the address already published in payout_public and save; no further maintenance."
         ]
-      },
-      {
-        "title": "Merge or close the 155 open evolve/* branches",
-        "description": "Roughly 30 substantive reach proposals are produced per cycle and none merged, so future cycles keep re-deriving variants of already-proposed work. One merge per theme converts the existing idea supply into published output.",
-        "owner_action": "Review the open evolve/* branches and merge one representative per theme, closing the rest as superseded.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Run `git branch -r | grep evolve` and group branches by the theme in each summary.",
-          "Step 2: Review one branch per theme against the doctrine checklist; merge or reject it and close the duplicates so they stop being re-proposed."
-        ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): every draft a gate refuses is one post and one tip ask that never ships.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles, in the shapes readers measurably prefer.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "article_rejects.counts.weak_title = 18 lifetime drafts lost, and the rewrite path (_revise_title) is single-shot: one failed LLM call kills the whole draft",
-      "weak_title is the largest non-LLM-error reject after empty_draft, and unlike llm_error (84, already covered by a prior retry proposal) it is a mechanism gap, not a provider outage",
-      "payout.live = true and receipt_check known_without_footer = 0, so reach is the remaining work and each saved draft ships with the footer ask attached"
+      "article_interest: problem-workaround n=19 avg_engagement=418.1 vs every other archetype 43.8-76.2 (a ~5-10x preference)",
+      "article_stats: 87 posts, avg_views 127.1 \u2014 one post/day is not compounding reach",
+      "articles.py currently returns the follow-up INSTEAD of the fresh article, so on any day a proven performer qualifies, the fresh pipeline sits idle",
+      "article_daily: published=1 \u2014 the daily cap is consumed by whichever path fires first",
+      "payout.live=true and backfill.remaining=0, so every extra post ships with a live ask attached"
     ],
-    "money_path": "Each rescued draft becomes a published article carrying the Solana tip footer, so previously lost posts re-enter the receive path; the amount stays on-chain and estimated_usd remains 0.0.",
-    "verify": "Next cycle: article_rejects.counts.weak_title stops growing at its historical rate, and workflow logs show '[articles] title salvaged deterministically' on any draft that would previously have died after a failed rewrite. The gate is untouched \u2014 the salvage candidate must pass _title_problems unchanged or the draft is still rejected.",
+    "money_path": "Each follow-up publishes through devto.publish, which appends the validated Solana footer after all gates \u2014 more posts on the proven-preferred shape means more asks on the live receive path.",
+    "verify": "Next cycle where a post clears followup_min_views (40) inside the 48h window, status.article_daily should show published=1 for the fresh take AND status.article_daily.followup_daily.date set with the follow-up result carrying 'followup_of'; total posts in article_stats should climb by ~2/day on such days instead of 1. No gate is touched: the follow-up still passes _finalize, weak_title, fabrication and duplicate checks.",
     "error": null,
-    "branch": "evolve/1.42.0-20261225-204850",
+    "branch": "evolve/1.42.0-20261225-214857",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "dev.to",
         "success": true,
+        "title": "A Malicious systemd User Unit Hid Outside the Nix Store",
+        "url": "https://dev.to/robust_true_try/a-malicious-systemd-user-unit-hid-outside-the-nix-store-23gk",
         "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "source_url": "https://discourse.nixos.org/t/found-a-backdoor-on-my-nixos-laptop-disguised-as-a-nix-update-service/80793",
+        "source_title": "Found a backdoor on my NixOS laptop"
       }
     ],
     "total_usd": 0.0
@@ -114,21 +92,10 @@
         "Step 2: Paste the address already published in payout_public and save; no further maintenance."
       ],
       "discovered_at": "2026-12-25T20:48:50.058126+00:00"
-    },
-    {
-      "title": "Merge or close the 155 open evolve/* branches",
-      "description": "Roughly 30 substantive reach proposals are produced per cycle and none merged, so future cycles keep re-deriving variants of already-proposed work. One merge per theme converts the existing idea supply into published output.",
-      "owner_action": "Review the open evolve/* branches and merge one representative per theme, closing the rest as superseded.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Run `git branch -r | grep evolve` and group branches by the theme in each summary.",
-        "Step 2: Review one branch per theme against the doctrine checklist; merge or reject it and close the duplicates so they stop being re-proposed."
-      ],
-      "discovered_at": "2026-12-25T20:48:50.058126+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 148,
+  "last_cycle_seconds": 93,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -219,7 +186,7 @@
     }
   },
   "article_daily": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "published": 1,
     "window": "06:00-12:00 UTC+9"
   },
@@ -2614,7 +2581,8 @@
       "openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case",
       "mistral.ai/news/mistral-discovery",
       "blog.cloudflare.com/tepd-disaggregation",
-      "vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda"
+      "vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
+      "discourse.nixos.org/t/found-a-backdoor-on-my-nixos-laptop-disguised-as-a-nix-update-service/80793"
     ],
     "source_titles": [
       "born hobby programming community llm usage",
@@ -2743,7 +2711,8 @@
       "unexpected goal drift internal model",
       "mistral discovery frontier ai hand scientist",
       "beyond prefill decode scaling open weight multimodal llms tepd disaggregation",
-      "jensen huang says nvidia now frontier ai model company"
+      "jensen huang says nvidia now frontier ai model company",
+      "found backdoor nixo laptop"
     ],
     "titles": [
       "keeping hobby project human practical adding llms losing community trust",
@@ -2872,7 +2841,8 @@
       "agent sandbox don t hacked misconfigured",
       "running research grade math model laptop break",
       "gpu sits idle because tokenization block pipeline",
-      "near frontier open model beat api"
+      "near frontier open model beat api",
+      "maliciou systemd user unit hid outside nix store"
     ],
     "followed_up_ids": [
       4489474,
@@ -2882,6 +2852,8 @@
       5178663
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/open-models-open-policy-fights-and-git-298-this-week-in-ai-and-tooling-278n",
+      "https://dev.to/robust_true_try/why-a-near-frontier-open-model-can-beat-the-api-1ooi",
       "https://dev.to/robust_true_try/your-gpu-sits-idle-because-tokenization-blocks-the-pipeline-3nnd",
       "https://dev.to/robust_true_try/running-research-grade-math-models-on-a-laptop-what-breaks-1j81",
       "https://dev.to/robust_true_try/agent-sandboxes-dont-get-hacked-they-get-misconfigured-3365",
@@ -2979,7 +2951,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-25T20:48:05.176140+00:00",
+    "checked_at": "2026-12-25T21:48:02.767360+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3448,14 +3420,14 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261225-204850",
+  "last_evolution_branch": "evolve/1.42.0-20261225-214857",
   "evolution_pending_review": true,
   "article_stats": {
-    "count": 87,
-    "total_views": 11062,
-    "avg_views": 127.1,
+    "count": 89,
+    "total_views": 11122,
+    "avg_views": 125.0,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
-    "best_views": 4398,
+    "best_views": 4428,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
     "winning_tags": [
       "twitter",
@@ -3471,8 +3443,8 @@
       {
         "archetype": "problem-workaround",
         "count": 19,
-        "avg_engagement": 418.1,
-        "avg_views": 400.9,
+        "avg_engagement": 419.6,
+        "avg_views": 402.5,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
       },
       {
@@ -3490,13 +3462,6 @@
         "best_title": "Running Local LLMs on Mac Mini: What Actually Breaks"
       },
       {
-        "archetype": "surprising-behavior",
-        "count": 10,
-        "avg_engagement": 63.9,
-        "avg_views": 46.4,
-        "best_title": "Your Kimi K3.1 Pro Responses Truncate Silently"
-      },
-      {
         "archetype": "build-tutorial",
         "count": 5,
         "avg_engagement": 61.6,
@@ -3504,10 +3469,17 @@
         "best_title": "Build a Fast, Local LLM Inference Pipeline with DeepSeek Harness"
       },
       {
+        "archetype": "surprising-behavior",
+        "count": 11,
+        "avg_engagement": 59.9,
+        "avg_views": 44.0,
+        "best_title": "Your Kimi K3.1 Pro Responses Truncate Silently"
+      },
+      {
         "archetype": "other",
-        "count": 31,
-        "avg_engagement": 59.7,
-        "avg_views": 41.2,
+        "count": 32,
+        "avg_engagement": 58.2,
+        "avg_views": 40.2,
         "best_title": "Your AI Agent Can't See What It Clicks"
       },
       {
@@ -3520,7 +3492,7 @@
     ],
     "best_archetype": "problem-workaround",
     "worst_archetype": "engineering-culture",
-    "sample_size": 87
+    "sample_size": 89
   },
   "article_rejects": {
     "last_reason": "weak_title",
@@ -3816,7 +3788,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-25T20:50:32.151727+00:00",
+    "last_run": "2026-12-25T21:49:34.757058+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3826,30 +3798,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-25T20:50:32.394799+00:00",
+    "last_run": "2026-12-25T21:49:34.978251+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4619528,
-        "at": "2026-12-25T10:11:01.644261+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-25T10:38:37.460362+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-25T10:38:37.460362+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-25T10:38:37.460362+00:00",
-        "ok": true
-      },
       {
         "id": 4740283,
         "at": "2026-12-25T10:38:37.460362+00:00",
@@ -4056,11 +4008,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-25T20:50:32.394799+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-25T20:50:32.394799+00:00",
         "ok": true
@@ -4079,14 +4026,39 @@
         "id": 5250337,
         "at": "2026-12-25T20:50:32.394799+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T21:49:34.978251+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-25T21:49:34.978251+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-25T21:49:34.978251+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-25T21:49:34.978251+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-25T21:49:34.978251+00:00",
+        "ok": true
       }
     ],
-    "published_total": 89,
+    "published_total": 90,
     "covered": 50,
-    "unverified": 39,
+    "unverified": 40,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.7
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4099,7 +4071,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 3
     },
     "fallback": {
       "provider": "atria",

@@ -628,6 +628,12 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# WHEN a post lands is the one editorial variable with no feedback loop:
+	# archetypes and tags are measured, the publish window is convention. The
+	# stats fetch already carries published_at and page_views, so bucketing by
+	# local publish hour costs nothing. Buckets with fewer than MIN posts are
+	# noise (Principle 3j) and are labelled as such rather than ranked.
+	status["publish_hour_report"] = _publish_hour_report(published)
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -635,6 +641,51 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
 	return published
+
+
+_HOUR_MIN_SAMPLE = 3
+
+
+def _publish_hour_report(published: list) -> dict:
+	"""Average views per local publish hour, from posts already fetched.
+
+	Pure and deterministic: no LLM call, no extra request. The local hour is
+	the same UTC+9 offset the publish window uses, so a bucket maps directly
+	onto a window edit. A bucket under _HOUR_MIN_SAMPLE posts is reported but
+	marked noise -- a single lucky post must not move the window the way a
+	thin archetype row once steered sourcing (Principle 3j).
+	"""
+	offset = int(_config()["publish_utc_offset_hours"])
+	buckets: dict[int, dict] = {}
+	for post in published if isinstance(published, list) else []:
+		stamp = _shared.parse_dt(post.get("published_at"))
+		if stamp is None:
+			continue
+		local_hour = (stamp + timedelta(hours=offset)).hour
+		slot = buckets.setdefault(
+			local_hour, {"local_hour": local_hour, "n": 0, "total_views": 0}
+		)
+		slot["n"] += 1
+		slot["total_views"] += int(post.get("page_views") or 0)
+
+	rows = []
+	for slot in sorted(buckets.values(), key=lambda s: s["local_hour"]):
+		n = slot["n"]
+		avg = round(slot["total_views"] / n, 1) if n else 0.0
+		rows.append({
+			"local_hour": slot["local_hour"],
+			"n": n,
+			"avg_views": avg,
+			"sample_ok": n >= _HOUR_MIN_SAMPLE,
+		})
+	return {
+		"utc_offset_hours": offset,
+		"rows": rows,
+		"min_sample": _HOUR_MIN_SAMPLE,
+		# Read this, not the ranking: while it is False the window has no
+		# evidence to move on and must stay where it is.
+		"any_bucket_usable": any(r["sample_ok"] for r in rows),
+	}
 
 
 def _followup_target(status: dict, api_key: str) -> Optional[dict]:

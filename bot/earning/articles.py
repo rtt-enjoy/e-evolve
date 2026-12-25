@@ -406,6 +406,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
+		+ _title_evidence(status)
 		+ _audience_guidance(status)
 	)
 
@@ -574,6 +575,36 @@ _ARCHETYPE_ANGLES = {
 }
 
 
+def _title_evidence(status: dict) -> str:
+	"""Measured title evidence appended to the writing prompts.
+
+    Empty until ``_refresh_stats`` has run, so a first cycle and a dev.to
+    outage both degrade silently to the static TITLE rules. The evidence is
+    the account's own feed performance, so it is weightier than the generic
+    shapes -- but only the SHAPE is borrowed; the duplicate and too_similar
+    gates reject anything that drifts toward an existing title's subject.
+    """
+	rows = [r for r in (status.get("article_title_evidence") or [])
+			if isinstance(r, dict) and r.get("title")]
+	if not rows:
+		return ""
+	lines = [
+		"",
+		"",
+		"MEASURED TITLE EVIDENCE -- these exact headlines earned the most reads "
+		"on this account. Borrow their SHAPE (a concrete subject, a named "
+		"technology, the outcome stated in the line), never their subject:",
+	]
+	for row in rows:
+		lines.append(f"- {row['title']} ({row.get('views', 0)} views)")
+	lines.append(
+		"Your title must be at least as specific as these, and must not come "
+		"close to any of them as a subject. Do not mention views, this list, "
+		"or the account anywhere in the article."
+	)
+	return "\n".join(lines)
+
+
 def _audience_guidance(status: dict) -> str:
 	"""Extra prompt text describing what this account's readers actually read.
 
@@ -628,6 +659,15 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Measured title evidence: which of our own headlines actually earned
+	# clicks. The five shapes in _SYSTEM were written before this account had
+	# any data; the top posts by views are the strongest title signal it now
+	# has, so they are kept where the writing prompts can read them.
+	status["article_title_evidence"] = [
+		{"title": str(p.get("title") or "")[:90], "views": int(p.get("page_views") or 0)}
+		for p in sorted(published, key=lambda p: int(p.get("page_views") or 0), reverse=True)
+		if p.get("title")
+	][:8]
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -697,6 +737,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
+		+ _title_evidence(status)
 	)
 
 	try:

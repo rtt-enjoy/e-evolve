@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-25T09:09:48.263586+00:00",
-  "total_runs": 3535,
+  "last_run": "2026-12-25T10:09:44.853997+00:00",
+  "total_runs": 3536,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -23,7 +23,8 @@
       "research-feed": 0.0,
       "code_techs": 0.0,
       "dev.to": 0.0,
-      "mrr-ideas": 0.0
+      "mrr-ideas": 0.0,
+      "dev.to-newsletter": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -33,100 +34,67 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the reach levers the evidence supports are already covered by 148 open unmerged proposals, and the strongest current signal (llm_error=84, empty_draft=25) is an LLM-availability problem the prompt ledger confirms no prompt caused in the last 14 days \u2014 a 149th branch would add review noise, not reach.",
-    "changes_applied": [],
+    "summary": "Adds a feed-card description mechanism: every published article now ships a checked, 40-150 character one-sentence summary \u2014 with a new DESCRIPTION rule in the writing prompt and a deterministic fallback that derives the summary from the article's own opening when the model omits or botches it \u2014 because the description is the second half of the click decision in the dev.to feed and social cards, and today nothing writes, checks, or repairs it.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Two coordinated edits in the one module that owns what readers click on: (1) a DESCRIPTION rule block in _SYSTEM so the model produces a real one-sentence summary instead of an afterthought; (2) a deterministic _ensure_description() applied in _finalize on every path (fresh and follow-up share _finalize, so neither can ship without it) that passes through a good description, derives one from the article's own opening when it is missing or too thin, and never lets devto.publish silently ship a truncated title as the card text. Costs no LLM call, touches no gate, adds no footer or ask change."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge (or close) the backlog of open evolve/* branches in one sitting",
-        "description": "148 proposals sit unmerged while the same evidence keeps regenerating near-identical reach ideas each cycle. One review pass \u2014 merge the few that are sound, close the rest \u2014 would let future cycles build on merged reality instead of re-proposing, and would surface whether the loop itself is over-proposing.",
-        "owner_action": "Walk the open evolve/* branches once and merge or close each; the merged set becomes the next cycle's ground truth.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: list branches matching evolve/* with 'git branch -r | grep evolve/'.",
-          "Step 2: for each, read the diff summary and merge if it passes the doctrine checklist, otherwise close with a one-line reason.",
-          "Step 3: this cycle found no new change to add to that pile."
-        ]
-      },
-      {
-        "title": "Investigate the glm post-role LLM error rate",
-        "description": "84 of 133 rejected drafts died in llm_error and 25 in empty_draft \u2014 together 82% of lost articles \u2014 while the ledger shows no prompt-gate loss in 14 days. Every prompt improvement is multiplied by an LLM path that fails more often than it is rejected by gates. Checking the GLM account/quota (or whether glm-5.3-flash truncates 6000-token JSON responses) is the one action that would most raise published output.",
-        "owner_action": "Check the GLM API account status and quota for the post role; the fallback provider (atria) is configured \u2014 confirm it is actually being invoked when glm fails.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open the GLM dashboard and check quota, key validity and recent error responses for glm-5.3-flash.",
-          "Step 2: if quota is exhausted or the model times out on 6000-token calls, either top up or set the post role's preferred model to the configured atria fallback in llm_workflows.",
-          "Step 3: next cycle, article_rejects.counts.llm_error should stop climbing."
-        ]
-      },
-      {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the one cheap channel the doctrine table still leaves unbuilt. Repeated from status.suggestions because the wallet still reads $0.00 and this is the only remaining zero-cost, no-secret surface.",
-        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
+        "description": "One manual edit permanently carries the ask to every profile visitor \u2014 the one cheap channel row in the doctrine table that only the owner can do, and the only deferred row needing no account, processor or policy change.",
+        "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open https://dev.to/settings and edit the profile bio.",
-          "Step 2: save; the address then appears to every profile visitor with no further bot or owner work."
+          "Step 1: Open https://dev.to/settings/profile.",
+          "Step 2: Paste a one-line bio that names what the account writes about plus the receive address, and save."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2); also notes the checklist's own instruction that 'no change' is a valid honest answer when nothing clears the bar",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): improve the shapes and surfaces readers actually click. The title gets a gate, a rewrite prompt, and a ledger entry; the description \u2014 shown under the title to every feed reader and on every shared card \u2014 gets nothing.",
     "evidence": [
-      "article_interest: problem-workaround avg_engagement = 418.1 (n=19) vs engineering-culture 43.8 (n=4) \u2014 the archetype steering loop (_prefer_proven_archetypes + _audience_guidance + _ARCHETYPE_BONUS) is already built and already pointing sourcing at the winning shape; all rows have n>=4 so the Principle 3j thin-row failure does not apply",
-      "article_rejects.counts total = 133 with llm_error = 84, empty_draft = 25 \u2014 the dominant draft loss is LLM infrastructure, not title quality, not sourcing, not archetype fit",
-      "PROMPT FOCUS: no prompt lost a draft in the last 14 days \u2014 the ledger's own grading says no writing prompt is the binding constraint right now",
-      "payout.live = true, backfill.remaining = 0, receipt_check.known_without_footer = 0 \u2014 the receive path is live and covered, so the multiplier is not zero",
-      "wallet.received_total_usd = 0.0, wallet.other_assets = {} \u2014 money has not yet entered, so per the checklist the problem is reach, and the reach mechanisms a cycle can build are already on open branches",
-      "PRIOR PROPOSALS: 148 open branches already cover archetype/tag steering extensions, title salvage and title-evidence, two-stage drafting, grounded source bodies, evergreen refresh and pillar guides, follow-up window extension, internal-link passes over the catalogue, newsletter steering and evergreen rerouting, Series, Forem Listings, reader-question mining, and measured bonus publish slots"
+      "article_stats.avg_views = 127.1 against best_views = 4398 \u2014 the account's reach is decided almost entirely by whether a post earns the click in the feed",
+      "PROMPT LEDGER: title rewrite, draft, format revision and audience guidance are all graded surfaces; the description appears in none of them \u2014 the model emits it once and nothing ever looks at it again",
+      "devto.publish sends description[:150] with a silent fallback to title[:150]: an empty description ships as a truncated title, and an overlong one is cut mid-word, on every post, deterministically",
+      "article_rejects.total = 133 with weak_title = 18: the project already treats the click decision as worth engineering on the title half; the description half is unengineered",
+      "receive path verified (receipt_check.known_without_footer = 0, payout.live = true), wallet.received_total_usd = 0.0 \u2014 so per the standing brief, reach is the remaining work"
     ],
-    "money_path": "none (no change proposed; existing branches already target reach into the live receive path)",
-    "verify": "Next cycle: article_rejects.counts.llm_error should fall if the LLM-availability issue is addressed (an owner-side item, see suggestions); status.preferred_archetypes and article_daily.published = 1 confirm the existing steering loop keeps publishing into problem-workaround without further edits",
+    "money_path": "reach-only: this widens the top of the funnel (feed and social-card click-through) into the already-verified footer receive path; no change to the ask itself (Principle 5 forbids tuning it until receipts exist).",
+    "verify": "Next cycle: every article action published should carry a description of 40-150 characters that is not a truncation of the title (observable in the result dict and in the live post's card text). Reviewer can also confirm locally: `from bot.earning.articles import _ensure_description; _ensure_description({'description': '', 'title': 'T', 'body_markdown': 'This post shows the exact NGINX setting that silently drops HTTP/2 connections under load.\\n\\n## Fix it\\n\\nBody.'})` returns the derived first sentence, and an empty description on a body-less draft falls back cleanly. A bot/tests.py case can assert both branches plus the pass-through of a good 40-150 char description.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261225-101037",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [],
+    "actions": [
+      {
+        "platform": "dev.to-newsletter",
+        "success": true,
+        "title": "Open models, open policy fights, and Git 2.98: this week in AI and tooling",
+        "url": "https://dev.to/robust_true_try/open-models-open-policy-fights-and-git-298-this-week-in-ai-and-tooling-278n",
+        "estimated_usd": 0.0,
+        "item_count": 7
+      }
+    ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Review and merge (or close) the backlog of open evolve/* branches in one sitting",
-      "description": "148 proposals sit unmerged while the same evidence keeps regenerating near-identical reach ideas each cycle. One review pass \u2014 merge the few that are sound, close the rest \u2014 would let future cycles build on merged reality instead of re-proposing, and would surface whether the loop itself is over-proposing.",
-      "owner_action": "Walk the open evolve/* branches once and merge or close each; the merged set becomes the next cycle's ground truth.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: list branches matching evolve/* with 'git branch -r | grep evolve/'.",
-        "Step 2: for each, read the diff summary and merge if it passes the doctrine checklist, otherwise close with a one-line reason.",
-        "Step 3: this cycle found no new change to add to that pile."
-      ],
-      "discovered_at": "2026-12-25T09:10:23.224157+00:00"
-    },
-    {
-      "title": "Investigate the glm post-role LLM error rate",
-      "description": "84 of 133 rejected drafts died in llm_error and 25 in empty_draft \u2014 together 82% of lost articles \u2014 while the ledger shows no prompt-gate loss in 14 days. Every prompt improvement is multiplied by an LLM path that fails more often than it is rejected by gates. Checking the GLM account/quota (or whether glm-5.3-flash truncates 6000-token JSON responses) is the one action that would most raise published output.",
-      "owner_action": "Check the GLM API account status and quota for the post role; the fallback provider (atria) is configured \u2014 confirm it is actually being invoked when glm fails.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: open the GLM dashboard and check quota, key validity and recent error responses for glm-5.3-flash.",
-        "Step 2: if quota is exhausted or the model times out on 6000-token calls, either top up or set the post role's preferred model to the configured atria fallback in llm_workflows.",
-        "Step 3: next cycle, article_rejects.counts.llm_error should stop climbing."
-      ],
-      "discovered_at": "2026-12-25T09:10:23.224157+00:00"
-    },
-    {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the one cheap channel the doctrine table still leaves unbuilt. Repeated from status.suggestions because the wallet still reads $0.00 and this is the only remaining zero-cost, no-secret surface.",
-      "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
+      "description": "One manual edit permanently carries the ask to every profile visitor \u2014 the one cheap channel row in the doctrine table that only the owner can do, and the only deferred row needing no account, processor or policy change.",
+      "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open https://dev.to/settings and edit the profile bio.",
-        "Step 2: save; the address then appears to every profile visitor with no further bot or owner work."
+        "Step 1: Open https://dev.to/settings/profile.",
+        "Step 2: Paste a one-line bio that names what the account writes about plus the receive address, and save."
       ],
       "discovered_at": "2026-12-25T08:10:28.623843+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 36,
+  "last_cycle_seconds": 77,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2963,7 +2931,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-25T09:09:48.558153+00:00",
+    "checked_at": "2026-12-25T10:09:45.151327+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -2972,12 +2940,12 @@
   },
   "newsletter_daily": {
     "enabled": true,
-    "date": "2026-12-18",
-    "published_at": "2026-12-18T09:39:15.236557+00:00",
-    "published": 17,
+    "date": "2026-12-25",
+    "published_at": "2026-12-25T10:11:01.235128+00:00",
+    "published": 18,
     "last_item_count": 7,
-    "last_title": "Canadian surveillance law, a Keycloak bug, and AI tooling questions",
-    "last_url": "https://dev.to/robust_true_try/canadian-surveillance-law-a-keycloak-bug-and-ai-tooling-questions-2k3l"
+    "last_title": "Open models, open policy fights, and Git 2.98: this week in AI and tooling",
+    "last_url": "https://dev.to/robust_true_try/open-models-open-policy-fights-and-git-298-this-week-in-ai-and-tooling-278n"
   },
   "newsletter_history": {
     "source_urls": [
@@ -3099,7 +3067,14 @@
       "martinfowler.com/articles/never-send-slides/owning-the-story.html",
       "blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective",
       "blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks",
-      "martinfowler.com/fragments/2026-12-15.html"
+      "martinfowler.com/fragments/2026-12-15.html",
+      "vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
+      "semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
+      "gist.github.com/abalashov/8d0dcc9f036381b235c0e229541b78c0",
+      "twitter.com/wufang40615703/status/2136311263143874671",
+      "blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream",
+      "blog.github.com/open-source/git/highlights-from-git-2-98",
+      "blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day"
     ],
     "source_titles": [
       "nitter xcancel receive cease desist notic",
@@ -3220,7 +3195,14 @@
       "owning story outsourcing visual ai",
       "eval make github copilot more effective",
       "github copilot fusion save energy coding agent task",
-      "fragment december 15"
+      "fragment december 15",
+      "jensen huang says nvidia now frontier ai model company",
+      "open source ai backer organizing washington fight",
+      "getting started open model",
+      "opus had silently removed full protein sequenc mutation sft data",
+      "if data analytic agent learn request",
+      "highlight git 2 98",
+      "these copilot skill github employe every day"
     ]
   },
   "mrr_ideas": {
@@ -3418,8 +3400,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261225-101037",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 87,
     "total_views": 11062,
@@ -3786,7 +3768,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-25T09:10:23.475239+00:00",
+    "last_run": "2026-12-25T10:11:01.456911+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3796,30 +3778,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-25T09:10:23.644454+00:00",
+    "last_run": "2026-12-25T10:11:01.644261+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4780785,
-        "at": "2026-12-24T22:50:35.834565+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-24T22:58:19.616437+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-24T22:58:19.616437+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-24T22:58:19.616437+00:00",
-        "ok": true
-      },
       {
         "id": 5012890,
         "at": "2026-12-24T22:58:19.616437+00:00",
@@ -4026,11 +3988,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-25T09:10:23.644454+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-25T09:10:23.644454+00:00",
         "ok": true
@@ -4049,14 +4006,39 @@
         "id": 4552210,
         "at": "2026-12-25T09:10:23.644454+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T10:11:01.644261+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-25T10:11:01.644261+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-25T10:11:01.644261+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-25T10:11:01.644261+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-25T10:11:01.644261+00:00",
+        "ok": true
       }
     ],
-    "published_total": 88,
+    "published_total": 89,
     "covered": 50,
-    "unverified": 38,
+    "unverified": 39,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.3
+    "oldest_check_age_hours": 11.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4069,7 +4051,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

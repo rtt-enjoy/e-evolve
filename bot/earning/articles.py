@@ -296,6 +296,19 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	# published one: `forced` was read as a truthy cap-bypass and the count was
 	# discarded. Each attempt is independent -- it picks its own unused source
 	# -- so the batch is just the single-article path run N times.
+	# The follow-up is an EXTRA post, not the day's replacement. It used to
+	# consume the single daily slot from inside _generate_article, so on every
+	# day the account had a proven performer -- exactly the posts the
+	# audience measurably prefers (problem-workaround earns ~5-10x the
+	# engagement of any other shape here) -- the fresh-take pipeline sat idle
+	# and the account published one post instead of two. Running this lane
+	# first also refreshes the reach stats (a side effect of
+	# _followup_target) that steer source ranking and audience guidance on
+	# the fresh path. It keeps its own once-per-day counter and the same
+	# gates: _finalize, the title gates and the duplicate check all run.
+	if not forced:
+		_publish_followup_once(llm, status, devto_api_key, state, today)
+
 	wanted = forced if forced else 1
 	results: list[dict] = []
 	for attempt in range(wanted):
@@ -366,6 +379,56 @@ def _publish_once(
 	return results, published
 
 
+def _publish_followup_once(
+	llm: Any,
+	status: dict[str, Any],
+	devto_api_key: str,
+	state: dict[str, Any],
+	today: str,
+) -> tuple[list[dict], bool]:
+	"""Publish the follow-up as its own extra post, once per local day.
+
+	The follow-up already has the strongest reach evidence behind it -- it
+	sequals a post readers demonstrably turned up for -- so it should never
+	have to compete with the fresh take for the one daily slot. Publishing
+	nothing is still correct when no post has earned a sequel or the draft
+	fails a gate; the fresh lane runs regardless, so a failed follow-up
+	costs nothing but itself.
+	"""
+	fstate = state.setdefault("followup_daily", {})
+	if fstate.get("date") == today:
+		return [], False
+
+	target = _followup_target(status, devto_api_key)
+	if not target:
+		return [], False
+
+	log.info("[articles] following up %r (%d views)",
+			 target.get("title", "")[:60], target.get("page_views", 0))
+	article = _generate_followup(llm, status, target)
+	if not article:
+		# A failed follow-up must not cost the day's article -- and no longer
+		# does, because the fresh lane runs after this returns.
+		log.info("[articles] follow-up unusable -- the fresh take still runs")
+		return [], False
+
+	results = [devto.publish(article, devto_api_key)]
+	published = any(r.get("success") for r in results)
+	if published:
+		# Once per day, extra beyond max_articles_per_cycle: the counters are
+		# separate so neither lane can silently eat the other's slot.
+		fstate["date"] = today
+		fstate["published"] = int(fstate.get("published", 0)) + 1
+		_record_publish(status, article)
+		source = article.get("_source") or {}
+		for result in results:
+			if result.get("success"):
+				result["source_url"] = source.get("url", "")
+				result["source_title"] = source.get("title", "")
+				result["followup_of"] = article.get("_followup_title", "")
+	return results, published
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -376,18 +439,12 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	if not llm:
 		return _reject("no_llm")
 
-	# Prefer following up a post that readers actually showed up for. A proven
-	# subject beats a cold trending guess, and the backlink compounds reach
-	# across both posts.
-	target = _followup_target(status, os.getenv("DEV_TO_API_KEY", "").strip())
-	if target:
-		log.info("[articles] following up %r (%d views)",
-				 target.get("title", "")[:60], target.get("page_views", 0))
-		followup = _generate_followup(llm, status, target)
-		if followup:
-			return followup
-		# A failed follow-up must not cost the day's article.
-		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+	# The follow-up is written and published by its own lane in run(), so
+	# this fresh path never replaces the day's article with it. What this
+	# path keeps is _followup_target's side effect: it refreshes this
+	# account's reach numbers, which steer source ranking and audience
+	# guidance here even when the follow-up lane is off.
+	_followup_target(status, os.getenv("DEV_TO_API_KEY", "").strip())
 
 	source = _pick_source(status)
 	if not source:

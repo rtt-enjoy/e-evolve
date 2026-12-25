@@ -51,7 +51,7 @@ import os
 from datetime import datetime, timezone
 from typing import Any
 
-from . import _shared, devto, devto_stats, payout
+from . import _shared, devto, devto_stats, payout, related
 
 log = logging.getLogger(__name__)
 
@@ -184,11 +184,16 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 
 		if not candidates:
 			action["success"] = True
-			action["_quiet"] = True
 			state["last_reason"] = "nothing_to_do"
 			state["last_run"] = datetime.now(timezone.utc).isoformat()
 			state["remaining"] = 0
 			log.info("[backfill] every published post already carries the footer")
+			# The footer job is done; the same post list in hand now drives the
+			# deterministic internal-link pass across the back catalogue. Still
+			# quiet when it changes nothing, so an idle cycle pads nothing.
+			related.run(status, posts, key, action, state)
+			if not action.get("related_updated"):
+				action["_quiet"] = True
 			return action
 
 		# Highest-traffic first: the whole point is the readers who are already

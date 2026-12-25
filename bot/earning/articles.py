@@ -582,8 +582,22 @@ def _audience_guidance(status: dict) -> str:
     just entrench whatever happened to be published first.
     """
 	report = status.get("article_interest") or {}
-	preferred = devto_stats.preferred_archetypes(report)
-	if not preferred:
+	stats = status.get("article_stats") or {}
+	rows = report.get("archetypes") or []
+	account_avg = float(stats.get("avg_views") or 0)
+	# Sample discipline (Principle 3j) applied where the signal is consumed:
+	# a row under 3 posts rides on the account's sample, and a row below the
+	# account's average underperforms, so neither may be presented to the model
+	# as a preference. The old rank-only list praised shapes that measurably
+	# lose, then published more of them, which kept their row populated.
+	proven = sorted(
+		(r for r in rows
+		 if int(r.get("count") or 0) >= 3
+		 and float(r.get("avg_views") or 0) >= account_avg > 0),
+		key=lambda r: float(r.get("avg_views") or 0),
+		reverse=True,
+	)
+	if not proven:
 		return ""
 
 	lines = [
@@ -592,15 +606,31 @@ def _audience_guidance(status: dict) -> str:
 		"AUDIENCE EVIDENCE -- measured from this account's own published posts, "
 		"not a guess. Weight it above your instinct about what 'should' do well:",
 	]
-	for rank, name in enumerate(preferred):
+	for r in proven:
+		name = str(r.get("archetype", ""))
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
-		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
-		lines.append(f"- The '{name}' kind {lead}. {hint}")
+		ratio = float(r.get("avg_views") or 0) / account_avg
+		if ratio >= 1.8:
+			lead = (f"earns about {ratio:.0f}x this account's average views -- the "
+					"strongest shape here by a wide margin")
+		else:
+			lead = "also clears this account's average, modestly"
+		best = str(r.get("best_title") or "").strip()
+		example = (
+			f" The best performer of this shape here was {best!r}; study what makes "
+			"it concrete. Do not copy its subject or wording."
+		) if best else ""
+		lines.append(f"- The '{name}' kind {lead}.{example} {hint}")
 
+	# Warn away from a weak shape only when it has been measured enough to be
+	# a finding rather than noise.
 	weak = str(report.get("worst_archetype", ""))
-	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
+	weak_row = next((r for r in rows if str(r.get("archetype")) == weak), None)
+	if (weak and weak_row is not None and int(weak_row.get("count") or 0) >= 3
+			and weak not in {str(r.get("archetype")) for r in proven}
+			and weak in _ARCHETYPE_ANGLES):
 		lines.append(
 			f"- The '{weak}' kind has earned the least engagement here. Avoid that "
 			"shape unless the source genuinely demands it."
@@ -845,12 +875,26 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
     so a brand-new account is never steered by a single lucky post.
     """
 	report = status.get("article_interest") or {}
-	preferred = devto_stats.preferred_archetypes(report)
-	if not preferred:
+	rows = report.get("archetypes") or []
+	stats = status.get("article_stats") or {}
+	account_avg = float(stats.get("avg_views") or 0)
+	# The same Principle 3j gate as _audience_guidance, on the ranking side:
+	# a thin row (<3 posts) or a below-average row earns no source bonus, so
+	# steering can no longer keep a losing shape alive by feeding it sources.
+	proven = {
+		str(r.get("archetype")): float(r.get("avg_views") or 0)
+		for r in rows
+		if int(r.get("count") or 0) >= 3
+		and float(r.get("avg_views") or 0) >= account_avg > 0
+	}
+	if not proven:
 		return candidates
 
-	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
-			 for i, name in enumerate(preferred)}
+	# Scale by measured engagement, not by rank position: the top shape here
+	# earns several times the account average while the runner-up barely clears
+	# it, and the old flat 12/8/4 ladder erased that difference.
+	top = max(proven.values())
+	bonus = {name: round(_ARCHETYPE_BONUS * (v / top), 1) for name, v in proven.items()}
 
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))

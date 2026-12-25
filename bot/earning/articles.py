@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, search_trends, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -827,6 +827,16 @@ def _pick_source(status: dict) -> Optional[dict]:
 			# eligible exactly as it was.
 			item["summary"] = trending.fetch_source_text(item)
 		return item
+
+	# The trending pool is exhausted (used up, thin, or throttled). A
+	# search-demand lane is a better answer than no article at all: it sources
+	# from what readers are actively looking for, which is the shape of this
+	# account's best-performing post. Same dict shape, so every gate and the
+	# publish-time footer apply unchanged.
+	trend = search_trends.pick(status)
+	if trend:
+		log.info("[articles] source: %s (%s)", trend.get("title", "")[:70], trend.get("source"))
+		return trend
 	return None
 
 

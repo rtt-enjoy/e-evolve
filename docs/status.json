@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-25T18:47:57.819283+00:00",
-  "total_runs": 3546,
+  "last_run": "2026-12-25T19:48:02.415872+00:00",
+  "total_runs": 3547,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,30 +34,30 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every substantial lever the current evidence supports already sits on an open review branch, and the doctrine's own sample discipline says adding a 156th variation of the same theme would not clear the bar.",
+    "summary": "No change this cycle: 155 unmerged proposals already cover every substantive lever the evidence supports, so a 156th branch adds review load without changing a single published post \u2014 the bottleneck is human review, not idea supply.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Clear the 155-proposal review backlog",
-        "description": "The evolution engine has produced roughly 30 substantive reach proposals in the last two cycles alone; none merged. Every new branch adds review load without changing published output, so the bottleneck is now human review, not idea supply.",
-        "owner_action": "Review and merge or close the open evolve/* branches, prioritising the audience-steering and llm_error proposals that target the largest measured losses",
+        "title": "Merge or close the 155 open evolve/* branches, then unfreeze the pipeline",
+        "description": "Roughly 30 substantive reach proposals were produced in the last two cycles alone and none merged; several independently converge on the same levers (audience steering, llm_error retry, new dev.to surfaces). Merging the best of each theme \u2014 not all of them \u2014 converts the existing idea supply into published output and cuts future cycles' duplicate-proposal rate, because evolution re-derives variants of already-proposed work whenever it cannot see merged results.",
+        "owner_action": "Review the open evolve/* branches, merge one representative per theme (prioritising llm_error retry and one audience-steering redesign), and close the rest as duplicates.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open evolve/* branches with git branch -r | grep evolve",
-          "Step 2: Merge or reject the 2026-12-24/25 batch first \u2014 they target article_interest steering and the llm_error/weak_title reject counts, the largest measured losses"
+          "Step 1: git branch -r | grep evolve to list open branches; group them by the theme named in each summary.",
+          "Step 2: For each theme, review one branch's diff against the doctrine checklist and merge or reject it; close the remaining branches in the theme as superseded so future cycles stop re-proposing them."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path; Principle 3j discipline applied to the evolution process itself",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2), served here by not compounding the review bottleneck that is actually blocking reach work from shipping.",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=19 avg_engagement=418.1 vs next archetype 76.2 \u2014 already the target of preferred_archetypes() steering, merged and live",
-      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=18 \u2014 all three already have open proposals (one-retry LLM wrapper 2026-12-24, two-stage draft 2026-12-25, measured title-evidence 2026-12-25)",
-      "prompt ledger: no prompt lost a draft in the last 14 days, so there is no fresh gate-failure evidence to justify another prompt edit",
-      "receipt_check.covered/published_total = 50/89 and coverage_complete False \u2014 the receive-path observation is incomplete, but the fix lives in receipt_check.py (omitted from this cycle's readable files) and duplicating it is a listed dead end",
-      "wallet.received_total_usd = 0.0, other_assets empty \u2014 the funnel problem is audience size, which only reaches readers over many cycles of the already-live mechanism"
+      "suggestions = proposal to clear the 155-proposal review backlog, noting 'every new branch adds review load without changing published output, so the bottleneck is now human review, not idea supply'",
+      "PRIOR PROPOSALS = 155 distinct open branches, including at least 20 that circle article_interest steering, prompt redesigns, and new dev.to surfaces \u2014 the exact levers this cycle's evidence would point to",
+      "RECENT MERGED PROPOSALS = none in the last 7 months, confirming nothing from this pipeline is reaching production",
+      "article_interest = problem-workaround n=19 avg=418.1 vs engineering-culture n=4 avg=43.8 \u2014 the steering signal exists and is already encoded in the current _audience_guidance(); the marginal prompt upgrade is small and already proposed many times over",
+      "article_rejects.counts llm_error=84 is the largest loss, but a retry wrapper around the post-role LLM call is already an open 2026-12-24 prior proposal, and llm_engine live=True with no disabled_reason means the failures are transient provider errors the next hourly cycle already absorbs"
     ],
-    "money_path": "none \u2014 deliberately; nothing in the evidence names an unbuilt policy-clean lever that is not already parked for human review",
-    "verify": "No diff to verify. Next cycle should re-check whether any of the ~30 proposals dated 2026-12-24/25 gets reviewed and merged; the first merge to land changes which lever is unbound.",
+    "money_path": "none (maintenance) \u2014 no change merges, so nothing new reaches a reader or the receive path this cycle",
+    "verify": "No diff to verify. Next cycle should show last_evolution_branch unchanged and evolution_pending_review still false; the owner-visible win is a shorter open-branch list after the backlog suggestion is acted on.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -68,19 +68,19 @@
   },
   "suggestions": [
     {
-      "title": "Clear the 155-proposal review backlog",
-      "description": "The evolution engine has produced roughly 30 substantive reach proposals in the last two cycles alone; none merged. Every new branch adds review load without changing published output, so the bottleneck is now human review, not idea supply.",
-      "owner_action": "Review and merge or close the open evolve/* branches, prioritising the audience-steering and llm_error proposals that target the largest measured losses",
+      "title": "Merge or close the 155 open evolve/* branches, then unfreeze the pipeline",
+      "description": "Roughly 30 substantive reach proposals were produced in the last two cycles alone and none merged; several independently converge on the same levers (audience steering, llm_error retry, new dev.to surfaces). Merging the best of each theme \u2014 not all of them \u2014 converts the existing idea supply into published output and cuts future cycles' duplicate-proposal rate, because evolution re-derives variants of already-proposed work whenever it cannot see merged results.",
+      "owner_action": "Review the open evolve/* branches, merge one representative per theme (prioritising llm_error retry and one audience-steering redesign), and close the rest as duplicates.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open evolve/* branches with git branch -r | grep evolve",
-        "Step 2: Merge or reject the 2026-12-24/25 batch first \u2014 they target article_interest steering and the llm_error/weak_title reject counts, the largest measured losses"
+        "Step 1: git branch -r | grep evolve to list open branches; group them by the theme named in each summary.",
+        "Step 2: For each theme, review one branch's diff against the doctrine checklist and merge or reject it; close the remaining branches in the theme as superseded so future cycles stop re-proposing them."
       ],
-      "discovered_at": "2026-12-25T18:48:21.908722+00:00"
+      "discovered_at": "2026-12-25T19:48:20.698885+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 25,
+  "last_cycle_seconds": 19,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2917,7 +2917,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-25T18:47:58.118991+00:00",
+    "checked_at": "2026-12-25T19:48:02.736553+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3754,7 +3754,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-25T18:48:22.155509+00:00",
+    "last_run": "2026-12-25T19:48:20.887395+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3764,30 +3764,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-25T18:48:22.332309+00:00",
+    "last_run": "2026-12-25T19:48:21.077386+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5226047,
-        "at": "2026-12-25T08:12:10.192285+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-25T09:10:23.644454+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-25T09:10:23.644454+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-25T09:10:23.644454+00:00",
-        "ok": true
-      },
       {
         "id": 4552210,
         "at": "2026-12-25T09:10:23.644454+00:00",
@@ -3994,11 +3974,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-25T18:48:22.332309+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-25T18:48:22.332309+00:00",
         "ok": true
@@ -4016,6 +3991,31 @@
       {
         "id": 4996282,
         "at": "2026-12-25T18:48:22.332309+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T19:48:21.077386+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-25T19:48:21.077386+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-25T19:48:21.077386+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-25T19:48:21.077386+00:00",
+        "ok": true
+      },
+      {
+        "id": 5321935,
+        "at": "2026-12-25T19:48:21.077386+00:00",
         "ok": true
       }
     ],

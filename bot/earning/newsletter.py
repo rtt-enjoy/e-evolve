@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, devto_stats, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -138,6 +138,11 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	# Report the steering decision taken in _generate_issue so the effect is
+	# visible in status.json rather than only in the issue prose.
+	state["lead_story_archetype"] = (
+		devto_stats.classify(str(items[0].get("title", ""))) if items else None
+	)
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
@@ -173,13 +178,21 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		)
 		return None
 
+	# The system prompt says 'one section per story, in the order given', so
+	# ordering IS top billing: a story moved to the front gets the issue's
+	# opening and its first heading. Use that slot for the shapes this
+	# account's readers have measurably shown up for.
+	items = _lead_with_proven_interest(items, status)
+	guidance = _audience_note(status)
 	log.info("[newsletter] building digest from %d sources", len(items))
 
 	prompt = (
 		"Write this week's developer digest from the stories below. Cover them in "
 		"the order given, one `##` section each, following every structure and "
 		"voice rule in the system prompt. Use each URL exactly as written. "
-		"JSON only.\n\n"
+		"JSON only."
+		+ guidance
+		+ "\n\n"
 		+ "\n\n".join(_format_item(i, item) for i, item in enumerate(items, 1))
 	)
 
@@ -222,6 +235,60 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	issue["_items"] = items
 	return issue
+
+
+def _lead_with_proven_interest(items: list[dict], status: dict) -> list[dict]:
+	"""Reorder stories so proven-interest subjects get the issue's top billing.
+
+    The digest prompt instructs the model to cover stories 'in the order
+    given', so the order of this list decides which story opens the issue and
+    owns its first heading. Articles already steer source selection and angle
+    on ``article_interest``; the digest publishes weekly to the same readers
+    and was the one product still ignoring it. Sorting is stable and only
+    applies when the interest report is backed by enough posts to be a signal
+    (see ``devto_stats.preferred_archetypes``), so a quiet history changes
+    nothing. Deterministic -- no LLM call.
+    """
+	report = status.get("article_interest") or {}
+	preferred = devto_stats.preferred_archetypes(report)
+	if not preferred:
+		return items
+	rank = {name: i for i, name in enumerate(preferred)}
+
+	def key(item: dict) -> int:
+		kind = devto_stats.classify(str(item.get("title", "")))
+		return rank.get(kind, len(preferred))
+
+	ordered = sorted(items, key=key)
+	if [i.get("url") for i in ordered] != [i.get("url") for i in items]:
+		log.info("[newsletter] story order steered toward %s", ", ".join(preferred))
+	return ordered
+
+
+def _audience_note(status: dict) -> str:
+	"""Measured audience guidance appended to the digest prompt.
+
+    Kept local rather than importing ``articles._audience_guidance``: that
+    function is written for an essay's ANGLE-AND-TITLE decision, while a
+    digest needs per-story framing. Appended to the user prompt, never to
+    ``_SYSTEM`` -- that constant is shared with the tone gates and must stay
+    stable. Empty until the interest report means anything, mirroring the
+    articles path.
+    """
+	report = status.get("article_interest") or {}
+	preferred = devto_stats.preferred_archetypes(report)
+	if not preferred:
+		return ""
+	top = preferred[0]
+	return (
+		"\n\nAUDIENCE EVIDENCE -- measured from this account's own published "
+		"posts, not a guess. Readers here turn up most for '" + top + "' "
+		"material: a concrete thing that breaks and a working way out. When a "
+		"story genuinely has that shape, foreground it in its section -- what "
+		"broke or is at stake, and what the reader can do about it. Do not "
+		"force the angle onto a story that has none, and do not mention this "
+		"evidence, the account, or its statistics anywhere in the issue."
+	)
 
 
 def _format_item(index: int, item: dict) -> str:

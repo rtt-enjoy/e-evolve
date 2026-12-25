@@ -465,7 +465,15 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		if better:
 			article["title"] = better
 		else:
-			return _reject("weak_title", ", ".join(title_issues))
+			# The rewrite failed, but the body already cleared fabrication,
+			# tone and format. A whole post and its tip ask should not die
+			# over its headline when a mechanical rescue is available.
+			salvaged = _salvage_title(article, title_issues)
+			if salvaged:
+				log.info("[articles] title salvaged deterministically: %r", salvaged)
+				article["title"] = salvaged
+			else:
+				return _reject("weak_title", ", ".join(title_issues))
 
 	problems = _format_problems(article["body_markdown"])
 	if problems:
@@ -531,6 +539,42 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		return None
 	log.info("[articles] title improved: %r", candidate)
 	return candidate
+
+
+def _salvage_title(article: dict, problems: list[str]) -> Optional[str]:
+	"""Deterministic last resort before a draft dies on its title.
+
+    ``_revise_title`` is one LLM call and it does fail (the most recent
+    weak_title reject reads 'the rewrite failed'). Two mechanical rescues are
+    tried here, and the candidate must pass ``_title_problems`` unchanged or
+    the draft is still rejected -- this is a rescue lane, not a gate change:
+
+    1. Colon padding: the gate's own reason says 'pick the sharper half', so
+       do exactly that. The tail half is tried first because the head is
+       usually the vague part ('Retries: ...').
+    2. A body heading that already states an outcome, title-cased. The
+       structure rules force outcome headings ('## Cache the expensive
+       call'), so one of them is often a headline waiting to be used.
+
+    Pure and deterministic: costs no LLM call, same as every other
+    mechanical fix in this pipeline.
+    """
+	text = str(article.get("title", "")).strip()
+	if ":" in text and any("colon" in p for p in problems):
+		head, _, tail = text.partition(":")
+		for half in (tail.strip(), head.strip()):
+			if half and not _title_problems(half):
+				return devto.fix_title_casing(half)
+	body = str(article.get("body_markdown", ""))
+	for heading in re.findall(r"^## (.+)$", body, re.MULTILINE):
+		candidate = devto.fix_title_casing(heading.strip())
+		# The gate re-checks everything: length, banned words, shouting,
+		# vague filler. 'Key takeaways' and 'Source' fail on length and are
+		# skipped here for free rather than being blacklisted by name.
+		if _title_problems(candidate):
+			continue
+		return candidate
+	return None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

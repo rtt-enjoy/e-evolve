@@ -13,12 +13,25 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
 
 _PLATFORM = "dev.to"
+
+
+def _mods():
+	"""Lazy sibling imports.
+
+    Importing devto/devto_stats/engagement/trending at module level caused a
+    circular import: bot/earning/__init__.py imports this module while the
+    package is still partially initialized, so `from . import engagement`
+    failed. The submodules are instead imported on first use, after the
+    package has finished loading.
+    """
+	from . import devto, devto_stats, engagement, trending
+	return devto, devto_stats, engagement, trending
+
 
 _DEFAULTS = {
 	"max_articles_per_cycle": 1,
@@ -106,7 +119,7 @@ def _reject(code: str, detail: str = "") -> None:
 				f" -- {detail}" if detail else "")
 	return None
 
-_SYSTEM = """\
+_SYSTEM_BODY = """\
 You are a senior engineer writing for a developer audience on dev.to.
 
 You are given a REAL trending technology article as source material. Write your
@@ -153,7 +166,17 @@ TAGS -- tags are how dev.to distributes the post, so treat them as reach, not la
 - Then one or two specific tags matching the real subject.
 - Lowercase, letters and digits only, no spaces, no punctuation.
 
-""" + devto.VOICE + """
+"""
+
+
+def _system_prompt() -> str:
+	"""The fresh-article system prompt, with the shared voice appended.
+
+    Built on call rather than at import because the voice text lives in the
+    devto submodule, which cannot be imported while the package is loading.
+    """
+	devto, _, _, _ = _mods()
+	return _SYSTEM_BODY + devto.VOICE + """
 
 STRUCTURE -- clean and predictable. A reader who skims only the headings should
 know the whole story:
@@ -223,8 +246,8 @@ SOURCE HANDLING -- this part is mandatory:
 
 # A follow-up post has a different job from a fresh take: the subject is already
 # proven to draw readers on this account, so the second piece must go deeper
-# rather than re-explain. Sharing _SYSTEM's voice/format rules keeps the two
-# paths from drifting apart on style.
+# rather than re-explain. Sharing the fresh prompt's voice/format rules keeps
+# the two paths from drifting apart on style.
 _FOLLOWUP_EXTRA = """\
 
 FOLLOW-UP MODE -- you are writing a sequel to an article of mine that readers
@@ -242,7 +265,9 @@ actually turned up for. The subject is proven; do not re-explain it.
   background -- not as a footnote.
 - The `## Source` section still credits the ORIGINAL external source."""
 
-_FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
+
+def _followup_system_prompt() -> str:
+	return _system_prompt() + _FOLLOWUP_EXTRA
 
 
 def _clock() -> datetime:
@@ -266,11 +291,17 @@ def _window_label(cfg: dict) -> str:
 
 def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	"""Main entry point for the articles earning module."""
+	_, _, engagement, _ = _mods()
 	devto_api_key = os.getenv("DEV_TO_API_KEY", "").strip()
 
 	if not devto_api_key:
 		log.debug("[articles] DEV_TO_API_KEY not set — skipping")
 		return []
+
+	# Reader-comment engagement runs every cycle, before the publish window:
+	# it is reach work on posts that already carry the footer, not a second
+	# article, so it is not bound by the morning schedule or the daily cap.
+	engagement_results = engagement.run(llm, status, devto_api_key)
 
 	cfg = _config()
 	now = _clock()
@@ -297,7 +328,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	# discarded. Each attempt is independent -- it picks its own unused source
 	# -- so the batch is just the single-article path run N times.
 	wanted = forced if forced else 1
-	results: list[dict] = []
+	results: list[dict] = list(engagement_results)
 	for attempt in range(wanted):
 		batch, published = _publish_once(llm, status, devto_api_key, state, today)
 		results.extend(batch)
@@ -339,6 +370,7 @@ def _publish_once(
 	results = []
 
 	# Publish to dev.to
+	devto, _, _, _ = _mods()
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)
 
@@ -411,9 +443,9 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	try:
 		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
+			data = llm.complete_json_for_role("post", prompt, system=_system_prompt(), max_tokens=6000)
 		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+			data = llm.complete_json(prompt, system=_system_prompt(), max_tokens=6000)
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
@@ -437,6 +469,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
     Kept as one function so the two paths cannot drift apart on fabrication,
     tone, title quality, or duplicate detection. Returns None to publish nothing.
     """
+	devto, _, _, _ = _mods()
 	# Normalize first: it deterministically fixes stray '#' headings and fence
 	# artifacts, so we never spend free-tier LLM calls revising those.
 	article = devto.normalize(data)
@@ -494,12 +527,12 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
-	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
 
     Body-only retries are wasteful when the headline is the problem, so this
     sends just the title and the article's opening for context.
     """
+	cfg = _config()
 	body = str(data.get("body_markdown", ""))
 	opening = " ".join(body.split()[:120])
 	prompt = (
@@ -515,9 +548,9 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
-			out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=300)
+			out = llm.complete_json_for_role("post", prompt, system=_system_prompt(), max_tokens=300)
 		else:
-			out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=300)
+			out = llm.complete_json(prompt, system=_system_prompt(), max_tokens=300)
 	except Exception as exc:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None
@@ -581,6 +614,7 @@ def _audience_guidance(status: dict) -> str:
     rather than a coincidence -- steering the model on an all-zero history would
     just entrench whatever happened to be published first.
     """
+	_, devto_stats, _, _ = _mods()
 	report = status.get("article_interest") or {}
 	preferred = devto_stats.preferred_archetypes(report)
 	if not preferred:
@@ -620,6 +654,7 @@ def _refresh_stats(status: dict, api_key: str) -> list:
     next article which subjects and which kinds of post are worth writing.
     Returns [] on any failure -- stats are an optimisation, never a blocker.
     """
+	_, devto_stats, _, _ = _mods()
 	published = devto_stats.fetch_published(api_key)
 	if not published:
 		return []
@@ -644,6 +679,7 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
     normal trending path runs instead. Stats are an optimisation: a dev.to
     outage or a quiet week must never stop the daily article.
     """
+	_, devto_stats, _, _ = _mods()
 	overrides = status.get("_overrides", {})
 	cfg = _config()
 
@@ -702,9 +738,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	try:
 		if hasattr(llm, "complete_json_for_role"):
 			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+				"post", prompt, system=_followup_system_prompt(), max_tokens=6000)
 		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+			data = llm.complete_json(prompt, system=_followup_system_prompt(), max_tokens=6000)
 	except Exception as exc:
 		log.warning("[articles] follow-up generation failed: %s", exc)
 		return None
@@ -747,6 +783,7 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:
 	"""True when two titles are close enough to read as the same headline."""
+	_, _, _, trending = _mods()
 	new_key = trending.normalize_title(new_title)
 	old_key = trending.normalize_title(old_title)
 	if not new_key or not old_key:
@@ -782,6 +819,7 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 
 def _pick_source(status: dict) -> Optional[dict]:
 	"""Return the best trending candidate that has not been used before."""
+	devto, _, _, trending = _mods()
 	try:
 		candidates = trending.fetch_candidates(
 			max_age_hours=int(_config()["source_max_age_hours"]),
@@ -844,6 +882,7 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
     interest report to mean anything (see ``devto_stats.preferred_archetypes``),
     so a brand-new account is never steered by a single lucky post.
     """
+	_, devto_stats, _, _ = _mods()
 	report = status.get("article_interest") or {}
 	preferred = devto_stats.preferred_archetypes(report)
 	if not preferred:
@@ -866,9 +905,9 @@ def _history(status: dict) -> dict:
 	return status.setdefault("article_history", {})
 
 
-
 def _record_publish(status: dict, article: dict) -> None:
 	"""Remember this article so it can never be published twice."""
+	_, _, _, trending = _mods()
 	hist = _history(status)
 	limit = int(_config()["history_limit"])
 	source = article.get("_source") or {}
@@ -900,7 +939,6 @@ def _record_reject(status: dict, code: str, detail: str = "") -> None:
 	rec = status.setdefault("article_rejects", {})
 	rec["last_reason"] = code
 	rec["last_detail"] = _REJECTS.get(code, code)
-	from datetime import datetime, timezone
 	rec["last_at"] = datetime.now(timezone.utc).isoformat()
 	counts = rec.setdefault("counts", {})
 	counts[code] = int(counts.get(code, 0)) + 1
@@ -916,6 +954,7 @@ def _record_reject(status: dict, code: str, detail: str = "") -> None:
 
 def _duplicate_reason(article: dict, status: dict) -> str:
 	"""Return a reason string if this article repeats an earlier one."""
+	_, _, _, trending = _mods()
 	title_key = trending.normalize_title(article.get("title", ""))
 	if not title_key:
 		return "article has no usable title"
@@ -939,6 +978,7 @@ def _duplicate_reason(article: dict, status: dict) -> str:
 
 def _too_similar_to_source(article: dict, source: dict) -> bool:
 	"""Reject output whose title merely restates the source title."""
+	_, _, _, trending = _mods()
 	new_key = trending.normalize_title(article.get("title", ""))
 	src_key = trending.normalize_title(source.get("title", ""))
 	if not new_key or not src_key:
@@ -1097,6 +1137,7 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 
 def _format_problems(body: str, cfg: dict | None = None) -> list[str]:
 	"""Return a list of formatting rule violations in the generated markdown."""
+	devto, _, _, _ = _mods()
 	problems: list[str] = []
 	min_words = int((cfg or _config())["min_words"])
 	words = len(body.split())
@@ -1121,23 +1162,6 @@ def _format_problems(body: str, cfg: dict | None = None) -> list[str]:
 	return problems
 
 
-# Phrases that read as hype, filler, or condescension. The owner asked for a
-# clear, clean, friendly tone, and these are the specific tics that break it.
-
-
-
-
-# Numbers the model has no way to know and reliably invents: latency figures,
-# parameter counts, prices per token, context windows. Prose outside code blocks
-# only -- real numbers inside code (timeouts, retries) are fine.
-
-
-
-
-
-
-
-
 def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 	"""Ask the model to fix specific formatting violations. Returns None on failure."""
 	prompt = (
@@ -1151,9 +1175,9 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
-			revised = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
+			revised = llm.complete_json_for_role("post", prompt, system=_system_prompt(), max_tokens=6000)
 		else:
-			revised = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+			revised = llm.complete_json(prompt, system=_system_prompt(), max_tokens=6000)
 	except Exception as exc:
 		log.warning("[articles] format revision failed: %s", exc)
 		return None
@@ -1168,7 +1192,3 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
-
-
-
-

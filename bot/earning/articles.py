@@ -7,6 +7,7 @@ Activates with: DEV_TO_API_KEY. Without it the module skips silently.
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import re
@@ -409,16 +410,25 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
-
-	if not (data.get("title") and data.get("body_markdown")):
-		return _reject("empty_draft")
+	# Two stages, not one 6000-token call. That single call is where drafts
+	# die: llm_error is 84 of 133 lifetime rejects and empty_draft another 25
+	# -- both fail inside the largest request this bot makes, which a small
+	# flash model truncates or drops. Stage 1 plans (title, tags, sections) in
+	# a few hundred tokens and its title is gated BEFORE any body is written,
+	# so a weak headline costs one small call instead of a whole draft.
+	# Stage 2 writes the body against the already-approved plan.
+	plan = _draft_plan(llm, prompt, status)
+	if plan is None:
+		return None
+	body = _draft_body(llm, prompt, plan)
+	if body is None:
+		return None
+	data = {
+		"title": plan.get("title", ""),
+		"description": plan.get("description", ""),
+		"tags": plan.get("tags", []),
+		"body_markdown": body,
+	}
 
 	article = _finalize(llm, data, source, status)
 	if not article:
@@ -429,6 +439,103 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	article["_source"] = source
 	return article
+
+
+# A planning prompt, deliberately a fraction of _SYSTEM's size. The small
+# post-role model completes short requests far more reliably than the 6000-
+# token draft call that produced the llm_error/empty_draft majority, and the
+# full writing rules are still enforced in stage 2, where they belong.
+_PLAN_SYSTEM = """\
+You are a senior engineer planning a dev.to article from a real trending source.
+
+Plan only; do not write the article yet.
+
+Respond with ONLY a single JSON object.
+
+Schema:
+{
+  "title": "concrete, curiosity-driving title (25-70 chars)",
+  "description": "one-sentence summary (max 150 chars)",
+  "tags": ["...", "...", "...", "..."],
+  "sections": ["short outcome-stated heading", "... 4 to 6 of these"],
+  "hook": "1-2 sentences: the concrete problem the article opens with"
+}
+
+TITLE RULES (the title decides whether anyone reads the piece):
+- 25-70 characters. Lead with the concrete thing at stake within the first
+  four words.
+- Name a real technology, error, or mechanism. "Better Python Code" is invisible.
+- Create a curiosity gap the article will pay off. Never clickbait: no
+  "Ultimate", "Complete Guide", "Top 10", "Deep Dive", exclamation marks,
+  ALL-CAPS words, or colon-subtitle padding ("Retries: A Practical Guide...").
+  Pick the sharper half of such a title and stop.
+- Title Case the important words; keep acronyms in real casing (JSON, GitHub).
+
+TAGS: exactly 4, lowercase letters and digits only, no spaces or punctuation.
+At least two large dev.to tags readers follow (programming, python, javascript,
+webdev, ai, devops, tutorial, beginners, opensource, react, node, typescript,
+career, productivity), then one or two specific to the real subject.
+
+SECTIONS: 4-6 headings, under 8 words each, sentence case, each stating an
+outcome ("Cache the expensive call"). Never "Introduction" or "Conclusion".
+Never numbered. Order them: the problem, the cause, the fix, what can go wrong.
+"""
+
+
+def _draft_plan(llm: Any, source_prompt: str, status: dict) -> Optional[dict]:
+	"""Stage 1: title, tags and section plan. Small call, title gated early.
+
+	Returns None (with a reject recorded) when the plan is unusable, so the
+	caller never spends a body call on a draft with no approved headline.
+	"""
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			plan = llm.complete_json_for_role("post", source_prompt, system=_PLAN_SYSTEM, max_tokens=700)
+		else:
+			plan = llm.complete_json(source_prompt, system=_PLAN_SYSTEM, max_tokens=700)
+	except Exception as exc:
+		return _reject("llm_error", f"plan: {exc}")
+	if not isinstance(plan, dict) or not plan.get("title"):
+		return _reject("empty_draft", "plan stage returned no title")
+
+	issues = _title_problems(str(plan.get("title", "")))
+	if issues:
+		log.info("[articles] plan title issues %s -- requesting a better title", issues)
+		better = _revise_title(llm, plan, issues)
+		if better:
+			plan["title"] = better
+		else:
+			return _reject("weak_title", ", ".join(issues))
+
+	if not plan.get("tags"):
+		plan["tags"] = ["programming", "python"]
+	return plan
+
+
+def _draft_body(llm: Any, source_prompt: str, plan: dict) -> Optional[str]:
+	"""Stage 2: write the body against a plan whose title already passed the gate."""
+	prompt = (
+		"Write the full article from the approved plan below. Follow its title "
+		"angle, tag set and section order exactly; expand each section to the "
+		"depth the plan promises. JSON only.\n\n"
+		f"APPROVED PLAN:\n{json.dumps(plan)}\n\n"
+		f"{source_prompt}\n\n"
+		"Respond with the JSON schema {\"title\", \"description\", "
+		"\"body_markdown\", \"tags\"}, reusing the plan's title, description "
+		"and tags unchanged, and follow every STRUCTURE, CODE, CONTENT and "
+		"SOURCE HANDLING rule in the system prompt for the body."
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		return _reject("llm_error", f"body: {exc}")
+	body = str((data or {}).get("body_markdown", "")).strip()
+	if not body:
+		return _reject("empty_draft", "body stage returned no body")
+	return body
 
 
 def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict]:

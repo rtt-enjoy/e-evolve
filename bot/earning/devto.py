@@ -18,7 +18,7 @@ from typing import Any
 
 import requests
 
-from . import payout
+from . import cover, payout
 
 log = logging.getLogger(__name__)
 
@@ -321,15 +321,21 @@ def publish(article: dict, api_key: str) -> dict:
 		"api-key": api_key,
 		"Content-Type": "application/json",
 	}
-	payload = {
-		"article": {
-			"title": article.get("title", "Untitled")[:80],
-			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
-			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
-		}
+	# The feed card is read before the title, so it is reach packaging, not
+	# content: attached after every gate, only when a public URL could be
+	# derived. Absent keys are simply not sent, so a post without a cover
+	# publishes exactly as it always did.
+	article = cover.attach(article)
+	payload_article = {
+		"title": article.get("title", "Untitled")[:80],
+		"body_markdown": article.get("body_markdown", ""),
+		"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+		"published": True,
+		"tags": article.get("tags", ["python", "automation"])[:4],
 	}
+	if article.get("cover_image"):
+		payload_article["cover_image"] = str(article["cover_image"])
+	payload = {"article": payload_article}
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)
@@ -342,6 +348,7 @@ def publish(article: dict, api_key: str) -> dict:
 			"success": True,
 			"title": article.get("title", "Untitled"),
 			"url": article_url,
+			"cover": article.get("cover_image", ""),
 			# Still 0.0, and still for the original reason: a non-zero constant
 			# here fabricates earnings. dev.to pays nothing for a post.
 			#

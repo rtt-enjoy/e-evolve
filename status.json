@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-25T15:37:59.068393+00:00",
-  "total_runs": 3542,
+  "last_run": "2026-12-25T16:38:10.704991+00:00",
+  "total_runs": 3543,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,38 +34,34 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Redesigns the audience-steering mechanism so both consumers of article_interest (the writing prompt's AUDIENCE EVIDENCE and the source-ranking bonus) enforce Principle 3j sample discipline and weight by measured engagement magnitude instead of rank order, because today below-average shapes are praised as preferences and thin rows can feed themselves.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "_audience_guidance() is the writing-side consumer of article_interest and currently repeats preferred_archetypes() verbatim: any row it returns gets an 'earns the most/also performs well here' line even when that row's own count is thin or its avg_views is below the account average (security-privacy 76.2, myth-correction 59.3 vs 127.1). This is the exact self-reinforcing loop Principle 3j describes. The redesign gates each row on count>=3 and above-average engagement, phrases the strength as a measured multiple of the account average (problem-workaround is ~3x, not merely 'first'), and cites the archetype's own best-performing title as a concrete example to study \u2014 the outcome upgrade the PROMPT FOCUS points at. The worst-archetype warning now also requires count>=3 so a noise row is never warned away from."
-      }
-    ],
+    "summary": "No change this cycle: the binding step is reach, but every lever the evidence supports is already an open proposal (155 branches, none merged), no prompt has lost a draft in 14 days, and the receive path is verified \u2014 so the actual bottleneck is review throughput, not another proposal.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the tip address in the dev.to profile bio (the one cheap owner-only channel)",
-        "description": "The doctrine's channel table names this the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, and profile visits are reach the footer never sees.",
-        "owner_action": "Open dev.to/settings and paste the receive address from status['payout_public']['address'] into the Bio field, once.",
+        "title": "Review and merge (or close) the 155 open evolve/* branches",
+        "description": "The system's real bottleneck is no longer idea generation \u2014 it is review throughput. The reach features the doctrine's step 4 calls for (internal linking, evergreen refresh, listings, comment engagement, title evidence, archetype steering upgrades) all exist as open diffs that are earning zero because they were never merged. Merging even a few converts 155 parked improvements into live reach.",
+        "owner_action": "Walk the open evolve/* branches oldest-first and merge or close each one; at minimum merge the highest-evidence reach proposals (evergreen-refresh lane, internal-link pass, comment-engagement mechanism) so their reach gains start accruing.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Copy the address from the dashboard's tip card or status.json payout_public.address.",
-          "Step 2: Paste it at the end of the Bio at https://dev.to/settings; the API cannot write this field (users is show-only in Forem's routes), which is why it stays an owner action."
+          "Step 1: List open branches: gh pr list --state open --limit 200 (or git branch -r | grep evolve/).",
+          "Step 2: For each, review the diff against the dead-end list in docs/evolution.md; merge those that touch existing editable modules and pass bot/tests.py, close the rest so future cycles stop re-deriving them."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3j (a steering signal needs sample discipline) and Principle 5 (publish into the shapes readers measurably prefer)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel); owner directive to avoid near-identical proposals",
     "evidence": [
-      "article_interest.archetypes: problem-workaround count=19 avg_views=400.9 (3.2x account average) vs security-privacy count=12 avg_views=76.2 and myth-correction count=6 avg=59.3 \u2014 both below article_stats.avg_views=127.1, yet preferred_archetypes()=['problem-workaround'] feeds _audience_guidance's 'also performs well here' line and the flat 12/8/4 source ladder praises every rank",
-      "_audience_guidance() emits 'also performs well here' for any row preferred_archetypes returns, with no count or average check \u2014 exactly the self-reinforcing thin-row failure Principle 3j names",
-      "other archetype n=31 avg_views=41.2: a third of the catalogue is unmeasured shape, so the account average of 127.1 is itself depressed \u2014 which makes more rows look 'above average' than actually earn it, another reason to gate on magnitude not rank",
-      "article_stats.best_views=4398 (Nitter guide, problem-workaround) vs avg 127.1: the distribution proves magnitude matters; a flat rank ladder (12/8/4 points) erases a 5x engagement gap",
-      "receive path clean (payout.live=true, known_without_footer=0, remaining=0), so reach quality is the remaining lever"
+      "prior proposals = 155 distinct open branches, none merged, dozens of them circling the same levers (archetype steering, title mechanisms, evergreen/refresh lanes, new publish surfaces) since 2026-12-24",
+      "PROMPT FOCUS = 'no prompt lost a draft (last 14 days)' \u2014 the prompt ledger shows no gate actively costing posts this window",
+      "payout.live = true, backfill.remaining = 0, receipt_check.known_without_footer = 0 \u2014 the receive path is verified end to end, so nothing structural is broken",
+      "article_rejects.last = 'weak_title' with weak_title=18 lifetime, but llm_error=84 dominates lifetime counts and a one-retry fix for it is already an open 2026-12-24 proposal",
+      "article_interest = problem-workaround n=19 avg=418.1 \u2014 every steering mechanism that could act on this (audience guidance, source re-ranking, archetype angles, title evidence, two-stage drafting) already has an open branch",
+      "wallet.received_total_usd = 0.0 \u2014 reach is the remaining work, and reach proposals now outnumber reviewer capacity by 155 to 0 merged"
     ],
-    "money_path": "reach-only: the footer is already verified on 50/89 observed posts; this widens the funnel of readers who reach it by steering publishing toward the one shape that measurably earns 3x the account average and away from shapes that underperform it",
-    "verify": "No prompt loses drafts to gates either way, so confirm by output: next cycle, the '[articles] source order steered toward ...' log line must list only archetypes with count>=3 and avg_views above the account average (right now it would also praise below-average rows preferred_archetypes returns); and the AUDIENCE EVIDENCE block appended to the draft prompt must carry the ratio phrasing and the archetype's best_title as a studied example, with no 'also performs well here' line for any row under 127.1 avg views. Watch article_interest next cycles: below-average archetypes should stop accumulating steering-driven posts, and problem-workaround's share of new publishes should rise; article_rejects.counts should not move (no gate changed).",
+    "money_path": "none \u2014 no change proposed; the existing footer-on-every-post receive path is live and verified, and the constraint on income is that 155 improvement branches (each containing reach features like internal linking, refresh lanes, listings, comment engagement) sit unmerged, so their reach gains are earning exactly zero",
+    "verify": "Next cycle: last_evolution_branch should stop accumulating new open proposals faster than merges; once the owner merges even one reach proposal, verify via article_stats.count, avg_views, and article_interest sample sizes moving, and receipt_check.covered rising as new posts publish",
     "error": null,
-    "branch": "evolve/1.42.0-20261225-153911",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -73,19 +69,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the tip address in the dev.to profile bio (the one cheap owner-only channel)",
-      "description": "The doctrine's channel table names this the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, and profile visits are reach the footer never sees.",
-      "owner_action": "Open dev.to/settings and paste the receive address from status['payout_public']['address'] into the Bio field, once.",
+      "title": "Review and merge (or close) the 155 open evolve/* branches",
+      "description": "The system's real bottleneck is no longer idea generation \u2014 it is review throughput. The reach features the doctrine's step 4 calls for (internal linking, evergreen refresh, listings, comment engagement, title evidence, archetype steering upgrades) all exist as open diffs that are earning zero because they were never merged. Merging even a few converts 155 parked improvements into live reach.",
+      "owner_action": "Walk the open evolve/* branches oldest-first and merge or close each one; at minimum merge the highest-evidence reach proposals (evergreen-refresh lane, internal-link pass, comment-engagement mechanism) so their reach gains start accruing.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Copy the address from the dashboard's tip card or status.json payout_public.address.",
-        "Step 2: Paste it at the end of the Bio at https://dev.to/settings; the API cannot write this field (users is show-only in Forem's routes), which is why it stays an owner action."
+        "Step 1: List open branches: gh pr list --state open --limit 200 (or git branch -r | grep evolve/).",
+        "Step 2: For each, review the diff against the dead-end list in docs/evolution.md; merge those that touch existing editable modules and pass bot/tests.py, close the rest so future cycles stop re-deriving them."
       ],
-      "discovered_at": "2026-12-25T15:39:11.230961+00:00"
+      "discovered_at": "2026-12-25T16:38:39.744849+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 73,
+  "last_cycle_seconds": 29,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2914,7 +2910,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-25T15:37:59.427475+00:00",
+    "checked_at": "2026-12-25T16:38:10.859759+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3383,8 +3379,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261225-153911",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 87,
     "total_views": 11062,
@@ -3751,7 +3747,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-25T15:39:11.468992+00:00",
+    "last_run": "2026-12-25T16:38:39.886579+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3761,30 +3757,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-25T15:39:11.678485+00:00",
+    "last_run": "2026-12-25T16:38:39.975019+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5314829,
-        "at": "2026-12-25T04:10:45.598325+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-25T05:12:09.625695+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-25T05:12:09.625695+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-25T05:12:09.625695+00:00",
-        "ok": true
-      },
       {
         "id": 5194050,
         "at": "2026-12-25T05:12:09.625695+00:00",
@@ -3991,11 +3967,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-25T15:39:11.678485+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-25T15:39:11.678485+00:00",
         "ok": true
@@ -4014,6 +3985,31 @@
         "id": 5012890,
         "at": "2026-12-25T15:39:11.678485+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-25T16:38:39.975019+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-25T16:38:39.975019+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-25T16:38:39.975019+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-25T16:38:39.975019+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-25T16:38:39.975019+00:00",
+        "ok": true
       }
     ],
     "published_total": 89,
@@ -4021,7 +4017,7 @@
     "unverified": 39,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.5
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",

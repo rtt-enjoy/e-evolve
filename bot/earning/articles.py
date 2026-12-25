@@ -389,12 +389,40 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
-	source = _pick_source(status)
-	if not source:
-		return _reject("no_source")
+	# llm_error has killed 84 drafts and empty_draft 25 -- the two largest
+	# losses in article_rejects -- and every one of them cost the whole day's
+	# post and its footer ask, even though _pick_source holds ~40 unused
+	# candidates. A failed draft is usually about one source, not the pool:
+	# the model choked, the draft tripped a gate, or the take was too close
+	# to the source. So rotate to the NEXT unused source once before giving
+	# up. Bounded at two attempts total so a bad cycle cannot burn free-tier
+	# LLM calls all morning; the gates themselves are untouched, and a draft
+	# that fails on the second source still fails honestly.
+	skip: list[dict] = []
+	code = "no_source"
+	for attempt in range(2):
+		source = _pick_source(status, skip=skip)
+		if not source:
+			break
+		skip.append(source)
+		log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
+		article = _draft_from_source(llm, status, source)
+		if article is not None:
+			return article
+		code = _LAST_REJECT or code
+		# No LLM client at all: a second source cannot fix that.
+		if code == "no_llm":
+			break
+	return _reject(code)
 
-	log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
 
+def _draft_from_source(llm: Any, status: dict, source: dict) -> Optional[dict]:
+	"""Draft one article from one specific source and run every gate.
+
+    Returns the finished article, or None with the reject reason recorded
+    (``_reject`` carries it) so the rotation in ``_generate_article`` can
+    decide whether another source is worth trying.
+    """
 	prompt = (
 		"Write your own substantially better article on the subject of this trending piece.\n\n"
 		f"SOURCE TITLE: {source.get('title', '')}\n"
@@ -780,7 +808,7 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	return article
 
 
-def _pick_source(status: dict) -> Optional[dict]:
+def _pick_source(status: dict, skip: list[dict] | None = None) -> Optional[dict]:
 	"""Return the best trending candidate that has not been used before."""
 	try:
 		candidates = trending.fetch_candidates(
@@ -794,6 +822,16 @@ def _pick_source(status: dict) -> Optional[dict]:
 
 	used_urls = set(_history(status).get("source_urls", []))
 	used_titles = set(_history(status).get("source_titles", []))
+	# Sources this cycle already tried and failed on: rotating past them is
+	# the whole point of ``skip``. Same canonical keys as the history check
+	# below, so a retry can never land on the source that just failed.
+	for tried in skip or []:
+		u = trending._canonical_url(tried.get("url", ""))
+		t = trending.normalize_title(tried.get("title", ""))
+		if u:
+			used_urls.add(u)
+		if t:
+			used_titles.add(t)
 
 	# Re-rank by what this audience has actually read. trending ranks by
 	# publisher authority and recency, which says nothing about whether *our*

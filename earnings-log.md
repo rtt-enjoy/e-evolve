@@ -5650,3 +5650,7 @@ Autonomous earnings generated every hourly cycle.
 ### 2026-12-25 21:49 UTC
 
 - [ok] **dev.to**: [A Malicious systemd User Unit Hid Outside the Nix Store](https://dev.to/robust_true_try/a-malicious-systemd-user-unit-hid-outside-the-nix-store-23gk) (est. $0.00)
+
+### 2026-12-25 22:49 UTC
+
+- [ok] **mrr-ideas**: [MRR idea triage refreshed (2 viable, 18 refused)](status.json#mrr_ideas) (est. $0.00)

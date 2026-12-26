@@ -220,8 +220,33 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		log.warning("[newsletter] %s — publishing nothing", "; ".join(problems))
 		return None
 
+	# After the gates: the desk pick is appended like the support footer, to
+	# what the gates already approved, so it can never rescue a thin digest.
+	issue["body_markdown"] = _append_desk_pick(issue["body_markdown"], status)
 	issue["_items"] = items
 	return issue
+
+
+def _append_desk_pick(body: str, status: dict) -> str:
+	"""Append a deterministic link to this desk's most-read article.
+
+    The digest covers seven external stories and, until now, linked none of
+    this account's own posts. Meanwhile one post holds 40% of the account's
+    lifetime views and carries the support footer. Linking it from the
+    newsletter costs no LLM call, cannot fabricate anything (both fields come
+    from the measured stats snapshot), and moves an existing audience onto a
+    post that already earns. Skipped silently when the stats snapshot has no
+    usable title/URL or the link is somehow already in the body.
+    """
+	stats = status.get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	title = str(stats.get("best_title") or "").strip()
+	if not url or not title or url in body:
+		return body
+	return body.rstrip() + (
+		"\n\n## From this desk\n\n"
+		f"The most-read piece on this account is [{title}]({url}).\n"
+	)
 
 
 def _format_item(index: int, item: dict) -> str:

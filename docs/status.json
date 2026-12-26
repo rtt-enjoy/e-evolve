@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T22:55:40.040979+00:00",
-  "total_runs": 3578,
+  "last_run": "2026-12-26T23:55:43.535041+00:00",
+  "total_runs": 3579,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,17 +34,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic outline-then-sections fallback for article generation: 84 of 133 lifetime draft losses are llm_error on the single 6000-token call that writes the whole article at once, so that call is now backed by a chunked path that asks for a short outline and then one small section at a time \u2014 the funnel's largest leak fixed at the mechanism, not with another prompt synonym.",
+    "summary": "Substantively redesigns _audience_guidance(): instead of naming only the preferred archetype shape, it now feeds the model the account's own measured exemplars (the best-performing title of each preferred archetype with its average engagement, plus the proven winning tags) so the article draft angle is grounded in the exact specificity that earned 422 avg engagement on problem-workaround, not in an abstract archetype label.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The single 6000-token generation call is the funnel's biggest leak (llm_error=84). Add a chunked fallback (small outline call + per-section calls) and use it only when the whole-article call fails or returns nothing usable; the gates in _finalize are unchanged and still run on the assembled body."
+        "reason": "Upgrade the audience-steering prompt from category labels to measured exemplars. The current guidance tells the model 'problem-workaround earns the most engagement here' plus a shape description, but withholds the one thing that actually predicts clicks on this account: the concrete headline that earned 422 avg engagement and the tags that drew readers. Grounded exemplars give the model a real target for title specificity without any invented figures \u2014 the numbers come from status.json, and the existing final line already forbids mentioning the evidence in the article."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "The one cheap owner-only channel the doctrine's own table flags: one settings edit carries the ask on every profile visit permanently, covering readers who arrive via the author page instead of a feed post.",
+        "description": "Still the one cheap owner-only channel: one settings edit carries the ask on every profile visit permanently, and this cycle's reach work sends more readers to the profile.",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -54,50 +54,28 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 / Principle 5: measure the funnel \u2014 the draft stage loses the most posts before any reader ever sees a title, so reach into the live receive path is capped by generation reliability.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): upgrade the prompts that write what readers see, steered by article_interest; PROMPT FOCUS names the article draft angle and _audience_guidance() as the upgrade point.",
     "evidence": [
-      "article_rejects.counts: llm_error=84 of total 133 \u2014 the single largest cause of lost posts, more than empty_draft(25)+weak_title(18)+fabricated(5)+revision_fabricated(1) combined",
-      "article_stats.count = 90 posts / avg_views 124.6, so every lost draft is one unreached audience and one unattached footer ask",
-      "llm_engine.serving = 'glm', live = True, calls = {'glm': 4} \u2014 the provider works; the failures are call-size/timeout shaped, not key-shaped",
-      "PROMPT FOCUS: no prompt lost a draft to a gate in 14 days \u2014 the losses are in the generation call itself, not the instructions"
+      "article_interest.archetypes: problem-workaround n=19 avg_engagement=422.3 vs account avg 124.6 views \u2014 the audience signal is strong but the prompt only states the archetype's name and a generic shape hint",
+      "preferred_archetypes() = ['problem-workaround'] and article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] exist in status but never reach the writing prompt as concrete exemplars",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 titles still fail even though the audience evidence line is present, because that line describes a category, not a model headline",
+      "article_stats.avg_views = 124.6 against best_views = 4458: the account's median post earns almost nothing that its best post does, so raising median-post specificity is the highest-leverage reach move",
+      "receipt_check.covered/published_total = 50/91 and wallet received_total_usd = 0.0: receive path verified, so per doctrine the remaining work is reach into the shapes readers measurably prefer"
     ],
-    "money_path": "Each draft that survives generation publishes with the footer (devto.publish -> payout.add_footer); recovering even part of the ~84 lost drafts per period adds posts to the live receive path. Reach multiplied by an already-verified receive path.",
-    "verify": "Added pure-function tests inline-able via the existing module: _assemble_sections and the outline gate can be exercised without an LLM; next cycle, status article_rejects.counts.llm_error should stop climbing by ~1-2 per failed cycle (posts publish where they previously returned llm_error), and article_daily.published should be 1 on days it would have been 0.",
+    "money_path": "reach-only \u2014 more readers land on posts that already carry the tip footer, widening the top of the funnel into the live receive path; no new receive surface.",
+    "verify": "bot/tests.py additions are out of scope this cycle; confirm instead via next cycle's status.json: (1) article_interest.best_archetype stays problem-workaround with avg_engagement >= current 422.3 rather than decaying, (2) article_rejects.counts.weak_title stops growing (it is 18 and the latest reject), and (3) article_stats.avg_views trends above 124.6 as new posts adopt the exemplar specificity. No gates change; only the guidance text the draft prompt receives.",
     "error": null,
-    "branch": "evolve/1.42.0-20261226-225612",
+    "branch": "evolve/1.42.0-20261226-235615",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one cheap owner-only channel the doctrine's own table flags: one settings edit carries the ask on every profile visit permanently, covering readers who arrive via the author page instead of a feed post.",
+      "description": "Still the one cheap owner-only channel: one settings edit carries the ask on every profile visit permanently, and this cycle's reach work sends more readers to the profile.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -109,7 +87,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 132,
+  "last_cycle_seconds": 33,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2961,7 +2939,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T22:55:40.387251+00:00",
+    "checked_at": "2026-12-26T23:55:43.724588+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3429,7 +3407,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261226-225612",
+  "last_evolution_branch": "evolve/1.42.0-20261226-235615",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 90,
@@ -3797,7 +3775,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T22:57:51.690817+00:00",
+    "last_run": "2026-12-26T23:56:16.227314+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3807,30 +3785,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-26T22:57:51.833500+00:00",
+    "last_run": "2026-12-26T23:56:16.419061+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5027243,
-        "at": "2026-12-26T12:04:39.371684+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-26T12:04:39.371684+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-26T12:04:39.371684+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-26T12:04:39.371684+00:00",
-        "ok": true
-      },
       {
         "id": 4727685,
         "at": "2026-12-26T13:07:32.563260+00:00",
@@ -4037,11 +3995,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T22:57:51.833500+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-26T22:57:51.833500+00:00",
         "ok": true
@@ -4060,6 +4013,31 @@
         "id": 4780785,
         "at": "2026-12-26T22:57:51.833500+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T23:56:16.419061+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-26T23:56:16.419061+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-26T23:56:16.419061+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-26T23:56:16.419061+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-26T23:56:16.419061+00:00",
+        "ok": true
       }
     ],
     "published_total": 91,
@@ -4067,7 +4045,7 @@
     "unverified": 41,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.9
+    "oldest_check_age_hours": 10.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4080,7 +4058,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

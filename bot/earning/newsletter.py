@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, devto_stats, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -138,6 +138,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	state["audience_steered"] = issue.pop("_audience", "off") == "on"
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
@@ -175,13 +176,16 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	log.info("[newsletter] building digest from %d sources", len(items))
 
+	guidance = _audience_hint(status)
 	prompt = (
 		"Write this week's developer digest from the stories below. Cover them in "
 		"the order given, one `##` section each, following every structure and "
 		"voice rule in the system prompt. Use each URL exactly as written. "
 		"JSON only.\n\n"
 		+ "\n\n".join(_format_item(i, item) for i, item in enumerate(items, 1))
+		+ guidance
 	)
+	issue_audience = "on" if guidance else "off"
 
 	# Angle the issue for one audience when the owner has chosen one. Appended to
 	# the prompt, not to _SYSTEM: that constant is shared with the tone gates and
@@ -221,7 +225,41 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		return None
 
 	issue["_items"] = items
+	issue["_audience"] = issue_audience
 	return issue
+
+
+def _audience_hint(status: dict) -> str:
+	"""Digest steering from this account's measured archetype evidence.
+
+    The article product has steered on ``article_interest`` for some time; this
+    product published 18 issues with none, so the weekly issue reached the same
+    readers in whatever shape the trending feed happened to hand over. The
+    measurement says the gap is large: problem-workaround posts earn several
+    times the account average here.
+
+    Empty until the interest report is backed by enough posts to mean anything
+    (``preferred_archetypes`` already enforces the sample-size bar), so a quiet
+    history degrades to an unsteered digest rather than entrenching a single
+    lucky post -- the same discipline the article path applies (Principle 3j).
+
+    Appended to the user prompt, never to ``_SYSTEM``: that constant is shared
+    with the tone gates and must stay stable, for the same reason the
+    niche_focus block below is appended rather than baked in.
+    """
+	rows = devto_stats.preferred_archetypes(status.get("article_interest") or {})
+	if not rows:
+		return ""
+	best = rows[0]
+	return (
+		"\n\nAUDIENCE EVIDENCE -- measured from this account's own published "
+		"posts: readers here turn up most for '" + best + "' framing. In every "
+		"story's 'why it matters' paragraph, lead with the concrete problem a "
+		"working developer hits and the specific change that fixes it, not a "
+		"general market note. Prefer section headings that name the problem or "
+		"the outcome rather than the news event. Do not mention this evidence, "
+		"the account, or its statistics anywhere in the digest."
+	)
 
 
 def _format_item(index: int, item: dict) -> str:

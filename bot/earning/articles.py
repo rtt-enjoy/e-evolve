@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +41,12 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# How often the daily slot publishes a compilation guide built from this
+	# account's proven posts instead of a fresh trending take. 336h = every
+	# two weeks, so it never crowds out the daily fresh work.
+	"compilation_interval_hours": 336,
+	"compilation_min_posts": 3,
+	"compilation_min_views": 150,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -366,6 +372,116 @@ def _publish_once(
 	return results, published
 
 
+# The compilation reuses _SYSTEM's voice, title and format rules but replaces
+# its source framing: the material is our own published posts, not a trending
+# article, so the external-Source instruction would make the model invent one.
+_COMPILATION_EXTRA = """\
+
+COMPILATION MODE -- the material you are given is a list of my own previously
+published posts on dev.to, not an external trending article. Ignore the SOURCE
+HANDLING section's instruction to credit an external original. Instead:
+- Organize these posts into one coherent walkthrough a practitioner can follow
+  start to finish, ordered so each section builds on the last.
+- Link each post inline, exactly once, at the point where a reader would want
+  it, using its URL exactly as given. Never alter or shorten a URL.
+- Every factual claim must come from the post titles and descriptions given.
+  Add only general practitioner knowledge around them: tradeoffs, ordering,
+  what to do first. Never invent figures, benchmarks, versions or error text.
+- Your title covers the whole subject, not one post, and follows every TITLE
+  rule. End with `## Key takeaways`."""
+
+_COMPILATION_SYSTEM = _SYSTEM + _COMPILATION_EXTRA
+
+
+def _generate_compilation(llm: Any, status: dict) -> Optional[dict]:
+	"""Periodically write a guide compiled from this account's proven posts.
+
+	The account's own stats show its problem-workaround posts draw roughly 7x
+	the engagement of everything else, and its single best post holds more
+	views than the next dozens combined. A guide that links several of those
+	posts gives every linked post another internal backlink from a fresh,
+	indexed URL, and the guide itself is published through devto.publish, so
+	it carries the same footer as everything else. Returns None unless the
+	cadence is due and enough proven posts exist, so it never displaces the
+	daily fresh article.
+	"""
+	cfg = _config()
+	state = status.setdefault("compilation", {})
+	if hours_until_due(state, "last_at", int(cfg["compilation_interval_hours"])) > 0:
+		return None
+	api_key = os.getenv("DEV_TO_API_KEY", "").strip()
+	if not api_key or not llm:
+		return None
+	try:
+		published = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.warning("[articles] compilation skipped: stats fetch failed: %s", exc)
+		return None
+	proven = sorted(
+		(p for p in published if int(p.get("page_views") or 0) >= int(cfg["compilation_min_views"])),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)[:6]
+	if len(proven) < int(cfg["compilation_min_posts"]):
+		log.info("[articles] compilation skipped: only %d post(s) cleared %d views",
+				 len(proven), int(cfg["compilation_min_views"]))
+		return None
+
+	listing = "\n\n".join(
+		f"POST {i}\n"
+		f"TITLE: {p.get('title', '')}\n"
+		f"URL: {p.get('url', '')}\n"
+		f"VIEWS: {p.get('page_views', 0)}\n"
+		f"DESCRIPTION: {p.get('description', '') or '(none)'}"
+		for i, p in enumerate(proven, 1)
+	)
+	prompt = (
+		"Write a practitioner's guide that organizes my published posts below "
+		"into one coherent walkthrough. Follow COMPILATION MODE and every TITLE, "
+		"TAGS, STRUCTURE and voice rule in the system prompt. JSON only.\n\n"
+		+ listing
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_COMPILATION_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_COMPILATION_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] compilation generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		log.warning("[articles] compilation returned no usable article")
+		return None
+
+	# Full shared gates. The synthetic source carries no URL, so
+	# _ensure_attribution correctly leaves the body alone: attribution here is
+	# the inline links to my own posts, not an external Source section.
+	article = _finalize(llm, data, {"title": "", "url": ""}, status)
+	if not article:
+		return None
+
+	# Guarantee the links even if the model dropped one. A missing link is the
+	# one compilation fault worth repairing deterministically.
+	body = str(article.get("body_markdown", ""))
+	missing = [
+		p for p in proven
+		if str(p.get("url", "")).strip() and str(p["url"]) not in body
+	]
+	if missing:
+		log.info("[articles] compilation appended %d dropped link(s)", len(missing))
+		lines = [f"- [{p.get('title', '')}]({p['url']})" for p in missing]
+		body = body.rstrip() + "\n\n## The posts in this guide\n\n" + "\n".join(lines) + "\n"
+		article["body_markdown"] = body
+
+	# Stamp the cadence only on success, so a failed attempt retries next
+	# cycle instead of going quiet for two weeks.
+	from datetime import datetime as _dt, timezone as _tz
+	state["last_at"] = _dt.now(_tz.utc).isoformat()
+	article["_source"] = {"title": "", "url": ""}
+	log.info("[articles] compilation built from %d proven posts", len(proven))
+	return article
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -388,6 +504,15 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+
+	# A compilation of already-proven posts is reach the trending pool cannot
+	# offer: every link points at a subject this audience has already turned up
+	# for, and the guide itself carries the footer. It only takes the slot when
+	# its cadence is due and it can actually be built; otherwise the fresh
+	# path below runs exactly as before, so a failure here costs the day nothing.
+	compilation = _generate_compilation(llm, status)
+	if compilation:
+		return compilation
 
 	source = _pick_source(status)
 	if not source:

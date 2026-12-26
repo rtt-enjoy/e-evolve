@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T10:06:58.112167+00:00",
-  "total_runs": 3564,
+  "last_run": "2026-12-26T11:03:56.840067+00:00",
+  "total_runs": 3565,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,12 +34,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic migration-guide angle to the fresh-article path: when the chosen source signals a tool shutdown, deprecation, paywall, or forced switch (the exact subject shape behind this account's runaway best post, 4428 views vs a 125 average), the draft prompt is injected with a dedicated 'alternatives/migration' structure instead of leaving the angle to chance, targeting the measurably dominant problem-workaround archetype (419.6 avg vs 76.2 next).",
-    "changes_applied": [],
+    "summary": "Adds a series ladder to the follow-up mechanism: a proven winner can currently be followed up exactly once and then is barred forever, so the account's best-performing subjects stop compounding; this lets a winner be continued for up to three parts while each new part still earns views.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Owns the follow-up mechanism being extended: _followup_target (target selection and exclusion), _generate_followup (the prompt the reader sees), and _record_publish (the state that decides whether a winner can be continued). One cohesive change in the module that owns it."
+      }
+    ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt surface, and migration-guide readers in particular click through to the author profile to check credibility before acting on the advice \u2014 a bio carrying the ask covers every profile visit permanently.",
+        "description": "Still the one cheap unbuilt surface: one manual edit carries the ask on every profile visit permanently, and series readers in particular click through to the author profile between parts.",
         "owner_action": "Paste the payout heading and Solana address from status[\"payout_public\"] into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -48,18 +53,17 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of the shapes readers measurably prefer (Principle 5, step 2); receive path already verified, wallet $0.00, so reach is the remaining work",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more into the shapes readers measurably prefer. The audience evidence says depth on proven subjects is exactly what works here.",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=419.6, next best security-privacy avg=76.2 \u2014 a 5.5x gap concentrated in one shape",
-      "article_stats.best_views=4428 ('Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024') vs avg_views=125.0 \u2014 the winner is precisely an alternatives/migration guide, i.e. the top shape is proven, not hypothesised",
-      "article_interest 'other' n=32 avg=58.2 \u2014 over a third of posts carry no deliberate angle and earn half the account average",
-      "wallet.received_total_usd = 0.0 and payout.live = true, so per the checklist the honest task is reach, not the ask",
-      "prompt ledger: no gate lost a draft in 14 days, so the lever is outcome (angle quality), not another rule beside a failing one"
+      "article_interest: problem-workaround n=19 avg_engagement=419.6 \u2014 over 5x every other archetype, so continuing a proven subject is the highest-yield reach move available",
+      "article_stats: best_views=4428 on one post vs avg_views=125.0 \u2014 the audience concentrates on proven winners, and the current code mines each winner only once",
+      "articles._followup_target builds done = {all followed_up_ids} and passes it as exclude_ids to devto_stats.top_performer, so a winner whose first sequel also performed is permanently retired",
+      "article_history.followed_up_ids is the only series state; there is no part count, so neither the prompt nor the state can distinguish a first sequel from a third"
     ],
-    "money_path": "reach-only: more readers arriving on posts that already carry the verified footer; no change to the receive path itself",
-    "verify": "Reviewer can call articles._migration_angle() directly (pure function, deterministic keyword match, e.g. _migration_angle({'title': 'Heroku free tier is shutting down', 'summary': ''}) returns the guidance string, and a plain release-note source returns ''). Next cycles: status.article_interest problem-workaround count should rise above 19 and the 'other' bucket shrink, without article_rejects.weak_title or fabricated increasing; problem-workaround avg_views should hold or improve against the 419.6 baseline.",
+    "money_path": "reach-only. Each additional part carries the tip footer through devto.publish, deepening a subject the audience already proved it reads, but no new receive surface is opened.",
+    "verify": "Next cycles: article_history.series_parts should appear in status.json once a winner earns a second sequel, with the parent id as key and the part number as value; each result dict for a chained part carries followup_of plus the new _series_part, visible in the cycle's publish action. Structurally: articles._followup_target now only excludes parents at _SERIES_MAX_PARTS (3), and _record_publish writes series_parts \u2014 both testable by importing bot.earning.articles with a stubbed status dict.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261226-110554",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -69,7 +73,7 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap unbuilt surface, and migration-guide readers in particular click through to the author profile to check credibility before acting on the advice \u2014 a bio carrying the ask covers every profile visit permanently.",
+      "description": "Still the one cheap unbuilt surface: one manual edit carries the ask on every profile visit permanently, and series readers in particular click through to the author profile between parts.",
       "owner_action": "Paste the payout heading and Solana address from status[\"payout_public\"] into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -80,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 64,
+  "last_cycle_seconds": 119,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2928,7 +2932,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T10:06:58.453018+00:00",
+    "checked_at": "2026-12-26T11:03:57.059137+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3396,8 +3400,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261226-110554",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 89,
     "total_views": 11122,
@@ -3764,7 +3768,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T10:08:01.492016+00:00",
+    "last_run": "2026-12-26T11:05:54.897397+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3774,30 +3778,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-26T10:08:01.679953+00:00",
+    "last_run": "2026-12-26T11:05:55.124063+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2026-12-26T00:04:55.637162+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-26T00:58:29.833691+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-26T00:58:29.833691+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-26T00:58:29.833691+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-26T00:58:29.833691+00:00",
@@ -4004,11 +3988,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T10:08:01.679953+00:00",
-        "ok": true
-      },
-      {
         "id": 4800078,
         "at": "2026-12-26T10:08:01.679953+00:00",
         "ok": true
@@ -4026,6 +4005,31 @@
       {
         "id": 4780785,
         "at": "2026-12-26T10:08:01.679953+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T11:05:55.124063+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-26T11:05:55.124063+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-26T11:05:55.124063+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-26T11:05:55.124063+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-26T11:05:55.124063+00:00",
         "ok": true
       }
     ],
@@ -4047,7 +4051,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

@@ -407,6 +407,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ _exploration_guidance(status)
 	)
 
 	try:
@@ -428,6 +429,9 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		return _reject("too_similar")
 
 	article["_source"] = source
+	# Only a fresh publish carries the experiment; a follow-up's shape belongs
+	# to the post it deepens.
+	article["_explore"] = _exploration_archetype(status)
 	return article
 
 
@@ -572,6 +576,65 @@ _ARCHETYPE_ANGLES = {
 		"setup steps."
 	),
 }
+
+
+# How many publishes must pass between shape experiments. One in five posts
+# buys the steering signal the evidence it needs without giving up much
+# reach: the experiment still publishes a gated, footered article, just in a
+# shape chosen for what it teaches rather than for what it has already earned.
+_EXPLORE_EVERY = 4
+
+
+def _exploration_archetype(status: dict) -> str:
+	"""The shape this article should test, or "" for business as usual.
+
+    The steering loop has a blind spot the doctrine names (Principle 3j): it
+    ranks shapes by measured engagement, then promotes sources and writing
+    angles toward the winners, which keeps the winning rows populated and
+    leaves the thin rows thin. A row with four posts cannot prove it is a bad
+    shape; it can only prove it was written four times. So every
+    _EXPLORE_EVERY-th publish is deliberately assigned to the least-measured
+    non-preferred shape, filling the row with real evidence either way.
+
+    Deterministic and bounded: no LLM call decides it, no gate is touched,
+    and the normal audience steering resumes on the next publish.
+    """
+	hist = _history(status)
+	last = hist.get("last_explore") or {}
+	if isinstance(last, dict):
+		since = len(hist.get("titles", [])) - int(last.get("at_titles") or 0)
+		if since < _EXPLORE_EVERY:
+			return ""
+	report = status.get("article_interest") or {}
+	preferred = devto_stats.preferred_archetypes(report)
+	candidates = [name for name in _ARCHETYPE_ANGLES if name not in preferred]
+	if not candidates:
+		return ""
+	counts = {
+		str(row.get("archetype", "")): int(row.get("count") or 0)
+		for row in (report.get("archetypes") or []) if isinstance(row, dict)
+	}
+	# Least-measured first: the point is evidence, not reach.
+	return min(candidates, key=lambda n: counts.get(n, 0))
+
+
+def _exploration_guidance(status: dict) -> str:
+	"""Prompt text assigning the experiment shape, or "" on ordinary publishes."""
+	name = _exploration_archetype(status)
+	if not name:
+		return ""
+	hint = _ARCHETYPE_ANGLES.get(name, "")
+	return (
+		"\n\nSHAPE EXPERIMENT -- this one article is assigned a shape to test: "
+		f"'{name}'. {hint} "
+		"Write the whole article in this shape, title included, even though the "
+		"audience evidence above names a different favourite and may ask you to "
+		"avoid a shape. That evidence comes from posts already published; this "
+		"article is exactly the measurement it lacks. Every other rule -- "
+		"fabrication, voice, code, sourcing, tag discipline -- still applies. "
+		"Do not mention this assignment, the experiment, the account, or its "
+		"statistics anywhere in the article."
+	)
 
 
 def _audience_guidance(status: dict) -> str:
@@ -887,6 +950,16 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+
+	# Stamp the shape experiment so the next one waits for its spacing. Titles
+	# were appended above, so at_titles already includes this publish, and the
+	# due check counts the publishes that came after it.
+	explore = article.get("_explore")
+	if explore:
+		hist["last_explore"] = {
+			"archetype": explore,
+			"at_titles": len(hist.get("titles", [])),
+		}
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

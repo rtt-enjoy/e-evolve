@@ -41,6 +41,13 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen lane: once every N days the daily slot writes a durable
+	# problem-workaround guide seeded by this account's own proven topics,
+	# instead of a trending rewrite. The account's best post by an order of
+	# magnitude is an evergreen alternative guide; trending pieces decay with
+	# the news cycle while evergreen ones keep collecting search traffic.
+	"evergreen_enabled": True,
+	"evergreen_interval_days": 7,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -389,6 +396,13 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
+	# Once per interval, spend the slot on an evergreen guide instead of a
+	# trending rewrite. A failed attempt must not cost the day's article, so
+	# this falls through to the normal trending path.
+	evergreen = _maybe_evergreen(llm, status)
+	if evergreen:
+		return evergreen
+
 	source = _pick_source(status)
 	if not source:
 		return _reject("no_source")
@@ -727,6 +741,131 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_followup_title"] = target.get("title", "")
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
+	return article
+
+
+# Evergreen articles have no external source, so the SOURCE HANDLING section
+# of _SYSTEM (which mandates an `## Source` block) is overridden here. The
+# override keeps every other rule intact: the TITLE, TAGS, VOICE, STRUCTURE,
+# CODE and CONTENT rules all still apply, and all the same gates still run on
+# the draft via _finalize.
+_EVERGREEN_EXTRA = """\
+
+EVERGREEN MODE -- there is NO trending source this time. You are writing a
+durable practitioner's guide that will still be useful and searchable in two
+years, on a subject the evidence below shows this audience turns up for.
+- Pick ONE concrete problem such a reader actually hits and write the working
+  way out, following the archetype angle the audience evidence names.
+- This OVERRIDES the SOURCE HANDLING section: there is no source to credit, so
+  do NOT write an `## Source` section and do not invent one.
+- Instead end with `## Where to go next`: 1-3 links, each on its own line as
+  `- [<short description>](<url>)`, chosen only from MY OTHER POSTS below. Use
+  those URLs exactly as given. Never invent a URL.
+- Never mention this evidence, the account, or its statistics anywhere in the
+  article.
+- Timeless phrasing: no news framing, no 'this week', no dates.
+"""
+
+
+def _maybe_evergreen(llm: Any, status: dict) -> Optional[dict]:
+	"""Once per interval, spend the daily slot on an evergreen guide.
+
+	Trending rewrites decay with the news cycle; this account's single best
+	post is an evergreen practical guide that still earns years later, and its
+	proven archetype (problem-workaround) is exactly the evergreen shape. The
+	cadence lives in article_history so it survives restarts, and one attempt
+	per local day is recorded even on failure, so a broken LLM day cannot
+	hammer the API every hourly cycle inside the window.
+
+	Returns the article, or None to fall through to the normal trending path.
+	"""
+	cfg = _config()
+	if not cfg.get("evergreen_enabled", True):
+		return None
+	hist = _history(status)
+	now = _clock() + timedelta(hours=int(cfg["publish_utc_offset_hours"]))
+	today = now.date().isoformat()
+	if hist.get("evergreen_attempted") == today:
+		return None
+	hist["evergreen_attempted"] = today
+	last = str(hist.get("evergreen_at") or "")
+	due = True
+	if last:
+		try:
+			due = (now.date() - datetime.fromisoformat(last).date()).days >= int(
+				cfg["evergreen_interval_days"])
+		except ValueError:
+			due = True
+	if not due:
+		return None
+
+	article = _generate_evergreen(llm, status)
+	if not article:
+		log.info("[articles] evergreen attempt unusable -- falling back to trending")
+		return None
+	from ._shared import bounded_append as _ba
+	_ba(hist.setdefault("evergreen_dates", []), today, 60)
+	return article
+
+
+def _generate_evergreen(llm: Any, status: dict) -> Optional[dict]:
+	"""Write one evergreen problem-workaround guide from the account's own evidence.
+
+	The topic seeds, the tag guidance and the internal links all come from data
+	the stats loop already fetched: the archetypes readers actually read, the
+	tags that won, and this account's own post URLs. No new API call and no new
+	secret. Goes through _finalize like every other draft, so the fabrication,
+	title, format and duplicate gates apply unchanged.
+	"""
+	stats = status.get("article_stats") or {}
+	interest = status.get("article_interest") or {}
+	links = [str(u) for u in (_history(status).get("own_urls") or []) if u][:8]
+	best_url = str(stats.get("best_url") or "")
+	if best_url and best_url not in links:
+		links.insert(0, best_url)
+	proven = [str(r.get("best_title") or "") for r in (interest.get("archetypes") or [])
+			  if r.get("best_title")]
+	tags = [str(t) for t in (stats.get("winning_tags") or [])]
+
+	if not links:
+		# Nothing of ours to link yet; the internal-reach half of the value is
+		# missing, so a plain trending article serves the reader better today.
+		return None
+
+	prompt = (
+		"Write one evergreen practitioner's guide. There is no external source; "
+		"follow the EVERGREEN MODE rules in the system prompt.\n\n"
+		f"PROVEN TOPICS on this desk (title evidence of what readers turn up for): "
+		f"{'; '.join(proven[:6]) or '(none recorded)'}\n"
+		f"TAGS THAT HAVE WORKED: {', '.join(tags) or '(none recorded)'}\n"
+		"MY OTHER POSTS you may link in `## Where to go next` (use URLs exactly):\n"
+		+ "\n".join(f"- {u}" for u in links)
+		+ "\n\nPick ONE concrete problem-workaround subject adjacent to these topics, "
+		"with working code and the real escape route. JSON only."
+		+ _audience_guidance(status)
+	)
+
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role(
+				"post", prompt, system=_SYSTEM + _EVERGREEN_EXTRA, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_SYSTEM + _EVERGREEN_EXTRA, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] evergreen generation failed: %s", exc)
+		return None
+
+	if not (data.get("title") and data.get("body_markdown")):
+		log.warning("[articles] evergreen draft had no usable title/body")
+		return None
+
+	article = _finalize(llm, data, {"title": "", "url": ""}, status)
+	if not article:
+		return None
+
+	article["_source"] = {"title": "", "url": "", "source": "evergreen-desk"}
+	article["_evergreen"] = True
+	log.info("[articles] evergreen draft ready: %r", article.get("title", "")[:60])
 	return article
 
 

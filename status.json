@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T03:03:02.082834+00:00",
-  "total_runs": 3556,
+  "last_run": "2026-12-26T04:02:55.463798+00:00",
+  "total_runs": 3557,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,17 +34,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Doubles the daily publishing throughput: the code hardcodes one article per day even though the existing max_articles_per_cycle setting (and the doctrine's binding step, 'publish more articles in the shapes readers prefer') calls for more, so run() now fills the configured daily cap with gated attempts from the same source pool.",
+    "summary": "Fixes an instruction-ordering bug and makes the audience evidence load-bearing: the fresh-article user prompt ends with 'JSON only.' and then appends the AUDIENCE EVIDENCE block after it, so the steering text lands where models are most likely to discount or disobey it, and the evidence block now carries the measured numbers (avg engagement per archetype vs the account average) instead of bare adjectives.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The daily volume mechanism: run() hardcodes one attempt per cycle ('wanted = forced if forced else 1') so the documented max_articles_per_cycle setting is read only by the skip guard and can never actually raise throughput. Fix makes the daily cap real and raises the default from 1 to 2, doubling gated reach. Each attempt is independent \u2014 it picks its own unused source from the same 40-candidate pool (source_max_age_hours 24 is generous enough for two) and passes the identical TITLE/fabrication/tone/duplicate gates, so nothing publishes that would not have published as attempt one."
+        "reason": "The fresh-article user prompt appends the audience-evidence steering block after the 'JSON only.' instruction, burying the account's strongest measured signal where models most often discount trailing text and where it can conflict with the compliance instruction in the model's own reading. Reorder so the guidance sits before a single, final format instruction, and upgrade _audience_guidance to cite the measured numbers so the evidence is weight-bearing rather than adjectival. This is the mechanism that owns the draft angle \u2014 exactly the PROMPT FOCUS target \u2014 and it replaces adjective steering ('earns the most engagement here') with the data that justifies it, without touching any gate or adding a banned-example stack."
       }
     ],
     "suggestions": [
       {
         "title": "Two-minute profile bio edit carries the ask on every profile visit",
-        "description": "The doctrine's channel table marks the dev.to profile bio as the one cheap owner-only exception: unlike every deferred row it needs no account, no processor and no policy change, and it then serves the tip ask to every profile visitor permanently",
+        "description": "The doctrine's channel table marks the dev.to profile bio as the one cheap owner-only exception: it carries the tip ask to every profile visitor permanently with no account, processor, or policy change",
         "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
@@ -53,51 +53,27 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more articles, in the shapes readers measurably prefer",
+    "direction": "Checklist step 4 (reach into a live receive path) / PROMPT FOCUS: the article draft prompt and _audience_guidance(), steered by article_interest; Principle 3j (the steering signal must be real before it steers).",
     "evidence": [
-      "article_daily = {'date': '2026-12-26', 'published': 1, 'window': '06:00-12:00 UTC+9'} \u2014 one post/day is the hard ceiling the code itself imposes",
-      "articles.py run() contains `wanted = forced if forced else 1` \u2014 max_articles_per_cycle (default 1) is read only by the skip guard, never to actually publish more, so an owner config change to 2 would silently do nothing",
-      "llm_engine.serving = 'glm', live=True, disabled_reason=None \u2014 the post-role LLM with Atria fallback is healthy, so capacity exists for a second gated attempt",
-      "article_stats.count = 89, avg_views 125.0 \u2014 reach is flat-lining at one post per day; problem-workaround n=19 avg_engagement=419.6 shows the audience converts when posts ship",
-      "wallet.received_total_usd = 0.0 with payout.live = true and receipt_check.known_without_footer = 0 \u2014 the receive path is verified on everything, so each extra post ships the ask to new readers immediately"
+      "article_interest: problem-workaround n=19 avg_engagement=419.6 vs account avg_views=125.0 \u2014 the audience preference is proven and under-exploited",
+      "preferred_archetypes() = ['problem-workaround'] but 32 of 89 posts sit in 'other', so steering has room to move the mix",
+      "article_rejects.last = 'weak_title': titles are decided in the feed, and a draft steered toward a vague angle loses there",
+      "_generate_article() as written appends _audience_guidance(status) after the literal 'JSON only.' sentence \u2014 the strongest measured instruction in the prompt is placed after the compliance instruction, where it reads as an afterthought or even as permission to ignore the format rule"
     ],
-    "money_path": "Reach-only on its face, but every additional post passes through devto.publish, which attaches the validated tip footer after the gates \u2014 so each extra published article is another live receive surface for search and feed traffic; no estimated revenue is introduced anywhere",
-    "verify": "Next cycle, article_daily.published should read 2 on days when the trending pool and LLM allow (article_daily stays 1 when a second attempt fails a gate, which is correct behaviour \u2014 no loosening). Each attempt runs the full _finalize gate chain, so article_rejects.counts grows only through the existing gates. A reviewer can also confirm no gate text changed in the diff: only the attempt-count line in run() and the default in _DEFAULTS.",
+    "money_path": "reach-only \u2014 the receive path is verified live (payout.live=true, receipt_check.known_without_footer=0); this widens the top of the funnel into the shape readers measurably prefer, which is where every future tip must originate.",
+    "verify": "A reviewer can see in the diff that the guidance block now sits before the final JSON instruction, and that each preferred archetype line cites its own avg_engagement and count from status.article_interest (n>=3 rows only, unchanged discipline). Next cycles: watch article_interest's problem-workaround share of new posts rise and article_rejects.weak_title / last_reason stay flat; a tests.py case can assert _audience_guidance output names the measured averages and contains no ALL-CAPS banned title language.",
     "error": null,
-    "branch": "evolve/1.42.0-20261226-030351",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261226-040350",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 67,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (67 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Two-minute profile bio edit carries the ask on every profile visit",
-      "description": "The doctrine's channel table marks the dev.to profile bio as the one cheap owner-only exception: unlike every deferred row it needs no account, no processor and no policy change, and it then serves the tip ask to every profile visitor permanently",
+      "description": "The doctrine's channel table marks the dev.to profile bio as the one cheap owner-only exception: it carries the tip ask to every profile visitor permanently with no account, processor, or policy change",
       "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
@@ -108,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 153,
+  "last_cycle_seconds": 56,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2964,7 +2940,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T03:03:02.482664+00:00",
+    "checked_at": "2026-12-26T04:02:55.778435+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3432,7 +3408,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261226-030351",
+  "last_evolution_branch": "evolve/1.41.1-20261226-040350",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 89,
@@ -3800,7 +3776,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T03:05:34.228941+00:00",
+    "last_run": "2026-12-26T04:03:51.170160+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3810,30 +3786,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-26T03:05:34.365249+00:00",
+    "last_run": "2026-12-26T04:03:51.360009+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5332163,
-        "at": "2026-12-25T17:38:23.833406+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-25T17:50:24.898869+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-25T17:50:24.898869+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-25T17:50:24.898869+00:00",
-        "ok": true
-      },
       {
         "id": 5314829,
         "at": "2026-12-25T17:50:24.898869+00:00",
@@ -4040,11 +3996,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T03:05:34.365249+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-26T03:05:34.365249+00:00",
         "ok": true
@@ -4063,6 +4014,31 @@
         "id": 5012890,
         "at": "2026-12-26T03:05:34.365249+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T04:03:51.360009+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-26T04:03:51.360009+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-26T04:03:51.360009+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-26T04:03:51.360009+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-26T04:03:51.360009+00:00",
+        "ok": true
       }
     ],
     "published_total": 90,
@@ -4070,7 +4046,7 @@
     "unverified": 40,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 9.5
+    "oldest_check_age_hours": 10.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4083,7 +4059,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

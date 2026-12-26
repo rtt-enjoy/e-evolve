@@ -407,6 +407,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ _shape_directive(status, devto_stats.classify(source.get("title", "")))
 	)
 
 	try:
@@ -572,6 +573,36 @@ _ARCHETYPE_ANGLES = {
 		"setup steps."
 	),
 }
+
+
+def _shape_directive(status: dict, source_shape: str) -> str:
+	"""Per-draft instruction: write this source as the audience's proven shape.
+
+    ``_audience_guidance`` describes the account's preferences in general;
+    this applies them to the one source actually chosen this cycle. A source
+    that classifies outside the top measured archetype is the case where a
+    generic preference line gets ignored -- the model follows the source's
+    own shape instead. Naming the mismatch ("this reads as X, write Y where
+    honest") makes the measured signal load-bearing per draft rather than
+    ambient. Empty when there is no proven archetype yet, when the source
+    already matches it, or when the top archetype has no writing hint -- so a
+    new account behaves exactly as before.
+    """
+	preferred = devto_stats.preferred_archetypes(status.get("article_interest") or {})
+	top = preferred[0] if preferred else ""
+	if not top or source_shape == top:
+		return ""
+	hint = _ARCHETYPE_ANGLES.get(top, "")
+	if not hint:
+		return ""
+	return (
+		f"\n\nSHAPE DIRECTIVE -- the source reads as a '{source_shape}' piece, but the "
+		f"shape readers measurably turn up for on this account is '{top}'. Write "
+		f"yours as a '{top}' piece wherever the subject honestly allows it: {hint} "
+		"Never manufacture a failure or a bug the source does not support -- if "
+		"the subject has no such dimension, keep the source's own shape and write "
+		"it well. Shape this instruction, not the account's statistics."
+	)
 
 
 def _audience_guidance(status: dict) -> str:

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T20:27:19.727409+00:00",
-  "total_runs": 3575,
+  "last_run": "2026-12-26T20:55:37.104391+00:00",
+  "total_runs": 3576,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,41 +34,40 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No new change: the reach backlog already holds 174 unmerged proposals covering every lever the evidence supports (audience steering, follow-ups, titles, sourcing, series, compilations, listings, related-posts, tag loops), and each new branch multiplies the human review queue without publishing anything \u2014 the binding constraint this cycle is review throughput, not idea supply.",
+    "summary": "No change this cycle: every substantive reach lever the evidence names already sits on an open, unmerged review branch, no prompt lost a draft in the last 14 days, and the one incomplete field (receipt coverage 50/90) completes automatically without a code change \u2014 so a new branch would duplicate open work, the most common reason past proposals were never merged.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Batch-review the 174 open evolve/* branches",
-        "description": "Every substantive reach lever the doctrine allows is already written and parked: archetype steering, title salvage, series, listings, related-posts, tag feedback, follow-up ladders. Merging even a handful converts parked ideas into published posts and extra tip surfaces this week; a 175th branch does not.",
-        "owner_action": "Spend one review session triaging the open evolve/* branches: merge or close each, starting with the ones that touch bot/earning/articles.py's draft angle and audience guidance, since those serve the measured problem-workahead preference directly",
+        "title": "Triage the 174 open evolution branches",
+        "description": "Every reach lever the doctrine names is drafted but unmerged; merging even two or three coordinated ones (steering + title evidence + retry) would move reach more than any new proposal this cycle could. Until branches are merged or closed, each new cycle risks duplicating open work \u2014 which is exactly why past proposals were refused.",
+        "owner_action": "Review the open evolve/* branches, merge the compatible ones (they were designed to be composable: prompt steering, title mechanisms, generation retry), and close the rejected ones so future cycles stop re-deriving them.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches with `git branch -r | grep evolve/` and sort oldest first",
-          "Step 2: For each, read the proposal's diff and its stated verify; run bot/tests.py; merge those that pass, close the rest so future cycles stop re-deriving them",
-          "Step 3: Let the next cycles measure the merged lanes via article_interest before accepting new proposals"
+          "Step 1: git branch -a | grep evolve/ and skim each proposal's summary/direction fields.",
+          "Step 2: merge at most the 2-3 that share one theme, run bot/tests.py, then close the rest so the PRIOR PROPOSALS list shrinks."
         ]
       },
       {
-        "title": "Put the wallet address in the dev.to profile bio (re-stated: it is the only deferred row needing nothing)",
-        "description": "The standing channel table's one cheap exception, still unactioned: a single settings edit carries the ask on every profile visit permanently, at zero marginal cost, while 89 articles funnel readers to that profile",
-        "owner_action": "Paste the payout address into the Bio field at https://dev.to/settings/profile once",
+        "title": "Two-minute profile bio edit (the doctrine's one cheap owner exception)",
+        "description": "The channel table itself flags this as the one deferred row needing no account, processor or policy change: one bio edit carries the ask on every profile visit permanently, covering the 11,122 lifetime views already accrued.",
+        "owner_action": "Paste the wallet address and one-line ask into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Sign in at dev.to and open https://dev.to/settings/profile",
-          "Step 2: Add a short line naming the Solana USDT/USDC receive address to the Bio and save"
+          "Step 1: open dev.to/settings, edit the Bio field.",
+          "Step 2: paste the Solana address from status['payout_public']['address'] with a short 'tips welcome' line; save."
         ]
       }
     ],
-    "direction": "Doctrine Principle 5, step 3: reach into a live receive path \u2014 served here by not widening the unmerged-branch pile and by naming the one action that actually converts the existing work into published reach.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); evaluated against the owner directive to expand scope, and declined because expansion here now means duplication",
     "evidence": [
-      "last_evolution_branch = 'evolve/1.42.0-20261226-192810' and evolution_pending_review = true (at least one branch awaiting the human right now)",
-      "174 distinct prior proposals on open review branches, none merged, including near-identical coverage of the current PROMPT FOCUS (audience-guidance and draft-angle upgrades proposed 2026-12-25 and 2026-12-26)",
-      "article_interest best_archetype = 'problem-workaround', avg_engagement 419.6 vs account avg_views 125.0 \u2014 the steering signal is already known and already encoded in at least five open proposals",
-      "article_stats = 89 posts, avg 125.0 views; publishing one article per day within a fixed window regardless, so marginal unpublished proposals add zero posts and zero views",
-      "receipt_check covered/published_total = 50/90, coverage_complete = False \u2014 the verifier itself is still mid-coverage, another sign the queue of changes outruns the cycle's ability to absorb them"
+      "receipt_check.covered / published_total = 50 / 90 (coverage still building; ceil(90/max_per_cycle) cycles needed, no code change required)",
+      "article_rejects.last = 'weak_title' but no prompt lost a draft in the last 14 days (PROMPT FOCUS)",
+      "article_interest.preferred_archetypes = ['problem-workaround'] with n=19, avg 419.6 \u2014 steering is already live and pointing at the winning shape",
+      "174 distinct prior proposals are open, covering: audience steering redesign (2026-12-25), title salvage and title evidence (2026-12-25), LLM retry (2026-12-26), throughput doubling, series mechanic, related-posts, evergreen lanes, compilation, newsletter audience routing and cross-promotion, listings, cover images, search-trends sourcing, publish-hour loop, tag feedback \u2014 every lever this brief's evidence could support",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the receive path is verified; only reach is missing, and reach proposals are the saturated category"
     ],
-    "money_path": "none this cycle: no receive-path change is proposed; the money path is already live and verified, and reach gains depend on merged branches, not new ones",
-    "verify": "status fields that move once the owner merges rather than when new branches appear: article_stats.count (only merged prompt/mechanism work changes what publishes), last_evolution_branch / evolution_pending_review (open-branch count falls), and article_interest on subsequent cycles confirming which merged lane actually shifted engagement",
+    "money_path": "none (reach-only levers were evaluated; all are already represented on open branches, and a duplicated branch blocks rather than adds)",
+    "verify": "Next cycle: receipt_check.coverage_complete should move toward true as the verifier rotation finishes the catalogue (purely by running, no merge needed); if the owner merges one of the open reach branches, article_rejects.counts for the gate it fixes should stop rising in article_rejects.recent's 14-day window",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
@@ -79,31 +78,30 @@
   },
   "suggestions": [
     {
-      "title": "Batch-review the 174 open evolve/* branches",
-      "description": "Every substantive reach lever the doctrine allows is already written and parked: archetype steering, title salvage, series, listings, related-posts, tag feedback, follow-up ladders. Merging even a handful converts parked ideas into published posts and extra tip surfaces this week; a 175th branch does not.",
-      "owner_action": "Spend one review session triaging the open evolve/* branches: merge or close each, starting with the ones that touch bot/earning/articles.py's draft angle and audience guidance, since those serve the measured problem-workahead preference directly",
+      "title": "Triage the 174 open evolution branches",
+      "description": "Every reach lever the doctrine names is drafted but unmerged; merging even two or three coordinated ones (steering + title evidence + retry) would move reach more than any new proposal this cycle could. Until branches are merged or closed, each new cycle risks duplicating open work \u2014 which is exactly why past proposals were refused.",
+      "owner_action": "Review the open evolve/* branches, merge the compatible ones (they were designed to be composable: prompt steering, title mechanisms, generation retry), and close the rejected ones so future cycles stop re-deriving them.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches with `git branch -r | grep evolve/` and sort oldest first",
-        "Step 2: For each, read the proposal's diff and its stated verify; run bot/tests.py; merge those that pass, close the rest so future cycles stop re-deriving them",
-        "Step 3: Let the next cycles measure the merged lanes via article_interest before accepting new proposals"
+        "Step 1: git branch -a | grep evolve/ and skim each proposal's summary/direction fields.",
+        "Step 2: merge at most the 2-3 that share one theme, run bot/tests.py, then close the rest so the PRIOR PROPOSALS list shrinks."
       ],
-      "discovered_at": "2026-12-26T20:28:25.008838+00:00"
+      "discovered_at": "2026-12-26T20:56:52.876256+00:00"
     },
     {
-      "title": "Put the wallet address in the dev.to profile bio (re-stated: it is the only deferred row needing nothing)",
-      "description": "The standing channel table's one cheap exception, still unactioned: a single settings edit carries the ask on every profile visit permanently, at zero marginal cost, while 89 articles funnel readers to that profile",
-      "owner_action": "Paste the payout address into the Bio field at https://dev.to/settings/profile once",
+      "title": "Two-minute profile bio edit (the doctrine's one cheap owner exception)",
+      "description": "The channel table itself flags this as the one deferred row needing no account, processor or policy change: one bio edit carries the ask on every profile visit permanently, covering the 11,122 lifetime views already accrued.",
+      "owner_action": "Paste the wallet address and one-line ask into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Sign in at dev.to and open https://dev.to/settings/profile",
-        "Step 2: Add a short line naming the Solana USDT/USDC receive address to the Bio and save"
+        "Step 1: open dev.to/settings, edit the Bio field.",
+        "Step 2: paste the Solana address from status['payout_public']['address'] with a short 'tips welcome' line; save."
       ],
-      "discovered_at": "2026-12-26T20:28:25.008838+00:00"
+      "discovered_at": "2026-12-26T20:56:52.876256+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 66,
+  "last_cycle_seconds": 76,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2965,7 +2963,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T20:27:20.091606+00:00",
+    "checked_at": "2026-12-26T20:55:37.284331+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3801,7 +3799,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T20:28:25.276092+00:00",
+    "last_run": "2026-12-26T20:56:53.009938+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3811,30 +3809,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-26T20:28:25.459443+00:00",
+    "last_run": "2026-12-26T20:56:53.120667+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4391849,
-        "at": "2026-12-26T10:06:25.579686+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-26T10:06:25.579686+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-26T10:06:25.579686+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-26T10:06:25.579686+00:00",
-        "ok": true
-      },
       {
         "id": 4800078,
         "at": "2026-12-26T10:08:01.679953+00:00",
@@ -4041,11 +4019,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T20:28:25.459443+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-26T20:28:25.459443+00:00",
         "ok": true
@@ -4064,6 +4037,31 @@
         "id": 5321935,
         "at": "2026-12-26T20:28:25.459443+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T20:56:53.120667+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-26T20:56:53.120667+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-26T20:56:53.120667+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-26T20:56:53.120667+00:00",
+        "ok": true
+      },
+      {
+        "id": 5250337,
+        "at": "2026-12-26T20:56:53.120667+00:00",
+        "ok": true
       }
     ],
     "published_total": 90,
@@ -4071,7 +4069,7 @@
     "unverified": 40,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.4
+    "oldest_check_age_hours": 10.8
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -414,9 +414,18 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
 		else:
 			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
+		if not (data.get("title") and data.get("body_markdown")):
+			data = None
+	except Exception:
+		data = None
 
+	# One call that writes 700+ words at once is the stage that loses the most
+	# drafts (llm_error dominates article_rejects). Fall back to an outline and
+	# one section per call before giving up on the day's post.
+	if data is None:
+		data = _generate_chunked(llm, prompt, status)
+		if not (data.get("title") and data.get("body_markdown")):
+			return _reject("llm_error", "whole-article call failed and chunked fallback produced nothing usable")
 	if not (data.get("title") and data.get("body_markdown")):
 		return _reject("empty_draft")
 
@@ -491,6 +500,102 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		return _reject("duplicate", dup)
 
 	return article
+
+
+# The chunked path asks for at most this many body sections, so the fallback
+# cannot turn one failed call into six failing calls.
+_CHUNK_MAX_SECTIONS = 5
+
+_CHUNK_OUTLINE_SYSTEM = """\
+You are a senior engineer planning a technical article for dev.to.
+Respond with ONLY a single JSON object:
+{
+  "title": "concrete, curiosity-driving title (25-70 chars)",
+  "description": "one-sentence summary (max 150 chars)",
+  "tags": ["python", "ai"],
+  "sections": [
+    {"heading": "short outcome-stated heading", "points": ["what this section covers"]}
+  ]
+}
+Plan 4 to 5 sections. The LAST section MUST have the heading "Key takeaways"
+with 3-5 bullet points. Every other heading states an outcome, is under 8 words,
+and is never "Introduction", "Overview", or "Conclusion". Do not number headings.
+Obey every TITLE and TAGS rule of the house style. JSON only."""
+
+_CHUNK_SECTION_SYSTEM = """\
+You are a senior engineer writing ONE section of a longer dev.to article.
+Respond with ONLY a single JSON object:
+{"section_markdown": "prose and code for this section, markdown"}
+Rules for the section: 2-4 short paragraphs, one blank line between blocks;
+at most one fenced code block with an explicit language tag and code that
+would run; never state latency, pricing, throughput or benchmark figures as
+fact; never invent a bug, endpoint, flag or version number; address the reader
+as \"you\"; no exclamation marks; no \"In this section\" narration. Do not write
+the heading itself -- the caller supplies it. JSON only."""
+
+
+def _generate_chunked(llm: Any, prompt: str, status: dict) -> Optional[dict]:
+	"""Write the article as an outline plus one small call per section.
+
+	The single-call path asks a free-tier model for a full 700-word JSON article
+	in one response, and that response is where most drafts die (llm_error is
+	the largest reject count by far). Splitting the work into a short outline
+	call and several ~300-token section calls keeps each response inside what
+	the provider reliably returns. Every section is then assembled and the
+	output runs through the SAME gates in _finalize as a single-call draft --
+	this is a generation mechanism, not a way around any quality rule.
+	"""
+	if not llm:
+		return None
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			outline = llm.complete_json_for_role("post", prompt, system=_CHUNK_OUTLINE_SYSTEM, max_tokens=900)
+		else:
+			outline = llm.complete_json(prompt, system=_CHUNK_OUTLINE_SYSTEM, max_tokens=900)
+	except Exception as exc:
+		log.warning("[articles] chunked fallback: outline call failed: %s", exc)
+		return None
+
+	sections = outline.get("sections") if isinstance(outline, dict) else None
+	title = str((outline or {}).get("title", "")).strip()
+	if not title or not isinstance(sections, list) or not sections:
+		return None
+	sections = [s for s in sections[:_CHUNK_MAX_SECTIONS]
+	            if isinstance(s, dict) and str(s.get("heading", "")).strip()]
+	if len(sections) < 3:
+		return None
+
+	parts: list[str] = []
+	for i, section in enumerate(sections, 1):
+		heading = str(section.get("heading", "")).strip()
+		points = "\n".join(f"- {p}" for p in (section.get("points") or []) if str(p).strip())
+		ask = (
+			f"Write section {i} of {len(sections)}.\n"
+			f"ARTICLE TITLE: {title}\n"
+			f"SECTION HEADING: {heading}\n"
+			+ (f"POINTS TO COVER:\n{points}\n" if points else "")
+			+ "JSON only."
+		)
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				out = llm.complete_json_for_role("post", ask, system=_CHUNK_SECTION_SYSTEM, max_tokens=1200)
+			else:
+				out = llm.complete_json(ask, system=_CHUNK_SECTION_SYSTEM, max_tokens=1200)
+		except Exception as exc:
+			log.warning("[articles] chunked fallback: section %d failed: %s", i, exc)
+			return None
+		text = str((out or {}).get("section_markdown", "")).strip()
+		if not text:
+			return None
+		parts.append(f"## {heading}\n\n{text}")
+
+	body = "\n\n".join(parts)
+	return {
+		"title": title,
+		"description": str((outline or {}).get("description", "")).strip()[:150],
+		"body_markdown": body,
+		"tags": outline.get("tags") or [],
+	}
 
 
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:

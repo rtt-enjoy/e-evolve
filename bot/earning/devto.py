@@ -321,15 +321,19 @@ def publish(article: dict, api_key: str) -> dict:
 		"api-key": api_key,
 		"Content-Type": "application/json",
 	}
-	payload = {
-		"article": {
-			"title": article.get("title", "Untitled")[:80],
-			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
-			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
-		}
+	article_payload = {
+		"title": article.get("title", "Untitled")[:80],
+		"body_markdown": article.get("body_markdown", ""),
+		"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+		"published": True,
+		"tags": article.get("tags", ["python", "automation"])[:4],
 	}
+	# Optional: only the follow-up path sets a series. Absent here for every
+	# fresh article and every newsletter issue, so their payloads are unchanged.
+	series = str(article.get("series") or "").strip()
+	if series:
+		article_payload["series"] = series[:60]
+	payload = {"article": article_payload}
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)
@@ -423,4 +427,33 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
 		return {"success": True, "url": str(data.get("url") or "")}
 	except Exception as exc:
 		log.warning("[devto] update %s failed: %s", article_id, exc)
+		return {"success": False, "error": str(exc)[:200]}
+
+
+def update_series(article_id: int, series: str, api_key: str) -> dict:
+	"""Set the series on one already-published article, changing nothing else.
+
+    Body, title and tags are absent from the payload, so Forem leaves them
+    alone -- the same absent-keys rule ``update_body`` relies on, and the same
+    ``DEV_TO_API_KEY``: no new secret. Used to pull a proven parent post into
+    the series its sequel creates, so dev.to renders the series navigation on
+    the post that holds most of the traffic, not only on the sequel.
+    """
+	url = f"https://dev.to/api/articles/{int(article_id)}"
+	try:
+		resp = requests.put(
+			url,
+			headers={
+				"api-key": api_key,
+				"Content-Type": "application/json",
+				"Accept": "application/vnd.forem.api-v1+json",
+			},
+			json={"article": {"series": str(series)[:60]}},
+			timeout=30,
+		)
+		resp.raise_for_status()
+		log.info("[devto] series %r set on article %s", series[:60], article_id)
+		return {"success": True}
+	except Exception as exc:
+		log.warning("[devto] series update %s failed: %s", article_id, exc)
 		return {"success": False, "error": str(exc)[:200]}

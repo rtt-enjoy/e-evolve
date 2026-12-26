@@ -362,6 +362,15 @@ def _publish_once(
 				result["source_title"] = source.get("title", "")
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
+				result["series"] = article.get("series", "")
+
+	# Pull the parent into the series its sequel just created, so the
+	# navigation shows on the post that already earns the views. Best-effort:
+	# a failed series write must not fail the publish that already landed.
+	parent_id = article.get("_followup_of")
+	series = article.get("series", "")
+	if published and parent_id is not None and series:
+		devto.update_series(int(parent_id), series, devto_api_key)
 
 	return results, published
 
@@ -725,6 +734,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# The sequel and its parent become a dev.to series, so the navigation
+	# strip appears on the post holding the traffic, not only on the sequel.
+	article["series"] = _series_slug(target.get("title", ""))
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
@@ -743,6 +755,17 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 		"source": "dev.to",
 		"summary": target.get("description", ""),
 	}
+
+
+def _series_slug(title: str) -> str:
+	"""A stable series name derived from a parent post's title.
+
+    Deterministic on purpose: re-running the same follow-up pairing can never
+    invent a second series for one subject. Lowercase, hyphenated and capped
+    at 60 chars to fit Forem's series field.
+    """
+	slug = re.sub(r"[^a-z0-9]+", "-", str(title or "").lower()).strip("-")
+	return slug[:60]
 
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:

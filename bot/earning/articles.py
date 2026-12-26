@@ -338,8 +338,14 @@ def _publish_once(
 
 	results = []
 
+	# Every gate has run by here, so attach the internal links now: the
+	# section is rendered by devto.publish after the footer, on the same
+	# after-gates principle, and it never revises what the model wrote.
+	article = _attach_related(article, status)
+
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)
+	devto_result["related_count"] = len(article.get("_related") or [])
 	results.append(devto_result)
 
 	# Update state if at least one platform succeeded
@@ -634,6 +640,20 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Bounded snapshot of what this account has published, with the reach
+	# numbers and tags each post carries, so the publish-time related-posts
+	# pass (_attach_related) can pick proven internal links from data this
+	# cycle already fetched -- no second API call, no LLM call.
+	_history(status)["own_posts"] = [
+		{
+			"title": str(p.get("title", ""))[:120],
+			"url": str(p.get("url", "")),
+			"tags": [str(t) for t in (p.get("tags") or [])][:4],
+			"views": int(p.get("page_views") or 0),
+		}
+		for p in published
+		if p.get("url") and p.get("title")
+	][:int(_config()["history_limit"])]
 	return published
 
 
@@ -777,6 +797,35 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 		article["body_markdown"] = body.rstrip() + note
 	else:
 		article["body_markdown"] = body[:idx] + note + body[idx:]
+	return article
+
+
+def _attach_related(article: dict, status: dict) -> dict:
+	"""Pick up to two proven own posts to link from this new article.
+
+    The account's reach is top-heavy evergreen search traffic: one old post
+    holds ~40% of lifetime views, and those posts already carry the receive
+    footer. A fresh article that links them hands its new readers to the ask
+    that already exists -- deterministically, with no LLM call, and without
+    editing a single live post (that is backfill's job, already proposed
+    elsewhere). Links are chosen by tag overlap, strongest post first, and
+    never include the follow-up parent, which is linked inline already.
+    Posts with no shared tag yield nothing: an unrelated link is noise.
+    """
+	tags = {str(t).lower() for t in (article.get("tags") or [])}
+	parent = trending.normalize_title(str(article.get("_followup_title", "")))
+	own = _history(status).get("own_posts") or []
+	candidates = [
+		p for p in own
+		if isinstance(p, dict) and p.get("url")
+		and (not parent or trending.normalize_title(str(p.get("title", ""))) != parent)
+		and tags & {str(t).lower() for t in (p.get("tags") or [])}
+	]
+	candidates.sort(key=lambda p: int(p.get("views") or 0), reverse=True)
+	if candidates:
+		article["_related"] = candidates[:2]
+		log.info("[articles] related links: %s",
+				 ", ".join(str(p.get("title", ""))[:40] for p in candidates[:2]))
 	return article
 
 

@@ -313,6 +313,21 @@ def publish(article: dict, api_key: str) -> dict:
     footer is appended to what they approved.
     """
 	article = payout.add_footer(dict(article))
+	# Internal links land here, after the gates, for the same reason the footer
+	# does: the gates judge what the model wrote. The links are to this
+	# account's own already-published posts, chosen deterministically by
+	# articles._attach_related; empty means the product passed none.
+	related = [r for r in (article.get("_related") or [])
+	           if isinstance(r, dict) and str(r.get("url", "")).strip()
+	           and str(r.get("title", "")).strip()]
+	if related:
+		lines = "\n".join(
+			f"- [{str(r['title']).strip()}]({str(r['url']).strip()})" for r in related
+		)
+		article["body_markdown"] = (
+			str(article.get("body_markdown", "")).rstrip()
+			+ "\n\n## Related reading\n\n" + lines + "\n"
+		)
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.
 	article["title"] = fix_title_casing(article.get("title", "")) or "Untitled"

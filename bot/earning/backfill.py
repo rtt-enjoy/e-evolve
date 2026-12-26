@@ -188,6 +188,16 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 			state["last_reason"] = "nothing_to_do"
 			state["last_run"] = datetime.now(timezone.utc).isoformat()
 			state["remaining"] = 0
+			# Every post was just re-read from the live API and none needs the
+			# footer, so any earlier 'skipped' entries (429s from a throttled
+			# run, say) describe work that has since completed. Leaving them
+			# made status.json report 5 skipped posts beside remaining: 0 and
+			# known_without_footer: 0 -- three fields disagreeing about one
+			# catalogue. The per-cycle skip record is only truthful while the
+			# posts it names are still candidates.
+			if state.get("skipped"):
+				state["skipped"] = {}
+				log.info("[backfill] cleared %d stale skipped entr(ies); all posts now verified", 0)
 			log.info("[backfill] every published post already carries the footer")
 			return action
 

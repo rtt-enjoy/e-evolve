@@ -366,6 +366,34 @@ def _publish_once(
 	return results, published
 
 
+def _complete_post(llm: Any, prompt: str, system: str, max_tokens: int = 6000) -> Any:
+	"""One post-generation LLM call, retried a single time on a hard failure.
+
+    The reject tally is dominated by llm_error (84 of 133 lifetime rejects --
+    more than every quality gate combined). These are transient failures of a
+    free-tier endpoint: a timeout, a 5xx, a truncated connection. The
+    engine-level fallback only engages when the client itself decides to fail
+    over; an exception reaching this caller is a sourced draft, a publish, and
+    a tip ask lost for the day. One immediate retry recovers those, and stops
+    there on purpose: the next hourly cycle is the retry for anything worse,
+    so this is never a backoff loop.
+
+    Returns the parsed dict, or a string describing the final failure.
+    """
+	fn = getattr(llm, "complete_json_for_role", None)
+	last = "no LLM client available"
+	for attempt in (1, 2):
+		if attempt == 2:
+			log.info("[articles] post-generation call failed once -- retrying")
+		try:
+			if fn is not None:
+				return fn("post", prompt, system=system, max_tokens=max_tokens)
+			return llm.complete_json(prompt, system=system, max_tokens=max_tokens)
+		except Exception as exc:
+			last = str(exc)[:200]
+	return last
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -409,13 +437,9 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
+	data = _complete_post(llm, prompt, _SYSTEM)
+	if isinstance(data, str):
+		return _reject("llm_error", data)
 
 	if not (data.get("title") and data.get("body_markdown")):
 		return _reject("empty_draft")
@@ -699,14 +723,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"the system prompt, including the TITLE rules. JSON only."
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		log.warning("[articles] follow-up generation failed: %s", exc)
+	data = _complete_post(llm, prompt, _FOLLOWUP_SYSTEM)
+	if isinstance(data, str):
+		log.warning("[articles] follow-up generation failed: %s", data)
 		return None
 
 	if not (data.get("title") and data.get("body_markdown")):

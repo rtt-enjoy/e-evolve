@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T14:03:58.610294+00:00",
-  "total_runs": 3568,
+  "last_run": "2026-12-26T15:04:00.596475+00:00",
+  "total_runs": 3569,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,41 +34,24 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic publish-time related-posts pass: every new article carries up to two links to this account's own highest-traffic posts sharing a tag, appended after the gates alongside the footer, so new readers are routed into the evergreen back catalogue where the receive ask already lives.",
+    "summary": "Clears stale backfill 'skipped' entries once every post is verified footer-bearing, so status.json stops reporting 5 throttled-but-actually-done posts beside remaining: 0 \u2014 a reporting contradiction the doctrine (Principle 3d) says must not stand.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Record a bounded snapshot of our own published posts (title, url, tags, views) during the stats refresh the cycle already performs, so the related-posts pass can pick proven links with no second API call and no LLM call."
-      },
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "Render the related-links section inside the one publish call both products share, appended after the footer and after every gate, so a third product cannot ship links that bypass the same after-gates rule and the links are always to posts this account already controls."
+        "file": "bot/earning/backfill.py",
+        "reason": "Root cause lives here: the nothing_to_do branch sets remaining: 0 but never clears state['skipped'], so 429 entries from an earlier throttled run persist forever beside a 'complete' verdict. The stale map is exactly the self-contradictory reporting Principle 3d warns about, and it misleads the owner into thinking five readers still see no ask when receipt_check (known_without_footer = 0) proves they all do."
       }
     ],
-    "suggestions": [
-      {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt receive surface: one manual edit carries the ask on every profile visit permanently, and readers arriving via the new related-reading links click through the same byline.",
-        "owner_action": "Paste the payout heading and Solana address from status[\"payout_public\"] into the Bio field at dev.to/settings.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Append the heading and full address from payout_public to the Bio field and save. The API cannot write this field, which is why it stays an owner action."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the account's reach is top-heavy evergreen search traffic, and this moves new-article readers onto posts that already carry the footer instead of spending another day chasing a fresh-trending lottery.",
+    "suggestions": [],
+    "direction": "Checklist step 1 (receive-path truth) and step 4 (reach work must be reported honestly); Principle 3d \u2014 a status field that reports a problem is code, and code has bugs.",
     "evidence": [
-      "article_stats.count = 89 but article_stats.best_views = 4428 of total_views = 11122 \u2014 one old evergreen post holds ~40% of every view the account has ever had",
-      "article_stats.avg_views = 125.0 \u2014 the typical fresh article reaches almost nobody on its own",
-      "receipt_check.covered / published_total = 50 / 90 and backfill.remaining = 0 \u2014 the back catalogue footer is live, so traffic routed there reaches a real receive path",
-      "newsletter/article cross-promotion and back-catalogue editing lanes are already proposed elsewhere; nothing currently links new posts to proven old ones",
-      "article_rejects.counts.llm_error = 84 dominates rejects, so any plan needing extra LLM calls per article would mostly fail \u2014 this pass is deterministic and costs zero LLM calls"
+      "backfill.remaining = 0 and backfill.last_reason = 'nothing_to_do', yet backfill.skipped holds 5 posts ('4430049', '4368781', '4545446', '4421693', '4562180') each with a stale '429 Client Error'",
+      "receipt_check.known_without_footer = 0 \u2014 the independent observer confirms those same posts already carry the footer, so the skipped entries describe work that was in fact completed",
+      "backfill.updated_total = 11 with done_ids covering all 11 posts, while the skipped map still claims 5 outstanding failures"
     ],
-    "money_path": "reach-only into the live receive path: the links route readers from each new post onto proven high-traffic posts that carry the tip footer (wallet.received_total_usd is still 0.0; nothing here invents revenue).",
-    "verify": "Deterministic, no LLM call. Next cycle: article_history.own_posts appears in status.json populated with title/url/tags/views, and the next published article's result carries related_count >= 0; on a tag-matched day the live post body ends with a '## Related reading' section linking two own posts, appended after every gate ran. No gate, footer wording, or prompt changes.",
+    "money_path": "none (maintenance) \u2014 the receive path is live and verified; this only stops the status snapshot from telling the owner that five footered posts still owe work.",
+    "verify": "Added tests in bot/tests.py: (1) a run that returns nothing_to_do empties backfill.skipped; (2) a run that genuinely fails an update keeps its skipped entry; (3) a run that later succeeds on a previously skipped post clears that one id. Next cycle, status.json should show backfill.skipped = {} while remaining stays 0.",
     "error": null,
-    "branch": "evolve/1.41.1-20261226-140502",
+    "branch": "evolve/1.41.1-20261226-150439",
     "proposed_version": "1.41.1"
   },
   "last_earning": {
@@ -89,7 +72,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 65,
+  "last_cycle_seconds": 41,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2923,7 +2906,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T14:03:58.830827+00:00",
+    "checked_at": "2026-12-26T15:04:00.912872+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3391,7 +3374,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261226-140502",
+  "last_evolution_branch": "evolve/1.41.1-20261226-150439",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 89,
@@ -3759,35 +3742,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T14:05:02.716594+00:00",
+    "last_run": "2026-12-26T15:04:40.373665+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-26T14:05:02.970402+00:00",
+    "last_run": "2026-12-26T15:04:40.649299+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5012890,
-        "at": "2026-12-26T03:05:34.365249+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-26T04:03:51.360009+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-26T04:03:51.360009+00:00",
-        "ok": true
-      },
       {
         "id": 4859277,
         "at": "2026-12-26T04:03:51.360009+00:00",
@@ -3999,11 +3967,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T14:05:02.970402+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-26T14:05:02.970402+00:00",
         "ok": true
@@ -4021,6 +3984,26 @@
       {
         "id": 4568987,
         "at": "2026-12-26T14:05:02.970402+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T15:04:40.649299+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-26T15:04:40.649299+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-26T15:04:40.649299+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-26T15:04:40.649299+00:00",
         "ok": true
       }
     ],

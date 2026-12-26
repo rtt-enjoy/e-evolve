@@ -542,6 +542,12 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 # ties between comparable sources rather than promoting a weak one.
 _ARCHETYPE_BONUS = 12.0
 _ARCHETYPE_BONUS_STEP = 4.0
+# A proven *subject* is worth a little more than a proven shape: on this
+# account the top post (4428 views against a 125 average) shows readers arrive
+# for subjects, not structures. Still capped below _ARCHETYPE_BONUS so shape —
+# the wider signal with the larger sample — wins when the two conflict.
+_TOPIC_BONUS = 10.0
+_TOPICS_MIN_POSTS = 3
 
 _ARCHETYPE_ANGLES = {
 	"problem-workaround": (
@@ -852,13 +858,42 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
 			 for i, name in enumerate(preferred)}
 
+	# Subjects, not just shapes. winning_tags is what actually drew readers
+	# here (the Nitter post's twitter/selfhosting/privacy cluster is 35x the
+	# account average), yet until now nothing read it when choosing a source.
+	# A tag counts only when at least that many posts carried it, so one lucky
+	# post cannot seed a topic (Principle 3j, same sample rule as archetypes).
+	topics = _proven_topics(status)
+
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
-		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
+		score = float(item.get("score", 0)) + bonus.get(kind, 0.0)
+		if topics:
+			haystack = f"{item.get('title', '')} {item.get('summary', '')}".lower()
+			matched = [t for t in topics if t in haystack]
+			if matched:
+				score += _TOPIC_BONUS
+				item["_topic_match"] = matched[0]
+		return -score
 
 	ordered = sorted(candidates, key=key)
-	log.info("[articles] source order steered toward %s", ", ".join(preferred))
+	log.info("[articles] source order steered toward %s (topics: %s)",
+			 ", ".join(preferred), ", ".join(topics) or "none")
 	return ordered
+
+
+def _proven_topics(status: dict) -> list[str]:
+	"""Winning tags backed by a real sample, for use as search terms.
+
+	``winning_tags`` is devto_stats' own ranking, so it is trusted for order;
+	the sample rule here only gates whether the ranking is large enough to act
+	on. Returned lowercase so the substring match in the sort key is exact.
+	"""
+	stats = status.get("article_stats") or {}
+	count = int(stats.get("count") or 0)
+	if count < _TOPICS_MIN_POSTS:
+		return []
+	return [str(t).lower() for t in (stats.get("winning_tags") or []) if str(t).strip()]
 
 
 def _history(status: dict) -> dict:

@@ -405,8 +405,10 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"tradeoffs, and failure modes the source does not cover. Do not reword the "
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
-		"TITLE and TAGS rules. JSON only."
+		"TITLE and TAGS rules."
 		+ _audience_guidance(status)
+		+ "\n\nRespond with ONLY a single JSON object matching the schema in the "
+		"system prompt. Nothing else."
 	)
 
 	try:
@@ -592,12 +594,35 @@ def _audience_guidance(status: dict) -> str:
 		"AUDIENCE EVIDENCE -- measured from this account's own published posts, "
 		"not a guess. Weight it above your instinct about what 'should' do well:",
 	]
+	# Cite the measurement, not just the verdict. "Earns the most engagement"
+	# asks the model to take the editor's word for it; the actual average, set
+	# against the account's own baseline, is evidence a model can weight. Rows
+	# are already filtered to n>=3 by preferred_archetypes (Principle 3j), so
+	# every number quoted here is a real sample, never a single lucky post.
+	account_avg = status.get("article_stats", {}).get("avg_views")
+	rows = {r.get("archetype"): r for r in (report.get("archetypes") or [])}
 	for rank, name in enumerate(preferred):
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
-		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
-		lines.append(f"- The '{name}' kind {lead}. {hint}")
+		row = rows.get(name) or {}
+		avg = row.get("avg_engagement")
+		count = row.get("count")
+		if isinstance(avg, (int, float)) and isinstance(count, int):
+			lead = (
+				f"The '{name}' kind is this account's strongest shape: "
+				f"{count} posts averaging {avg:.0f} engagement"
+			)
+			if isinstance(account_avg, (int, float)) and account_avg > 0:
+				lead += f" against an account average of {account_avg:.0f}"
+			lead += "."
+		else:
+			lead = (
+				f"The '{name}' kind "
+				+ ("earns the most engagement here" if rank == 0
+				   else "also performs well here") + "."
+			)
+		lines.append(f"- {lead} {hint}")
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:

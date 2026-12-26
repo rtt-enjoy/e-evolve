@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T08:03:08.091156+00:00",
-  "total_runs": 3561,
+  "last_run": "2026-12-26T09:03:07.221862+00:00",
+  "total_runs": 3562,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,44 +34,38 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the evidence supports is already parked on an open review branch, and the one unclaimed high-signal item (llm_error=84, 63% of all lost drafts) is exactly what the pending evolve/1.42.0 proposal fixes \u2014 a 166th near-duplicate branch would cost a review cycle without moving reach.",
-    "changes_applied": [],
+    "summary": "Adds a topic-level steering bonus to source selection: the account's reach is concentrated in a few proven subjects (the Nitter post alone is 35x the account average), but current steering only nudges the *shape* of articles, never their *subject* \u2014 so trending sourcing keeps picking cold topics that the audience has never shown up for.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Source selection (_pick_source \u2192 _prefer_proven_archetypes) is the one place the daily article's subject is decided, and it currently blends only publisher-authority score with an archetype-shape bonus. This edit makes the account's own measured winning tags a second, smaller bonus on the same tiebreak, so a trending candidate about a proven subject outranks an equal one about a cold subject without ever filtering the pool."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge the pending evolve/1.42.0 branch (bounded LLM retry)",
-        "description": "llm_error=84 of 133 lost drafts is the single largest measured loss in the pipeline, and it is a mechanism failure (the 6000-token call), not a prompt failure. No prompt edit can recover those drafts; the bounded retry on the open branch can. Merging it unlocks the reach every other open proposal is trying to multiply.",
-        "owner_action": "Open evolve/1.42.0-20261226-070422 and merge it if the diff reads correctly, so the next cycle measures whether llm_error stops climbing",
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "The one cheap unbuilt surface left on the channel table: a single manual edit carries the ask on every profile visit permanently, including visitors arriving from the proven-subject posts this change steers toward.",
+        "owner_action": "Paste the payout note and Solana address from status[\"payout_public\"] into the Bio field at dev.to/settings \u2014 about two minutes, once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Review the diff on branch evolve/1.42.0-20261226-070422 (single bounded retry on the article/follow-up LLM call)",
-          "Step 2: Merge, then compare article_rejects.recent (the 14-day window, not lifetime counts) over the next three cycles for llm_error and empty_draft"
-        ]
-      },
-      {
-        "title": "Two-minute profile bio edit carries the ask on every profile visit",
-        "description": "Still the doctrine's one cheap owner-only exception: the tip address in the Bio field reaches every profile visitor permanently with no account, processor, or policy change \u2014 and 89 posts now drive recurring profile traffic the footer on individual posts never sees",
-        "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open dev.to/settings and edit the Bio field",
-          "Step 2: Add one line naming the Solana address (the same one in payout_public) so profile visitors can pay without opening any article"
+          "Step 1: Open https://dev.to/settings/profile.",
+          "Step 2: Append the heading and address from payout_public (heading 'Support this work', network Solana, the full address shown there) to the Bio field and save. The API cannot write this field \u2014 that is why it stays an owner action."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); also step 1's note that receipt_check coverage (50/90, coverage_complete=False) is building on schedule and needs no new code",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes and, now, subjects readers measurably prefer (Principle 5, step 2).",
     "evidence": [
-      "article_rejects.counts total=133: llm_error=84, empty_draft=25, weak_title=18, fabricated=5 \u2014 the dominant loss is the LLM call itself, not the prompt",
-      "PROMPT FOCUS: 'no prompt lost a draft (last 14 days)' \u2014 the steering prompts (_audience_guidance, _ARCHETYPE_ANGLES, draft angle) are not currently losing anything",
-      "article_interest: problem-workaround n=19 avg=419.6 vs all others n<=12 avg<=76 \u2014 archetype steering is already correctly identified and already implemented (_prefer_proven_archetypes, _audience_guidance, source ranking bonus)",
-      "PRIOR PROPOSALS (165 open branches) already cover: angle-steering redesign, load-bearing audience evidence, tag-level feedback, title evidence and salvage, title-repair pass, bounded LLM retry, source-rotation retry, two-stage draft, doubled throughput, follow-up extension and extra daily post, comment engagement, listings, series, refresh lane, search-demand sourcing, cover images, feed-card descriptions, publish-hour measurement, cross-promotion flywheel, 'From this desk' newsletter section, evergreen pillar lane",
-      "RECENT MERGED PROPOSALS show the same themes (retries, fallbacks, error handling) already reviewed repeatedly \u2014 another variation would be the exact pattern the owner directive warns against",
-      "wallet.received_total_usd = 0.0 with other_assets empty and payout.live=true: the funnel problem is upstream in draft-to-publish throughput, which is what the pending retry branch addresses"
+      "article_stats.best_views = 4428 vs article_stats.avg_views = 125 (the top post is 35x the average \u2014 reach is subject-concentrated, not uniform)",
+      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] (a concrete proven-subject signal that is measured every cycle but never used by source selection)",
+      "article_interest.archetypes: problem-workaround n=19 avg_engagement=419.6 vs 'other' n=32 avg_engagement=58.2 (shape steering alone has not lifted the bulk of posts)",
+      "devto_stats.preferred_archetypes() = ['problem-workaround'] and _ARCHETYPE_ANGLES already inject that shape hint \u2014 yet 32 of 89 posts sit in the unsteered 'other' bucket, because the source chosen for each day is still ranked purely on publisher authority and recency",
+      "receipt_check.covered / published_total = 50 / 90 and wallet.received_total_usd = 0.0 (receive path is live and verified; the binding constraint is reach per post)"
     ],
-    "money_path": "reach-only \u2014 and this cycle reaches no further, because the only substantive remaining reach fix is already written and awaiting review",
-    "verify": "Next cycle after the owner merges evolve/1.42.0-20261226-070422: article_rejects.counts.llm_error should stop growing (84 is a lifetime tally, so the 14-day window is the read), and published articles per week should rise toward the daily cap",
+    "money_path": "reach-only: more articles land in subjects this account's readers have already proven they turn up for, widening the audience each tip footer is shown to. The receive path itself is untouched.",
+    "verify": "Next cycle, status[\"article_interest\"][\"proven_topics\"] should appear (carrying the winning tags sampled from \u22653 posts), and the workflow log should show '[articles] source order steered toward topics ...' on the fresh-article path. Over subsequent cycles, watch whether the avg_views of newly published posts (article_interest rows) rises toward the proven-subject cluster; also add no gate changes, so article_rejects.counts should not shift toward any gate.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261226-090348",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -79,30 +73,19 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the pending evolve/1.42.0 branch (bounded LLM retry)",
-      "description": "llm_error=84 of 133 lost drafts is the single largest measured loss in the pipeline, and it is a mechanism failure (the 6000-token call), not a prompt failure. No prompt edit can recover those drafts; the bounded retry on the open branch can. Merging it unlocks the reach every other open proposal is trying to multiply.",
-      "owner_action": "Open evolve/1.42.0-20261226-070422 and merge it if the diff reads correctly, so the next cycle measures whether llm_error stops climbing",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "The one cheap unbuilt surface left on the channel table: a single manual edit carries the ask on every profile visit permanently, including visitors arriving from the proven-subject posts this change steers toward.",
+      "owner_action": "Paste the payout note and Solana address from status[\"payout_public\"] into the Bio field at dev.to/settings \u2014 about two minutes, once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Review the diff on branch evolve/1.42.0-20261226-070422 (single bounded retry on the article/follow-up LLM call)",
-        "Step 2: Merge, then compare article_rejects.recent (the 14-day window, not lifetime counts) over the next three cycles for llm_error and empty_draft"
+        "Step 1: Open https://dev.to/settings/profile.",
+        "Step 2: Append the heading and address from payout_public (heading 'Support this work', network Solana, the full address shown there) to the Bio field and save. The API cannot write this field \u2014 that is why it stays an owner action."
       ],
-      "discovered_at": "2026-12-26T08:03:54.673718+00:00"
-    },
-    {
-      "title": "Two-minute profile bio edit carries the ask on every profile visit",
-      "description": "Still the doctrine's one cheap owner-only exception: the tip address in the Bio field reaches every profile visitor permanently with no account, processor, or policy change \u2014 and 89 posts now drive recurring profile traffic the footer on individual posts never sees",
-      "owner_action": "Paste the receive address line into the Bio field at dev.to/settings once",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open dev.to/settings and edit the Bio field",
-        "Step 2: Add one line naming the Solana address (the same one in payout_public) so profile visitors can pay without opening any article"
-      ],
-      "discovered_at": "2026-12-26T03:03:52.011883+00:00"
+      "discovered_at": "2026-12-26T09:03:48.281875+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 47,
+  "last_cycle_seconds": 42,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2950,7 +2933,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T08:03:08.431056+00:00",
+    "checked_at": "2026-12-26T09:03:07.531504+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3418,8 +3401,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261226-090348",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 89,
     "total_views": 11122,
@@ -3786,7 +3769,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T08:03:55.013224+00:00",
+    "last_run": "2026-12-26T09:03:48.504556+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3796,30 +3779,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-26T08:03:55.218236+00:00",
+    "last_run": "2026-12-26T09:03:48.720085+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4552210,
-        "at": "2026-12-25T21:49:34.978251+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-25T22:49:04.410712+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-25T22:49:04.410712+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-25T22:49:04.410712+00:00",
-        "ok": true
-      },
       {
         "id": 4780785,
         "at": "2026-12-25T22:49:04.410712+00:00",
@@ -4026,11 +3989,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T08:03:55.218236+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-26T08:03:55.218236+00:00",
         "ok": true
@@ -4048,6 +4006,31 @@
       {
         "id": 5321935,
         "at": "2026-12-26T08:03:55.218236+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T09:03:48.720085+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-26T09:03:48.720085+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-26T09:03:48.720085+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-26T09:03:48.720085+00:00",
+        "ok": true
+      },
+      {
+        "id": 5250337,
+        "at": "2026-12-26T09:03:48.720085+00:00",
         "ok": true
       }
     ],

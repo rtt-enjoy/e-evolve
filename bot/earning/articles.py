@@ -599,11 +599,44 @@ def _audience_guidance(status: dict) -> str:
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
 
+		# The measured exemplar, not just the category. A shape description
+		# still lets the model write an abstract headline; naming the actual
+		# best-performing title of that kind, with its measured engagement,
+		# shows the specificity bar it must clear. Every number here is read
+		# from this account's own published stats -- nothing is invented.
+		row = next(
+			(r for r in report.get("archetypes", []) if r.get("archetype") == name),
+			None,
+		)
+		if row and row.get("best_title"):
+			lines.append(
+				f"  The clearest proof on this account is {row['best_title']!r}, "
+				f"which earned about {int(row.get('avg_engagement') or 0)} "
+				"average engagements per post of this kind -- roughly the account "
+				"median's multiplier. Match that level of specificity: your title "
+				"must name the exact technology, the exact failure or payoff, and "
+				"the escape route the reader gets. A title that could describe ten "
+				"different articles is not specific enough."
+			)
+
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
 		lines.append(
 			f"- The '{weak}' kind has earned the least engagement here. Avoid that "
 			"shape unless the source genuinely demands it."
+		)
+
+	# Tags are dev.to's distribution mechanism, and this account has measured
+	# which ones actually drew readers. Naming them here gives the tag choice
+	# an evidence base instead of the static large-tag list alone.
+	proven_tags = [
+		str(t) for t in (status.get("article_stats") or {}).get("winning_tags", [])
+	][:4]
+	if proven_tags:
+		lines.append(
+			"- Tags that have demonstrably drawn readers on this account: "
+			+ ", ".join(proven_tags)
+			+ ". Where one honestly fits your subject, include it among your four."
 		)
 
 	lines.append(

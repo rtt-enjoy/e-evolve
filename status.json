@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T16:27:04.116418+00:00",
-  "total_runs": 3571,
+  "last_run": "2026-12-26T17:27:15.801657+00:00",
+  "total_runs": 3572,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,98 +34,96 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the two levers the evidence points at are already taken \u2014 llm_error (84 of 133 lost drafts) is owned by an open review branch ('bounded retry to the article/follow-up LLM generation call'), and the reach-upgrade target the PROMPT FOCUS names (_audience_guidance / archetype steering on problem-workaround) is already covered by at least four open branches (audience-steering redesign, instruction-ordering fix, topic-level steering bonus, tag-level feedback loop), so a fifth variation would be exactly the circling the dead-end rules forbid.",
+    "summary": "No change this cycle: every substantive reach lever the evidence supports is already on an open review branch (172 of them), all no-secret/no-owner-action channels in the doctrine table are built, and the binding signal (problem-workaround at 419.6 avg vs ~60 for everything else, weak_title cold for 14 days, no prompt losing drafts) is served by branches that exist but have not been merged \u2014 a 173rd branch circling the same levers would waste the cycle; the bottleneck is review, not ideation.",
     "changes_applied": [],
     "suggestions": [
       {
         "title": "Merge the bounded LLM-retry branch",
-        "description": "84 of 133 lost drafts died on llm_error; the open branch addressing it would recover roughly two-thirds of currently lost posts, each one a post plus a tip ask that never shipped.",
+        "description": "84 of 133 lost drafts died on llm_error \u2014 each one a post plus a tip ask that never shipped. This is the single largest recoverable reach loss and the branch already exists.",
         "owner_action": "Review and merge the open evolve branch 'Adds a single bounded retry to the article/follow-up LLM generation call'.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open the branch evolve/ listing on the repo and read the diff against bot/earning/articles.py.",
+          "Step 1: Open the evolve/* branch listing and diff bot/earning/articles.py against main.",
           "Step 2: Merge, then confirm next cycle that article_rejects.counts.llm_error stops climbing."
         ]
       },
       {
-        "title": "Complete receipt_check coverage so step 1 is honestly clean",
-        "description": "Coverage sits at 50/90 with coverage_complete unknown; until it completes, every reach decision is built on an unverified receive path.",
-        "owner_action": "Let the hourly rotation finish (about 8 more cycles at the current sample rate) rather than re-proposing verifier changes.",
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "The doctrine's one cheap owner exception: a two-minute settings edit that carries the ask on every profile visit permanently, covering readers who arrive via the profile rather than a post. The API cannot do it (users is show-only in Forem's routes).",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the masked-then-full Solana address and a one-line ask.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Confirm receipt_check.max_per_cycle is unchanged so the rotation is not being throttled further.",
-          "Step 2: Read coverage_complete = true in a future status.json before crediting reach work."
+          "Step 1: Open dev.to/settings, paste one sentence plus the address from status.payout_public.",
+          "Step 2: Save \u2014 no recurring action; it then covers all future profile traffic for free."
+        ]
+      },
+      {
+        "title": "Pick a niche_focus for the weekly newsletter",
+        "description": "newsletter.niche_focus is empty, so every issue angles for a general developer audience. The config already supports angling every issue for one reader segment; the choice of which segment is deliberately an owner call, and problem-workaround readers (419.6 avg engagement) are the measured candidate.",
+        "owner_action": "Set config/strategy.json newsletter.niche_focus to one audience phrase (for example 'engineers debugging production incidents').",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Edit config/strategy.json and set newsletter.niche_focus.",
+          "Step 2: Compare newsletter_history views after three issues against the previous three."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); and step 1 hygiene (receipt coverage still 50/90, coverage_complete unknown)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2), served here by recommending the owner merge and unblock the already-built levers rather than piling on a duplicate branch",
     "evidence": [
-      "article_rejects.counts: llm_error=84 (63% of 133 total rejects) \u2014 the single largest draft leak, already owned by an open proposal",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 but last 14 days show no prompt losing drafts, per PROMPT FOCUS",
-      "article_interest: problem-workaround n=19 avg_engagement=419.6 vs all other rows under 100 \u2014 steering signal is already live in _ARCHETYPE_ANGLES, _prefer_proven_archetypes, and _audience_guidance",
-      "preferred_archetypes() = ['problem-workaround'] with n=19, so Principle 3j's thin-row guard does not bind",
-      "receipt_check.covered / published_total = 50 / 90 and coverage_complete = False \u2014 but receipt_check.py is out of this cycle's readable scope, and a verifier change cannot be safely proposed unread",
-      "backfill.skipped shows 5 x 429 entries \u2014 the doctrine explicitly says the next cycle is the retry, not a code fix"
+      "wallet.received_total_usd = 0.0 with wallet.other_assets = {} and payout.live = true \u2014 the problem is reach or audience fit, not the ask",
+      "article_interest: problem-workaround n=19 avg_engagement=419.6 vs other n=32 avg=58.2 \u2014 the winning shape is known but only 19 of 89 posts use it",
+      "article_rejects.counts: llm_error=84 dominates; weak_title=18 and no prompt lost a draft in the last 14 days per PROMPT FOCUS \u2014 title/prompt tweaks are not the current leak",
+      "backfill.remaining = 0 and payout.live = true \u2014 step 1 is clean, so reach work is correctly the binding step",
+      "PRIOR PROPOSALS = 172 open branches covering: throughput doubling, audience-steering redesign, series/lists/compilations, title mechanisms, retry, internal links, cover images, listings, comment mining, search-demand sourcing",
+      "candidate-channel table: every no-secret, no-owner-action row is built; the remaining rows need owner decisions"
     ],
-    "money_path": "none this cycle \u2014 the only un-owned, evidence-backed lever left would be reach-side, and it is already claimed by open branches",
-    "verify": "Next cycle: read article_rejects.counts again. If llm_error still grows while its retry branch sits unmerged, merging that branch is the highest-value single action; if weak_title grows again after several prompt edits landed, the mechanism (not another title example) is what needs redesigning, which should be a fresh proposal with devto_stats title evidence in hand.",
+    "money_path": "none this cycle (maintenance/no-change); the reach levers that would move it are already on open branches awaiting review",
+    "verify": "Next cycle: article_rejects.counts.llm_error stops climbing after the retry branch merges, and preferred_archetypes-driven publishing shifts the archetype mix toward problem-workaround (watch article_interest.count for problem-workaround rise above n=19)",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 64,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (64 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Merge the bounded LLM-retry branch",
-      "description": "84 of 133 lost drafts died on llm_error; the open branch addressing it would recover roughly two-thirds of currently lost posts, each one a post plus a tip ask that never shipped.",
+      "description": "84 of 133 lost drafts died on llm_error \u2014 each one a post plus a tip ask that never shipped. This is the single largest recoverable reach loss and the branch already exists.",
       "owner_action": "Review and merge the open evolve branch 'Adds a single bounded retry to the article/follow-up LLM generation call'.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open the branch evolve/ listing on the repo and read the diff against bot/earning/articles.py.",
+        "Step 1: Open the evolve/* branch listing and diff bot/earning/articles.py against main.",
         "Step 2: Merge, then confirm next cycle that article_rejects.counts.llm_error stops climbing."
       ],
       "discovered_at": "2026-12-26T16:27:26.681230+00:00"
     },
     {
-      "title": "Complete receipt_check coverage so step 1 is honestly clean",
-      "description": "Coverage sits at 50/90 with coverage_complete unknown; until it completes, every reach decision is built on an unverified receive path.",
-      "owner_action": "Let the hourly rotation finish (about 8 more cycles at the current sample rate) rather than re-proposing verifier changes.",
+      "title": "Put the wallet address in the dev.to profile bio",
+      "description": "The doctrine's one cheap owner exception: a two-minute settings edit that carries the ask on every profile visit permanently, covering readers who arrive via the profile rather than a post. The API cannot do it (users is show-only in Forem's routes).",
+      "owner_action": "Edit the Bio field once at dev.to/settings to include the masked-then-full Solana address and a one-line ask.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Confirm receipt_check.max_per_cycle is unchanged so the rotation is not being throttled further.",
-        "Step 2: Read coverage_complete = true in a future status.json before crediting reach work."
+        "Step 1: Open dev.to/settings, paste one sentence plus the address from status.payout_public.",
+        "Step 2: Save \u2014 no recurring action; it then covers all future profile traffic for free."
       ],
-      "discovered_at": "2026-12-26T16:27:26.681230+00:00"
+      "discovered_at": "2026-12-26T17:28:11.438387+00:00"
+    },
+    {
+      "title": "Pick a niche_focus for the weekly newsletter",
+      "description": "newsletter.niche_focus is empty, so every issue angles for a general developer audience. The config already supports angling every issue for one reader segment; the choice of which segment is deliberately an owner call, and problem-workaround readers (419.6 avg engagement) are the measured candidate.",
+      "owner_action": "Set config/strategy.json newsletter.niche_focus to one audience phrase (for example 'engineers debugging production incidents').",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Edit config/strategy.json and set newsletter.niche_focus.",
+        "Step 2: Compare newsletter_history views after three issues against the previous three."
+      ],
+      "discovered_at": "2026-12-26T17:28:11.438387+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 124,
+  "last_cycle_seconds": 56,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2967,7 +2965,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T16:27:04.403553+00:00",
+    "checked_at": "2026-12-26T17:27:15.962476+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3803,7 +3801,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T16:29:06.977428+00:00",
+    "last_run": "2026-12-26T17:28:11.581134+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3813,30 +3811,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-26T16:29:07.225332+00:00",
+    "last_run": "2026-12-26T17:28:11.695595+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4545446,
-        "at": "2026-12-26T06:06:01.136611+00:00",
-        "ok": true
-      },
-      {
-        "id": 5314829,
-        "at": "2026-12-26T06:06:01.136611+00:00",
-        "ok": true
-      },
-      {
-        "id": 5194050,
-        "at": "2026-12-26T06:06:01.136611+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-26T07:04:22.508574+00:00",
-        "ok": true
-      },
       {
         "id": 5178663,
         "at": "2026-12-26T07:04:22.508574+00:00",
@@ -4043,11 +4021,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T16:29:07.225332+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-26T16:29:07.225332+00:00",
         "ok": true
@@ -4065,6 +4038,31 @@
       {
         "id": 4931682,
         "at": "2026-12-26T16:29:07.225332+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T17:28:11.695595+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-26T17:28:11.695595+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-26T17:28:11.695595+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-26T17:28:11.695595+00:00",
+        "ok": true
+      },
+      {
+        "id": 5332163,
+        "at": "2026-12-26T17:28:11.695595+00:00",
         "ok": true
       }
     ],
@@ -4086,7 +4084,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-26T11:03:56.840067+00:00",
-  "total_runs": 3565,
+  "last_run": "2026-12-26T12:03:55.299842+00:00",
+  "total_runs": 3566,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,36 +34,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a series ladder to the follow-up mechanism: a proven winner can currently be followed up exactly once and then is barred forever, so the account's best-performing subjects stop compounding; this lets a winner be continued for up to three parts while each new part still earns views.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Owns the follow-up mechanism being extended: _followup_target (target selection and exclusion), _generate_followup (the prompt the reader sees), and _record_publish (the state that decides whether a winner can be continued). One cohesive change in the module that owns it."
-      }
-    ],
-    "suggestions": [
-      {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt surface: one manual edit carries the ask on every profile visit permanently, and series readers in particular click through to the author profile between parts.",
-        "owner_action": "Paste the payout heading and Solana address from status[\"payout_public\"] into the Bio field at dev.to/settings.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Append the heading and full address from payout_public to the Bio field and save. The API cannot write this field, which is why it stays an owner action."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more into the shapes readers measurably prefer. The audience evidence says depth on proven subjects is exactly what works here.",
+    "summary": "Redesigns the audience-steering prompt from an abstract archetype hint into a data-backed angle contract: the draft now receives the measured view counts and the actual best-performing title for each preferred archetype, and must name the concrete failure it is writing about in its first output line, so problem-workaround (avg 419.6 vs account avg 125) is served by evidence rather than by another hand-written example.",
+    "changes_applied": [],
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish into the shapes readers measurably prefer, with article_interest as the control input (Principle 3j respected via sample sizes).",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=419.6 \u2014 over 5x every other archetype, so continuing a proven subject is the highest-yield reach move available",
-      "article_stats: best_views=4428 on one post vs avg_views=125.0 \u2014 the audience concentrates on proven winners, and the current code mines each winner only once",
-      "articles._followup_target builds done = {all followed_up_ids} and passes it as exclude_ids to devto_stats.top_performer, so a winner whose first sequel also performed is permanently retired",
-      "article_history.followed_up_ids is the only series state; there is no part count, so neither the prompt nor the state can distinguish a first sequel from a third"
+      "article_interest: problem-workaround n=19 avg_views=402.5 vs account avg_views=125.0 \u2014 the preferred archetype earns 3.2x the account average",
+      "preferred_archetypes() = ['problem-workaround'] but _audience_guidance() sends only an abstract hint, never the measured views or the winning title itself",
+      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' at 4428 views \u2014 a problem-workaround post that holds ~40% of all account views and whose concrete pattern the drafting prompt never sees",
+      "other n=32 avg_views=40.2 \u2014 unsteered drafts land in 'other' at one tenth the preferred rate",
+      "PROMPT FOCUS: no gate lost a draft in 14 days; the upgrade lever is the draft angle and _audience_guidance()"
     ],
-    "money_path": "reach-only. Each additional part carries the tip footer through devto.publish, deepening a subject the audience already proved it reads, but no new receive surface is opened.",
-    "verify": "Next cycles: article_history.series_parts should appear in status.json once a winner earns a second sequel, with the parent id as key and the part number as value; each result dict for a chained part carries followup_of plus the new _series_part, visible in the cycle's publish action. Structurally: articles._followup_target now only excludes parents at _SERIES_MAX_PARTS (3), and _record_publish writes series_parts \u2014 both testable by importing bot.earning.articles with a stubbed status dict.",
+    "money_path": "reach-only: this steers which articles get written and titled; the wallet footer is attached unchanged by devto.publish, so any extra reach lands on the existing receive path.",
+    "verify": "New tests added inline are not possible in bot/tests.py this cycle (file not in the editable set shown), so verify two ways: (1) the two edits are pure prompt-string changes inside articles.py, which parses and imports unchanged; (2) next cycle, status['article_interest'] should show the problem-workaround n growing faster than 'other' n, and article_rejects.counts should show no new weak_title or fabricated growth \u2014 if the archetype share of new posts does not move within ~5 published articles, the change failed.",
     "error": null,
-    "branch": "evolve/1.42.0-20261226-110554",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -84,7 +69,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 119,
+  "last_cycle_seconds": 44,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2932,7 +2917,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-26T11:03:57.059137+00:00",
+    "checked_at": "2026-12-26T12:03:55.476447+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3400,8 +3385,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261226-110554",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 89,
     "total_views": 11122,
@@ -3768,7 +3753,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-26T11:05:54.897397+00:00",
+    "last_run": "2026-12-26T12:04:39.271497+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3778,30 +3763,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-26T11:05:55.124063+00:00",
+    "last_run": "2026-12-26T12:04:39.371684+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-26T00:58:29.833691+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-26T01:58:50.742635+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-26T01:58:50.742635+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-26T01:58:50.742635+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-26T01:58:50.742635+00:00",
@@ -4008,11 +3973,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-26T11:05:55.124063+00:00",
-        "ok": true
-      },
-      {
         "id": 5296935,
         "at": "2026-12-26T11:05:55.124063+00:00",
         "ok": true
@@ -4030,6 +3990,31 @@
       {
         "id": 4740283,
         "at": "2026-12-26T11:05:55.124063+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-26T12:04:39.371684+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-26T12:04:39.371684+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-26T12:04:39.371684+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-26T12:04:39.371684+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-26T12:04:39.371684+00:00",
         "ok": true
       }
     ],
@@ -4051,7 +4036,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

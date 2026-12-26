@@ -221,6 +221,13 @@ SOURCE HANDLING -- this part is mandatory:
   `[<source title>](<source url>)` and one sentence on what you added."""
 
 
+# How many parts a single proven subject may run to. A winner is followed up
+# once today and then barred forever by followed_up_ids, but the audience
+# evidence says depth on a proven subject is what earns here (problem-workaround
+# averages ~5x every other archetype). Each new part must clear the same view
+# threshold on its own, so a series stops the moment readers stop showing up.
+_SERIES_MAX_PARTS = 3
+
 # A follow-up post has a different job from a fresh take: the subject is already
 # proven to draw readers on this account, so the second piece must go deeper
 # rather than re-explain. Sharing _SYSTEM's voice/format rules keeps the two
@@ -662,7 +669,15 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		return None
 
 	hist = _history(status)
-	done = {i for i in hist.get("followed_up_ids", []) if i is not None}
+	# Series ladder: a parent is excluded only once its series has run to
+	# _SERIES_MAX_PARTS. A winner whose first sequel also earned views may be
+	# continued, because each candidate must clear the same live view threshold
+	# to be picked at all -- a series cannot coast on the parent's traffic.
+	parts = {int(k): int(v) for k, v in (hist.get("series_parts") or {}).items()}
+	done = [
+		i for i in hist.get("followed_up_ids", [])
+		if i is not None and parts.get(int(i), 1) >= _SERIES_MAX_PARTS
+	]
 	# 'force followup' drops the view threshold so the owner can follow up a
 	# post that has not yet cleared it. The already-followed-up guard still
 	# applies, so this cannot produce the same sequel twice.
@@ -673,6 +688,8 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		min_views=1 if forced else int(cfg["followup_min_views"]),
 		exclude_ids=done,
 	)
+	if best:
+		best["_series_part"] = parts.get(int(best.get("id", 0)), 1) + 1
 	if not best:
 		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
 				 cfg["followup_min_views"], cfg["followup_window_hours"])
@@ -690,7 +707,11 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		f"MY EARLIER POST SUMMARY: {target.get('description', '') or '(none)'}\n"
 		f"IT EARNED: {target.get('page_views', 0)} views, "
 		f"{target.get('reactions', 0)} reactions, {target.get('comments', 0)} comments\n"
-		f"TAGS THAT WORKED: {', '.join(target.get('tags', [])) or '(none)'}\n\n"
+		f"TAGS THAT WORKED: {', '.join(target.get('tags', [])) or '(none)'}\n"
+		f"SERIES PART: this is part {target.get('_series_part', 2)} of an ongoing "
+		"series on this subject. Readers may have read earlier parts; go somewhere "
+		"they did not, and signal the continuation in the title or opening without "
+		"numbering headings.\n\n"
 		f"ORIGINAL EXTERNAL SOURCE: {source.get('title', '')} — {source.get('url', '')}\n\n"
 		"Readers showed up for this subject, so do not re-explain the basics. Go "
 		"one level deeper: production edge cases, what is harder than it looks, "
@@ -725,6 +746,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	article["_series_part"] = int(target.get("_series_part", 2))
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
@@ -887,6 +909,10 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+		# Series ladder state: how many parts this winner has run to. Read by
+		# _followup_target, which retires a subject only at _SERIES_MAX_PARTS.
+		sparts = hist.setdefault("series_parts", {})
+		sparts[str(parent_id)] = int(article.get("_series_part", 2))
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

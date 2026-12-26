@@ -21,7 +21,11 @@ log = logging.getLogger(__name__)
 _PLATFORM = "dev.to"
 
 _DEFAULTS = {
-	"max_articles_per_cycle": 1,
+	# Two gated attempts per morning, not one. The second attempt picks its own
+	# unused source from the same pool and passes the same gates, so a rising
+	# reject count here is the honest cost of the extra reach, never a lowered
+	# bar. Owned by the config file; the default only fills a missing key.
+	"max_articles_per_cycle": 2,
 	# NOTE: articles gate on the calendar date (one per local day), not on an
 	# elapsed interval, so strategy.json's articles.min_interval_hours is not
 	# read here. It is left in the config file rather than silently honoured.
@@ -296,7 +300,16 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	# published one: `forced` was read as a truthy cap-bypass and the count was
 	# discarded. Each attempt is independent -- it picks its own unused source
 	# -- so the batch is just the single-article path run N times.
-	wanted = forced if forced else 1
+	#
+	# The unforced case used to be hardcoded to 1, which made
+	# max_articles_per_cycle a skip guard only: raising it in config changed
+	# nothing. The day's remaining allowance is now honoured, counted against
+	# what earlier cycles in the same window already published.
+	if forced:
+		wanted = forced
+	else:
+		done_today = state.get("published", 0) if state.get("date") == today else 0
+		wanted = max(0, int(cfg["max_articles_per_cycle"]) - int(done_today))
 	results: list[dict] = []
 	for attempt in range(wanted):
 		batch, published = _publish_once(llm, status, devto_api_key, state, today)

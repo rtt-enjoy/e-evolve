@@ -338,6 +338,11 @@ def _publish_once(
 
 	results = []
 
+	# Deterministic cross-promotion, applied after the gates like the follow-up
+	# backlink: it must never change what the gates judged, and it names no
+	# account statistics — only a link to the digest.
+	article = _cross_promote(article, status)
+
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)
@@ -777,6 +782,44 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 		article["body_markdown"] = body.rstrip() + note
 	else:
 		article["body_markdown"] = body[:idx] + note + body[idx:]
+	return article
+
+
+def _cross_promote(article: dict, status: dict) -> dict:
+	"""Close every daily article with a short pointer to the weekly digest.
+
+	The two products share one byline but zero internal traffic: a reader who
+	finishes an article has nothing pointing them at the digest, which carries
+	the same receive footer and a different, wider slice of the week. This is
+	deterministic — no LLM call, nothing for a gate to refuse — and it skips
+	silently whenever there is no digest to point at, the link is already in
+	the body, or this is itself a digest run.
+
+	Kept to two sentences on purpose. It reads as a recommendation, not an ask:
+	it never mentions tips, the wallet, or any view count (the rule that an
+	article never discusses its own statistics applies here with force, since
+	this section is attached to every post).
+	"""
+	state = (status or {}).get("newsletter_daily") or {}
+	url = str(state.get("last_url") or "").strip()
+	body = str(article.get("body_markdown", ""))
+	if not url or url in body or "## The weekly digest" in body:
+		return article
+	title = str(state.get("last_title") or "").strip()
+	label = f'[{title}]({url})' if title else "the latest issue"
+	section = (
+		"\n\n## The weekly digest\n\n"
+		"If this was useful, the weekly digest rounds up what else shipped and "
+		f"why it matters: {label}.\n"
+	)
+	article["body_markdown"] = body.rstrip() + section
+	# Persist that the promo fired, so the reviewer can confirm it from
+	# status.json without re-reading the published body.
+	try:
+		daily = status.setdefault("article_daily", {})
+		daily["digest_promo"] = url
+	except Exception:
+		pass
 	return article
 
 

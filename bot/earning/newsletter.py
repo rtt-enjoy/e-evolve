@@ -137,6 +137,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			"estimated_usd": 0.0,
 		}]
 
+	issue = _desk_link(issue, status)
 	items = issue.pop("_items", [])
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
@@ -291,6 +292,35 @@ def _record_issue(status: dict, items: list[dict], limit: int) -> None:
 			if not value:
 				continue
 			bounded_append(hist.setdefault(key, []), value, limit)
+
+
+def _desk_link(issue: dict, status: dict[str, Any]) -> dict:
+	"""End each digest with one pointer to the desk's most-read deep dive.
+
+	The digest covers seven stories shallowly; the daily articles go deep. A
+	reader who wants more should land on the post the audience has actually
+	turned up for, not on nothing. Deterministic and post-gates, exactly like
+	the digest-promo section the article path appends: no LLM call, no gate
+	re-judged, no view counts or wallet mention anywhere in the text.
+	"""
+	stats = (status or {}).get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	body = str(issue.get("body_markdown", ""))
+	if not url or url in body or "## The deep dive" in body:
+		return issue
+	title = str(stats.get("best_title") or "").strip() or "the long-form version"
+	section = (
+		"\n\n## The deep dive\n\n"
+		"For a longer read on the subject readers turn up for most, see "
+		f"[{title}]({url}).\n"
+	)
+	issue["body_markdown"] = body.rstrip() + section
+	try:
+		state = status.setdefault("newsletter_daily", {})
+		state["desk_link"] = url
+	except Exception:
+		pass
+	return issue
 
 
 def _ensure_sources(body: str, items: list[dict]) -> str:

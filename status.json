@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T12:17:46.601847+00:00",
-  "total_runs": 3592,
+  "last_run": "2026-12-27T13:17:44.582162+00:00",
+  "total_runs": 3593,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,36 +34,32 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a keyless dev.to tag-feed sourcing lane to articles: when picking today's source, the module also pulls the top weekly posts from this account's own proven winning tags on dev.to and merges them into the candidate pool, so sourcing itself is steered toward the platform, tags and problem-workaround shape the audience measurably turns up for \u2014 not just external publisher feeds.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Adds _devto_top_candidates(): a keyless GET per proven winning tag (dev.to /api/articles?tag=X&top=7) returning weekly-top posts as source candidates, own posts and used sources excluded by the existing filters; merges them into the pool before the proven-archetype re-rank, and records which lane sourced the article in article_daily.last_source_lane."
-      }
-    ],
+    "summary": "No change proposed: every substantive lever the evidence supports is already the subject of an open, unmerged review branch \u2014 the binding constraint is review and merge, not another idea.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the wallet ask in the dev.to profile bio (still open from last cycle)",
-        "description": "The one cheap owner-only channel left: one settings edit carries the receive address on every profile visit forever, covering readers who arrive via the byline rather than a post footer.",
-        "owner_action": "Paste the receive address and a one-line 'Support this work' note into the Bio field at dev.to/settings.",
+        "title": "Triage the 181 open evolve branches down to a decision",
+        "description": "The system is generating correct, evidence-grounded reach proposals faster than they are reviewed. Each open branch is a stale rebase risk; the doctrine's binding step (reach) cannot advance until at least one reach branch lands.",
+        "owner_action": "Pick the 2-3 open branches that most directly serve the measured audience (problem-workaround steering, draft-loss fallbacks) and merge or close every other branch so future cycles stop re-deriving them.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the Bio field.",
-          "Step 2: Paste the Solana address and network exactly as payout_public renders it, save once. Forem's users endpoint is show-only, so this cannot be automated."
+          "Step 1: List open evolve/* branches by date and group them by theme.",
+          "Step 2: Merge the strongest per theme; close the rest with a one-line verdict so the ledger records why."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more of the shapes readers prefer; Principle 3i \u2014 a source proposal is a reach proposal, measured here.",
+    "direction": "Step 4 \u2014 reach into a live receive path; Principle 5, step 2 (publish into shapes readers prefer).",
     "evidence": [
-      "article_interest.best_archetype = 'problem-workaround' with avg_engagement 422.3 (n=19) vs account-wide other 58.2 (n=32) \u2014 a 7x preference the sourcing pool does not specifically target",
-      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 proven dev.to tags exist but are used only to boost draft tags, never to find sources",
-      "article_stats.best_views = 4458 for a dev.to-native selfhosting/privacy piece \u2014 the biggest audience this account has came from exactly the kind of source this lane adds",
-      "devto_stats and devto.py already call https://dev.to/api/articles keylessly (devto tag feeds probed reachable by code_techs._fetch_devto_leads), so the lane needs no new secret and no owner action"
+      "article_interest: problem-workaround n=19 avg=422.3 vs other avg=58.2 \u2014 archetype steering is the proven lever",
+      "article_rejects.counts: llm_error=84, empty_draft=25, weak_title=18 of 133 total \u2014 draft-loss mechanisms identified",
+      "article_stats.best_views=4458 of 11212 total \u2014 one evergreen problem-workaround post holds ~40% of all reach",
+      "PRIOR PROPOSALS list 181 distinct open branches, including the archetype-steering upgrade, title candidates, deterministic fallbacks, series/compilation lanes, evergreen lane, throughput doubling, tag steering, and cross-promotion \u2014 every theme the brief's own evidence points at",
+      "RECENT MERGED PROPOSALS show the last merged work predates all of this; none of the 181 has been merged"
     ],
-    "money_path": "Reach-only directly, but into the live receive path: every article this lane sources still goes through the same gates and devto.publish, which appends the tip footer \u2014 so new readers it brings land on pages that carry the ask.",
-    "verify": "Next cycle: article_daily.last_source_lane shows 'devto-top:<tag>' when the lane is used (falls back to 'trending' otherwise), and the published article's _source/source_title names a dev.to post from a winning tag. The merge is deterministic and pure-Python, importable for bot/tests.py without network.",
+    "money_path": "none this cycle \u2014 reach-only work is already fully specced across open branches; adding a 182nd variation of the same articles.py prompt/mechanism change would not move anything until one is merged",
+    "verify": "No branch to verify. The reviewer's highest-value action is triage: merge or close the strongest open reach proposals (the _audience_guidance redesign, the deterministic fallback, the evergreen lane), at which point next cycle's article_interest and article_daily.published fields measure whether the chosen lever moved reach.",
     "error": null,
-    "branch": "evolve/1.42.0-20261227-121824",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -72,19 +68,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet ask in the dev.to profile bio (still open from last cycle)",
-      "description": "The one cheap owner-only channel left: one settings edit carries the receive address on every profile visit forever, covering readers who arrive via the byline rather than a post footer.",
-      "owner_action": "Paste the receive address and a one-line 'Support this work' note into the Bio field at dev.to/settings.",
+      "title": "Triage the 181 open evolve branches down to a decision",
+      "description": "The system is generating correct, evidence-grounded reach proposals faster than they are reviewed. Each open branch is a stale rebase risk; the doctrine's binding step (reach) cannot advance until at least one reach branch lands.",
+      "owner_action": "Pick the 2-3 open branches that most directly serve the measured audience (problem-workaround steering, draft-loss fallbacks) and merge or close every other branch so future cycles stop re-deriving them.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the Bio field.",
-        "Step 2: Paste the Solana address and network exactly as payout_public renders it, save once. Forem's users endpoint is show-only, so this cannot be automated."
+        "Step 1: List open evolve/* branches by date and group them by theme.",
+        "Step 2: Merge the strongest per theme; close the rest with a one-line verdict so the ledger records why."
       ],
-      "discovered_at": "2026-12-27T12:18:24.452602+00:00"
+      "discovered_at": "2026-12-27T13:18:08.177093+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 39,
+  "last_cycle_seconds": 25,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2944,7 +2940,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T12:17:46.938438+00:00",
+    "checked_at": "2026-12-27T13:17:44.830768+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3412,8 +3408,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261227-121824",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 90,
     "total_views": 11212,
@@ -3780,7 +3776,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T12:18:24.890711+00:00",
+    "last_run": "2026-12-27T13:18:08.451185+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3790,30 +3786,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T12:18:25.058559+00:00",
+    "last_run": "2026-12-27T13:18:08.634545+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4729472,
-        "at": "2026-12-27T00:52:08.080457+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-27T00:52:08.080457+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-27T01:52:40.338290+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-27T01:52:40.338290+00:00",
-        "ok": true
-      },
       {
         "id": 4671278,
         "at": "2026-12-27T01:52:40.338290+00:00",
@@ -4020,11 +3996,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T12:18:25.058559+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-27T12:18:25.058559+00:00",
         "ok": true
@@ -4042,6 +4013,31 @@
       {
         "id": 4780785,
         "at": "2026-12-27T12:18:25.058559+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T13:18:08.634545+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-27T13:18:08.634545+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-27T13:18:08.634545+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-27T13:18:08.634545+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-27T13:18:08.634545+00:00",
         "ok": true
       }
     ],

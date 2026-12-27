@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T18:22:22.340078+00:00",
-  "total_runs": 3599,
+  "last_run": "2026-12-27T19:22:48.554539+00:00",
+  "total_runs": 3600,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,42 +34,53 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic article-index page (docs/articles.md): every published dev.to post, most-read first, rendered into the repo (and therefore GitHub Pages) with the same tip footer, so the back catalogue becomes discoverable and ask-bearing on a surface dev.to does not control \u2014 a new keyless, no-owner-action receive+reach surface, one cohesive feature in 2 files.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/article_index.py",
-        "reason": "New editable support module: deterministic, no LLM call, writes docs/articles.md from the published-post list articles._refresh_stats already fetched \u2014 no new API request, no new secret. It imports payout (existing module) to attach the tip footer, reusing the validated receive path rather than reimplementing it."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The only place the published-post list already exists each cycle is _refresh_stats; wiring the indexer there means the index is rebuilt on every path (fresh article, follow-up, and even a stats-only cycle) with zero extra API calls. Wrapped in try/except so an index failure can never cost the day's article or the interest report."
-      }
-    ],
+    "summary": "No change this cycle: every meaningful lever the evidence supports is already an open, unmerged review branch, and adding a 185th variation would repeat the exact failure pattern (unmerged articles.py steering tweaks) the directive warns against.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Point the repo README at the article index",
-        "description": "One markdown line in README.md ('Read what this bot publishes: docs/articles.md') turns the repo landing page -- where GitHub search and FUNDING.yml visitors arrive -- into a doorway to the catalogue and the ask. The bot cannot edit the root README (outside its writable paths).",
-        "owner_action": "Add one line linking docs/articles.md to the repository README.",
+        "title": "Merge the strongest pending reach branch instead of adding a new one",
+        "description": "The biggest reach unlock right now is not new code but review throughput: several open branches (title-candidate mechanism, audience-guidance redesign, tag-feed sourcing) each independently raise publish rate and steer into the measured 422-avg problem-workaround archetype.",
+        "owner_action": "Review and merge the highest-value open evolve/* branches, starting with the weak_title-candidate fix and the audience-guidance upgrade.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open README.md at the repo root.",
-          "Step 2: Under the project description, add: 'Article catalogue: [docs/articles.md](docs/articles.md).'"
+          "Step 1: Open the evolve/1.42.0-20261227-* branches listed in last_evolution_branch history.",
+          "Step 2: Merge the weak-title and audience-guidance proposals first \u2014 they touch the gates the evidence says bind."
+        ]
+      },
+      {
+        "title": "Complete receipt_check coverage of the remaining 41 posts",
+        "description": "Coverage is 50/91 with coverage_complete unknown; until the second observer has seen every post, doctrine step 1 is not honestly closed and every reach claim rests on a partially verified receive path.",
+        "owner_action": "Allow one cycle for receipt_check to finish its rotation (or raise max_per_cycle in config) so coverage_complete can read true.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Confirm config/strategy.json receipt_check.max_per_cycle allows ceil(91/coverage cycles) per run.",
+          "Step 2: Wait for dev.to catalogue responses (coverage_complete: None means the last cycle observed nothing, not that it passed)."
+        ]
+      },
+      {
+        "title": "Add the wallet address to the dev.to profile bio",
+        "description": "The one cheap owner-only channel the doctrine itself flags: a single manual edit that carries the ask on every profile visit permanently, with no account, processor or policy change.",
+        "owner_action": "Paste the receive address (and a one-line ask) into the Bio field at dev.to/settings.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings.",
+          "Step 2: Add the published Solana address from payout_public.address to the Bio field and save."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path; doctrine Principle 3c (the ask belongs wherever the readers already are) and Principle 5 (reach is the remaining work). PROMPT FOCUS noted, but the strongest signals are structural: 90 posts carrying 11,212 views with one evergreen post holding 4,458, and every prior prompt/steering variant is already parked on an open branch.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); evaluated against the full checklist",
     "evidence": [
-      "article_stats.count = 90, total_views = 11212, best_views = 4458 (top-heavy: most readers arrive at old posts via search, not the dev.to feed)",
-      "payout.live = true and wallet address validated, so every new surface can carry the ask immediately",
-      "receipt_check.covered / published_total = 50 / 91 shows the catalogue keeps growing; the ask currently exists only on dev.to itself",
-      "article_rejects shows llm_error=84 dominates, not weak titles or angles \u2014 so another prompt edit is not where the marginal article comes from; widening where existing published work is seen costs no LLM call at all",
-      "docs/ is a writable, GitHub-Pages-served surface already used by dashboard.py; nothing in the FILE INVENTORY publishes the article catalogue there"
+      "receipt_check.covered / published_total = 50 / 91 and coverage_complete = False: the receive path itself is still not fully observed, which is a verification gap, not a publishing one, and receipt_check.py is outside this cycle's budget",
+      "wallet.received_total_usd = 0.0 with payout.live = true: reach, not the ask, is the binding work",
+      "PROMPT FOCUS: 'no prompt lost a draft (last 14 days)' \u2014 the prompt lever is currently healthy; article_rejects.last = 'weak_title' is a single-cycle sample beside lifetime counts dominated by llm_error (84), which a bounded-retry proposal already addresses on an open branch",
+      "article_interest: problem-workaround n=19 avg=422.3 vs other n=32 avg=58.2 \u2014 but every mechanism that closes this gap (audience-guidance redesign, per-draft shape directives, topic-level steering bonus, shape-experiment lane) already exists as an open proposal from 2026-12-26/27",
+      "PRIOR PROPOSALS lists 184 distinct open branches, including this cycle's exact themes: audience-guidance upgrades, tag-feed sourcing, series mechanics, cross-promotion, cover images, article index, title-candidate mechanism"
     ],
-    "money_path": "The validated receive address is appended to docs/articles.md via the same payout.add_footer call backfill and devto.publish use, so the ask now lives on the GitHub Pages surface where searchers for these evergreen topics land. Partially reach-only (link discovery) and partially a new receive surface (footer on the index page).",
-    "verify": "New module ships with the docs/articles.md it generates as a static artifact in this diff (reviewer can read it directly). Next cycle: articles._refresh_stats calls write_index on every path, so docs/articles.md is rewritten hourly in the committed tree; a test can be confirmed by importing bot.earning.article_index and calling write_index with two fake posts \u2014 it must write the file, order by views descending, and pass payout.has_footer on the result. status.json needs no new field; the file itself is the observable.",
+    "money_path": "none this cycle \u2014 reach is already served by 184 pending proposals; publishing another overlapping branch risks none of them merging",
+    "verify": "Next cycle: confirm receipt_check.covered advances toward 91 and that the reviewer merges (or rejects) the accumulated open branches; if merged, watch article_interest rows for problem-workaround share rising above n=19/90",
     "error": null,
-    "branch": "evolve/1.42.0-20261227-182319",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -77,19 +88,41 @@
   },
   "suggestions": [
     {
-      "title": "Point the repo README at the article index",
-      "description": "One markdown line in README.md ('Read what this bot publishes: docs/articles.md') turns the repo landing page -- where GitHub search and FUNDING.yml visitors arrive -- into a doorway to the catalogue and the ask. The bot cannot edit the root README (outside its writable paths).",
-      "owner_action": "Add one line linking docs/articles.md to the repository README.",
+      "title": "Merge the strongest pending reach branch instead of adding a new one",
+      "description": "The biggest reach unlock right now is not new code but review throughput: several open branches (title-candidate mechanism, audience-guidance redesign, tag-feed sourcing) each independently raise publish rate and steer into the measured 422-avg problem-workaround archetype.",
+      "owner_action": "Review and merge the highest-value open evolve/* branches, starting with the weak_title-candidate fix and the audience-guidance upgrade.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open README.md at the repo root.",
-        "Step 2: Under the project description, add: 'Article catalogue: [docs/articles.md](docs/articles.md).'"
+        "Step 1: Open the evolve/1.42.0-20261227-* branches listed in last_evolution_branch history.",
+        "Step 2: Merge the weak-title and audience-guidance proposals first \u2014 they touch the gates the evidence says bind."
       ],
-      "discovered_at": "2026-12-27T18:23:19.421756+00:00"
+      "discovered_at": "2026-12-27T19:23:23.919806+00:00"
+    },
+    {
+      "title": "Complete receipt_check coverage of the remaining 41 posts",
+      "description": "Coverage is 50/91 with coverage_complete unknown; until the second observer has seen every post, doctrine step 1 is not honestly closed and every reach claim rests on a partially verified receive path.",
+      "owner_action": "Allow one cycle for receipt_check to finish its rotation (or raise max_per_cycle in config) so coverage_complete can read true.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Confirm config/strategy.json receipt_check.max_per_cycle allows ceil(91/coverage cycles) per run.",
+        "Step 2: Wait for dev.to catalogue responses (coverage_complete: None means the last cycle observed nothing, not that it passed)."
+      ],
+      "discovered_at": "2026-12-27T19:23:23.919806+00:00"
+    },
+    {
+      "title": "Add the wallet address to the dev.to profile bio",
+      "description": "The one cheap owner-only channel the doctrine itself flags: a single manual edit that carries the ask on every profile visit permanently, with no account, processor or policy change.",
+      "owner_action": "Paste the receive address (and a one-line ask) into the Bio field at dev.to/settings.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open https://dev.to/settings.",
+        "Step 2: Add the published Solana address from payout_public.address to the Bio field and save."
+      ],
+      "discovered_at": "2026-12-27T19:23:23.919806+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 58,
+  "last_cycle_seconds": 36,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2935,7 +2968,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T18:22:22.521048+00:00",
+    "checked_at": "2026-12-27T19:22:48.822815+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3403,8 +3436,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261227-182319",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 90,
     "total_views": 11212,
@@ -3771,7 +3804,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T18:23:19.731003+00:00",
+    "last_run": "2026-12-27T19:23:24.146254+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3781,30 +3814,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T18:23:19.896360+00:00",
+    "last_run": "2026-12-27T19:23:24.337808+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5332163,
-        "at": "2026-12-27T07:18:31.034867+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-27T08:18:59.840680+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-27T08:18:59.840680+00:00",
-        "ok": true
-      },
-      {
-        "id": 5314829,
-        "at": "2026-12-27T08:18:59.840680+00:00",
-        "ok": true
-      },
       {
         "id": 5194050,
         "at": "2026-12-27T08:18:59.840680+00:00",
@@ -4011,11 +4024,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T18:23:19.896360+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-27T18:23:19.896360+00:00",
         "ok": true
@@ -4033,6 +4041,31 @@
       {
         "id": 5012890,
         "at": "2026-12-27T18:23:19.896360+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T19:23:24.337808+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-27T19:23:24.337808+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-27T19:23:24.337808+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-27T19:23:24.337808+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-27T19:23:24.337808+00:00",
         "ok": true
       }
     ],

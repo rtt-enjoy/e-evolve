@@ -13,6 +13,11 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
+# NOTE: ``issue_evidence`` is imported lazily inside _generate_article. Importing
+# it at module scope created a circular import: bot/earning/__init__.py imports
+# this module before the package is fully initialized, and issue_evidence in
+# turn pulls names back from the package, so ``from . import issue_evidence``
+# raised ImportError during the first import of bot.earning.
 from . import devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
@@ -355,6 +360,10 @@ def _publish_once(
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
 		_record_publish(status, article)
+		# How many real issue reports grounded this draft. status.json is what a
+		# reviewer reads, so the evidence lane reports here rather than only in
+		# logs that have already scrolled away.
+		state["last_evidence_count"] = int(article.get("_evidence_count", 0))
 		source = article.get("_source") or {}
 		for result in results:
 			if result.get("success"):
@@ -373,6 +382,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
     nothing is correct here -- a static fallback article is what caused dozens of
     identical posts on dev.to.
     """
+	# Lazy import: importing issue_evidence at module scope is circular, because
+	# bot/earning/__init__.py imports this module first and issue_evidence pulls
+	# names back from the still-initializing package.
+	from . import issue_evidence
+
 	if not llm:
 		return _reject("no_llm")
 
@@ -395,13 +409,22 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	log.info("[articles] source: %s (%s)", source.get("title", "")[:70], source.get("source"))
 
+	# Ground the draft in real, publicly-reported failures for this subject.
+	# This is the mechanism behind the account's measured preference: readers
+	# turn up for problem-workaround pieces (avg 422 vs <=76 for every other
+	# shape), and what makes those work is specific failure detail a model
+	# writing from a feed summary tends to fabricate. Evidence is optional --
+	# an empty search leaves the prompt exactly as before.
+	evidence = issue_evidence.fetch_issue_evidence(source)
+
 	prompt = (
 		"Write your own substantially better article on the subject of this trending piece.\n\n"
 		f"SOURCE TITLE: {source.get('title', '')}\n"
 		f"SOURCE URL: {source.get('url', '')}\n"
 		f"SOURCE PUBLISHER: {source.get('source', '')}\n"
 		f"SOURCE SUMMARY: {source.get('summary', '') or '(no summary provided; rely on the title)'}\n\n"
-		"Pick a specific practitioner angle on this subject. Add working code, "
+		+ issue_evidence.prompt_block(evidence)
+		+ "Pick a specific practitioner angle on this subject. Add working code, "
 		"tradeoffs, and failure modes the source does not cover. Do not reword the "
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
@@ -428,6 +451,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		return _reject("too_similar")
 
 	article["_source"] = source
+	article["_evidence_count"] = len(evidence)
 	return article
 
 
@@ -1112,7 +1136,7 @@ def _format_problems(body: str, cfg: dict | None = None) -> list[str]:
 		problems.append("missing '## Key takeaways' section")
 	if re.search(r"^```\s*$", body, re.MULTILINE) and not re.search(r"^```\w+", body, re.MULTILINE):
 		problems.append("code block missing language tag")
-	if re.search(r"^(#{2,3} .*)\n+(#{2,3} )", body, re.MULTILINE):
+	if re.search(r"^(#{2,3} .*\n+(#{2,3} )", body, re.MULTILINE):
 		problems.append("stacked headings with no prose between them")
 	problems.extend(devto.fabrication_problems(body))
 	problems.extend(devto.tone_problems(body))
@@ -1168,7 +1192,3 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
-
-
-
-

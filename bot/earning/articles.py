@@ -461,7 +461,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
-		better = _revise_title(llm, article, title_issues)
+		better = _revise_title(llm, article, title_issues, status)
 		if better:
 			article["title"] = better
 		else:
@@ -493,21 +493,33 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	return article
 
 
-def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
+def _revise_title(llm: Any, data: dict, problems: list[str], status: dict) -> Optional[str]:
 	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
 
     Body-only retries are wasteful when the headline is the problem, so this
-    sends just the title and the article's opening for context.
+    sends just the title and the article's opening for context. It also sends
+    the account's proven headlines: the rewrite used to re-read the whole
+    _SYSTEM with nothing concrete showing what has actually earned clicks
+    here, and 18 drafts died at this step with 'the rewrite failed'.
     """
 	body = str(data.get("body_markdown", ""))
 	opening = " ".join(body.split()[:120])
+	proven = _proven_headlines(status)
+	calibration = ""
+	if proven:
+		calibration = (
+			"Headlines that earned the most views on this account, as the standard "
+			"to write to (never copy or closely paraphrase them):\n"
+			+ "\n".join(f"- {t}" for t in proven) + "\n\n"
+		)
 	prompt = (
 		"Rewrite ONLY the title of this article so it earns clicks in the dev.to feed.\n\n"
 		f"Current title: {data.get('title', '')}\n"
 		f"Problems with it: {'; '.join(problems)}\n\n"
 		f"Article opening for context:\n{opening}\n\n"
-		"Follow the TITLE rules in the system prompt exactly: "
+		+ calibration
+		+ "Follow the TITLE rules in the system prompt exactly: "
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
@@ -599,6 +611,20 @@ def _audience_guidance(status: dict) -> str:
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
 
+	# Labels tell the model a shape wins; exemplars show it what winning looks
+	# like in actual words on this account. The headline that drew 4x the
+	# average carries more usable signal than any abstraction of it. These are
+	# calibration only: the model must study why they earned clicks, never
+	# restate them (the too_similar gate already refuses a restated title).
+	exemplars = _proven_headlines(status)
+	if exemplars:
+		lines.append("- Headlines that actually earned the most views on this "
+					 "account (study why they work -- concrete technology, a named "
+					 "failure or payoff, no padding -- and write to that standard. "
+					 "Do NOT copy or closely paraphrase any of them):")
+		for title in exemplars:
+			lines.append(f"  * {title}")
+
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
 		lines.append(
@@ -611,6 +637,31 @@ def _audience_guidance(status: dict) -> str:
 		"the account, or its statistics anywhere in the article."
 	)
 	return "\n".join(lines)
+
+
+def _proven_headlines(status: dict, limit: int = 3) -> list[str]:
+	"""This account's highest-viewed headlines, strongest first.
+
+	Reads only what _refresh_stats already wrote into status, so it costs no
+	API call and degrades to [] on a quiet or new account, where the guidance
+	falls back to the archetype labels alone.
+	"""
+	found: list[str] = []
+	seen: set[str] = set()
+	stats = status.get("article_stats") or {}
+	rows = list(status.get("article_interest", {}).get("archetypes") or [])
+	candidates = [(stats.get("best_views"), stats.get("best_title"))] + [
+		(r.get("avg_views"), r.get("best_title")) for r in rows
+	]
+	for _metric, title in candidates:
+		text = str(title or "").strip()
+		key = text.lower()
+		if text and key not in seen:
+			seen.add(key)
+			found.append(text)
+		if len(found) >= limit:
+			break
+	return found
 
 
 def _refresh_stats(status: dict, api_key: str) -> list:

@@ -96,6 +96,110 @@ def needs_footer(post: dict, cfg: dict[str, Any] | None = None) -> bool:
 	return not payout.has_footer(body, cfg)
 
 
+# --- Cross-link phase -------------------------------------------------------
+# The footer backfill finished: every post carries the ask, and receipt_check
+# confirms it. What the catalogue still lacks is *paths*: the view distribution
+# is extremely top-heavy (one old post holds roughly 40% of all-time views), and
+# a reader landing on it has no way to discover the newest footered posts. A
+# deterministic 'More from this desk' section on the highest-traffic posts turns
+# that dead end into a funnel. Same rules as the footer work: append-only, no
+# prose rewritten, no LLM call, front-matter bodies skipped, capped per cycle.
+_CROSSLINK_HEADING = "## More from this desk"
+_CROSSLINKS_PER_POST = 3
+_CROSSLINKS_PER_CYCLE = 2
+
+
+def _crosslink_section(body: str, links: list[tuple[str, str]]) -> str:
+	"""Body with the cross-link section appended, or '' when nothing new to add.
+
+    A post that already links every candidate is left untouched, so this can
+    never spend a write to produce an unchanged body.
+    """
+	usable = [(t, u) for t, u in links if u and u not in body]
+	if not usable:
+		return ""
+	lines = "\n".join(f"- [{t}]({u})" for t, u in usable[:_CROSSLINKS_PER_POST])
+	return body.rstrip() + (
+		f"\n\n{_CROSSLINK_HEADING}\n\n"
+		"Other write-ups from this desk you might want next:\n\n"
+		f"{lines}\n"
+	)
+
+
+def _crosslink(status: dict, posts: list, api_key: str) -> int:
+	"""Append related-post links to the highest-traffic posts that lack them.
+
+    Returns how many posts were updated. Runs only after the footer queue is
+    empty, so it never competes with the ask for the per-cycle write budget.
+    Never raises into the caller: these posts are live and earning, so a
+    failure costs this phase and nothing else.
+    """
+	try:
+		if not api_key:
+			return 0
+		cfg = config()
+		state = _state(status)
+		done = {i for i in (state.get("crosslinked_ids") or []) if i is not None}
+
+		def eligible(p: dict) -> bool:
+			body = str(p.get("body_markdown") or "")
+			return (
+				p.get("id") is not None
+				and p["id"] not in done
+				and body.strip()
+				and not devto.has_front_matter(body)
+				and _CROSSLINK_HEADING not in body
+				and str(p.get("url") or "").strip()
+			)
+
+		targets = sorted(
+			(p for p in posts if eligible(p)),
+			key=lambda p: int(p.get("page_views") or 0),
+			reverse=True,
+		)
+		if not targets:
+			return 0
+
+		# Link targets: the newest other posts, so old-traffic readers meet the
+		# newest work rather than each other's back catalogue.
+		others = sorted(
+			posts,
+			key=lambda p: str(p.get("published_at") or p.get("published_timestamp") or ""),
+			reverse=True,
+		)
+
+		updated = 0
+		for target in targets:
+			if updated >= _CROSSLINKS_PER_CYCLE:
+				break
+			links = [
+				(str(p.get("title") or "another post"), str(p.get("url") or ""))
+				for p in others
+				if p.get("id") != target["id"]
+			]
+			new_body = _crosslink_section(str(target.get("body_markdown") or ""), links)
+			if not new_body:
+				continue
+			result = devto.update_body(int(target["id"]), new_body, api_key)
+			if not result.get("success"):
+				state.setdefault("skipped", {})[str(target["id"])] = result.get("error", "")
+				# Same discipline as the footer loop: stop at the first failure.
+				break
+			updated += 1
+			bounded_append(
+				state.setdefault("crosslinked_ids", []),
+				target["id"],
+				int(cfg.get("history_limit", 200)),
+			)
+			log.info("[backfill] cross-linked %s (%s views)",
+					 str(target.get("title", ""))[:60], target.get("page_views"))
+		state["crosslinked_total"] = int(state.get("crosslinked_total", 0)) + updated
+		return updated
+	except Exception as exc:                    # pragma: no cover - defensive
+		log.warning("[backfill] crosslink phase skipped: %s", exc)
+		return 0
+
+
 def run(llm: Any = None, status: dict | None = None) -> list[dict]:
 	"""Product entry point: ``run(llm, status)``, like every other product.
 
@@ -183,11 +287,19 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 		]
 
 		if not candidates:
+			state["last_run"] = datetime.now(timezone.utc).isoformat()
+			state["remaining"] = 0
+			# The footer queue is empty, so this cycle's write budget is free.
+			# Spend it on the cross-link pass before reporting idle.
+			crossed = _crosslink(status, posts, key)
+			if crossed:
+				action["success"] = True
+				action["crosslinked"] = crossed
+				state["last_reason"] = "crosslinked"
+				return action
 			action["success"] = True
 			action["_quiet"] = True
 			state["last_reason"] = "nothing_to_do"
-			state["last_run"] = datetime.now(timezone.utc).isoformat()
-			state["remaining"] = 0
 			log.info("[backfill] every published post already carries the footer")
 			return action
 

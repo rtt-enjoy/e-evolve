@@ -10,6 +10,8 @@ from __future__ import annotations
 import logging
 import os
 import re
+
+import requests
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -800,6 +802,13 @@ def _pick_source(status: dict) -> Optional[dict]:
 	# readers turn up for that kind of story. Ordering is only nudged, never
 	# filtered: a proven archetype is a tiebreak among good sources, and
 	# filtering on it would starve the pool on a quiet day.
+	# The external publisher feeds are not the only keyless pool. This
+	# account's own winning tags on dev.to are a measured preference AND a
+	# distribution surface: a better take on what is already succeeding in a
+	# tag our readers follow lands in the same feed. Merged before the
+	# archetype re-rank, so the preference bonus decides between the two
+	# lanes rather than dev.to posts jumping the queue unconditionally.
+	candidates = candidates + _devto_top_candidates(status)
 	candidates = _prefer_proven_archetypes(candidates, status)
 
 	for item in candidates:
@@ -828,6 +837,53 @@ def _pick_source(status: dict) -> Optional[dict]:
 			item["summary"] = trending.fetch_source_text(item)
 		return item
 	return None
+
+
+def _devto_top_candidates(status: dict) -> list[dict]:
+	"""Top weekly dev.to posts from this account's proven winning tags.
+
+	Keyless (Forem serves this endpoint without a key), so no new secret and
+	no owner action. Bounded to two tags and one request each, and any failure
+	returns [] so the trending pool is never blocked. Own posts and already-
+	used sources are filtered by the same loop that consumes these, but own
+	URLs are dropped here too so the archetype re-rank never sees them.
+	"""
+	tags = list(status.get("article_stats", {}).get("winning_tags", []))[:2]
+	if not tags:
+		return []
+	own = {u.split("?")[0].rstrip("/").lower() for u in devto.own_post_urls(status)}
+	out: list[dict] = []
+	for tag in tags:
+		try:
+			resp = requests.get(
+				"https://dev.to/api/articles",
+				params={"tag": str(tag), "top": "7", "per_page": "10"},
+				timeout=20,
+				headers={"User-Agent": "e-evolve-articles"},
+			)
+			if resp.status_code in (403, 429):
+				log.info("[articles] dev.to tag feed %s throttled; skipping", tag)
+				continue
+			resp.raise_for_status()
+			posts = resp.json()
+		except Exception as exc:
+			log.warning("[articles] dev.to tag feed %s failed: %s", tag, exc)
+			continue
+		for post in posts if isinstance(posts, list) else []:
+			url = str(post.get("url") or "")
+			title = str(post.get("title") or "").strip()
+			if not url or not title:
+				continue
+			if url.split("?")[0].rstrip("/").lower() in own:
+				continue
+			out.append({
+				"title": title,
+				"url": url,
+				"source": f"devto-top:{tag}",
+				"summary": str(post.get("description") or "")[:1200],
+			})
+			status.setdefault("article_daily", {})["last_source_lane"] = f"devto-top:{tag}"
+	return out
 
 
 def _prefer_proven_archetypes(candidates: list, status: dict) -> list:

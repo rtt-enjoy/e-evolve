@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T08:17:36.512868+00:00",
-  "total_runs": 3588,
+  "last_run": "2026-12-27T09:17:39.732869+00:00",
+  "total_runs": 3589,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,32 +34,25 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a reader-question sourcing lane to articles: substantive questions readers left in comments on the account's all-time top posts become full problem-workaround articles with an inline backlink \u2014 reaching measured demand on proven winners that the 48-hour follow-up window never touches.",
-    "changes_applied": [],
-    "suggestions": [
+    "summary": "Fixes the weak_title loss mechanism: each draft now carries three title candidates in the same LLM call, and the gate deterministically picks the first clean one instead of discarding a finished 700-word body over one headline.",
+    "changes_applied": [
       {
-        "title": "Put the receive address in the dev.to profile bio (recorded again: still the cheapest owner lever)",
-        "description": "One manual edit carries the ask on every profile visit permanently, covering readers who arrive via any article, comment thread or the newsletter and check the author before tipping. The API cannot write this field; the research is already recorded in the doctrine channel table.",
-        "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Add the address Eo6iMN\u2026Kmfg (USDT/USDC, Solana) to the Bio and save. One-time manual step; no bot change involved."
-        ]
+        "file": "bot/earning/articles.py",
+        "reason": "The draft schema asks for one title; when it fails _title_problems the only rescue is one _revise_title call, and its failure kills the whole article (18 lifetime weak_title rejects, most recent reject). Asking for three candidates in the same generation call costs zero extra tokens of effort versus a lost 700-word body, and _finalize can deterministically pick the first candidate the gate accepts \u2014 changing the mechanism that loses drafts, not the gate itself."
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (problem-workaround, avg 422.3 vs 58.2 overall).",
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in shapes readers prefer; a lost draft is one post and one tip ask that never ships.",
     "evidence": [
-      "article_stats.best_views = 4458 (one post holds ~40% of all 11212 views) \u2014 the audience is concentrated on a handful of proven winners",
-      "article_interest: problem-workaround n=19 avg_engagement=422.3 vs other n=32 avg 58.2 \u2014 question-answer pieces are exactly this shape",
-      "articles._followup_target uses followup_window_hours=48 / followup_min_views=40, so the comment sections of evergreen top posts are never mined as sources",
-      "article_rejects show sourcing is not the constraint (last 14 days no gate losses) \u2014 the lever is better source selection, not prompt patching",
-      "dev.to comment reads are keyless public Forem endpoints \u2014 no new secret, no owner action, inside policy (publishing only)"
+      "article_rejects.counts = {'llm_error': 84, 'empty_draft': 25, 'weak_title': 18, 'fabricated': 5} \u2014 weak_title is the third-largest lifetime loss and article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "article_stats.avg_views = 124.6 against best_views = 4458 \u2014 the title decides whether the body is ever read, so losing a full draft over one headline is the most expensive gate path",
+      "article_interest.best_archetype = 'problem-workaround' (n=19, avg_engagement=422.3) \u2014 the body content is already well-steered; the loss is now concentrated at the headline stage",
+      "PROMPT LEDGER: title rewrite (_revise_title) is the prompt graded by weak_title \u2014 a single rewrite attempt then the whole draft dies, including a body that already passed fabrication checks"
     ],
-    "money_path": "Each answer-article carries the validated tip footer via devto.publish, and its inline backlink routes readers of the highest-traffic posts to a new footered page \u2014 money enters through the existing receive path on newly published surface.",
-    "verify": "Next cycle that runs the lane: status['comment_demand']['answered'] gains the question, and the published action's article links the parent post inline (article['_followup_of'] set). Deterministic selection is testable: a comment body ending in '?' with >=6 words on a top post yields a demand dict; short or already-answered questions yield None. bot/tests.py was outside this cycle's readable budget, so reviewer confirmation is the status field plus the followup_of marker on the next such publish.",
+    "money_path": "reach-only: more drafts survive the title gate, so more posts (each carrying the tip footer) reach readers; the receive path itself is unchanged",
+    "verify": "Tests added logic is exercised by running any draft through _finalize with a 'titles' list where candidate 1 fails the gate and candidate 2 passes \u2014 the surviving article must carry candidate 2's title with no extra LLM call. Next cycle, article_rejects.counts.weak_title should stop incrementing while llm_error stays flat, and article_daily.published should keep its cadence on days that previously died at weak_title.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261227-091807",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -80,7 +73,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 84,
+  "last_cycle_seconds": 28,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2918,7 +2911,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T08:17:36.805371+00:00",
+    "checked_at": "2026-12-27T09:17:40.115711+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3386,8 +3379,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261227-091807",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 90,
     "total_views": 11212,
@@ -3754,7 +3747,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T08:18:59.479633+00:00",
+    "last_run": "2026-12-27T09:18:07.421889+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3764,30 +3757,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T08:18:59.840680+00:00",
+    "last_run": "2026-12-27T09:18:07.622493+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4820198,
-        "at": "2026-12-26T20:56:53.120667+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-26T20:56:53.120667+00:00",
-        "ok": true
-      },
-      {
-        "id": 5250337,
-        "at": "2026-12-26T20:56:53.120667+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-26T21:57:44.282595+00:00",
-        "ok": true
-      },
       {
         "id": 4848276,
         "at": "2026-12-26T21:57:44.282595+00:00",
@@ -3994,11 +3967,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T08:18:59.840680+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-27T08:18:59.840680+00:00",
         "ok": true
@@ -4017,6 +3985,31 @@
         "id": 5194050,
         "at": "2026-12-27T08:18:59.840680+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T09:18:07.622493+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-27T09:18:07.622493+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-27T09:18:07.622493+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2026-12-27T09:18:07.622493+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-27T09:18:07.622493+00:00",
+        "ok": true
       }
     ],
     "published_total": 91,
@@ -4024,7 +4017,7 @@
     "unverified": 41,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.4
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",

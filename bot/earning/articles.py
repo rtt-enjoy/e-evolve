@@ -41,6 +41,12 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen refresh: when no recent post earns a follow-up, write a dated
+	# updated edition of the account's all-time top performer. It is the
+	# account's largest reach asset and the follow-up path cannot reach it,
+	# because that path is bounded to the last followup_window_hours.
+	"refresh_enabled": True,
+	"refresh_min_views": 400,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -244,6 +250,34 @@ actually turned up for. The subject is proven; do not re-explain it.
 
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
+# A refresh edition has a different job again: the subject has years of
+# proven search traffic, so the piece must stand alone as an update, not
+# lean on a post the reader has not seen.
+_REFRESH_EXTRA = """\
+
+REFRESH MODE -- you are writing a dated updated edition of my own earlier
+article, below, which readers still find through search years later.
+- This is a standalone update for readers arriving from a search result today,
+  not a sequel. Do not assume they read the earlier post.
+- Cover what still holds from the original, what has changed since, and what
+  a reader setting this up TODAY should do instead. Name the current year in
+  the title or the opening.
+- Ground every "what changed" claim in the original external source or in
+  things you are certain are true. If you cannot verify that something
+  changed, say what to check rather than asserting it did.
+- NEVER claim you re-tested, re-benchmarked or re-ran anything. You are
+  updating a guide, not reporting new measurements. No numbers the original
+  does not contain.
+- Your title must clearly signal it is the current, updated take on the
+  subject while obeying every TITLE rule. Keep the specific failure or fix
+  the audience turns up for; add the year or "now" to signal freshness
+  without a banned clickbait word.
+- Link my earlier post once, inline, where a reader wanting the original
+  walkthrough would want it.
+- The `## Source` section still credits the ORIGINAL external source."""
+
+_REFRESH_SYSTEM = _SYSTEM + _REFRESH_EXTRA
+
 
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
@@ -388,6 +422,20 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
+
+	# Nothing recent earned a follow-up, so before spending the day on a cold
+	# trending guess, try an updated edition of the proven all-time performer.
+	# Its reach is search-driven and compounds; a refresh lands in the same
+	# archetype the audience already turns up for, and every gate below still
+	# applies to it like any other draft.
+	refresh = _refresh_target(status, os.getenv("DEV_TO_API_KEY", "").strip())
+	if refresh:
+		log.info("[articles] refreshing evergreen post %r (%d views)",
+				 refresh.get("title", "")[:60], refresh.get("page_views", 0))
+		edition = _generate_refresh(llm, status, refresh)
+		if edition:
+			return edition
+		log.info("[articles] refresh unusable -- falling back to a fresh source")
 
 	source = _pick_source(status)
 	if not source:
@@ -743,6 +791,86 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 		"source": "dev.to",
 		"summary": target.get("description", ""),
 	}
+
+
+def _refresh_target(status: dict, api_key: str) -> Optional[dict]:
+	"""Pick the account's all-time top performer worth a dated updated edition.
+
+	Returns None whenever there is nothing clearly worth refreshing, so the
+	fresh-trending path runs instead. Excludes anything already followed up or
+	refreshed, so one proven post can never be mined every cycle -- each one
+	earns at most one update edition.
+	"""
+	cfg = _config()
+	if not cfg.get("refresh_enabled"):
+		return None
+	if not api_key:
+		return None
+	published = devto_stats.fetch_published(api_key)
+	if not published:
+		return None
+	hist = _history(status)
+	# followed_up_ids and refreshed_ids are both exclusion sets: a post that
+	# already has a sequel or an update does not need another one.
+	done = {i for i in hist.get("followed_up_ids", []) if i is not None}
+	done |= {i for i in hist.get("refreshed_ids", []) if i is not None}
+	return devto_stats.top_performer(
+		published,
+		within_hours=24 * 365 * 10,
+		min_views=int(cfg["refresh_min_views"]),
+		exclude_ids=done,
+	)
+
+
+def _generate_refresh(llm: Any, status: dict, target: dict) -> Optional[dict]:
+	"""Write a dated updated edition of an evergreen high-traffic post."""
+	source = _source_for_followup(status, target)
+	year = _clock().year
+	prompt = (
+		f"Write a {year} updated edition of my earlier article below.\n\n"
+		f"MY EARLIER POST TITLE: {target.get('title', '')}\n"
+		f"MY EARLIER POST URL: {target.get('url', '')}\n"
+		f"IT EARNED: {target.get('page_views', 0)} views, "
+		f"{target.get('reactions', 0)} reactions\n"
+		f"ORIGINAL EXTERNAL SOURCE: {source.get('title', '')} — {source.get('url', '')}\n"
+		f"EARLIER POST SUMMARY: {target.get('description', '') or '(none)'}\n\n"
+		"Readers still arrive at the old post from search, so write the piece "
+		"they should find TODAY: what still works, what changed, what to do "
+		"instead now. Do not claim you re-tested anything. Follow every rule in "
+		"the system prompt, including the TITLE rules, and signal the update in "
+		"the title. JSON only."
+	)
+
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role(
+				"post", prompt, system=_REFRESH_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_REFRESH_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] refresh generation failed: %s", exc)
+		return None
+
+	if not (data.get("title") and data.get("body_markdown")):
+		log.warning("[articles] refresh returned no usable article")
+		return None
+
+	article = _finalize(llm, data, source, status)
+	if not article:
+		return None
+
+	# An edition that repeats the original's title is worthless for search.
+	if _titles_overlap(article.get("title", ""), target.get("title", "")):
+		log.warning("[articles] refresh title too close to the original -- discarding")
+		return None
+
+	article["_source"] = source
+	# Reuse the follow-up plumbing: _record_publish stores the id so the same
+	# post is never refreshed twice, and _ensure_backlink guarantees the link.
+	article["_followup_of"] = target.get("id")
+	article["_followup_title"] = target.get("title", "")
+	article = _ensure_backlink(article, target)
+	return article
 
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:

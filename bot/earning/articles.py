@@ -117,12 +117,16 @@ Respond with ONLY a single JSON object.
 Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
+  "titles": ["your best title", "a second distinct candidate", "a third distinct candidate"],
   "description": "one-sentence summary (max 150 chars)",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
 }
 
 TITLE -- this decides whether anyone reads the article at all. Spend real effort here:
+- Give THREE candidates in "titles": your best, then two genuinely different angles on the
+  same article (different shape, different hook -- not the same sentence reworded). Each must
+  satisfy every TITLE rule below on its own. The best passing candidate is used.
 - 25-70 characters. Long titles get truncated in the dev.to feed and on social cards.
 - Lead with the concrete thing at stake. A reader scanning a feed must learn what
   they gain or avoid within the first four words.
@@ -447,6 +451,19 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	article["body_markdown"], dropped = devto.strip_fabricated_tables(article["body_markdown"])
 	if dropped:
 		log.info("[articles] removed %d fabricated spec table(s)", dropped)
+
+	# The draft now carries several title candidates from the same generation
+	# call. Take the first one the deterministic gate accepts before spending a
+	# revision: previously a single weak headline threw away a full body that
+	# had already cleared the fabrication check, which is the most expensive
+	# rejection path in this module.
+	for candidate in (data.get("titles") or [])[:3]:
+		if not isinstance(candidate, str):
+			continue
+		candidate = candidate.strip()
+		if candidate and not _title_problems(candidate):
+			article["title"] = candidate
+			break
 
 	# Fabrication is a correctness gate, not a formatting nit. If invented
 	# figures survive table-stripping they are woven into prose, and no revision

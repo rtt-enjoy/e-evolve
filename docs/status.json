@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T15:17:48.525666+00:00",
-  "total_runs": 3595,
+  "last_run": "2026-12-27T15:22:19.130291+00:00",
+  "total_runs": 3596,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,21 +34,34 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic cover-image mechanism: every article and newsletter issue gets a generated SVG cover hosted on the existing GitHub Pages site and attached as dev.to's cover_image, because feed click-through \u2014 the step that decides whether the 11,212-view audience ever grows \u2014 is currently decided by a bare text headline with no visual.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/covers.py",
-        "reason": "New deterministic module that renders an SVG feed cover from the article title/tags and returns its GitHub Pages URL. Pure functions plus one small file write; no LLM call, no network fetch, no new secret \u2014 it reuses the Pages site the dashboard already publishes to. Called from devto.publish so both products get covers from one call site."
-      },
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "publish() is the one call site both products converge on; attaching the cover here means every article and every newsletter issue gets one with no per-product code, exactly like the footer. The URL is added to the payload's cover_image field only when a cover was actually written, so behaviour is unchanged when GITHUB_REPO is absent."
-      }
-    ],
+    "summary": "No change clears the bar this cycle: every coherent lever the evidence supports is already an open review branch awaiting the owner's merge decision, and the dominant reject cause is not a prompt or code problem this branch can fix without duplicating an existing proposal.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "Still the one cheap channel row the doctrine table marks as the owner's exception; carried forward unchanged because it remains undone and covers every profile visit permanently.",
+        "title": "Merge from the 183 open evolve/* branches, starting with the reach cluster",
+        "description": "The highest-leverage action available is not another proposal \u2014 it is human review of the existing queue. Dozens of substantive reach mechanisms (archetype steering upgrade, title-candidate salvage, outline fallback, tag steering, follow-up ladder, related-posts, series mechanic) are parked unmerged, so every cycle re-derives adjacent variants instead of compounding. The near-identical one-line proposals the owner flagged are a symptom of an unmerged backlog, not of a lack of ideas.",
+        "owner_action": "Review and merge (or bulk-close) the open evolve/* branches on GitHub so future cycles build on merged code instead of stacking variants.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the repository's pull-request/branch list and filter for evolve/*.",
+          "Step 2: Read each diff's money_path and verify lines; merge those that are reach-only into problem-workaround shaping first.",
+          "Step 3: Bulk-close proposals that duplicate an already-merged mechanism so the ledger stops generating variants."
+        ]
+      },
+      {
+        "title": "Investigate the llm_error loss cluster (84 of 133 lost drafts)",
+        "description": "More than half of all lost drafts died before a gate ever saw them: 'LLM call failed'. That is the single biggest reach leak in the system and it is invisible in the article pipeline \u2014 no prompt edit can recover drafts the provider never returned. If the glm endpoint is rate-limiting or timing out on 6000-token calls, that is an owner-visible configuration issue, not an evolution issue.",
+        "owner_action": "Check GLM_API_KEY quota/latency for the post role over the last two weeks and consider raising max_tokens or confirming the paid tier handles 6000-token completions.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the GitHub Actions logs and grep 'rejected (llm_error)' for the last 14 days.",
+          "Step 2: Compare the embedded exception messages for rate-limit vs timeout vs truncation patterns.",
+          "Step 3: Adjust the GLM plan or model (glm-5.3-flash) if the errors cluster on long completions."
+        ]
+      },
+      {
+        "title": "Put the wallet ask in the dev.to profile bio (carried forward, still the cheapest channel row)",
+        "description": "Unchanged from the standing suggestion: one manual edit covers every profile visit permanently, needs no account, no processor and no policy change, and is the one deferred channel row that is not structural-zero-gated.",
         "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -57,19 +70,19 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified (known_without_footer=0), so the remaining work is getting more readers to the footer, and the feed card is the top of that funnel.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); publish into shapes readers prefer",
     "evidence": [
-      "article_stats.avg_views = 124.6 against best_views = 4458: reach is top-heavy and new posts mostly die in the feed before the body is read",
-      "article_stats.count = 90 and wallet.received_total_usd = 0.0: the ask is on every post; the binding constraint is readers arriving, not the ask",
-      "payout.live = true and receipt_check.known_without_footer = 0: the receive path is live and verified, so reach multiplies a working path",
-      "devto.publish payload sends only title/body/tags/description \u2014 no cover_image, so every post competes in the feed as text only",
-      "dashboard GITHUB_REPO env and docs/ Pages publishing already exist (docs/status.json is served), so hosting a cover needs no new secret and no owner action"
+      "article_rejects.counts total 133: llm_error=84 (63%), empty_draft=25, weak_title=18 \u2014 llm_error dominates and is a provider-availability loss, not a prompt loss",
+      "article_interest: problem-workaround n=19 avg=422.3 vs engineering-culture n=4 avg=43.8 \u2014 the archetype steering mechanism (_prefer_proven_archetypes + _audience_guidance) is live and already pointed at the winning shape",
+      "article_stats: 90 posts, avg 124.6, best 4458 \u2014 best post is problem-workaround, confirming steering works",
+      "PROMPT FOCUS: no prompt lost a draft in the last 14 days; article_rejects.last = weak_title",
+      "receipt_check coverage building (50/91), known_without_footer=0, wallet live and $0.00 \u2014 receive path is clean, reach is the only remaining work"
     ],
-    "money_path": "Reach-only in itself: covers raise feed click-through, which is the stage upstream of the already-verified footer on every post, so incremental readers land on a live receive path.",
-    "verify": "Reviewer confirms: (1) bot/earning/covers.py imports and its pure functions (escape/wrap/deterministic colour) are unit-testable without network; (2) next cycle's earnings-log dev.to action for a new post publishes with a cover_image URL in the payload \u2014 visible in the repo as docs/covers/<slug>.svg committed alongside status.json, and on the live dev.to post as a feed card image. No gate, prompt, or footer is touched.",
+    "money_path": "reach-only \u2014 any change here widens readership of posts that already carry the verified footer",
+    "verify": "Next cycle: article_rejects.counts should show llm_error shrinking relative to the other codes once LLM availability recovers; article_interest should keep problem-workaround preferred with n>=3. No new field to move, because no change ships.",
     "error": null,
-    "branch": "evolve/1.42.0-20261227-151838",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -77,19 +90,43 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Still the one cheap channel row the doctrine table marks as the owner's exception; carried forward unchanged because it remains undone and covers every profile visit permanently.",
+      "title": "Merge from the 183 open evolve/* branches, starting with the reach cluster",
+      "description": "The highest-leverage action available is not another proposal \u2014 it is human review of the existing queue. Dozens of substantive reach mechanisms (archetype steering upgrade, title-candidate salvage, outline fallback, tag steering, follow-up ladder, related-posts, series mechanic) are parked unmerged, so every cycle re-derives adjacent variants instead of compounding. The near-identical one-line proposals the owner flagged are a symptom of an unmerged backlog, not of a lack of ideas.",
+      "owner_action": "Review and merge (or bulk-close) the open evolve/* branches on GitHub so future cycles build on merged code instead of stacking variants.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the repository's pull-request/branch list and filter for evolve/*.",
+        "Step 2: Read each diff's money_path and verify lines; merge those that are reach-only into problem-workaround shaping first.",
+        "Step 3: Bulk-close proposals that duplicate an already-merged mechanism so the ledger stops generating variants."
+      ],
+      "discovered_at": "2026-12-27T15:22:48.444591+00:00"
+    },
+    {
+      "title": "Investigate the llm_error loss cluster (84 of 133 lost drafts)",
+      "description": "More than half of all lost drafts died before a gate ever saw them: 'LLM call failed'. That is the single biggest reach leak in the system and it is invisible in the article pipeline \u2014 no prompt edit can recover drafts the provider never returned. If the glm endpoint is rate-limiting or timing out on 6000-token calls, that is an owner-visible configuration issue, not an evolution issue.",
+      "owner_action": "Check GLM_API_KEY quota/latency for the post role over the last two weeks and consider raising max_tokens or confirming the paid tier handles 6000-token completions.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the GitHub Actions logs and grep 'rejected (llm_error)' for the last 14 days.",
+        "Step 2: Compare the embedded exception messages for rate-limit vs timeout vs truncation patterns.",
+        "Step 3: Adjust the GLM plan or model (glm-5.3-flash) if the errors cluster on long completions."
+      ],
+      "discovered_at": "2026-12-27T15:22:48.444591+00:00"
+    },
+    {
+      "title": "Put the wallet ask in the dev.to profile bio (carried forward, still the cheapest channel row)",
+      "description": "Unchanged from the standing suggestion: one manual edit covers every profile visit permanently, needs no account, no processor and no policy change, and is the one deferred channel row that is not structural-zero-gated.",
       "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and copy the address from the dashboard tip card into the Bio field.",
         "Step 2: Save; every profile visit now shows the ask with no bot involvement."
       ],
-      "discovered_at": "2026-12-27T14:18:31.162733+00:00"
+      "discovered_at": "2026-12-27T15:22:48.444591+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 51,
+  "last_cycle_seconds": 30,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2947,7 +2984,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T15:17:48.779650+00:00",
+    "checked_at": "2026-12-27T15:22:19.426616+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3415,8 +3452,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261227-151838",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 90,
     "total_views": 11212,
@@ -3783,7 +3820,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T15:18:38.790825+00:00",
+    "last_run": "2026-12-27T15:22:48.648057+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3793,30 +3830,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T15:18:38.927072+00:00",
+    "last_run": "2026-12-27T15:22:48.860673+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-27T03:58:23.746851+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-27T04:52:46.161082+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-27T04:52:46.161082+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-27T04:52:46.161082+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-27T04:52:46.161082+00:00",
@@ -4023,11 +4040,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T15:18:38.927072+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-27T15:18:38.927072+00:00",
         "ok": true
@@ -4046,6 +4058,31 @@
         "id": 4671278,
         "at": "2026-12-27T15:18:38.927072+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T15:22:48.860673+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-27T15:22:48.860673+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-27T15:22:48.860673+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-27T15:22:48.860673+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-27T15:22:48.860673+00:00",
+        "ok": true
       }
     ],
     "published_total": 91,
@@ -4053,7 +4090,7 @@
     "unverified": 41,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 10.5
   },
   "llm_engine": {
     "main_provider": "glm",

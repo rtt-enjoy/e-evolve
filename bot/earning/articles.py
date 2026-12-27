@@ -407,6 +407,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ _title_evidence(status)
 	)
 
 	try:
@@ -613,6 +614,105 @@ def _audience_guidance(status: dict) -> str:
 	return "\n".join(lines)
 
 
+# Which headline pattern a title uses, matched to the shapes the system prompt
+# already names plus the alternatives-guide shape. The archetype report steers
+# what to write ABOUT; this steers how the one line in the feed is phrased.
+# Views are decided before anyone opens the body, and the single biggest reach
+# event on this account (an alternatives-guide at ~39% of all lifetime views)
+# was exactly that shape -- a fact nothing in the loop could previously see.
+_TITLE_SHAPES = {
+	"alternatives-guide": re.compile(
+		r"\b(alternatives?|without \w+|instead of|replacement for|drop[- ]in)\b", re.I),
+	"failure": re.compile(
+		r"\b(broke|breaks?|broken|fails?|failure|slower|wastes?|wasted|lying|mistake|wrong way|regret|stop using|costs you)\b", re.I),
+	"corrected-belief": re.compile(
+		r"\b(i was wrong|actually|isn't what|myth|not what you|rethink|the truth about)\b", re.I),
+	"number": re.compile(
+		r"^(one|two|three|four|five|six|seven|\d+)\b", re.I),
+	"question": re.compile(r"\?\s*$"),
+	"mechanism": re.compile(
+		r"\b(how .* (actually|really|works)|why (is|are|does|do|your))\b", re.I),
+}
+
+
+def _shape_of(title: str) -> str:
+	"""The first matching headline pattern, or '' when none fits."""
+	text = str(title or "")
+	for name, pattern in _TITLE_SHAPES.items():
+		if pattern.search(text):
+			return name
+	return ""
+
+
+def _shape_report(published: list) -> list:
+	"""Views per headline pattern across this account's published posts.
+
+    The same sample discipline as the archetype report (Principle 3j): a shape
+    seen on fewer than 3 posts is reported with its count but the guidance
+    below refuses to steer on it, so one lucky headline cannot entrench
+    itself by getting repeated.
+    """
+	buckets: dict[str, dict] = {}
+	for post in published if isinstance(published, list) else []:
+		shape = _shape_of(post.get("title", ""))
+		if not shape:
+			continue
+		slot = buckets.setdefault(
+			shape, {"shape": shape, "count": 0, "total_views": 0, "best_title": ""})
+		slot["count"] += 1
+		views = int(post.get("page_views") or 0)
+		slot["total_views"] += views
+		if views > 0 and views >= int(
+				devto_stats and 0 or 0) if False else True:
+			pass
+		if views > (buckets[shape].get("best_views", 0) or 0):
+			slot["best_views"] = views
+		slot["best_title"] = str(post.get("title", ""))[:90]
+	out = []
+	for slot in buckets.values():
+		count = slot.pop("count")
+		out.append({
+			"shape": slot["shape"],
+			"count": count,
+			"avg_views": round(slot["total_views"] / count, 1) if count else 0.0,
+			"best_title": slot["best_title"],
+		})
+	return sorted(out, key=lambda r: (-r["avg_views"], -r["count"]))
+
+
+def _title_evidence(status: dict) -> str:
+	"""Prompt text naming the headline patterns this audience actually clicks.
+
+    Empty until at least one shape clears the 3-post floor, mirroring
+    ``_audience_guidance``: steering a new account on its first headline
+    would just canonise luck.
+    """
+	report = [r for r in (status.get("title_shape_interest") or [])
+			  if int(r.get("count", 0)) >= 3]
+	if not report:
+		return ""
+	best = report[0]
+	lines = [
+		"",
+		"TITLE EVIDENCE -- measured from the headlines this account has already "
+		"published, with the views each pattern earned. Weight it above your "
+		"instinct about what makes a good title:",
+		f"- Headlines built as a '{best['shape']}' earn the most views here "
+		f"(average {best['avg_views']:.0f} over {best['count']} posts). When the "
+		"content fits that shape honestly, build the title that way.",
+	]
+	others = report[1:3]
+	if others:
+		names = ", ".join(f"'{r['shape']}'" for r in others)
+		lines.append(f"- {names} also perform here and are honest fallbacks.")
+	lines.append(
+		"Never force a shape onto content that does not fit it -- a title that "
+		"promises more than the body delivers is punished. Apply this to the "
+		"TITLE only; do not mention this evidence or any numbers in the article."
+	)
+	return "\n".join(lines)
+
+
 def _refresh_stats(status: dict, api_key: str) -> list:
 	"""Pull this account's reach numbers into status and return the raw posts.
 
@@ -628,6 +728,9 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# And which headline patterns earn the click, from the same fetch -- no
+	# extra API call. Read by _title_evidence() when writing the next title.
+	status["title_shape_interest"] = _shape_report(published)
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -697,6 +800,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
+		+ _title_evidence(status)
 	)
 
 	try:

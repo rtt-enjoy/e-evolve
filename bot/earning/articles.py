@@ -484,7 +484,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
-	article["tags"] = _boost_tags(article.get("tags", []), preferred)
+	article["tags"] = _boost_tags(article.get("tags", []), preferred, status)
 
 	dup = _duplicate_reason(article, status)
 	if dup:
@@ -599,6 +599,15 @@ def _audience_guidance(status: dict) -> str:
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
 
+	measured_tags = [str(r.get("tag", "")) for r in (status.get("article_tag_performance") or [])[:4]]
+	measured_tags = [t for t in measured_tags if t]
+	if measured_tags:
+		lines.append(
+			"- Tags that earn the most views on this account: "
+			+ ", ".join(measured_tags)
+			+ ". Where the subject honestly matches, include them in the TAGS list."
+		)
+
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
 		lines.append(
@@ -628,6 +637,25 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Per-tag reach, measured on this account's own posts. Tags are dev.to's
+	# distribution mechanism, so which tags a post carries decides most of its
+	# feed reach -- yet until now the only tag signal was a flat winning_tags
+	# list. Sample floor of 3 posts per tag (Principle 3j): a tag with one
+	# lucky post is noise, and steering on it would entrench the coincidence.
+	perf: dict[str, dict] = {}
+	for post in published:
+		views = int(post.get("page_views") or 0)
+		for tag in (post.get("tags") or []):
+			slot = perf.setdefault(str(tag), {"tag": str(tag), "posts": 0, "total_views": 0})
+			slot["posts"] += 1
+			slot["total_views"] += views
+	ranked_tags = sorted(
+		(v for v in perf.values() if v["posts"] >= 3),
+		key=lambda v: v["total_views"] / v["posts"], reverse=True,
+	)
+	for row in ranked_tags:
+		row["avg_views"] = round(row["total_views"] / row["posts"], 1)
+	status["article_tag_performance"] = ranked_tags[:12]
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -1071,7 +1099,7 @@ _HIGH_TRAFFIC_TAGS = {
 }
 
 
-def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
+def _boost_tags(tags: list[str], preferred: list[str], status: dict | None = None) -> list[str]:
 	"""Guarantee the post lands in at least one high-traffic tag.
 
     dev.to distributes almost entirely by tag. A technically perfect article
@@ -1086,8 +1114,15 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 			clean.append(slug)
 
 	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
-		# Prefer a tag proven on this account, else fall back to the broadest one.
-		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")
+		# Prefer a tag proven on this account, measured per-tag by average views
+		# (article_tag_performance), then the coarser winning_tags list, else the
+		# broadest one. The measurement wins because it ranks by views, not by
+		# which posts happened to be best overall.
+		measured = [r["tag"] for r in ((status or {}).get("article_tag_performance") or [])
+					if r.get("tag") in _HIGH_TRAFFIC_TAGS]
+		boost = (next((t for t in measured if t not in clean), None)
+				 or next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS and t not in clean), None)
+				 or "programming")
 		# Drop the weakest (last) tag rather than exceeding dev.to's 4-tag limit.
 		clean = [boost] + clean[:3]
 		log.info("[articles] added high-traffic tag %r for reach", boost)

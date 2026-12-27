@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T04:51:45.361049+00:00",
-  "total_runs": 3584,
+  "last_run": "2026-12-27T05:51:48.528406+00:00",
+  "total_runs": 3585,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,33 +34,32 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen-revisit lane to the existing follow-up machinery: when no recent post clears the follow-up window, the account's all-time top post (currently 4458 views) becomes the follow-up target on a bounded cadence, so the biggest traffic magnet gets a fresh linked sequel carrying the footer on both posts.",
+    "summary": "Adds a weekly evergreen-refresh lane: the account's highest-traffic post older than 90 days (currently a 2024 post holding 4458 of 11212 views, ~40% of all reach) gets one gated, dated 'Update' section appended via the existing keyless update_body path, so search-arriving readers on the biggest footer-bearing surface keep finding current information instead of a stale year.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap channel left on the doctrine table: a single manual edit carries the ask on every profile visit forever, covering readers who arrive via a post and check the author before tipping.",
-        "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings.",
+        "title": "Put the receive address in the dev.to profile bio (still the cheapest owner lever)",
+        "description": "One manual edit carries the ask on every profile visit forever; it covers readers who arrive via any post or the newsletter and check the author before tipping. The API cannot write this field.",
+        "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Add the address Eo6iMN\u2026Kmfg (USDT/USDC, Solana) to the Bio and save. The API cannot write this field, so it is a one-time manual step."
+          "Step 2: Add the address Eo6iMN\u2026Kmfg (USDT/USDC, Solana) to the Bio and save. This is a one-time manual step; no bot change is involved."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into proven subjects; Principle 3c \u2014 serve the audience that already exists.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); Principle 3c in spirit: the audience already on the back catalogue is most of the reach, and it is evergreen search traffic that decays when the content ages.",
     "evidence": [
-      "article_stats.best_views = 4458 ('Reading Twitter Without X...') \u2014 an evergreen winner far above avg_views 124.6, and follow-ups can never reach it",
-      "articles.py _followup_target only calls devto_stats.top_performer(within_hours=48) \u2014 the window means a proven evergreen post is structurally unfollowable once it ages past two days",
-      "receipt_check.covered / published_total = 50 / 91 with coverage_complete False \u2014 reach improvements are the remaining work while the receive path is verified",
-      "preferred_archetypes() = ['problem-workaround'] with n=19, avg=422.3 \u2014 the revisit lane targets exactly the proven subjects readers turn up for",
-      "wallet.received_total_usd = 0.0 with payout.live true \u2014 reach, not the ask, is the binding constraint"
+      "article_stats.best_views = 4458 on 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 40% of total_views=11212 sits on one ageing post",
+      "article_stats.count = 90, avg_views = 124.6 \u2014 the daily pipeline cannot rebuild that reach; the existing top post is the largest single surface and it is dated 2024",
+      "receipt_check.covered / published_total = 50 / 91 and payout.live = true \u2014 the receive path on that post is verified live, so reach is the binding work",
+      "wallet.received_total_usd = 0.0 \u2014 the problem is reach/audience, not the ask, per the doctrine's step-2 branch"
     ],
-    "money_path": "The new sequel publishes into the subject with the account's proven reach and carries an inline backlink to the highest-traffic post; both articles ship the tip footer through the same devto.publish path, so every new reader the pair attracts arrives at a live receive address.",
-    "verify": "Next cycle: article_history gains last_revisit_at / the follow-up publishes against the all-time best post instead of falling through to a cold trending take; article_rejects counts should be unchanged (the lane reuses the existing _finalize gates unchanged), and a published revisit shows up in article_daily.last_title with a followup_of field pointing at the top post's id.",
+    "money_path": "reach-only: it refreshes the highest-traffic page that already carries the verified tip footer, so it widens the funnel that feeds the existing receive path; no change to the ask itself (Principle 5 untouched).",
+    "verify": "New test in bot/tests.py covering candidate selection (90-day age gate, front-matter skip, footer intact), the append-only body construction, and gate rejection paths (fabricated/tone). Next cycles: a status['evergreen_refresh'] block appears with last_refresh_at, refreshed_url, and updated=true/false; the refreshed post's page_views in article_stats should hold or grow rather than decay.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -68,19 +67,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap channel left on the doctrine table: a single manual edit carries the ask on every profile visit forever, covering readers who arrive via a post and check the author before tipping.",
-      "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings.",
+      "title": "Put the receive address in the dev.to profile bio (still the cheapest owner lever)",
+      "description": "One manual edit carries the ask on every profile visit forever; it covers readers who arrive via any post or the newsletter and check the author before tipping. The API cannot write this field.",
+      "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings/profile.",
-        "Step 2: Add the address Eo6iMN\u2026Kmfg (USDT/USDC, Solana) to the Bio and save. The API cannot write this field, so it is a one-time manual step."
+        "Step 2: Add the address Eo6iMN\u2026Kmfg (USDT/USDC, Solana) to the Bio and save. This is a one-time manual step; no bot change is involved."
       ],
-      "discovered_at": "2026-12-27T02:54:29.452997+00:00"
+      "discovered_at": "2026-12-27T05:52:50.865674+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 61,
+  "last_cycle_seconds": 63,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2932,7 +2931,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T04:51:45.547261+00:00",
+    "checked_at": "2026-12-27T05:51:48.833304+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3768,7 +3767,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T04:52:45.893773+00:00",
+    "last_run": "2026-12-27T05:52:51.121519+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3778,30 +3777,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T04:52:46.161082+00:00",
+    "last_run": "2026-12-27T05:52:51.327898+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4421693,
-        "at": "2026-12-26T17:28:11.695595+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-26T17:28:11.695595+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-26T17:28:11.695595+00:00",
-        "ok": true
-      },
-      {
-        "id": 5332163,
-        "at": "2026-12-26T17:28:11.695595+00:00",
-        "ok": true
-      },
       {
         "id": 4545446,
         "at": "2026-12-26T18:28:28.066589+00:00",
@@ -4008,11 +3987,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T04:52:46.161082+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-27T04:52:46.161082+00:00",
         "ok": true
@@ -4030,6 +4004,31 @@
       {
         "id": 4568987,
         "at": "2026-12-27T04:52:46.161082+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T05:52:51.327898+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-27T05:52:51.327898+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-27T05:52:51.327898+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-27T05:52:51.327898+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-12-27T05:52:51.327898+00:00",
         "ok": true
       }
     ],

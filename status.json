@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T03:51:42.830800+00:00",
-  "total_runs": 3583,
+  "last_run": "2026-12-27T04:51:45.361049+00:00",
+  "total_runs": 3584,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,11 +34,33 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds real-title calibration and audience evidence to the article prompts: the model that wrote 18 weak-title rejects has never seen a single headline that actual'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the ",
+    "summary": "Adds an evergreen-revisit lane to the existing follow-up machinery: when no recent post clears the follow-up window, the account's all-time top post (currently 4458 views) becomes the follow-up target on a bounded cadence, so the biggest traffic magnet gets a fresh linked sequel carrying the footer on both posts.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds real-title calibration and audience evidence to the article prompts: the model that wrote 18 weak-title rejects has never seen a single headline that actual'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the ",
-    "error_type": "json"
+    "suggestions": [
+      {
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Still the one cheap channel left on the doctrine table: a single manual edit carries the ask on every profile visit forever, covering readers who arrive via a post and check the author before tipping.",
+        "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings/profile.",
+          "Step 2: Add the address Eo6iMN\u2026Kmfg (USDT/USDC, Solana) to the Bio and save. The API cannot write this field, so it is a one-time manual step."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into proven subjects; Principle 3c \u2014 serve the audience that already exists.",
+    "evidence": [
+      "article_stats.best_views = 4458 ('Reading Twitter Without X...') \u2014 an evergreen winner far above avg_views 124.6, and follow-ups can never reach it",
+      "articles.py _followup_target only calls devto_stats.top_performer(within_hours=48) \u2014 the window means a proven evergreen post is structurally unfollowable once it ages past two days",
+      "receipt_check.covered / published_total = 50 / 91 with coverage_complete False \u2014 reach improvements are the remaining work while the receive path is verified",
+      "preferred_archetypes() = ['problem-workaround'] with n=19, avg=422.3 \u2014 the revisit lane targets exactly the proven subjects readers turn up for",
+      "wallet.received_total_usd = 0.0 with payout.live true \u2014 reach, not the ask, is the binding constraint"
+    ],
+    "money_path": "The new sequel publishes into the subject with the account's proven reach and carries an inline backlink to the highest-traffic post; both articles ship the tip footer through the same devto.publish path, so every new reader the pair attracts arrives at a live receive address.",
+    "verify": "Next cycle: article_history gains last_revisit_at / the follow-up publishes against the all-time best post instead of falling through to a cold trending take; article_rejects counts should be unchanged (the lane reuses the existing _finalize gates unchanged), and a published revisit shows up in article_daily.last_title with a followup_of field pointing at the top post's id.",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -47,20 +69,18 @@
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one cheap channel left on the doctrine table: a single manual edit carries the ask on every profile visit forever, covering readers who arrive via a post and check the author before tipping.",
+      "description": "Still the one cheap channel left on the doctrine table: a single manual edit carries the ask on every profile visit forever, covering readers who arrive via a post and check the author before tipping.",
       "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings/profile.",
-        "Step 2: Add the address [redacted] (USDT/USDC, Solana) to the Bio and save. The API cannot write this field, so it is a one-time manual step."
+        "Step 2: Add the address Eo6iMN\u2026Kmfg (USDT/USDC, Solana) to the Bio and save. The API cannot write this field, so it is a one-time manual step."
       ],
       "discovered_at": "2026-12-27T02:54:29.452997+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds real-title calibration and audience evidence to the article prompts: the model that wrote 18 weak-title rejects has never seen a single headline that actual'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
-  ],
-  "last_cycle_seconds": 401,
+  "errors": [],
+  "last_cycle_seconds": 61,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2912,7 +2932,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T03:51:43.090216+00:00",
+    "checked_at": "2026-12-27T04:51:45.547261+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3748,7 +3768,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T03:58:23.532064+00:00",
+    "last_run": "2026-12-27T04:52:45.893773+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3758,30 +3778,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T03:58:23.746851+00:00",
+    "last_run": "2026-12-27T04:52:46.161082+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5068353,
-        "at": "2026-12-26T16:29:07.225332+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-26T16:29:07.225332+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-26T16:29:07.225332+00:00",
-        "ok": true
-      },
-      {
-        "id": 4931682,
-        "at": "2026-12-26T16:29:07.225332+00:00",
-        "ok": true
-      },
       {
         "id": 4421693,
         "at": "2026-12-26T17:28:11.695595+00:00",
@@ -3988,11 +3988,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T03:58:23.746851+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-27T03:58:23.746851+00:00",
         "ok": true
@@ -4011,6 +4006,31 @@
         "id": 4720062,
         "at": "2026-12-27T03:58:23.746851+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T04:52:46.161082+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-27T04:52:46.161082+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-27T04:52:46.161082+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-27T04:52:46.161082+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-27T04:52:46.161082+00:00",
+        "ok": true
       }
     ],
     "published_total": 91,
@@ -4018,7 +4038,7 @@
     "unverified": 41,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.5
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4031,7 +4051,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

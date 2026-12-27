@@ -362,6 +362,8 @@ def _publish_once(
 				result["source_title"] = source.get("title", "")
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
+					if article.get("_reader_questions"):
+						result["reader_comments_used"] = article["_reader_questions"]
 
 	return results, published
 
@@ -683,6 +685,26 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	"""Write a deeper sequel to a post that earned views. None if unusable."""
 	source = _source_for_followup(status, target)
+	# Real reader demand beats any archetype average: these are the questions
+	# actual readers left under the post that earned the follow-up. Read-only
+	# and never raising; an empty list leaves the prompt exactly as before.
+	try:
+		questions = devto.reader_questions(int(target.get("id") or 0))
+	except Exception:
+		questions = []
+	extra = ""
+	if questions:
+		extra = (
+			"\n\nREADER QUESTIONS left on the earlier post -- real readers asking "
+			"for more. Answer the most substantive of them in depth somewhere in "
+			"this article; do not quote the questions verbatim or name the askers. "
+			"These are the strongest available evidence of what the audience wants "
+			"next:\n"
+			+ "\n".join(
+				f"- {q['user'] or 'a reader'} asked: {q['body']}"
+				for q in questions
+			)
+		)
 	prompt = (
 		"Write a follow-up article that goes deeper than my earlier post below.\n\n"
 		f"MY EARLIER POST TITLE: {target.get('title', '')}\n"
@@ -696,7 +718,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"one level deeper: production edge cases, what is harder than it looks, "
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
-		"the system prompt, including the TITLE rules. JSON only."
+		"the system prompt, including the TITLE rules. JSON only." + extra
 	)
 
 	try:
@@ -725,6 +747,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	article["_reader_questions"] = len(questions)
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article

@@ -365,6 +365,47 @@ def publish(article: dict, api_key: str) -> dict:
 		}
 
 
+def reader_questions(article_id: int, limit: int = 3) -> list[dict]:
+	"""Plain-text reader comments on one of this account's published posts.
+
+	Reads the public comments endpoint with no API key, so a follow-up prompt
+	can be grounded in what readers actually asked for. Reads only: a comment
+	is audience evidence, and replying to comments externally stays blocked.
+	Never raises -- an outage or a throttle costs this prompt its extra
+	context and nothing else, the same degradation rule as every stats read.
+	"""
+	if not article_id:
+		return []
+	try:
+		resp = requests.get(
+			"https://dev.to/api/comments",
+			params={"a_id": int(article_id), "per_page": 20},
+			headers={"Accept": "application/vnd.forem.api-v1+json"},
+			timeout=20,
+		)
+		resp.raise_for_status()
+		data = resp.json()
+	except Exception as exc:
+		log.info("[devto] comments read failed for %s: %s", article_id, exc)
+		return []
+	out: list[dict] = []
+	for comment in data if isinstance(data, list) else []:
+		if not isinstance(comment, dict):
+			continue
+		body = re.sub(r"<[^>]+>", " ", str(comment.get("body_html") or ""))
+		body = re.sub(r"\s+", " ", body).strip()
+		if len(body) < 30:
+			continue
+		user = comment.get("user") or {}
+		out.append({
+			"user": str(user.get("username", "")) if isinstance(user, dict) else "",
+			"body": body[:600],
+		})
+		if len(out) >= limit:
+			break
+	return out
+
+
 # A dev.to body may open with a YAML front-matter block, and when it does the
 # front matter wins over the JSON params on the way in: Forem re-reads title,
 # tags and canonical_url from it, and its tag handling starts by clearing the

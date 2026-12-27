@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, so_questions, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -801,6 +801,20 @@ def _pick_source(status: dict) -> Optional[dict]:
 	# filtered: a proven archetype is a tiebreak among good sources, and
 	# filtering on it would starve the pool on a quiet day.
 	candidates = _prefer_proven_archetypes(candidates, status)
+
+	# Keyless Stack Overflow lane. Real upvoted, answered questions are the
+	# purest problem-workaround material -- the archetype this account's
+	# readers measurably prefer by about 7x -- and they arrive pre-grounded
+	# with the asker's own error message and code. Merged into the same pool
+	# (never replacing trending) so every existing guard applies unchanged;
+	# the archetype re-rank decides whether one earns today's slot.
+	try:
+		questions = so_questions.fetch_candidates(status)
+	except Exception as exc:
+		log.warning("[articles] Stack Overflow lane failed: %s", exc)
+		questions = []
+	if questions:
+		candidates = _prefer_proven_archetypes(candidates + questions, status)
 
 	for item in candidates:
 		url_key = trending._canonical_url(item.get("url", ""))

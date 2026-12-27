@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T02:51:58.062342+00:00",
-  "total_runs": 3582,
+  "last_run": "2026-12-27T03:51:42.830800+00:00",
+  "total_runs": 3583,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,64 +34,14 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a keyless GitHub issue-evidence lane that grounds every fresh article \u2014 steered hard toward the measured winning shape, problem-workaround \u2014 in real public failure reports, so the dominant archetype gets deeper, more authentic workarounds instead of more prompt steering.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Wire the evidence lane into the fresh-article path: fetch real issue reports for the chosen source, inject them into the writing prompt ahead of the angle instruction, carry the count onto the result, and record it in state so the reviewer can confirm from status.json. [fix: The module-scope `from . import issue_evidence` caused a circular import during bot.earning's initialization, so it is now imported lazily inside _generate_article.]"
-      }
-    ],
-    "suggestions": [
-      {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "The one cheap channel left on the doctrine table: a single manual edit carries the ask on every profile visit forever, covering readers who arrive via a post and check the author before tipping.",
-        "owner_action": "Paste the Solana address and asset note into the Bio field at dev.to/settings.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Add the address [redacted] (USDT/USDC, Solana) to the Bio and save. The API cannot write this field, so it is a one-time manual step."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of what readers measurably prefer (problem-workaround), per Principle 5 step 2 and Principle 3i (a source upgrade is a reach upgrade).",
-    "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=422.3, every other archetype \u226476.0 \u2014 the preference is 5.5x",
-      "article_stats.best_views = 4458 for 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives' \u2014 the account's one breakout is a problem-workaround built on real, specific failure detail",
-      "article_rejects.counts: fabricated=5 \u2014 invented failure modes are an active risk exactly in the shape readers prefer",
-      "devto_stats.preferred_archetypes() = ['problem-workaround'] and its row clears the n>=3 sample rule (Principle 3j)",
-      "PROMPT FOCUS: upgrade the article draft angle on outcome \u2014 this is a mechanism, not another synonym"
-    ],
-    "money_path": "Reach into the live receive path: every enriched article still ships the tip footer via devto.publish, and deeper problem-workaround posts are the account's proven highest-reach shape (4458 views on the best one), multiplying readers who see the ask.",
-    "verify": "After merge, the next cycle that publishes a fresh article writes articles.last_evidence_count into status.json (>=1 on most sources; the field is absent-safe when GitHub is throttled). article_rejects.counts['fabricated'] should not grow \u2014 real issue threads give the model true failure modes to draw on instead of inventing them. No new secret: the GitHub search API is keyless, one request per article, well inside the unauthenticated rate limit.",
-    "error": null,
-    "branch": "evolve/1.42.0-20261227-025429",
-    "proposed_version": "1.42.0"
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds real-title calibration and audience evidence to the article prompts: the model that wrote 18 weak-title rejects has never seen a single headline that actual'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the ",
+    "changes_applied": [],
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds real-title calibration and audience evidence to the article prompts: the model that wrote 18 weak-title rejects has never seen a single headline that actual'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the ",
+    "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -107,8 +57,10 @@
       "discovered_at": "2026-12-27T02:54:29.452997+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 255,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds real-title calibration and audience evidence to the article prompts: the model that wrote 18 weak-title rejects has never seen a single headline that actual'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+  ],
+  "last_cycle_seconds": 401,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2960,7 +2912,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T02:51:58.391666+00:00",
+    "checked_at": "2026-12-27T03:51:43.090216+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3428,8 +3380,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261227-025429",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 90,
     "total_views": 11212,
@@ -3796,40 +3748,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T02:56:12.036296+00:00",
+    "last_run": "2026-12-27T03:58:23.532064+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T02:56:12.212240+00:00",
+    "last_run": "2026-12-27T03:58:23.746851+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-26T15:04:40.649299+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-26T16:04:56.434620+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-26T16:04:56.434620+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-26T16:04:56.434620+00:00",
-        "ok": true
-      },
       {
         "id": 5068353,
         "at": "2026-12-26T16:29:07.225332+00:00",
@@ -4041,11 +3973,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T02:56:12.212240+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-27T02:56:12.212240+00:00",
         "ok": true
@@ -4059,6 +3986,31 @@
         "id": 4826008,
         "at": "2026-12-27T02:56:12.212240+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T03:58:23.746851+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-27T03:58:23.746851+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-27T03:58:23.746851+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-27T03:58:23.746851+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-27T03:58:23.746851+00:00",
+        "ok": true
       }
     ],
     "published_total": 91,
@@ -4066,7 +4018,7 @@
     "unverified": 41,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.9
+    "oldest_check_age_hours": 11.5
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4079,7 +4031,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

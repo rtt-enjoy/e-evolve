@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T20:22:35.942710+00:00",
-  "total_runs": 3601,
+  "last_run": "2026-12-27T20:41:15.306733+00:00",
+  "total_runs": 3602,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,98 +34,64 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every substantive reach lever the evidence supports is already specified on an open, unmerged review branch, and the one un-tallied loss (llm_error=84) is either covered by a parked retry proposal or a known dead end \u2014 adding another variation would repeat exactly what the owner has declined to merge.",
-    "changes_applied": [],
+    "summary": "Adds a keyless Stack Overflow question lane to article sourcing: real, upvoted, answered developer questions are the purest problem-workaround material (this account's best archetype by 7x) and arrive pre-grounded with the asker's own error messages and code, steering every draft into the shape readers measurably prefer.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/so_questions.py",
+        "reason": "New keyless sourcing lane: fetches high-vote, answered Stack Overflow questions on the account's proven topic tags and returns them shaped exactly like trending candidates so articles.py can rank them with the existing pipeline (archetype bonus, duplicate guards, fabrication gates). Nothing calls it from main.py, so articles.py imports and calls it \u2014 a lane inside an existing product, not dead code."
+      },
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Two minimal edits to the one module that owns source selection: import the lane, and merge its candidates into _pick_source's pool before archetype re-ranking, so proven-shape steering, duplicate guards and every downstream gate apply to these sources unchanged. Trending remains the primary pool; the lane adds candidates, never filters."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge the parked reach proposals in priority order instead of accruing more",
-        "description": "The highest-leverage reach moves (three-title draft mechanism for weak_title, outline-then-sections fallback for empty_draft, evergreen-refresh lane, related-posts pass) are fully specified on open review branches; merging them unblocks ~43 lost drafts per tally window and puts cross-links on the 4458-view flagship post, which is worth more than any new proposal this cycle",
-        "owner_action": "Review and merge the parked branches for articles.py (title-candidates, outline fallback, evergreen-refresh, related-posts)",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open the 2026-12-26/27 review branches touching bot/earning/articles.py",
-          "Step 2: Merge the mechanism fixes first (title candidates, outline fallback), then the reach lanes, one per cycle so article_interest can attribute the effect"
-        ]
-      },
-      {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "The one cheap channel-row exception the doctrine itself flags: a single settings edit carries the ask on every profile visit permanently, needs no account or processor, and covers the readers who arrive via the byline rather than a post",
-        "owner_action": "Two-minute manual edit at dev.to/settings adding the published Solana address to the Bio field",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one deferred channel row needing no account, processor or policy change, already researched and recorded in the doctrine.",
+        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Log in to dev.to and open settings",
-          "Step 2: Paste the address already published in payout_public (Eo6iMN\u2026Kmfg) with one short 'if a post saved you time' line"
+          "Step 1: open https://dev.to/settings, edit the Bio field.",
+          "Step 2: include the address from status['payout_public']['address'].",
+          "Step 3: save; every profile visitor now sees the ask with no further work."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2), via the shapes readers measurably prefer",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path, Principle 5: publish more of the shape the audience prefers (problem-workaround, n=19 avg_engagement=422.3 vs 58.2 for 'other'); Principle 3i \u2014 a source proposal is a reach proposal.",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg=422.3 vs next-best myth-correction n=6 avg=76.0 \u2014 steering signal is strong and already feeds _audience_guidance, _ARCHETYPE_ANGLES and _prefer_proven_archetypes",
-      "article_rejects.counts: llm_error=84 of 133 total \u2014 the largest loss, not a prompt-quality loss",
-      "article_rejects.counts: weak_title=18 and empty_draft=25 \u2014 each already has a parked mechanism fix ('three title candidates', 'outline-then-sections fallback')",
-      "article_stats: best 4458 views on an evergreen search post vs avg 124.6 \u2014 the back-catalogue/evergreen levers (evergreen-refresh lane, series ladder, related-posts pass, cross-link backfill) are all already parked",
-      "newsletter published 18 issues; audience routing into the newsletter is already parked ('per-draft shape-directive', 'cross-promotion flywheel')",
-      "PROMPT FOCUS: 'no prompt lost a draft (last 14 days)' \u2014 the prompt lever has no fresh loss to answer"
+      "article_interest.archetypes: problem-workaround count=19 avg_engagement=422.3 vs other count=32 avg_engagement=58.2 \u2014 a 7x preference",
+      "article_stats.best_views = 4458 for 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives' \u2014 a problem-workaround piece; it is 40% of the account's 11212 lifetime views, all search-intent traffic",
+      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 tool-and-problem topics that Stack Overflow's tagged question feed covers directly",
+      "article_rejects.counts: no_source-class losses sit behind llm_error=84/133; broadening the candidate pool with a second keyless feed attacks the same reach constraint without touching any gate",
+      "Stack Exchange API is keyless (300 req/day/IP unauthenticated) and read-only: no new secret, no owner action, within policy (article publishing only; no commenting)"
     ],
-    "money_path": "none this cycle \u2014 no merged proposal means no change reaches a reader, so the receive path (verified, covered 50/91 and building) is untouched; reach gains sit in the already-parked branches awaiting merge",
-    "verify": "Next cycle: article_rejects.counts should stop growing on weak_title/empty_draft once the parked mechanism fixes merge, and receipt_check.covered should continue rising toward 91; nothing in this cycle's output needs a new field because no code ships",
+    "money_path": "reach-only: more articles in the preferred problem-workaround shape into the live footer-on-every-post receive path; no change to the receive path itself.",
+    "verify": "bot/earning/so_questions.py is importable and pure-parse; next merged cycle, articles sourced from Stack Overflow appear in the publish action's source_title/source_url ('stackoverflow' source) and article_history.source_urls, and the interest report keeps accruing problem-workaround rows. A fetch failure degrades to the trending pool unchanged (lane logs and returns []).",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261227-204210",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 67,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (67 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge the parked reach proposals in priority order instead of accruing more",
-      "description": "The highest-leverage reach moves (three-title draft mechanism for weak_title, outline-then-sections fallback for empty_draft, evergreen-refresh lane, related-posts pass) are fully specified on open review branches; merging them unblocks ~43 lost drafts per tally window and puts cross-links on the 4458-view flagship post, which is worth more than any new proposal this cycle",
-      "owner_action": "Review and merge the parked branches for articles.py (title-candidates, outline fallback, evergreen-refresh, related-posts)",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open the 2026-12-26/27 review branches touching bot/earning/articles.py",
-        "Step 2: Merge the mechanism fixes first (title candidates, outline fallback), then the reach lanes, one per cycle so article_interest can attribute the effect"
-      ],
-      "discovered_at": "2026-12-27T20:23:14.354528+00:00"
-    },
-    {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one cheap channel-row exception the doctrine itself flags: a single settings edit carries the ask on every profile visit permanently, needs no account or processor, and covers the readers who arrive via the byline rather than a post",
-      "owner_action": "Two-minute manual edit at dev.to/settings adding the published Solana address to the Bio field",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one deferred channel row needing no account, processor or policy change, already researched and recorded in the doctrine.",
+      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Log in to dev.to and open settings",
-        "Step 2: Paste the address already published in payout_public (Eo6iMN\u2026Kmfg) with one short 'if a post saved you time' line"
+        "Step 1: open https://dev.to/settings, edit the Bio field.",
+        "Step 2: include the address from status['payout_public']['address'].",
+        "Step 3: save; every profile visitor now sees the ask with no further work."
       ],
       "discovered_at": "2026-12-27T20:23:14.354528+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 142,
+  "last_cycle_seconds": 56,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2969,7 +2935,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T20:22:36.292048+00:00",
+    "checked_at": "2026-12-27T20:41:15.642803+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3437,8 +3403,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261227-204210",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 90,
     "total_views": 11212,
@@ -3805,7 +3771,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T20:24:56.997348+00:00",
+    "last_run": "2026-12-27T20:42:11.093027+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3815,30 +3781,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T20:24:57.187377+00:00",
+    "last_run": "2026-12-27T20:42:11.287880+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-12-27T09:18:07.622493+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-27T10:19:59.251285+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-27T10:19:59.251285+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-27T10:19:59.251285+00:00",
-        "ok": true
-      },
       {
         "id": 5361912,
         "at": "2026-12-27T10:19:59.251285+00:00",
@@ -4045,11 +3991,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T20:24:57.187377+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-27T20:24:57.187377+00:00",
         "ok": true
@@ -4068,6 +4009,31 @@
         "id": 5314829,
         "at": "2026-12-27T20:24:57.187377+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T20:42:11.287880+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-27T20:42:11.287880+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-27T20:42:11.287880+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2026-12-27T20:42:11.287880+00:00",
+        "ok": true
+      },
+      {
+        "id": 5194050,
+        "at": "2026-12-27T20:42:11.287880+00:00",
+        "ok": true
       }
     ],
     "published_total": 91,
@@ -4075,7 +4041,7 @@
     "unverified": 41,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 10.4
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4088,7 +4054,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

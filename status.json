@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-27T14:17:41.809376+00:00",
-  "total_runs": 3594,
+  "last_run": "2026-12-27T15:17:48.525666+00:00",
+  "total_runs": 3595,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,17 +34,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen-refresh lane: when no recent post clears the follow-up window, the daily slot writes a dated updated edition of the account's all-time top performer, steering proven reach into the receive path.",
+    "summary": "Adds a deterministic cover-image mechanism: every article and newsletter issue gets a generated SVG cover hosted on the existing GitHub Pages site and attached as dev.to's cover_image, because feed click-through \u2014 the step that decides whether the 11,212-view audience ever grows \u2014 is currently decided by a bare text headline with no visual.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Add refresh config keys beside the existing follow-up ones."
+        "file": "bot/earning/covers.py",
+        "reason": "New deterministic module that renders an SVG feed cover from the article title/tags and returns its GitHub Pages URL. Pure functions plus one small file write; no LLM call, no network fetch, no new secret \u2014 it reuses the Pages site the dashboard already publishes to. Called from devto.publish so both products get covers from one call site."
+      },
+      {
+        "file": "bot/earning/devto.py",
+        "reason": "publish() is the one call site both products converge on; attaching the cover here means every article and every newsletter issue gets one with no per-product code, exactly like the footer. The URL is added to the payload's cover_image field only when a cover was actually written, so behaviour is unchanged when GITHUB_REPO is absent."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "Covers every profile visitor permanently with the receive path \u2014 the one cheap channel row the doctrine table marks as the owner's two-minute exception.",
+        "description": "Still the one cheap channel row the doctrine table marks as the owner's exception; carried forward unchanged because it remains undone and covers every profile visit permanently.",
         "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -53,51 +57,28 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into the shapes readers measurably prefer.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified (known_without_footer=0), so the remaining work is getting more readers to the footer, and the feed card is the top of that funnel.",
     "evidence": [
-      "article_stats.best_views = 4458 ('Reading Twitter Without X...Nitter Alternatives in 2024') \u2014 an evergreen, search-driven post years old, and the account's largest reach asset",
-      "article_interest.preferred_archetypes() = ['problem-workaround'] (n=19, avg 422.3 vs account avg 124.6) \u2014 the refresh lands squarely in the proven archetype",
-      "articles.py _followup_target() restricts follow-ups to followup_window_hours = 48, so proven posts older than two days are structurally unreachable by the follow-up path",
-      "article_daily.published = 1 \u2014 one shot per day, spent on a cold trending guess whenever the 48h window is empty",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 reach is the binding constraint, not the receive path"
+      "article_stats.avg_views = 124.6 against best_views = 4458: reach is top-heavy and new posts mostly die in the feed before the body is read",
+      "article_stats.count = 90 and wallet.received_total_usd = 0.0: the ask is on every post; the binding constraint is readers arriving, not the ask",
+      "payout.live = true and receipt_check.known_without_footer = 0: the receive path is live and verified, so reach multiplies a working path",
+      "devto.publish payload sends only title/body/tags/description \u2014 no cover_image, so every post competes in the feed as text only",
+      "dashboard GITHUB_REPO env and docs/ Pages publishing already exist (docs/status.json is served), so hosting a cover needs no new secret and no owner action"
     ],
-    "money_path": "reach-only by itself, but every publish carries the footer via devto.publish, and the refreshed edition is written into the archetype the audience measurably turns up for \u2014 so it widens the top of the funnel into the live receive path without touching the ask",
-    "verify": "Next cycle that has no 48h follow-up target: status.json article_history should gain a refreshed_ids entry, the published title should name the update year, and article_daily.published = 1 with a new post in the problem-workaround archetype. Unit-checkable: _refresh_target returns the account's top performer once its id is absent from refreshed_ids, and None once present.",
+    "money_path": "Reach-only in itself: covers raise feed click-through, which is the stage upstream of the already-verified footer on every post, so incremental readers land on a live receive path.",
+    "verify": "Reviewer confirms: (1) bot/earning/covers.py imports and its pure functions (escape/wrap/deterministic colour) are unit-testable without network; (2) next cycle's earnings-log dev.to action for a new post publishes with a cover_image URL in the payload \u2014 visible in the repo as docs/covers/<slug>.svg committed alongside status.json, and on the live dev.to post as a feed card image. No gate, prompt, or footer is touched.",
     "error": null,
-    "branch": "evolve/1.42.0-20261227-141831",
+    "branch": "evolve/1.42.0-20261227-151838",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 119
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Covers every profile visitor permanently with the receive path \u2014 the one cheap channel row the doctrine table marks as the owner's two-minute exception.",
+      "description": "Still the one cheap channel row the doctrine table marks as the owner's exception; carried forward unchanged because it remains undone and covers every profile visit permanently.",
       "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
@@ -108,7 +89,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 155,
+  "last_cycle_seconds": 51,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2966,7 +2947,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-27T14:17:42.116542+00:00",
+    "checked_at": "2026-12-27T15:17:48.779650+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3434,7 +3415,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261227-141831",
+  "last_evolution_branch": "evolve/1.42.0-20261227-151838",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 90,
@@ -3802,7 +3783,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-27T14:20:16.158108+00:00",
+    "last_run": "2026-12-27T15:18:38.790825+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3812,30 +3793,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-27T14:20:16.397322+00:00",
+    "last_run": "2026-12-27T15:18:38.927072+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4826008,
-        "at": "2026-12-27T02:56:12.212240+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-27T03:58:23.746851+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-27T03:58:23.746851+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-27T03:58:23.746851+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2026-12-27T03:58:23.746851+00:00",
@@ -4042,11 +4003,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-27T14:20:16.397322+00:00",
-        "ok": true
-      },
-      {
         "id": 4729472,
         "at": "2026-12-27T14:20:16.397322+00:00",
         "ok": true
@@ -4065,6 +4021,31 @@
         "id": 4356423,
         "at": "2026-12-27T14:20:16.397322+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-27T15:18:38.927072+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-27T15:18:38.927072+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-27T15:18:38.927072+00:00",
+        "ok": true
+      },
+      {
+        "id": 5371570,
+        "at": "2026-12-27T15:18:38.927072+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-27T15:18:38.927072+00:00",
+        "ok": true
       }
     ],
     "published_total": 91,
@@ -4072,7 +4053,7 @@
     "unverified": 41,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.4
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4085,7 +4066,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import article_index, devto, devto_stats, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -634,6 +634,13 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Rebuild the in-repo article index (docs/articles.md) from the same list.
+	# Deterministic and request-free; guarded so it can never cost the stats
+	# that source selection and the writing prompt depend on.
+	try:
+		article_index.write_index(published)
+	except Exception as exc:
+		log.debug("[articles] article index not written: %s", exc)
 	return published
 
 

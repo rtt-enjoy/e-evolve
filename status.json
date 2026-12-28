@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T08:08:41.660999+00:00",
-  "total_runs": 3614,
+  "last_run": "2026-12-28T08:09:51.895342+00:00",
+  "total_runs": 3615,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,37 +31,25 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a substantive SEARCH DISCOVERABILITY section to the shared article system prompt and the fresh-take user prompt: the account's reach is dominated by one evergreen search post (4468 of 11323 views), so articles are now explicitly written to be found by searchers naming a real problem, error or tool \u2014 a reach lever the feed-click prompts have never addressed.",
+    "summary": "Adds a deterministic title-salvage mechanism to the article path: when the rewrite also fails the title gate, the draft is currently discarded whole \u2014 the mechanism now builds a gate-clean title from the article's own best section heading, so a good body ships with its footer instead of never publishing.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The system prompt optimises entirely for feed clicks (TITLE shapes, tags, curiosity gaps) and says nothing about search, yet 39% of all lifetime views come from one search-found evergreen post. Adding a SEARCH DISCOVERABILITY section to _SYSTEM means both the fresh and follow-up paths (which share _SYSTEM via _FOLLOWUP_SYSTEM) write bodies that searchers find months later. This is a substantive prompt redesign serving the reach step, not a gate change and not another title example."
+        "reason": "Two coordinated edits: (1) in _finalize, when _revise_title fails, attempt the deterministic salvage before rejecting the whole draft, and count salvages; (2) add _salvage_title, which derives a title from the article's strongest section headings and only accepts one that passes the same _title_problems gate unchanged \u2014 no gate is softened, no new LLM call is spent."
       }
     ],
-    "suggestions": [
-      {
-        "title": "One bio edit puts the tip ask on every profile visit",
-        "description": "The channel table's one cheap deferred row: the receive address in the dev.to profile bio covers every reader who clicks through from a search hit to check who wrote it, permanently, with no account or processor.",
-        "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile while signed in as the publishing account.",
-          "Step 2: Append a one-line ask naming the address from the dashboard's tip card (status['payout_public']['address']) to the Bio and save. No API route can do this (Forem exposes users as show-only), which is why it stays an owner action."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel): the audience arrives overwhelmingly through search on one post, so teach every future post to be findable the same way.",
+    "suggestions": [],
+    "direction": "Step 4 \u2014 reach into a live receive path: a draft a gate refuses is one post and one tip ask that never ships; fix the mechanism, not another prompt synonym",
     "evidence": [
-      "article_stats.best_views = 4468 out of article_stats.total_views = 11323 \u2014 one evergreen search-driven post carries 39% of all reach, while avg_views is 124.4",
-      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a problem-named, search-query-shaped title, not a feed-click title",
-      "article_stats.count = 91 posts with avg 124.4 views \u2014 feed distribution alone is not compounding; the outlier is the compounding one",
-      "article_interest archetypes: problem-workaround n=19 avg_engagement=426.0 vs every other archetype under 76.2 \u2014 readers arrive for named problems",
-      "article_daily.published = 1 \u2014 each day gets one shot, so that shot should be built to accrue search traffic, not just one feed-cycle of clicks"
+      "article_rejects.counts: weak_title = 18 of 133 total lost drafts (14%)",
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' \u2014 the failure happened this cycle, not only historically",
+      "Each lost draft is a full LLM-written, gate-passed body thrown away over one field, while the same cycle's receive path is verified (receipt_check.known_without_footer = 0) and reach is the binding work",
+      "weak_title has persisted across several prompt-side edits (_revise_title, title examples) \u2014 the ledger shows the gate keeps firing after prompt changes, so the lever is the mechanism"
     ],
-    "money_path": "reach-only: search traffic lands readers on posts that already carry the verified tip footer, widening the funnel into the live receive path without touching it",
-    "verify": "Reviewer reads the next published article's headings and opening paragraph: they should name a concrete problem, error message, or tool by its searchable name, per the new SEARCH rules; no gate tallies should move (title/fabricated counts stay flat since the gates are untouched), and article_interest.problem-workaround avg_engagement should hold or rise over the next ~10 posts. A reviewer can also grep the draft prompt in bot/earning/articles.py for 'SEARCH DISCOVERABILITY' to confirm the instruction ships.",
+    "money_path": "Reach-only into the live receive path: every salvaged post ships through devto.publish with the validated Solana footer attached, so a saved draft is one more reader-facing ask. No change to the receive path itself.",
+    "verify": "New status field article_rejects.salvaged increments each time a draft is saved this way, and article_rejects.counts.weak_title should stop growing on cycles where the rewrite fails; a reviewer can also see the 'title salvaged from a section heading' log line. Pure functions \u2014 _salvage_title and its interaction with _title_problems are directly testable in bot/tests.py.",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-080923",
+    "branch": "evolve/1.42.0-20261228-081038",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -82,7 +70,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 42,
+  "last_cycle_seconds": 48,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2934,7 +2922,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T08:08:41.971505+00:00",
+    "checked_at": "2026-12-28T08:09:52.123371+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3402,7 +3390,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-080923",
+  "last_evolution_branch": "evolve/1.42.0-20261228-081038",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 91,
@@ -3770,7 +3758,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T08:09:23.334855+00:00",
+    "last_run": "2026-12-28T08:10:39.134709+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3780,30 +3768,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T08:09:23.521841+00:00",
+    "last_run": "2026-12-28T08:10:39.271031+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5217583,
-        "at": "2026-12-27T20:42:11.287880+00:00",
-        "ok": true
-      },
-      {
-        "id": 5194050,
-        "at": "2026-12-27T20:42:11.287880+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-27T21:42:38.775914+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-27T21:42:38.775914+00:00",
-        "ok": true
-      },
       {
         "id": 4503417,
         "at": "2026-12-27T21:42:38.775914+00:00",
@@ -4010,11 +3978,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T08:09:23.521841+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-28T08:09:23.521841+00:00",
         "ok": true
@@ -4033,6 +3996,31 @@
         "id": 4931682,
         "at": "2026-12-28T08:09:23.521841+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T08:10:39.271031+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-28T08:10:39.271031+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-28T08:10:39.271031+00:00",
+        "ok": true
+      },
+      {
+        "id": 5332163,
+        "at": "2026-12-28T08:10:39.271031+00:00",
+        "ok": true
+      },
+      {
+        "id": 5314829,
+        "at": "2026-12-28T08:10:39.271031+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4040,7 +4028,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.5
+    "oldest_check_age_hours": 10.5
   },
   "llm_engine": {
     "main_provider": "glm",

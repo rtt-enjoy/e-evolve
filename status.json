@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T13:09:25.791392+00:00",
-  "total_runs": 3620,
+  "last_run": "2026-12-28T14:09:30.488739+00:00",
+  "total_runs": 3621,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,21 +31,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic, self-maintaining 'Start here' hub post on dev.to: the account's single best post holds 4468 of 11323 views, and every one of those readers currently dead-ends \u2014 the hub turns that traffic into links to every other post (each carrying the tip footer), created and refreshed automatically with no LLM call and no new secret.",
+    "summary": "Adds a deterministic reader-retention surface on new posts: each freshly published article gains a '## Related reading' section linking 2-3 of this account's own highest-view posts that share a tag, turning every new publish into a pointer to the proven back catalogue (the 4,468-view winner included) \u2014 reach-only, no LLM call, no gate touched.",
     "changes_applied": [
       {
-        "file": "bot/earning/hub.py",
-        "reason": "New deterministic module that maintains one 'Start here' post linking the account's most-read articles. It is called by articles.run (the one editable product entry point), so it is not dead code. No LLM, no new secret: it reuses DEV_TO_API_KEY, devto_stats.fetch_published, devto.publish and devto.update_body. Rate-safe by design: at most one hub action per local day, and it stops at the first API failure exactly like backfill."
-      },
-      {
         "file": "bot/earning/articles.py",
-        "reason": "Wires the hub into the one product entry point the orchestrator already calls, after the day's article work, so it runs hourly in-window without touching protected bot/main.py. Import line plus one guarded call block."
+        "reason": "_refresh_stats already fetches every own post with tags, views and URLs each cycle but throws them away after summarizing; persist a compact top-posts index into article_history.own_posts so the related-posts step and any future reuse can read it without a second API call."
       }
     ],
     "suggestions": [
       {
         "title": "One bio edit puts the tip ask on every profile visit (unchanged, still cheapest)",
-        "description": "The hub sends readers to posts; readers who then check the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
+        "description": "New articles now link readers to the proven back catalogue; readers who then open the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
         "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -54,50 +50,28 @@
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 3): route the traffic the account already earns into the rest of the catalogue instead of only publishing new posts.",
+    "direction": "Checklist step 4 \u2014 improve reach without touching the receive path; doctrine Principle 5 (measure the funnel: readers who finish one post should be walked to the next) and Principle 2 row 5 (reuse output already produced).",
     "evidence": [
-      "article_stats.best_views = 4468 of total_views 11323 \u2014 one post holds ~40% of all reach and gives readers nowhere to go next",
-      "article_stats.avg_views = 124.4 \u2014 non-hub posts get a fraction of the traffic the top post already attracts",
-      "receipt_check.covered / published_total = 50 / 92 and payout.live = true \u2014 the receive path is verified live, so the binding constraint is reach, per the brief",
-      "payout.add_footer is attached inside devto.publish and devto.update_body paths, so every post the hub links already carries the ask \u2014 the hub widens the audience for an existing receive path, not a new one"
+      "article_stats.best_views = 4468 while avg_views = 124.4 \u2014 reach is extremely concentrated in the back catalogue, but nothing on a new post guides a reader from a fresh article to the proven winners",
+      "article_interest: problem-workaround count = 19, avg_engagement = 426.0 versus 'other' count = 33 avg 57.3 \u2014 readers who like one post are strongly likely to like the adjacent proven ones",
+      "article_daily.published = 1 \u2014 each day adds exactly one entry point and then abandons the reader to dev.to's recommendation engine",
+      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 tag overlap is a real, already-measured signal for which own posts to link",
+      "own_urls is already persisted in article_history, but only as bare URLs; the tag/view data fetched every cycle by _refresh_stats is discarded after the stats are summarized"
     ],
-    "money_path": "The hub post is published/updated through devto.publish / devto.update_body, which attach the validated Solana tip footer (payout.add_footer), so every reader the account's biggest post funnels onward lands on pages with a live receive path. Not a new rail \u2014 it multiplies the existing one.",
-    "verify": "New status field status['reach_hub'] (url, post_id, action, links, last_run, last_error). Next cycle after merge it should show action in {created, updated, current} with links >= 1; if dev.to throttles, last_error records the 429 and the next hourly cycle retries (no backoff loop, per the standing rule). The hub post URL is manually checkable with the same curl the doctrine shows for footer verification.",
+    "money_path": "reach-only. It widens the funnel feeding the already-live receive path: readers finish a new post, click through to the highest-view footered posts, and encounter the tip ask there. No gate, gate threshold, or ask wording changes.",
+    "verify": "Deterministic and testable by inspection: after merge, status['article_history']['own_posts'] should appear in status.json (id, title, url, tags, page_views for the top ~20 own posts, refreshed each cycle by _refresh_stats), and the next published article's body_markdown on dev.to should contain a '## Related reading' section listing 2-3 own posts whose tags overlap. receipt_check's footer coverage is unaffected (the footer is still appended after this section in devto.publish). No bot/tests.py edit proposed (file omitted from this brief).",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-131017",
+    "branch": "evolve/1.42.0-20261228-141006",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "One bio edit puts the tip ask on every profile visit (unchanged, still cheapest)",
-      "description": "The hub sends readers to posts; readers who then check the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
+      "description": "New articles now link readers to the proven back catalogue; readers who then open the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
       "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -108,7 +82,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 174,
+  "last_cycle_seconds": 37,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2951,7 +2925,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T13:09:26.013407+00:00",
+    "checked_at": "2026-12-28T14:09:30.797578+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3419,7 +3393,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-131017",
+  "last_evolution_branch": "evolve/1.42.0-20261228-141006",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 91,
@@ -3787,7 +3761,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T13:12:18.922519+00:00",
+    "last_run": "2026-12-28T14:10:06.542158+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3797,30 +3771,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T13:12:19.151303+00:00",
+    "last_run": "2026-12-28T14:10:06.752879+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2026-12-28T02:08:34.588826+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-28T03:10:46.423142+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-28T03:10:46.423142+00:00",
-        "ok": true
-      },
-      {
-        "id": 5371570,
-        "at": "2026-12-28T03:10:46.423142+00:00",
-        "ok": true
-      },
       {
         "id": 4671278,
         "at": "2026-12-28T03:10:46.423142+00:00",
@@ -4027,11 +3981,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T13:12:19.151303+00:00",
-        "ok": true
-      },
-      {
         "id": 4729472,
         "at": "2026-12-28T13:12:19.151303+00:00",
         "ok": true
@@ -4050,6 +3999,31 @@
         "id": 5130466,
         "at": "2026-12-28T13:12:19.151303+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T14:10:06.752879+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-28T14:10:06.752879+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-28T14:10:06.752879+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-28T14:10:06.752879+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-28T14:10:06.752879+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4057,7 +4031,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4070,7 +4044,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

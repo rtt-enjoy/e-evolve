@@ -38,6 +38,11 @@ _DEFAULTS = {
 	"source_max_age_hours": 168,
 	"history_limit": 200,
 	"min_words": 500,
+	# Every Nth issue, the slot publishes a deterministic compilation of this
+	# account's most-read posts instead of a fresh digest. 0 disables it.
+	"bestof_every_issues": 6,
+	"bestof_min_views": 100,
+	"bestof_max_posts": 5,
 	# Empty means today's behaviour: a general developer digest. Set it to angle
 	# every issue for one audience -- the source article's point that a narrow
 	# niche beats a broad one. Choosing the niche is the owner's call.
@@ -122,6 +127,37 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			return []
 	else:
 		log.info("[newsletter] cadence bypassed by 'force newsletter' command")
+
+	# The best-of issue needs no model: it is assembled from measured reach
+	# data and ships through the same devto.publish path (footer included).
+	# Running it before the LLM guard means a dead LLM never costs the slot.
+	if _bestof_due(state, cfg, forced):
+		issue = _build_bestof(api_key, cfg)
+		if issue:
+			result = devto.publish(issue, api_key)
+			result["platform"] = _PLATFORM
+			result["item_count"] = 0
+			result["kind"] = "bestof"
+			if result.get("success"):
+				now = datetime.now(timezone.utc)
+				state["date"] = now.date().isoformat()
+				state["published_at"] = now.isoformat()
+				state["published"] = int(state.get("published", 0)) + 1
+				state["last_kind"] = "bestof"
+				state["last_item_count"] = 0
+				state["last_title"] = issue.get("title", "")
+				state["last_url"] = result.get("url", "")
+				# Record the featured posts so the same winners are not
+				# compiled twice in a row; these are our own URLs, and the
+				# digest history is the ledger this module already keeps.
+				hist = _history(status)
+				for url in issue.pop("_featured_urls", []):
+					bounded_append(hist.setdefault("source_urls", []), url,
+					               int(cfg["history_limit"]))
+			return [result]
+		# Nothing to compile (stats unavailable, or too few posts with real
+		# reach): fall through to the normal digest rather than skip the week.
+		log.info("[newsletter] best-of issue not buildable — writing the digest")
 
 	if not llm:
 		log.warning("[newsletter] no LLM available — publishing nothing")
@@ -343,3 +379,86 @@ def _digest_problems(body: str, items: list[dict], cfg: dict) -> list[str]:
 	problems.extend(devto.fabrication_problems(body))
 	problems.extend(devto.tone_problems(body))
 	return problems
+
+
+def _bestof_due(state: dict, cfg: dict, forced: bool) -> bool:
+	"""True when this issue's slot belongs to the most-read compilation.
+
+	Counts issues since the module started counting, so the first compilation
+	lands on issue 6, the second on 12, and so on. A never-published state or
+	a zero interval means never.
+	"""
+	every = int(cfg.get("bestof_every_issues", 6) or 0)
+	count = int(state.get("published", 0) or 0)
+	return bool(forced) or (every > 0 and count > 0 and count % every == 0)
+
+
+def _build_bestof(api_key: str, cfg: dict) -> Optional[dict]:
+	"""Assemble a compilation of the account's most-read posts. No LLM call.
+
+	Deliberately deterministic: these posts already earn their traffic, so a
+	model rewriting anything about them can only lose readers, and there is no
+	revision loop downstream to catch it — the same reasoning that keeps the
+	backfill module free of LLM calls. View counts are read for ranking and
+	never written into the body: the article never discusses the account or
+	its statistics.
+
+	Returns None when the data or the catalogue is too thin to compile, and
+	the caller falls back to the normal digest.
+	"""
+	try:
+		published = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.warning("[newsletter] best-of stats fetch failed: %s", exc)
+		return None
+	if not published:
+		return None
+
+	min_views = int(cfg.get("bestof_min_views", 100) or 0)
+	max_posts = max(1, int(cfg.get("bestof_max_posts", 5) or 5))
+	top = sorted(
+		(p for p in published if int(p.get("page_views") or 0) >= min_views),
+		key=lambda p: (int(p.get("page_views") or 0), str(p.get("published_at") or "")),
+		reverse=True,
+	)
+	if len(top) < 3:
+		return None
+	top = top[:max_posts]
+
+	sections = []
+	for post in top:
+		title = str(post.get("title") or "").strip()
+		url = str(post.get("url") or "").strip()
+		if not title or not url:
+			continue
+		blurb = str(post.get("description") or "").strip()
+		section = f"## {title}\n\n"
+		if blurb:
+			section += f"{blurb}\n\n"
+		section += f"Read the full guide: [{title}]({url})"
+		sections.append(section)
+	if len(sections) < 3:
+		return None
+
+	body = (
+		"Most of what is worth reading here was not published last week. The "
+		"guides below are the ones readers keep finding useful months after "
+		"they went up, collected in one place with direct links. Each one "
+		"solves a specific problem end to end, so you can start anywhere.\n\n"
+		+ "\n\n".join(sections)
+		+ "\n\n## What to read first\n\n"
+		"- Short on time? Pick the guide whose title names your exact problem "
+		"— they are written to work standalone.\n"
+		"- New here? The first guide below the intro is the one readers open "
+		"most, and the rest build on the same practical style.\n"
+	)
+	return {
+		"title": "The most-read guides on this blog, and the problems they solve",
+		"description": (
+			"The technical guides readers keep coming back to, collected in one "
+			"place with direct links."
+		),
+		"body_markdown": body,
+		"tags": ["programming", "python", "tutorial", "productivity"],
+		"_featured_urls": [str(p.get("url") or "") for p in top if p.get("url")],
+	}

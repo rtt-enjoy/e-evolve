@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T00:41:29.750687+00:00",
-  "total_runs": 3606,
+  "last_run": "2026-12-28T01:08:13.155554+00:00",
+  "total_runs": 3607,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -27,39 +27,44 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a migration-guide lane to article sourcing and drafting: sources that describe a tool shutting down, being deprecated, or needing replacement get a tiebreak bonus in source ranking and a dedicated drafting directive, targeting the one article shape this account has measured as a runaway hit.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Owns source ranking (_prefer_proven_archetypes), the draft prompt (_generate_article), and publish bookkeeping (_record_publish). The account's measured best post is a shutdown-alternatives guide; this change makes the pipeline recognise transition sources and draft that exact shape instead of leaving it to chance."
-      }
-    ],
+    "summary": "No change this cycle: every coherent reach lever the evidence names is already parked on an open review branch (189 distinct), so the bottleneck is review/merge capacity, not a missing idea; a 190th overlapping branch would waste the cycle.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one deferred channel row needing no account, processor or policy change; carries the ask on every profile visit permanently.",
-        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
+        "title": "Merge the parked evolution branches instead of accruing more",
+        "description": "Unlocks fixes already written and reviewed-pending: the bounded retry and outline fallback target the 84 llm_error losses (82% of lost drafts), the three-title-candidate change targets the 18 weak_title losses. No new code needs writing until these land.",
+        "owner_action": "Review and merge (or close) the open evolve/* branches, starting with the 2026-12-26 generation-resilience and 2026-12-27 title-candidates proposals.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: list open branches matching evolve/* in the repository.",
+          "Step 2: merge the generation-resilience and title-candidates branches first; they address the two largest reject counts in status['article_rejects'].",
+          "Step 3: close stale duplicates so future cycles stop re-proposing the same themes."
+        ]
+      },
+      {
+        "title": "Put the receive address in the dev.to profile bio (re-affirmed)",
+        "description": "Still the only deferred channel needing no account, processor or policy change; carries the ask on every profile visit permanently and needs two minutes.",
+        "owner_action": "Paste the address from status['payout_public']['address'] into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: open https://dev.to/settings and edit the Bio field.",
-          "Step 2: include the address from status['payout_public']['address'].",
-          "Step 3: save; every profile visitor now sees the ask with no further work."
+          "Step 2: include the published Solana address and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of the shape readers measurably prefer (Principle 5); every post ships the footer, so reach widens the ask.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2), via the prompt/outcome loop",
     "evidence": [
-      "article_stats.best_views = 4468 for 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a tool-shutdown alternatives guide, 36x the account average",
-      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 the tags of that one post dominate what has worked",
-      "article_interest: problem-workaround n=19 avg_engagement=426.0 vs every other archetype at or below 76.0",
-      "devto_stats.preferred_archetypes() = ['problem-workaround'] \u2014 a migration guide is the strongest concrete instance of that archetype, yet nothing in the code detects or steers toward transition stories specifically",
-      "_prefer_proven_archetypes currently keys only on devto_stats.classify(title), so a 'X is shutting down' source gets no signal advantage and the draft prompt gets no migration directive"
+      "evolution_pending_review = true with last_evolution_branch 'evolve/1.42.0-20261228-004212' still unmerged",
+      "article_rejects.counts: llm_error=84, empty_draft=25 \u2014 82% of lost drafts are generation-transport failures, and the fixes for exactly this (single bounded retry 2026-12-26; outline-then-sections fallback 2026-12-26; three title candidates 2026-12-27) are already sitting in PRIOR PROPOSALS, unmerged",
+      "article_interest: problem-workaround n=19 avg=426.0 with preferred_archetypes() = ['problem-workaround'] \u2014 the steering signal is healthy and already routed into sourcing (_prefer_proven_archetypes), _audience_guidance(), and the newsletter (proposals 2026-12-26/27)",
+      "payout.live = true, receipt_check.known_without_footer = 0, backfill.remaining = 0 \u2014 the receive path is live and observed; the doctrine table confirms every no-secret/no-owner-action channel row is built",
+      "The one candidate I drafted \u2014 a weekly all-time-winner follow-up desk (best post 4468 views, followup_window_hours=48) \u2014 is substantively the already-proposed evergreen-refresh and series-ladder branches; the stale-backfill-skipped cleanup is likewise already proposed 2026-12-26"
     ],
-    "money_path": "reach-only directly, but not neutral: more posts in the measured best shape carry the footer to more readers, widening the live receive path; no estimate is made.",
-    "verify": "Status fields next cycles: when the lane fires, article_history.lanes records 'migration' (added by _record_publish) and the publish result carries lane='migration' into the earnings log; over the following weeks that post's views appear in article_interest, where problem-workaround's avg is the field that should hold or rise. The detector is deterministic and unit-testable as _is_transition_story, but bot/tests.py was not in the provided context so no edit is proposed there this cycle.",
+    "money_path": "none this cycle \u2014 no change ships; the parked branches, once merged, each widen reach into the live footer path",
+    "verify": "Nothing to verify for this cycle. If the owner merges the parked llm_error/weak_title branches, next cycles should show article_rejects.counts.llm_error growth flattening and weak_title shrinking; if nothing merges, the same counts will keep accumulating and confirm the review queue is the constraint.",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-004212",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -67,20 +72,31 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one deferred channel row needing no account, processor or policy change; carries the ask on every profile visit permanently.",
-      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
+      "title": "Merge the parked evolution branches instead of accruing more",
+      "description": "Unlocks fixes already written and reviewed-pending: the bounded retry and outline fallback target the 84 llm_error losses (82% of lost drafts), the three-title-candidate change targets the 18 weak_title losses. No new code needs writing until these land.",
+      "owner_action": "Review and merge (or close) the open evolve/* branches, starting with the 2026-12-26 generation-resilience and 2026-12-27 title-candidates proposals.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: list open branches matching evolve/* in the repository.",
+        "Step 2: merge the generation-resilience and title-candidates branches first; they address the two largest reject counts in status['article_rejects'].",
+        "Step 3: close stale duplicates so future cycles stop re-proposing the same themes."
+      ],
+      "discovered_at": "2026-12-28T01:09:21.589684+00:00"
+    },
+    {
+      "title": "Put the receive address in the dev.to profile bio (re-affirmed)",
+      "description": "Still the only deferred channel needing no account, processor or policy change; carries the ask on every profile visit permanently and needs two minutes.",
+      "owner_action": "Paste the address from status['payout_public']['address'] into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open https://dev.to/settings and edit the Bio field.",
-        "Step 2: include the address from status['payout_public']['address'].",
-        "Step 3: save; every profile visitor now sees the ask with no further work."
+        "Step 2: include the published Solana address and save."
       ],
-      "discovered_at": "2026-12-27T20:23:14.354528+00:00"
+      "discovered_at": "2026-12-28T01:09:21.589684+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 44,
+  "last_cycle_seconds": 69,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2938,7 +2954,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T00:41:29.985539+00:00",
+    "checked_at": "2026-12-28T01:08:13.483279+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3406,8 +3422,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-004212",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 91,
     "total_views": 11323,
@@ -3774,7 +3790,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T00:42:12.829282+00:00",
+    "last_run": "2026-12-28T01:09:21.841423+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3784,30 +3800,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T00:42:13.062571+00:00",
+    "last_run": "2026-12-28T01:09:22.048841+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4368781,
-        "at": "2026-12-27T14:20:16.397322+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-27T14:20:16.397322+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-27T15:18:38.927072+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-27T15:18:38.927072+00:00",
-        "ok": true
-      },
       {
         "id": 5371570,
         "at": "2026-12-27T15:18:38.927072+00:00",
@@ -4014,11 +4010,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T00:42:13.062571+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-28T00:42:13.062571+00:00",
         "ok": true
@@ -4037,6 +4028,31 @@
         "id": 5296935,
         "at": "2026-12-28T00:42:13.062571+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T01:09:22.048841+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-28T01:09:22.048841+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-28T01:09:22.048841+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-28T01:09:22.048841+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-28T01:09:22.048841+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4044,7 +4060,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.4
+    "oldest_check_age_hours": 9.8
   },
   "llm_engine": {
     "main_provider": "glm",

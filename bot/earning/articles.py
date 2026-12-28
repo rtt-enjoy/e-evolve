@@ -366,6 +366,38 @@ def _publish_once(
 	return results, published
 
 
+def _llm_json(llm: Any, prompt: str, system: str) -> tuple[Optional[dict], str, bool]:
+	"""One article completion with a single immediate retry. Never raises.
+
+    Returns (data or None, reject_code, retried). 84 of the 133 lifetime
+    lost drafts died on llm_error and 25 more on empty_draft, and the daily
+    article gets exactly one attempt -- so a transient provider hiccup cost
+    a whole day's post and its footer ask. Unlike dev.to and Reddit, the LLM
+    provider does not throttle this IP, so one immediate second attempt is
+    free; a backoff loop stays out on purpose, and a second failure is
+    reported honestly under the original reject code.
+    """
+	last_error = ""
+	retried = False
+	for attempt in range(2):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				data = llm.complete_json_for_role("post", prompt, system=system, max_tokens=6000)
+			else:
+				data = llm.complete_json(prompt, system=system, max_tokens=6000)
+		except Exception as exc:
+			last_error = str(exc)[:200]
+		else:
+			if data and data.get("title") and data.get("body_markdown"):
+				return data, "", retried
+			last_error = ""
+		if attempt == 0:
+			retried = True
+			log.warning("[articles] first completion unusable (%s) -- retrying once",
+						 last_error or "empty title/body")
+	return None, ("llm_error" if last_error else "empty_draft"), retried
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -409,16 +441,17 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
-
-	if not (data.get("title") and data.get("body_markdown")):
-		return _reject("empty_draft")
+	data, reject_code, retried = _llm_json(llm, prompt, _SYSTEM)
+	# The retry is worth recording: article_rejects counts lost drafts, but it
+	# cannot show drafts the retry saved. recovered > 0 beside a stalling
+	# llm_error count is how the reviewer sees this working.
+	if retried:
+		tally = status.setdefault("article_llm_retries", {"used": 0, "recovered": 0})
+		tally["used"] = int(tally.get("used", 0)) + 1
+		if data is not None:
+			tally["recovered"] = int(tally.get("recovered", 0)) + 1
+	if data is None:
+		return _reject(reject_code)
 
 	article = _finalize(llm, data, source, status)
 	if not article:

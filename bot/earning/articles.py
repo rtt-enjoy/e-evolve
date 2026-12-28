@@ -145,6 +145,15 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
 
+DESCRIPTION -- the second line of every feed card and social share, shown right
+under the title:
+- One concrete sentence, 80-150 characters, naming the same technology and
+  payoff as the title in different words. Never restate the title verbatim.
+- Front-load the specific outcome or fix. Do not open with "A look at",
+  "In this post", or "Exploring" -- state what the reader gets.
+- Write it LAST, after the body, so it summarises what the article actually
+  delivers rather than what the title promised.
+
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.
 - Include at least two large, high-traffic tags a reader actually follows
@@ -511,7 +520,10 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
-		'Respond with ONLY this JSON: {"title": "..."}'
+		'Also rewrite the one-sentence description so it matches the NEW title and '
+		"states the concrete payoff, not the one the old title promised. Follow the "
+		"DESCRIPTION rules in the system prompt. Respond with ONLY this JSON: "
+		'{"title": "...", "description": "..."}'
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -530,6 +542,14 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		log.info("[articles] revised title still weak %s", remaining)
 		return None
 	log.info("[articles] title improved: %r", candidate)
+	# The feed card shows the description right under the title. A description
+	# written for the discarded headline reads as a mismatch under the new one,
+	# so the rewrite covers both. ``data`` is the live article dict, so the
+	# mutated description is the one published; on any failure the old
+	# description stands and devto.publish truncates to 150 chars anyway.
+	new_desc = str((out or {}).get("description", "")).strip()
+	if new_desc:
+		data["description"] = new_desc[:150]
 	return candidate
 
 

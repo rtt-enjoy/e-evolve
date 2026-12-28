@@ -194,6 +194,24 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 			f"the niche -- cover all of them, angled for this reader."
 		)
 
+	# The account's measured reading preference, same control input the daily
+	# article uses. On this byline, problem-workaround framing earns several
+	# times the engagement of any other shape, and the digest's per-story
+	# 'why it matters' slot is where that framing lives.
+	report = status.get("article_interest") or {}
+	preferred = devto_stats.preferred_archetypes(report)
+	if preferred:
+		prompt += (
+			"\n\nAUDIENCE EVIDENCE -- measured from this account's own published "
+			"posts, not a guess. Readers here turn up most for the "
+			f"'{preferred[0]}' kind of story. In each section's 'why it matters' "
+			"paragraph, lead with the concrete problem a working developer hits "
+			"and the specific workaround or action available now -- not the "
+			"industry significance. Apply this to the SECTION HEADINGS and the "
+			"'why it matters' paragraphs; still cover every story. Do not mention "
+			"this evidence, the account, or its statistics anywhere in the issue."
+		)
+
 	try:
 		if hasattr(llm, "complete_json_for_role"):
 			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)

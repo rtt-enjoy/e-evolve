@@ -301,6 +301,38 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+# Large dev.to tags that actually carry feed traffic. A post tagged only with
+# niche slugs is discoverable by direct link alone; dev.to distributes almost
+# entirely by tag. Kept here rather than only in ``articles`` because every
+# product on this byline publishes through the one ``publish`` call below.
+_HIGH_TRAFFIC_TAGS = {
+	"programming", "python", "javascript", "webdev", "ai", "devops", "tutorial",
+	"beginners", "opensource", "react", "node", "typescript", "career",
+	"productivity", "computerscience", "coding", "database", "docker", "aws",
+	"security", "testing", "rust", "go", "linux", "git", "machinelearning",
+	"datascience", "cloud", "performance", "architecture", "llm",
+}
+
+
+def boost_tags(tags: list[str]) -> list[str]:
+	"""Guarantee the post lands in at least one high-traffic tag.
+
+	Idempotent: ``articles`` applies its own measured boost (which also prefers
+	this account's proven tags) before calling ``publish``, so this is a no-op
+	there and a safety net for any product that forgot. Drops the weakest tag
+	rather than exceeding dev.to's 4-tag limit.
+	"""
+	clean: list[str] = []
+	for tag in tags:
+		slug = re.sub(r"[^a-z0-9]", "", str(tag).lower())
+		if slug and slug not in clean:
+			clean.append(slug)
+	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
+		clean = ["programming"] + clean[:3]
+		log.info("[devto] added high-traffic tag 'programming' for reach")
+	return clean[:4] or ["programming", "python"]
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
@@ -327,7 +359,7 @@ def publish(article: dict, api_key: str) -> dict:
 			"body_markdown": article.get("body_markdown", ""),
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
 			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
+			"tags": boost_tags(article.get("tags", ["python", "automation"]))[:4],
 		}
 	}
 	
@@ -342,6 +374,9 @@ def publish(article: dict, api_key: str) -> dict:
 			"success": True,
 			"title": article.get("title", "Untitled"),
 			"url": article_url,
+			# The tags actually shipped, so the reviewer can see each post's
+			# real distribution without re-reading the API.
+			"tags": payload["article"]["tags"],
 			# Still 0.0, and still for the original reason: a non-zero constant
 			# here fabricates earnings. dev.to pays nothing for a post.
 			#

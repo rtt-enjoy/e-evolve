@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T03:08:17.340559+00:00",
-  "total_runs": 3609,
+  "last_run": "2026-12-28T04:08:16.041837+00:00",
+  "total_runs": 3610,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,78 +31,78 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a measured-shape bonus slot: when the day's published article lands in an archetype the audience demonstrably reads (problem-workaround, avg 426.0 over n=19 vs ~60 for everything else), the module earns one extra article the same day, so publishing volume concentrates in the proven shape instead of being flat 1/day across all shapes.",
+    "summary": "No new change: the binding reach step is already saturated with unmerged proposals \u2014 nearly every reach lever the evidence supports exists as an open evolve/* branch, so proposal #190 would add review backlog without changing a single thing readers see; the bottleneck is review, not ideas.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 189 open evolve/* branches in one session",
-        "description": "The strongest reach levers already exist as unreviewed diffs \u2014 generation resilience (84 llm_error rejects), the title-candidates fix (18 weak_title rejects), and the measured steering upgrades. Until they are decided, each new cycle adds review backlog without changing what readers see.",
-        "owner_action": "Review the open evolve/* branches in one sitting: merge the top-reject fixes, bulk-close decided-against themes so future cycles stop re-proposing them.",
+        "title": "One-sitting review triage of the 189 open evolve/* branches",
+        "description": "Unlocks the three largest measured losses (84 llm_error, 25 empty_draft, 18 weak_title) plus the measured problem-workaround steering upgrades \u2014 all already written as diffs \u2014 without a 190th proposal adding backlog.",
+        "owner_action": "Review the open evolve/* branches in one session and merge or close each with a one-line decision",
         "secret_needed": null,
         "how_to": [
           "Step 1: list open branches matching evolve/* in the repository.",
-          "Step 2: merge the generation-resilience, outline-fallback and title-candidates branches \u2014 they target the three largest reject counts in article_rejects.counts.",
-          "Step 3: bulk-close the remaining themes with a one-line decision each so the dead-end ledger stays accurate."
+          "Step 2: merge the generation-resilience, outline-fallback, and title-candidates branches first \u2014 they target the three biggest article_rejects.counts entries.",
+          "Step 3: bulk-close decided-against themes with a one-line reason each so future cycles stop re-proposing them and the dead-end ledger stays accurate."
+        ]
+      },
+      {
+        "title": "Add the dev.to profile bio tip line (the one cheap owner-only channel)",
+        "description": "The doctrine's channel table already researched this: the Forem API cannot edit the bio, but one manual edit at dev.to/settings carries the receive address on every profile visit permanently, with no new secret and no policy change.",
+        "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open dev.to/settings/extensions and edit the Bio field.",
+          "Step 2: append the plain receive address (Eo6iMN\u2026Kmfg, full address visible in status payout_public) and save.",
+          "Step 3: confirm the next receipt_check cycle still reports known_without_footer = 0 (bio is additive, not a post body)."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more articles in the shapes readers measurably prefer.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5)",
     "evidence": [
-      "article_interest.archetypes problem-workaround count=19 avg_engagement=426.0, next-best archetype avg=76.0 (5.6x gap)",
-      "devto_stats.preferred_archetypes() = ['problem-workaround'] \u2014 the signal is already trusted, n=19 is not a thin row",
-      "article_daily.published = 1 on 2026-12-28: output volume is fixed at one per day regardless of which shape the day's source falls into",
-      "article_stats.avg_views = 124.4 vs best_views = 4468: the account's reach is concentrated in a few winners, so publishing more of the winning shape is the highest-leverage multiplier available",
-      "payout.live = true and footer coverage is near-complete (known_without_footer = 0), so every additional article lands on a live receive path"
+      "PRIOR PROPOSALS = 189 distinct open branches covering the exact levers article_rejects and article_interest point at (generation resilience for llm_error=84, title-candidates for weak_title=18, _audience_guidance redesign and topic-steering for problem-workaround avg=426.0 vs worst 48.8)",
+      "RECENT MERGED PROPOSALS show the last accepted work is months old (2026-05), so the open branches have never been evaluated",
+      "suggestions[0] (from last cycle) already names this: 'Merge or close the 189 open evolve/* branches in one session'",
+      "evolution_pending_review = false and last_evolution_branch = null \u2014 the branch queue is untouched, not exhausted",
+      "receipt_check coverage 50/92 and wallet $0.00 confirm the receive path works; the multiplication is reach, and the reach improvements are already written"
     ],
-    "money_path": "Reach-only by itself, but each bonus article is published through devto.publish, which attaches the validated Solana tip footer \u2014 so it widens the audience exposed to the live receive path without touching the ask.",
-    "verify": "Next cycle: status.article_daily should read published = 2 with a new article_daily.bonus_shape field on any day whose first article classifies into preferred_archetypes; on non-preferred days it stays published = 1 with bonus_shape = null, proving the gate (not an unconditional cap change) decided it. bot/earning/articles.py parses and imports; the change is local to run() and one small helper.",
+    "money_path": "none this cycle \u2014 the highest-leverage action is unblocking already-written reach work (merged branches put more problem-workaround posts in front of readers, each carrying the live footer)",
+    "verify": "Next cycle after the owner triages: article_rejects.counts.llm_error and weak_title should stop growing, and article_interest should show new problem-workaround posts entering the sample; the cohort of merged branches is confirmed by last_evolution_branch pointing at a merged ref",
     "error": null,
     "branch": null,
-    "proposed_version": "1.42.0"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 67,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (67 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the 189 open evolve/* branches in one session",
-      "description": "The strongest reach levers already exist as unreviewed diffs \u2014 generation resilience (84 llm_error rejects), the title-candidates fix (18 weak_title rejects), and the measured steering upgrades. Until they are decided, each new cycle adds review backlog without changing what readers see.",
-      "owner_action": "Review the open evolve/* branches in one sitting: merge the top-reject fixes, bulk-close decided-against themes so future cycles stop re-proposing them.",
+      "title": "One-sitting review triage of the 189 open evolve/* branches",
+      "description": "Unlocks the three largest measured losses (84 llm_error, 25 empty_draft, 18 weak_title) plus the measured problem-workaround steering upgrades \u2014 all already written as diffs \u2014 without a 190th proposal adding backlog.",
+      "owner_action": "Review the open evolve/* branches in one session and merge or close each with a one-line decision",
       "secret_needed": null,
       "how_to": [
         "Step 1: list open branches matching evolve/* in the repository.",
-        "Step 2: merge the generation-resilience, outline-fallback and title-candidates branches \u2014 they target the three largest reject counts in article_rejects.counts.",
-        "Step 3: bulk-close the remaining themes with a one-line decision each so the dead-end ledger stays accurate."
+        "Step 2: merge the generation-resilience, outline-fallback, and title-candidates branches first \u2014 they target the three biggest article_rejects.counts entries.",
+        "Step 3: bulk-close decided-against themes with a one-line reason each so future cycles stop re-proposing them and the dead-end ledger stays accurate."
       ],
-      "discovered_at": "2026-12-28T03:08:59.453166+00:00"
+      "discovered_at": "2026-12-28T04:08:40.321527+00:00"
+    },
+    {
+      "title": "Add the dev.to profile bio tip line (the one cheap owner-only channel)",
+      "description": "The doctrine's channel table already researched this: the Forem API cannot edit the bio, but one manual edit at dev.to/settings carries the receive address on every profile visit permanently, with no new secret and no policy change.",
+      "owner_action": "Paste the payout address line into the Bio field at dev.to/settings once",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: open dev.to/settings/extensions and edit the Bio field.",
+        "Step 2: append the plain receive address (Eo6iMN\u2026Kmfg, full address visible in status payout_public) and save.",
+        "Step 3: confirm the next receipt_check cycle still reports known_without_footer = 0 (bio is additive, not a post body)."
+      ],
+      "discovered_at": "2026-12-28T04:08:40.321527+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 149,
+  "last_cycle_seconds": 25,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2960,7 +2960,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T03:08:17.625001+00:00",
+    "checked_at": "2026-12-28T04:08:16.399201+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3796,7 +3796,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T03:10:46.261445+00:00",
+    "last_run": "2026-12-28T04:08:40.580390+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3806,30 +3806,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T03:10:46.423142+00:00",
+    "last_run": "2026-12-28T04:08:40.789955+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4662663,
-        "at": "2026-12-27T16:22:50.436769+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-27T16:22:50.436769+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-27T17:24:33.190762+00:00",
-        "ok": true
-      },
-      {
-        "id": 4859277,
-        "at": "2026-12-27T17:24:33.190762+00:00",
-        "ok": true
-      },
       {
         "id": 4568987,
         "at": "2026-12-27T17:24:33.190762+00:00",
@@ -4036,11 +4016,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T03:10:46.423142+00:00",
-        "ok": true
-      },
-      {
         "id": 4636715,
         "at": "2026-12-28T03:10:46.423142+00:00",
         "ok": true
@@ -4059,6 +4034,31 @@
         "id": 4671278,
         "at": "2026-12-28T03:10:46.423142+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T04:08:40.789955+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-28T04:08:40.789955+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-28T04:08:40.789955+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2026-12-28T04:08:40.789955+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-28T04:08:40.789955+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4066,7 +4066,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.8
+    "oldest_check_age_hours": 10.7
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4079,7 +4079,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

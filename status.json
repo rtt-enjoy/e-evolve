@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T14:09:30.488739+00:00",
-  "total_runs": 3621,
+  "last_run": "2026-12-28T15:09:33.224706+00:00",
+  "total_runs": 3622,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,17 +31,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic reader-retention surface on new posts: each freshly published article gains a '## Related reading' section linking 2-3 of this account's own highest-view posts that share a tag, turning every new publish into a pointer to the proven back catalogue (the 4,468-view winner included) \u2014 reach-only, no LLM call, no gate touched.",
+    "summary": "Adds a deterministic quarterly 'most-read guides' issue to the newsletter cadence: every Nth issue, the newsletter slot publishes a no-LLM compilation linking the account's top-performing posts (measured by page_views), driving existing reach into the back-catalogue posts that already carry the receive path, instead of always spending the slot on a cold digest of new sources.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "_refresh_stats already fetches every own post with tags, views and URLs each cycle but throws them away after summarizing; persist a compact top-posts index into article_history.own_posts so the related-posts step and any future reuse can read it without a second API call."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The newsletter is the one product slot that runs on a measured cadence and can be repurposed without touching bot/main.py. Every 6th issue becomes a deterministic compilation of the account's most-read posts, built straight from devto_stats.fetch_published \u2014 no LLM call, no writing gate, no fabrication risk. It reuses the same devto.publish path, so the footer lands automatically, and it turns the measured view concentration (one post = 39% of all views) into a recurring funnel into footered posts."
       }
     ],
     "suggestions": [
       {
         "title": "One bio edit puts the tip ask on every profile visit (unchanged, still cheapest)",
-        "description": "New articles now link readers to the proven back catalogue; readers who then open the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
+        "description": "The compilation issue links readers to the top catalogue posts; readers who then open the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
         "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
@@ -50,19 +50,19 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 improve reach without touching the receive path; doctrine Principle 5 (measure the funnel: readers who finish one post should be walked to the next) and Principle 2 row 5 (reuse output already produced).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3c (the audience you already have) and Principle 5 (measure the funnel: the top post holds 4,468 of 11,323 views, 39% of all reach, and nothing steers readers toward it systematically).",
     "evidence": [
-      "article_stats.best_views = 4468 while avg_views = 124.4 \u2014 reach is extremely concentrated in the back catalogue, but nothing on a new post guides a reader from a fresh article to the proven winners",
-      "article_interest: problem-workaround count = 19, avg_engagement = 426.0 versus 'other' count = 33 avg 57.3 \u2014 readers who like one post are strongly likely to like the adjacent proven ones",
-      "article_daily.published = 1 \u2014 each day adds exactly one entry point and then abandons the reader to dev.to's recommendation engine",
-      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 tag overlap is a real, already-measured signal for which own posts to link",
-      "own_urls is already persisted in article_history, but only as bare URLs; the tag/view data fetched every cycle by _refresh_stats is discarded after the stats are summarized"
+      "article_stats.best_views = 4468 vs avg_views = 124.4 \u2014 the audience is concentrated on a handful of back-catalogue posts",
+      "article_stats.total_views = 11323 across 91 posts; every new daily article adds ~124 views against 4468 already sitting on old ones",
+      "newsletter_daily.published = 18 \u2014 the weekly slot has published 18 cold digests and never once compiled the proven winners",
+      "payout.live = true and backfill.remaining = 0 \u2014 every linked catalogue post carries the ask, so funneling readers there is reach into a live receive path",
+      "wallet.received_total_usd = 0.0 \u2014 the binding constraint is readers reaching the ask, not the ask existing"
     ],
-    "money_path": "reach-only. It widens the funnel feeding the already-live receive path: readers finish a new post, click through to the highest-view footered posts, and encounter the tip ask there. No gate, gate threshold, or ask wording changes.",
-    "verify": "Deterministic and testable by inspection: after merge, status['article_history']['own_posts'] should appear in status.json (id, title, url, tags, page_views for the top ~20 own posts, refreshed each cycle by _refresh_stats), and the next published article's body_markdown on dev.to should contain a '## Related reading' section listing 2-3 own posts whose tags overlap. receipt_check's footer coverage is unaffected (the footer is still appended after this section in devto.publish). No bot/tests.py edit proposed (file omitted from this brief).",
+    "money_path": "The compilation itself ships through devto.publish, which attaches the tip footer; every link in it points to a footered back-catalogue post, so both the new surface and the posts it funnels into carry the receive address. Reach into the live receive path, not reach-only.",
+    "verify": "Status fields next cycle when the newsletter is next due (every 6th issue, or after ~6 more issues): newsletter_daily.last_kind = 'bestof', last_title naming the compilation, and last_url a published dev.to post; receipt_check then observes the footer on it. Long-term: article_stats.best_views share should stop being carried by a single post as catalogue links accumulate. No LLM call and no gate is involved, so article_rejects must not move.",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-141006",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261228-151042",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -71,7 +71,7 @@
   "suggestions": [
     {
       "title": "One bio edit puts the tip ask on every profile visit (unchanged, still cheapest)",
-      "description": "New articles now link readers to the proven back catalogue; readers who then open the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
+      "description": "The compilation issue links readers to the top catalogue posts; readers who then open the author profile still see no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
       "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
@@ -82,7 +82,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 37,
+  "last_cycle_seconds": 70,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2925,7 +2925,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T14:09:30.797578+00:00",
+    "checked_at": "2026-12-28T15:09:33.603802+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3393,7 +3393,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-141006",
+  "last_evolution_branch": "evolve/1.41.1-20261228-151042",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 91,
@@ -3761,7 +3761,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T14:10:06.542158+00:00",
+    "last_run": "2026-12-28T15:10:42.440436+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3771,30 +3771,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T14:10:06.752879+00:00",
+    "last_run": "2026-12-28T15:10:42.669606+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2026-12-28T03:10:46.423142+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-28T04:08:40.789955+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-28T04:08:40.789955+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-28T04:08:40.789955+00:00",
-        "ok": true
-      },
       {
         "id": 4985893,
         "at": "2026-12-28T04:08:40.789955+00:00",
@@ -4001,11 +3981,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T14:10:06.752879+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-28T14:10:06.752879+00:00",
         "ok": true
@@ -4023,6 +3998,31 @@
       {
         "id": 4740283,
         "at": "2026-12-28T14:10:06.752879+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T15:10:42.669606+00:00",
+        "ok": true
+      },
+      {
+        "id": 5371570,
+        "at": "2026-12-28T15:10:42.669606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-28T15:10:42.669606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-28T15:10:42.669606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-28T15:10:42.669606+00:00",
         "ok": true
       }
     ],

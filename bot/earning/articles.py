@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, hub, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -308,6 +308,15 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			if attempt:
 				log.info("[articles] forced batch stopped after %d of %d", attempt, wanted)
 			break
+
+	# Reach, not writing: keep the 'Start here' hub post pointing at the
+	# most-read articles, so the traffic the top post already attracts can
+	# reach the rest of the catalogue (and its tip footers). Purely
+	# deterministic and rate-bounded; a hub failure never blocks publishing.
+	try:
+		hub.maintain(status, devto_api_key)
+	except Exception as exc:
+		log.warning("[articles] hub maintenance skipped: %s", exc)
 
 	return results
 

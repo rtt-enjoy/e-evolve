@@ -592,12 +592,30 @@ def _audience_guidance(status: dict) -> str:
 		"AUDIENCE EVIDENCE -- measured from this account's own published posts, "
 		"not a guess. Weight it above your instinct about what 'should' do well:",
 	]
+	# Per Principle 3j the numbers travel with the rank: a preferred shape is
+	# only as strong as its own row's sample, so each line names its n and the
+	# measured engagement, not an adjective the model must take on faith.
+	rows = {r.get("archetype"): r for r in (report.get("archetypes") or [])
+			if isinstance(r, dict)}
+	sample = int(report.get("sample_size") or 0)
+	overall = 0.0
+	if sample:
+		overall = sum(int(r.get("count") or 0) * float(r.get("avg_engagement") or 0.0)
+					  for r in rows.values()) / sample
 	for rank, name in enumerate(preferred):
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
-		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
-		lines.append(f"- The '{name}' kind {lead}. {hint}")
+		row = rows.get(name) or {}
+		avg = float(row.get("avg_engagement") or 0.0)
+		count = int(row.get("count") or 0)
+		if rank == 0:
+			strength = (f"measures {avg:.0f} average engagement against an account "
+						f"average near {overall:.0f} (across {count} posts of this kind)")
+		else:
+			strength = (f"also measures above the account average "
+						f"({avg:.0f} vs {overall:.0f}, across {count} posts)")
+		lines.append(f"- The '{name}' kind {strength}. {hint}")
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
@@ -697,6 +715,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
+		# The fresh path gets this evidence; the follow-up path — which targets
+		# the account's proven-reach posts by design — was writing without it.
+		+ _audience_guidance(status)
 	)
 
 	try:

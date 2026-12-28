@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T09:09:19.114993+00:00",
-  "total_runs": 3616,
+  "last_run": "2026-12-28T10:09:17.594607+00:00",
+  "total_runs": 3617,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,63 +31,38 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic cross-promotion pass to the weekly newsletter: each digest now carries a 'From this blog' section linking the account's own recent articles, so the newsletter's returning readers are routed onto footer-bearing posts \u2014 the two live products currently never link to each other, and the account's reach is concentrated in a handful of posts (best 4468 views vs avg 124.4) that this loop feeds without any new surface or ask.",
+    "summary": "Adds a retitle mechanism for the published back catalogue: one post per cycle whose live headline fails the same title gate drafts pass gets a body-untouched headline rewrite, so evergreen posts that carry the tip footer finally get a headline that can actually earn them the click.",
     "changes_applied": [
       {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The digest is the only recurring product with a returning audience, and it never links the account's own articles. A deterministic appended section (after the gates, like the payout footer pattern) adds the links with no LLM call, no new gate, and no risk to the prose the model wrote."
-      }
-    ],
-    "suggestions": [
+        "file": "bot/earning/retitle.py",
+        "reason": "New editable module, imported and called by articles.run() so it is live code, not dead code. Owns the whole retitle loop: candidate selection (old, low-traffic, front-matter-free, title fails _title_problems), one LLM rewrite validated against the same gate, and the dev.to title PUT. Nothing here edits prose, and a post that has already earned real traffic is never touched, so the account's proven posts and their URLs are off-limits by construction."
+      },
       {
-        "title": "One bio edit puts the tip ask on every profile visit",
-        "description": "Still the cheapest deferred row on the channel table: the receive address in the dev.to profile bio covers every reader who arrives from search or a digest link to check who wrote the post, permanently.",
-        "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile while signed in as the publishing account.",
-          "Step 2: Append a one-line ask naming the address from the dashboard tip card (status['payout_public']['address']) and save. No API route can do this (Forem exposes users as show-only)."
-        ]
+        "file": "bot/earning/devto.py",
+        "reason": "Adds the one primitive the mechanism needs: a title-only partial PUT, mirroring update_body's safety properties (same key, scoped to own articles, absent keys left alone so body/tags/description are never re-asserted). Without it the retitle loop would have to send body_markdown to change a headline, which is exactly what it must never do."
+      },
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The hook that makes the module live: articles.run() already holds the LLM client and DEV_TO_API_KEY and runs inside the publish window, so the retitle pass is invoked there after the daily publish attempt. The import is inside a try/except so a failure in the new pass can never cost the day's article."
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2); Principle 3c applied to the audience the digest already has.",
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2). The catalogue is 91 posts averaging 124 views with one outlier at 4,468; the footer is verified on all reachable posts, so the binding constraint is the feed click, which is decided by the headline a post has carried since publish day.",
     "evidence": [
-      "newsletter last published 2026-12-25, 18 issues total, last_item_count=7 \u2014 a recurring audience that currently sees zero links to the account's own articles",
-      "article_stats: 91 posts, avg 124.4 views, best 4468 \u2014 reach is top-heavy in a few evergreen posts, so every internal link to them compounds disproportionately",
-      "article_interest: problem-workaround n=19 avg_engagement=426.0 \u2014 the posts worth routing readers to are known and measured",
-      "article_rejects and the prompt ledger show no prompt lost a draft in 14 days, so the remaining reach lever is distribution of what already ships, not more prompt tuning"
+      "article_stats.count = 91, avg_views = 124.4, best_views = 4468 \u2014 the catalogue is mostly posts whose headline already failed once and was never retried",
+      "receipt_check.known_without_footer = 0 \u2014 the receive path is live on what is published; the gap is upstream of it, at the click",
+      "article_interest.best_archetype = problem-workaround with avg_engagement 426.0 vs 57-76 for everything else \u2014 the audience rewards a concrete failure named up front, which is exactly what _title_problems enforces on drafts but nothing enforces on live posts",
+      "_title_problems exists and grades every draft (weak_title = 18 lifetime rejects) but no code path ever re-tests a title after publication",
+      "devto.update_body proves partial PUT updates of own posts are safe and keyless; no title equivalent exists"
     ],
-    "money_path": "reach-only: the digest gains no new ask, but it now routes its readers to posts that carry the tip footer, widening the top of the existing receive-path funnel.",
-    "verify": "bot/tests.py gains no edit (file not in scope this cycle); instead the reviewer reads the next newsletter issue (newsletter_daily.last_url) \u2014 its body must contain a '## From this blog' section with links matching status['article_history']['own_urls'], and a new newsletter_daily.last_own_links count field should appear in status.json.",
+    "money_path": "Reach into the live receive path: the rewritten headline sits on posts that already carry the verified tip footer, so each recovered click lands on a page with a working ask.",
+    "verify": "New status subtree: status['retitle'] gains last_reason and updated_total; within one or two cycles last_reason should read 'updated' with updated_total >= 1 and the earnings-log should show a 'dev.to-retitle' action, while the rewritten title itself passes articles._title_problems (asserted inside the module before the PUT is sent).",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-091031",
+    "branch": "evolve/1.42.0-20261228-101047",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -104,7 +79,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 181,
+  "last_cycle_seconds": 91,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2961,7 +2936,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T09:09:19.472856+00:00",
+    "checked_at": "2026-12-28T10:09:17.894463+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3429,7 +3404,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-091031",
+  "last_evolution_branch": "evolve/1.42.0-20261228-101047",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 91,
@@ -3797,7 +3772,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T09:12:19.163553+00:00",
+    "last_run": "2026-12-28T10:10:48.008690+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3807,30 +3782,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T09:12:19.367091+00:00",
+    "last_run": "2026-12-28T10:10:48.184976+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4619528,
-        "at": "2026-12-27T22:41:47.209442+00:00",
-        "ok": true
-      },
-      {
-        "id": 5361912,
-        "at": "2026-12-27T22:41:47.209442+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-27T23:44:16.204997+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-27T23:44:16.204997+00:00",
-        "ok": true
-      },
       {
         "id": 5200499,
         "at": "2026-12-27T23:44:16.204997+00:00",
@@ -4037,11 +3992,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T09:12:19.367091+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-28T09:12:19.367091+00:00",
         "ok": true
@@ -4060,6 +4010,31 @@
         "id": 5194050,
         "at": "2026-12-28T09:12:19.367091+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T10:10:48.184976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-28T10:10:48.184976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-28T10:10:48.184976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-28T10:10:48.184976+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-28T10:10:48.184976+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4067,7 +4042,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.5
+    "oldest_check_age_hours": 10.4
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4080,7 +4055,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -12,6 +12,7 @@ product (essay structure, digest structure) stays in that product's module.
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 from typing import Any
@@ -301,6 +302,30 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+def series_front_matter(article: dict) -> str:
+	"""YAML front matter carrying a series name plus the fields Forem re-reads.
+
+    ``series`` reaches Forem only through body front matter; the JSON payload
+    has no field for it. Forem gives front matter priority over the JSON
+    params and starts its tag handling by clearing the existing list, so the
+    block must repeat the exact title, description and tags the caller is
+    already sending as JSON -- otherwise publishing into a series would wipe
+    the tags of the post it creates. JSON-style quoting keeps titles holding
+    colons or quotes valid YAML.
+    """
+	tags = ", ".join(str(t) for t in (article.get("tags") or [])[:4])
+	lines = [
+		"---",
+		f"title: {json.dumps(str(article.get('title', '')))}",
+		f"description: {json.dumps(str(article.get('description', '') or '')[:150])}",
+		f"tags: {tags}",
+		f"series: {json.dumps(str(article.get('_series', ''))[:60])}",
+		"---",
+		"",
+	]
+	return "\n".join(lines)
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
@@ -316,6 +341,9 @@ def publish(article: dict, api_key: str) -> dict:
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.
 	article["title"] = fix_title_casing(article.get("title", "")) or "Untitled"
+	body_markdown = article.get("body_markdown", "")
+	if str(article.get("_series", "")).strip():
+		body_markdown = series_front_matter(article) + body_markdown
 	url = "https://dev.to/api/articles"
 	headers = {
 		"api-key": api_key,
@@ -324,7 +352,7 @@ def publish(article: dict, api_key: str) -> dict:
 	payload = {
 		"article": {
 			"title": article.get("title", "Untitled")[:80],
-			"body_markdown": article.get("body_markdown", ""),
+			"body_markdown": body_markdown,
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],

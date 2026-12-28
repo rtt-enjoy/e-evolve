@@ -355,6 +355,7 @@ def _publish_once(
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
 		_record_publish(status, article)
+		_enroll_series_parent(article, devto_api_key)
 		source = article.get("_source") or {}
 		for result in results:
 			if result.get("success"):
@@ -723,8 +724,16 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		return None
 
 	article["_source"] = source
+	article["_series"] = _series_name(target.get("title", ""))
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# Carried for the parent-enrolment pass after publish. The parent's live
+	# title/description/tags are repeated in its front matter exactly as they
+	# stand, so Forem's front-matter priority cannot rewrite them.
+	article["_parent_body"] = str(target.get("body_markdown") or "")
+	article["_parent_title"] = target.get("title", "")
+	article["_parent_description"] = target.get("description") or ""
+	article["_parent_tags"] = list(target.get("tags") or [])
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
@@ -757,6 +766,57 @@ def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> b
 	if not new_words or not old_words:
 		return False
 	return len(new_words & old_words) / len(new_words | old_words) >= threshold
+
+
+_SERIES_STOPWORDS = {
+	"the", "a", "an", "your", "my", "our", "its", "is", "are", "was",
+	"to", "of", "in", "on", "for", "with", "and", "how", "why", "what",
+}
+
+
+def _series_name(parent_title: str) -> str:
+	"""A stable series name for a follow-up and its parent, from the parent.
+
+    dev.to groups the posts of one series on a shared page with its own
+    navigation, so a reader landing on either post can reach the other without
+    going back through the feed. The name is derived deterministically from
+    the parent's significant words, capped at 60 characters, so re-running on
+    the same parent always yields the same series instead of fragmenting the
+    path into several near-identical ones.
+    """
+	words = [w for w in re.findall(r"[A-Za-z0-9']+", str(parent_title or ""))
+	         if w.lower() not in _SERIES_STOPWORDS]
+	name = " ".join(words[:6]).strip()
+	return (name[:60].rstrip() or "Series")
+
+
+def _enroll_series_parent(article: dict, api_key: str) -> None:
+	"""Put the follow-up's parent post into the same dev.to series.
+
+    The parent's body is sent back byte-for-byte with a front-matter block
+    prepended -- Forem re-reads title, description and tags from front matter,
+    so those are repeated exactly as they were published. This adds metadata
+    only; the prose of a live post is never rewritten here. ``has_front_matter``
+    skips any post that already carries a block, and a parent whose body the
+    stats fetch did not return is left alone rather than guessed at.
+    """
+	series = str(article.get("_series", "")).strip()
+	parent_id = article.get("_followup_of")
+	body = str(article.get("_parent_body") or "")
+	if not series or parent_id is None or not body.strip():
+		return
+	if devto.has_front_matter(body):
+		return
+	front = devto.series_front_matter({
+		"title": article.get("_parent_title", ""),
+		"description": article.get("_parent_description", ""),
+		"tags": article.get("_parent_tags", []),
+		"_series": series,
+	})
+	result = devto.update_body(int(parent_id), front + body, api_key)
+	if result.get("success"):
+		log.info("[articles] parent %s enrolled in series %r",
+				 str(parent_id), series[:60])
 
 
 def _ensure_backlink(article: dict, target: dict) -> dict:
@@ -887,6 +947,13 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+
+	# Series membership is the reach surface this rides on; counted here so a
+	# reviewer can see the mechanism actually firing from status.json.
+	if article.get("_series"):
+		series_state = status.setdefault("article_series", {})
+		series_state["count"] = int(series_state.get("count", 0)) + 1
+		series_state["last"] = str(article["_series"])[:60]
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

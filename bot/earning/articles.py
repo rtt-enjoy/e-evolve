@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -289,6 +289,17 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		log.info("[articles] daily cap and morning window bypassed by 'force articles' command")
 	elif not _in_window(cfg, local.hour):
 		log.info("[articles] outside the morning window (%s) — waiting", state["window"])
+		return []
+
+	# Within the window, prefer the measured best hour once enough posts have
+	# shipped in some hour to say one (Principle 3j sample floor). This is a
+	# nudge, not a new window: it can never publish outside [from, until), and
+	# 'force articles' bypasses it like every other guard.
+	timing = status.get("publish_timing") or {}
+	best = timing.get("best_local_hour")
+	if best is not None and not forced and _in_window(cfg, int(best)) and local.hour < int(best):
+		log.info("[articles] deferring to measured best hour %02d:00 local (%s)",
+				 int(best), state["window"])
 		return []
 
 	# `force articles N` is documented as "publish N articles now". commands.py
@@ -628,6 +639,10 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# The hour a post went out is the one publishing decision never measured.
+	# The data is already in hand here, so recording it costs nothing extra.
+	status["publish_timing"] = _publish_timing(
+		published, int(_config()["publish_utc_offset_hours"]))
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.
@@ -635,6 +650,44 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
 	return published
+
+
+# An hour with fewer posts than this is riding on the account's sample, not
+# its own (Principle 3j) -- one lucky post must not move the publish window.
+_PUBLISH_TIMING_MIN_SAMPLE = 3
+
+
+def _publish_timing(published: list, utc_offset_hours: int) -> dict:
+	"""Average views by the local hour each post went out, plus the best hour.
+
+    The window in ``_DEFAULTS`` was chosen by intuition and never measured.
+    dev.to's feed and the audience's reading day are both clock-shaped, so
+    *when* a post lands plausibly moves its reach -- and unlike the title or
+    the angle, the hour costs nothing to choose. This is the measurement half
+    only: it records averages with sample sizes and labels itself as what it
+    is. One viral post dominates whatever hour it shipped in; that is a
+    correlation, never proof the hour caused it.
+    """
+	buckets: dict[int, list[int]] = {}
+	for post in published if isinstance(published, list) else []:
+		stamp = parse_dt(post.get("published_at"))
+		if stamp is None:
+			continue
+		hour = (stamp + timedelta(hours=utc_offset_hours)).hour
+		buckets.setdefault(hour, []).append(int(post.get("page_views") or 0))
+	rows = [
+		{"local_hour": h, "posts": len(v), "avg_views": round(sum(v) / len(v), 1)}
+		for h, v in sorted(buckets.items())
+	]
+	strong = [r for r in rows if r["posts"] >= _PUBLISH_TIMING_MIN_SAMPLE]
+	best = max(strong, key=lambda r: r["avg_views"])["local_hour"] if strong else None
+	return {
+		"offset_hours": utc_offset_hours,
+		"per_hour": rows,
+		"best_local_hour": best,
+		"min_sample": _PUBLISH_TIMING_MIN_SAMPLE,
+		"note": "correlational, not causal; hours under min_sample posts are not ranked",
+	}
 
 
 def _followup_target(status: dict, api_key: str) -> Optional[dict]:

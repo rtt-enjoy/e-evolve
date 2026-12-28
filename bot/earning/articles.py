@@ -11,6 +11,8 @@ import logging
 import os
 import re
 from datetime import datetime, timedelta, timezone
+
+import requests
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
@@ -407,6 +409,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ _search_intent(source, status)
 	)
 
 	try:
@@ -610,6 +613,71 @@ def _audience_guidance(status: dict) -> str:
 		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
 		"the account, or its statistics anywhere in the article."
 	)
+	return "\n".join(lines)
+
+
+# Google's public suggest endpoint: keyless, no account, and it answers with
+# the queries real people type, which no feed headline can. One short timeout
+# and one silent failure mode: this is a reach optimiser beside the prompt, so
+# an outage costs the guidance text and nothing else -- exactly the contract
+# stats elsewhere in this module already follow.
+_SUGGEST_URL = "https://suggestqueries.google.com/complete/search"
+
+
+def _search_intent(source: dict, status: dict) -> str:
+	"""Keyless reader-demand signal for the fresh-take prompt.
+
+	The account's reach is search-shaped: one evergreen how-to carries ~39%
+	of all lifetime views, and it won on answering a query people kept
+	typing long after the feed moved on. Trending sources are chosen from
+	what publishers published today; this adds what readers are asking about
+	that topic right now, so the title and opening can aim at the question
+	behind the story rather than only at the story.
+
+	Returns prompt text, or "" on any failure. Also writes
+	status["search_intent"] so the cycle's report shows the mechanism ran
+	(and what it fetched) instead of leaving the effect invisible.
+	"""
+	query = " ".join(str(source.get("title", "")).split()[:6]).strip()
+	if not query:
+		return ""
+	try:
+		resp = requests.get(
+			_SUGGEST_URL,
+			params={"client": "firefox", "q": query},
+			timeout=10,
+			headers={"User-Agent": "e-evolve-articles/1.0"},
+		)
+		if resp.status_code != 200:
+			log.info("[articles] search-intent skipped (%s)", resp.status_code)
+			return ""
+		data = resp.json()
+		suggestions = [
+			str(s).strip() for s in (data[1] if isinstance(data, list) and len(data) > 1 else [])
+			if str(s).strip()
+		][:5]
+	except Exception as exc:
+		log.info("[articles] search-intent fetch failed: %s", exc)
+		return ""
+	if not suggestions:
+		return ""
+	status["search_intent"] = {"query": query, "suggestions": suggestions}
+	lines = [
+		"",
+		"",
+		"READER DEMAND -- real search queries people type about this exact "
+		"topic, fetched just now. They show the question behind the story:",
+	]
+	lines.extend(f'- "{s}"' for s in suggestions)
+	lines.append(
+		"Angle the TITLE and the opening toward the question behind one of "
+		"these queries when it honestly fits the source -- search intent is "
+		"how a post keeps earning readers after the feed moves on. Never "
+		"copy a query verbatim into the title if it breaks a TITLE rule; the "
+		"TITLE rules always win. Do not mention this evidence, the account, "
+		"or its statistics anywhere in the article."
+	)
+	log.info("[articles] search intent: %s", "; ".join(suggestions[:3]))
 	return "\n".join(lines)
 
 

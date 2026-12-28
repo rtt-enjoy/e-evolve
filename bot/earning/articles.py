@@ -153,6 +153,25 @@ TAGS -- tags are how dev.to distributes the post, so treat them as reach, not la
 - Then one or two specific tags matching the real subject.
 - Lowercase, letters and digits only, no spaces, no punctuation.
 
+SEARCH DISCOVERABILITY -- a post that ranks in search keeps earning readers for
+months, while a feed post gets one morning. The account's most-read article by
+far was found by people searching for a problem, so write every article to be
+findable the same way:
+- Name the concrete problem, error message, or symptom in the opening
+  paragraph, in the words a stuck reader would type into a search box.
+- At least two `##` headings should state the searchable thing directly: the
+  error text, the tool name plus the failure, or the task phrased as a question
+  a reader actually asks ("Why is your Docker build slow"). Never sacrifice
+  accuracy for keyword stuffing -- write the sentence a real searcher needs.
+- Use the exact, real names of technologies, flags, files, and error strings
+  (correct casing: NGINX, PostgreSQL, ECONNREFUSED). A reader scanning a search
+  result must recognise their exact situation.
+- Somewhere in the body, answer the searcher's literal question in one plain
+  sentence before going deeper: state the fix or the verdict first, then
+  explain the mechanism.
+- Do not date-stamp the prose ("in 2024", "this month") or reference the news
+  cycle in headings; the post must still read as current a year from now.
+
 """ + devto.VOICE + """
 
 STRUCTURE -- clean and predictable. A reader who skims only the headings should
@@ -405,7 +424,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"tradeoffs, and failure modes the source does not cover. Do not reword the "
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
-		"TITLE and TAGS rules. JSON only."
+		"TITLE, TAGS and SEARCH DISCOVERABILITY rules. JSON only."
 		+ _audience_guidance(status)
 	)
 

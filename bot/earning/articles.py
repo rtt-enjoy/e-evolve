@@ -339,7 +339,8 @@ def _publish_once(
 	results = []
 
 	# Publish to dev.to
-	devto_result = devto.publish(article, devto_api_key)
+	related = _related_posts(devto_api_key)
+	devto_result = devto.publish(article, devto_api_key, related=related)
 	results.append(devto_result)
 
 	# Update state if at least one platform succeeded
@@ -364,6 +365,38 @@ def _publish_once(
 					result["followup_of"] = article.get("_followup_title", "")
 
 	return results, published
+
+
+def _related_posts(api_key: str, limit: int = 3) -> list[dict]:
+	"""This account's most-read posts, for the publish-time 'Read next' block.
+
+	Reach on this account is extremely top-heavy, so a reader who lands on a
+	new post is best served by the few proven posts — which also carry the
+	tip footer. Read from the live dev.to API, so titles and URLs are real;
+	nothing here is generated. Empty on any failure: reach aid, never blocker.
+	"""
+	if not api_key:
+		return []
+	try:
+		posts = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.info("[articles] related-post lookup skipped: %s", exc)
+		return []
+	ranked = sorted(
+		(p for p in posts if p.get("id") is not None),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)
+	out = []
+	for p in ranked:
+		url = str(p.get("url") or "").strip()
+		title = str(p.get("title") or "").strip()
+		if not url or not title:
+			continue
+		out.append({"title": title, "url": url})
+		if len(out) >= limit:
+			break
+	return out
 
 
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:

@@ -301,7 +301,25 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
-def publish(article: dict, api_key: str) -> dict:
+def _append_related(body: str, posts: list[dict]) -> str:
+	"""Append a deterministic 'Read next' block linking our best posts.
+
+	Titles and URLs are read back from the dev.to API, never generated, so
+	there is nothing here for the fabrication gate to police. Runs in
+	``publish`` after every gate and *before* the support footer, so the ask
+	stays the last thing on the page.
+	"""
+	lines = [
+		f"- [{str(p.get('title', '')).strip()}]({p.get('url', '')})"
+		for p in posts
+		if str(p.get('url', '')).strip() and str(p.get('title', '')).strip()
+	]
+	if not lines:
+		return body
+	return body.rstrip() + "\n\n## Read next\n\n" + "\n".join(lines) + "\n"
+
+
+def publish(article: dict, api_key: str, related: list[dict] | None = None) -> dict:
 	"""Publish article to dev.to and return action result.
 
     The support footer is attached here rather than in either product, for two
@@ -312,6 +330,8 @@ def publish(article: dict, api_key: str) -> dict:
     too-thin draft past its minimum. Gates judge what the model wrote; the
     footer is appended to what they approved.
     """
+	if related:
+		article["body_markdown"] = _append_related(article.get("body_markdown", ""), related)
 	article = payout.add_footer(dict(article))
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.

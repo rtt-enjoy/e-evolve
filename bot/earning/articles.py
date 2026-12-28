@@ -338,6 +338,12 @@ def _publish_once(
 
 	results = []
 
+	# Walk the reader to the proven back catalogue before the footer lands.
+	# Deterministic: no LLM call, and it runs before devto.publish so the
+	# gates already passed are untouched and the support footer is still
+	# appended last.
+	article = _with_related(article, status)
+
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)
@@ -633,7 +639,25 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# without a second API call and it survives a cycle where dev.to is down.
 	own = devto_stats.account_urls(published)
 	if own:
-		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+		hist = _history(status)
+		hist["own_urls"] = own[:int(_config()["history_limit"])]
+		# Compact index of our own posts for deterministic reuse (related-post
+		# links on new articles). Only what a link needs: no body, no source
+		# fields, bounded like every other history list.
+		hist["own_posts"] = [
+			{
+				"id": p.get("id"),
+				"title": str(p.get("title", ""))[:120],
+				"url": str(p.get("url", "")),
+				"tags": [str(t) for t in (p.get("tags") or [])][:4],
+				"page_views": int(p.get("page_views") or 0),
+			}
+			for p in published
+			if p.get("id") is not None and p.get("url")
+		]
+		lst = hist["own_posts"]
+		lst.sort(key=lambda p: p["page_views"], reverse=True)
+		del lst[20:]
 	return published
 
 
@@ -777,6 +801,51 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 		article["body_markdown"] = body.rstrip() + note
 	else:
 		article["body_markdown"] = body[:idx] + note + body[idx:]
+	return article
+
+
+def _with_related(article: dict, status: dict) -> dict:
+	"""Append a '## Related reading' section linking our own proven posts.
+
+    Every day the bot earns exactly one entry point and then hands the reader
+    to dev.to's recommendations. The account's own history is a better
+    recommender: reach is extremely concentrated (one post holds 4468 of
+    11323 views), so a reader who liked a new post is most likely to read
+    the proven winners next. Links are chosen deterministically: own posts
+    sharing at least one tag with the new article, highest views first,
+    excluding the follow-up parent (already linked inline by
+    _ensure_backlink) and the article itself. Never makes an LLM call and
+    never touches the receive path — the footer is still added afterwards in
+    devto.publish.
+    """
+	body = str(article.get("body_markdown", ""))
+	if not body.strip():
+		return article
+	candidates = [p for p in ((status.get("article_history") or {}).get("own_posts") or [])
+				  if p.get("url") and p.get("url") not in body]
+	if not candidates:
+		return article
+	own_tags = {str(t).lower() for t in (article.get("tags") or [])}
+	if article.get("_followup_of") is not None:
+		candidates = [p for p in candidates if p.get("id") != article.get("_followup_of")]
+	related = [
+		p for p in candidates
+		if own_tags & {str(t).lower() for t in (p.get("tags") or [])}
+	]
+	if not related:
+		return article
+	related.sort(key=lambda p: int(p.get("page_views") or 0), reverse=True)
+	picks = related[:3]
+	lines = [
+		f"- [{str(p.get('title', '')).strip() or p['url']}]({p['url']})"
+		for p in picks
+	]
+	article["body_markdown"] = body.rstrip() + (
+		"\n\n## Related reading\n\n"
+		+ "\n".join(lines)
+		+ "\n"
+	)
+	log.info("[articles] linked %d related own post(s) for retention", len(picks))
 	return article
 
 

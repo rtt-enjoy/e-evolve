@@ -21,7 +21,16 @@ log = logging.getLogger(__name__)
 _PLATFORM = "dev.to"
 
 _DEFAULTS = {
-	"max_articles_per_cycle": 1,
+	# Two gated posts per day. The per-day check runs against the calendar date
+	# and this module is invoked hourly inside the publish window, so the second
+	# attempt happens in a later cycle of the same morning -- the two posts are
+	# naturally staggered in time and each one independently passes the
+	# fabrication, tone, title and duplicate gates before the footer is added.
+	# The receive path is verified on everything published and reach is the
+	# binding work, so volume is the multiplier on the ask. Revert to 1 in
+	# config/strategy.json (articles.max_articles_per_cycle) without a code
+	# change if the extra cadence ever reads as spam.
+	"max_articles_per_cycle": 2,
 	# NOTE: articles gate on the calendar date (one per local day), not on an
 	# elapsed interval, so strategy.json's articles.min_interval_hours is not
 	# read here. It is left in the config file rather than silently honoured.

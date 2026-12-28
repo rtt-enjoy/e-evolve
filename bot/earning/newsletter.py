@@ -32,7 +32,13 @@ _PLATFORM = "dev.to-newsletter"
 
 _DEFAULTS = {
 	"enabled": True,
-	"min_interval_hours": 168,
+	# Twice a week. The source pool covers 168 hours and each issue dedupes
+	# against newsletter_history, so a 84h cadence still publishes only fresh,
+	# never-featured stories. Every issue carries the same tip footer as the
+	# daily articles, and the receive path is already verified, so cadence is
+	# the lever left. Revert to 168 in config/strategy.json
+	# (newsletter.min_interval_hours) if two issues a week reads as noise.
+	"min_interval_hours": 84,
 	"items_per_issue": 7,
 	"min_items": 4,
 	"source_max_age_hours": 168,

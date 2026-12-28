@@ -309,6 +309,15 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 				log.info("[articles] forced batch stopped after %d of %d", attempt, wanted)
 			break
 
+	# Reach pass on the published catalogue: a post whose headline fails the
+	# same title gate these drafts pass gets one body-untouched rewrite per
+	# cycle. See bot/earning/retitle.py.
+	try:
+		from . import retitle
+		results.extend(retitle.run(llm, status, devto_api_key))
+	except Exception as exc:
+		log.warning("[articles] retitle pass skipped: %s", exc)
+
 	return results
 
 

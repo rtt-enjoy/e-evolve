@@ -424,3 +424,30 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
 	except Exception as exc:
 		log.warning("[devto] update %s failed: %s", article_id, exc)
 		return {"success": False, "error": str(exc)[:200]}
+
+
+def update_title(article_id: int, title: str, api_key: str) -> dict:
+	"""Replace only the title of one already-published article.
+
+	Same partial-update contract as ``update_body``: only ``title`` is sent,
+	so the body, tags and description of a live post are untouched. The caller
+	is responsible for having checked ``has_front_matter`` and for having
+	decided the post is worth retitling -- this function does no gatekeeping.
+	"""
+	url = f"https://dev.to/api/articles/{int(article_id)}"
+	try:
+		resp = requests.put(
+			url,
+			headers={
+				"api-key": api_key,
+				"Content-Type": "application/json",
+				"Accept": "application/vnd.forem.api-v1+json",
+			},
+			json={"article": {"title": str(title)[:80]}},
+			timeout=30,
+		)
+		resp.raise_for_status()
+		return {"success": True}
+	except Exception as exc:
+		log.warning("[devto] title update %s failed: %s", article_id, exc)
+		return {"success": False, "error": str(exc)[:200]}

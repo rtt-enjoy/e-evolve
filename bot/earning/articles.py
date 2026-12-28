@@ -465,7 +465,19 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		if better:
 			article["title"] = better
 		else:
-			return _reject("weak_title", ", ".join(title_issues))
+			# The rewrite failed, but the body passed every other gate. Before
+			# discarding the whole draft, try a deterministic title built from
+			# its own best section heading -- no LLM call, and it must clear the
+			# same gate, so a salvage can never ship a weaker title than the
+			# gate would have accepted from the model.
+			salvaged = _salvage_title(article)
+			if salvaged:
+				article["title"] = salvaged
+				book = status.setdefault("article_rejects", {})
+				book["salvaged"] = int(book.get("salvaged", 0)) + 1
+				log.info("[articles] title salvaged from a section heading: %r", salvaged)
+			else:
+				return _reject("weak_title", ", ".join(title_issues))
 
 	problems = _format_problems(article["body_markdown"])
 	if problems:
@@ -531,6 +543,33 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		return None
 	log.info("[articles] title improved: %r", candidate)
 	return candidate
+
+
+def _salvage_title(article: dict) -> Optional[str]:
+	"""Build a gate-clean title from the article's own section headings.
+
+	The STRUCTURE rules already require headings that state an outcome
+	("Cache the expensive call"), so the body usually contains the raw
+	material for a concrete headline. This is the deterministic answer to a
+	failed rewrite: instead of losing an otherwise gate-clean body, retitle
+	it from a heading. Every candidate must pass _title_problems unchanged,
+	so this cannot ship a title the gate would have refused -- it only
+	succeeds when a genuinely clean headline was already sitting in the
+	draft. Returns None (draft still rejected) when no heading qualifies.
+	"""
+	body = str(article.get("body_markdown", ""))
+	for raw in re.findall(r"^## (.+)$", body, re.MULTILINE)[:4]:
+		candidate = " ".join(
+			w if w.isupper() else w.capitalize()
+			for w in raw.strip().rstrip(".").split()
+		)
+		candidate = devto.fix_title_casing(candidate)
+		if not (25 <= len(candidate) <= 70):
+			continue
+		if _title_problems(candidate):
+			continue
+		return candidate
+	return None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

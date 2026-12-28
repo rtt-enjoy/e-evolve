@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T16:09:37.087248+00:00",
-  "total_runs": 3623,
+  "last_run": "2026-12-28T17:09:32.842272+00:00",
+  "total_runs": 3624,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,11 +31,15 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a keyless reader-demand signal to article sourcing: before drafting, the module queries Google's public suggest endpoint with the source topic and injects the real search queries readers type into the writing prompt, so titles and angles are aimed at durable search intent \u2014 the mechanism behind the account's one runaway post \u2014 instead of only at the day's trending feed.",
+    "summary": "The follow-up path \u2014 the one lane that deliberately targets the account's proven-reach posts \u2014 is the only article prompt that never receives _audience_guidance(), so its biggest-reach drafts were written with no measured audience evidence; this wires it in and makes the guidance quantitative (per-archetype engagement vs the account average) so the model weights it as evidence rather than a soft hint.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The draft prompt only knows what is trending today; it never sees what readers actually search for on the topic. This adds one keyless fetch (Google's public suggest endpoint, no key, no account) inside _generate_article's fresh-take path, injects the real queries as READER DEMAND guidance beside the existing audience evidence, and records what was fetched in status so the reviewer can see the mechanism ran. It must live in articles.py because that module owns the fresh-take prompt and the follow-up path is deliberately left alone (a sequel's audience arrives by backlink, not search)."
+        "reason": "Rewrite _audience_guidance so the steering text carries the measured numbers (per-archetype avg engagement, sample size n, and the account average) instead of the soft 'earns the most engagement here'. The account's gap is 426 vs ~124 average \u2014 magnitude the model can act on. This is the substantive prompt upgrade the PROMPT FOCUS points at, not another stacked example: the instruction block stays one coherent section, and the 'avoid the worst shape' line is kept as-is."
+      },
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Wire _audience_guidance(status) into the follow-up prompt. The follow-up path is chosen by measured views (followup_min_views = 40, best post 4468), so it is by construction the account's highest-reach writing lane \u2014 yet its user prompt was the only article prompt without the audience-evidence block, so those drafts got the shared system prompt's generic rules with none of what this account's readers demonstrably turn up for. Same block the fresh path uses, so the two paths cannot drift apart on audience steering."
       }
     ],
     "suggestions": [
@@ -50,45 +54,21 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish into shapes readers measurably prefer; and Principle 3i \u2014 a source proposal is a reach proposal, measured here.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2; Principle 3j sample discipline on the steering signal).",
     "evidence": [
-      "article_stats.best_views = 4468 ('Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024') out of 11323 total \u2014 39% of all lifetime views sit on one evergreen search-intent how-to",
-      "article_stats.avg_views = 124.4, i.e. every other post averages ~77 views against that one search-driven winner",
-      "preferred_archetypes() = ['problem-workaround'] \u2014 the archetype whose native form is the question a reader already searches for",
-      "article_rejects: weak_title = 18 lifetime losses; the title decides the feed, but nothing in the pipeline today looks at demand outside the trending feed's own headline",
-      "PROMPT FOCUS: upgrade the article draft angle; no prompt lost a draft in 14 days, so this is an outcome upgrade on the angle, not a gate rescue"
+      "article_interest.best_archetype = 'problem-workaround' with avg_engagement 426.0 (n=19) vs account-wide avg_views 124.4 \u2014 every other archetype measures \u226476.0, a ~5.6x gap the writing prompts should exploit with numbers, not adjectives",
+      "article_stats.best_views = 4468 on the problem-workaround post 'Reading Twitter Without X...' \u2014 the follow-up path is the mechanism that deliberately mines exactly these proven posts, and _generate_followup builds its prompt without calling _audience_guidance, unlike _generate_article",
+      "PROMPT FOCUS: 'no prompt lost a draft (last 14 days). Upgrade on outcome: the article draft angle and _audience_guidance(), steered by article_interest' \u2014 this is that upgrade, on the path with the highest measured reach",
+      "wallet.received_total_usd = 0.0 with payout.live = true and receipt_check.known_without_footer = 0 \u2014 receive path is clean, so per the checklist the remaining work is exactly this reach work"
     ],
-    "money_path": "reach into the live receive path: every article carries the tip footer, so additional search-driven reach multiplies an already-verified ask. Not a new receive mechanism.",
-    "verify": "bot/tests.py gains nothing this cycle (file not in the editable snapshot); the reviewer confirms next cycle via a new status field: articles.search_intent = {query, suggestions[5]} present whenever a fresh-take article was generated, absent cleanly (no crash, no reject-code change) when the suggest endpoint is unreachable. Run `python -c \"import bot.earning.articles\"` to confirm it parses and imports.",
+    "money_path": "reach-only: more views land on posts that already carry the verified tip footer (known_without_footer = 0), so added reach multiplies a live receive path without touching it",
+    "verify": "1) bot/tests.py: the change is two edits in one existing module with no new imports; the reviewer can confirm by reading _generate_followup's prompt construction now ending in '+ _audience_guidance(status)'. 2) Next cycles' status: article_daily.published stays 1 (the strengthened prompt must not increase gate rejects \u2014 watch article_rejects.counts for fabricated/weak_title staying flat over the next 14 days), and the first problem-workaround follow-up's page_views in article_history is the outcome measure against the 124.4 account average.",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-161024",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261228-171007",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -105,7 +85,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 168,
+  "last_cycle_seconds": 36,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2962,7 +2942,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T16:09:37.438871+00:00",
+    "checked_at": "2026-12-28T17:09:33.029117+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3430,7 +3410,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-161024",
+  "last_evolution_branch": "evolve/1.41.1-20261228-171007",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 91,
@@ -3798,7 +3778,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T16:12:24.494422+00:00",
+    "last_run": "2026-12-28T17:10:08.207164+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3808,30 +3788,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T16:12:24.677042+00:00",
+    "last_run": "2026-12-28T17:10:08.355283+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4720062,
-        "at": "2026-12-28T05:09:44.364167+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-28T06:10:59.713610+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2026-12-28T06:10:59.713610+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-28T06:10:59.713610+00:00",
-        "ok": true
-      },
       {
         "id": 5060054,
         "at": "2026-12-28T06:10:59.713610+00:00",
@@ -4038,11 +3998,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T16:12:24.677042+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-28T16:12:24.677042+00:00",
         "ok": true
@@ -4060,6 +4015,31 @@
       {
         "id": 4671278,
         "at": "2026-12-28T16:12:24.677042+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T17:10:08.355283+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-28T17:10:08.355283+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-28T17:10:08.355283+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-28T17:10:08.355283+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-28T17:10:08.355283+00:00",
         "ok": true
       }
     ],
@@ -4081,7 +4061,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

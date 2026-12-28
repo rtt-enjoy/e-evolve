@@ -221,6 +221,49 @@ SOURCE HANDLING -- this part is mandatory:
   `[<source title>](<source url>)` and one sentence on what you added."""
 
 
+# Tool-transition stories ('X is shutting down', 'deprecated, use Y') are the
+# one shape this account has measured as a runaway hit: the Nitter-alternatives
+# post earned 36x the account average. Detected deterministically from the
+# source title/summary -- no LLM call -- so it can steer both ranking and the
+# writing prompt without trusting the model's judgement about what it read.
+_TRANSITION_RE = re.compile(
+    r"\b(shut(?:ting)? down|shuts? down|deprecat\w*|end[- ]of[- ]life|\beol\b"
+    r"|discontinu\w*|sunset\w*|wind(?:s|ing)? down|alternatives? to|"
+    r"migrat\w*|replac(?:e|es|ing|ement)s?|no longer (?:available|maintained))\b",
+    re.I,
+)
+# Below the smallest archetype bonus step (4.0), so a transition story wins
+# ties among comparable sources and never outranks a weak one on this alone.
+_TRANSITION_BONUS = 3.0
+
+
+def _is_transition_story(source: dict) -> bool:
+    """True when the source describes a tool dying, changing, or needing a swap."""
+    text = " ".join(str(source.get(k, "")) for k in ("title", "summary"))
+    return bool(_TRANSITION_RE.search(text))
+
+
+_MIGRATION_DIRECTIVE = """
+
+MIGRATION-GUIDE ANGLE -- this source describes a tool shutting down, being
+deprecated, or needing replacement. On this account that story, written as a
+practical alternatives-and-switching guide, has earned by far the most readers.
+- Title the post around the reader's problem: what they used, what is happening
+to it, and that working replacements exist.
+- The body's spine is the switch itself: name the real replacement options the
+  source documents, compare them on approach and tradeoffs (a table is allowed
+  here -- qualitative only), then give a concrete 'switch in the first hour'
+  section with real commands and config for the strongest option.
+- Cover what breaks in a migration: data to export, URLs or integrations to
+  update, behaviour differences a user will hit on day one.
+- Do NOT invent an alternatives list. Name only replacements the source
+  describes or that are genuinely well known and currently maintained; if the
+  source names none, write about how to evaluate and choose one instead.
+- Close the 'Key takeaways' with the single clearest recommendation and the one
+  thing the reader must do before the old option disappears.
+"""
+
+
 # A follow-up post has a different job from a fresh take: the subject is already
 # proven to draw readers on this account, so the second piece must go deeper
 # rather than re-explain. Sharing _SYSTEM's voice/format rules keeps the two
@@ -406,6 +449,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
+		+ (_MIGRATION_DIRECTIVE if _is_transition_story(source) else "")
 		+ _audience_guidance(status)
 	)
 
@@ -428,6 +472,8 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		return _reject("too_similar")
 
 	article["_source"] = source
+	if _is_transition_story(source):
+		article["_lane"] = "migration"
 	return article
 
 
@@ -854,7 +900,10 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
-		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
+		score = float(item.get("score", 0)) + bonus.get(kind, 0.0)
+		if _is_transition_story(item):
+			score += _TRANSITION_BONUS
+		return -score
 
 	ordered = sorted(candidates, key=key)
 	log.info("[articles] source order steered toward %s", ", ".join(preferred))
@@ -887,6 +936,12 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+
+	# Which editorial lane produced the post, so the reach report can later say
+	# whether migration guides earn more than the generic fresh take.
+	lane = article.get("_lane")
+	if lane:
+		bounded_append(hist.setdefault("lanes", []), lane, limit)
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

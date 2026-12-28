@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T10:09:17.594607+00:00",
-  "total_runs": 3617,
+  "last_run": "2026-12-28T11:09:16.317240+00:00",
+  "total_runs": 3618,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,34 +31,38 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a retitle mechanism for the published back catalogue: one post per cycle whose live headline fails the same title gate drafts pass gets a body-untouched headline rewrite, so evergreen posts that carry the tip footer finally get a headline that can actually earn them the click.",
+    "summary": "Adds a measured tag-reach mechanism: article tags \u2014 dev.to's actual distribution lever \u2014 are now ordered by real follower counts fetched keylessly from the public /api/tags endpoint and cached in status, instead of the current blind 'prepend programming' rule.",
     "changes_applied": [
       {
-        "file": "bot/earning/retitle.py",
-        "reason": "New editable module, imported and called by articles.run() so it is live code, not dead code. Owns the whole retitle loop: candidate selection (old, low-traffic, front-matter-free, title fails _title_problems), one LLM rewrite validated against the same gate, and the dev.to title PUT. Nothing here edits prose, and a post that has already earned real traffic is never touched, so the account's proven posts and their URLs are off-limits by construction."
-      },
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "Adds the one primitive the mechanism needs: a title-only partial PUT, mirroring update_body's safety properties (same key, scoped to own articles, absent keys left alone so body/tags/description are never re-asserted). Without it the retitle loop would have to send body_markdown to change a headline, which is exactly what it must never do."
-      },
-      {
         "file": "bot/earning/articles.py",
-        "reason": "The hook that makes the module live: articles.run() already holds the LLM client and DEV_TO_API_KEY and runs inside the publish window, so the retitle pass is invoked there after the daily publish attempt. The import is inside a try/except so a failure in the new pass can never cost the day's article."
+        "reason": "Owns _boost_tags, the code that decides which 4 tags \u2014 dev.to's entire feed distribution mechanism \u2014 every article carries. It currently guarantees a high-traffic tag by name only and pads with 'programming' blindly. This adds a follower-count lookup against the keyless public dev.to tags API, cached in status['tag_reach'] so the cost is paid once per tag ever used, and orders the final tag set by measured reach instead of a constant. This is a mechanism change (measured distribution), not another prompt synonym, and it touches no gate."
       }
     ],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2). The catalogue is 91 posts averaging 124 views with one outlier at 4,468; the footer is verified on all reachable posts, so the binding constraint is the feed click, which is decided by the headline a post has carried since publish day.",
-    "evidence": [
-      "article_stats.count = 91, avg_views = 124.4, best_views = 4468 \u2014 the catalogue is mostly posts whose headline already failed once and was never retried",
-      "receipt_check.known_without_footer = 0 \u2014 the receive path is live on what is published; the gap is upstream of it, at the click",
-      "article_interest.best_archetype = problem-workaround with avg_engagement 426.0 vs 57-76 for everything else \u2014 the audience rewards a concrete failure named up front, which is exactly what _title_problems enforces on drafts but nothing enforces on live posts",
-      "_title_problems exists and grades every draft (weak_title = 18 lifetime rejects) but no code path ever re-tests a title after publication",
-      "devto.update_body proves partial PUT updates of own posts are safe and keyless; no title equivalent exists"
+    "suggestions": [
+      {
+        "title": "One bio edit puts the tip ask on every profile visit",
+        "description": "Still the cheapest deferred row on the channel table: the receive address in the dev.to profile bio covers every reader who arrives from search or a digest link to check who wrote the post, permanently.",
+        "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings/profile while signed in as the publishing account.",
+          "Step 2: Append a one-line ask naming the address from the dashboard tip card (status['payout_public']['address']) and save. No API route can do this (Forem exposes users as show-only)."
+        ]
+      }
     ],
-    "money_path": "Reach into the live receive path: the rewritten headline sits on posts that already carry the verified tip footer, so each recovered click lands on a page with a working ask.",
-    "verify": "New status subtree: status['retitle'] gains last_reason and updated_total; within one or two cycles last_reason should read 'updated' with updated_total >= 1 and the earnings-log should show a 'dev.to-retitle' action, while the rewritten title itself passes articles._title_problems (asserted inside the module before the PUT is sent).",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); the receive path is verified, so reach is the remaining work.",
+    "evidence": [
+      "article_stats.count = 91 with avg_views = 124.4 \u2014 distribution per post is the binding constraint",
+      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 all niche slugs, proving subject tags can win, but nothing measures how many feed followers each chosen tag has",
+      "bot/earning/articles.py _boost_tags currently falls back to the constant 'programming' with no data on which tag actually carries feed traffic",
+      "dev.to publishes followers_count per tag on the keyless public API \u2014 an untapped, no-secret, no-owner-action reach signal",
+      "article_rejects.counts shows the pipeline produces posts (weak_title=18 is the only gate loss; llm_error=84 are failures to draft, not losses of approved work), so reach per published post is the lever",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the ask is live; readers are what is missing"
+    ],
+    "money_path": "reach-only: more feed followers reached per post through better-chosen tags, each carrying the live tip footer",
+    "verify": "Next cycle, status.json carries a new `tag_reach` map (slug -> follower count) written during _boost_tags, and the published article's tags (article_daily / publish result) should be ordered with the highest-follower eligible tag first while still guaranteeing at least one high-traffic or proven tag. Python parses and imports; the deterministic ordering is unit-testable against a stubbed status cache without any HTTP call.",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-101047",
+    "branch": "evolve/1.42.0-20261228-110959",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -79,7 +83,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 91,
+  "last_cycle_seconds": 44,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2936,7 +2940,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T10:09:17.894463+00:00",
+    "checked_at": "2026-12-28T11:09:16.543261+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3404,7 +3408,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-101047",
+  "last_evolution_branch": "evolve/1.42.0-20261228-110959",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 91,
@@ -3772,7 +3776,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T10:10:48.008690+00:00",
+    "last_run": "2026-12-28T11:10:00.142807+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3782,30 +3786,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T10:10:48.184976+00:00",
+    "last_run": "2026-12-28T11:10:00.293481+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5200499,
-        "at": "2026-12-27T23:44:16.204997+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-28T00:42:13.062571+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-28T00:42:13.062571+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-28T00:42:13.062571+00:00",
-        "ok": true
-      },
       {
         "id": 5296935,
         "at": "2026-12-28T00:42:13.062571+00:00",
@@ -4012,11 +3996,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T10:10:48.184976+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-28T10:10:48.184976+00:00",
         "ok": true
@@ -4035,6 +4014,31 @@
         "id": 4996282,
         "at": "2026-12-28T10:10:48.184976+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T11:10:00.293481+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-28T11:10:00.293481+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-28T11:10:00.293481+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-28T11:10:00.293481+00:00",
+        "ok": true
+      },
+      {
+        "id": 5361912,
+        "at": "2026-12-28T11:10:00.293481+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4042,7 +4046,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.4
+    "oldest_check_age_hours": 10.5
   },
   "llm_engine": {
     "main_provider": "glm",

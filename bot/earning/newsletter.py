@@ -138,9 +138,11 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	issue["body_markdown"] = _link_own_posts(issue["body_markdown"], status)
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
+	result["own_links"] = issue.pop("_own_links", 0)
 
 	if result.get("success"):
 		now = datetime.now(timezone.utc)
@@ -148,6 +150,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["published_at"] = now.isoformat()
 		state["published"] = int(state.get("published", 0)) + 1
 		state["last_item_count"] = len(items)
+		state["last_own_links"] = int(result.get("own_links", 0))
 		state["last_title"] = issue.get("title", "")
 		state["last_url"] = result.get("url", "")
 		# Record before returning so a story can never be featured twice, even if
@@ -291,6 +294,42 @@ def _record_issue(status: dict, items: list[dict], limit: int) -> None:
 			if not value:
 				continue
 			bounded_append(hist.setdefault(key, []), value, limit)
+
+
+# How many of the account's own posts each digest links. Bounded so a long
+# history cannot turn the digest into a link farm; newest first.
+_OWN_LINKS_MAX = 3
+
+
+def _link_own_posts(body: str, status: dict) -> str:
+	"""Append a deterministic section linking this account's recent articles.
+
+	The digest and the articles are two products on one byline, but until now
+	they never linked each other: a returning digest reader had no path to the
+	posts that carry the support footer. This runs AFTER the gates, on the same
+	principle as the footer -- it appends approved content and never touches
+	what the model wrote, so no gate or word count is affected.
+
+	URLs come from ``article_history.own_urls``, which ``articles`` refreshes
+	from the dev.to API each cycle; an issue published during an articles
+	outage simply omits the section. Never raises.
+	"""
+	try:
+		own = (status.get("article_history") or {}).get("own_urls") or []
+		links = [str(u) for u in own if str(u).strip()][:max(0, _OWN_LINKS_MAX)]
+		# Never link a post the digest body already mentions.
+		links = [u for u in links if u not in body]
+		if not links:
+			return body
+		lines = "\n".join(f"- {u}" for u in links)
+		return body.rstrip() + (
+			"\n\n## From this blog\n\n"
+			"Recent deep dives from this account, if one of today's stories "
+			"left you wanting the longer version:\n\n" + lines + "\n"
+		)
+	except Exception as exc:                      # pragma: no cover - defensive
+		log.warning("[newsletter] own-post links skipped: %s", exc)
+		return body
 
 
 def _ensure_sources(body: str, items: list[dict]) -> str:

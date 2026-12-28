@@ -11,6 +11,8 @@ import logging
 import os
 import re
 from datetime import datetime, timedelta, timezone
+
+import requests
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
@@ -484,7 +486,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
-	article["tags"] = _boost_tags(article.get("tags", []), preferred)
+	article["tags"] = _boost_tags(status, article.get("tags", []), preferred)
 
 	dup = _duplicate_reason(article, status)
 	if dup:
@@ -1071,13 +1073,53 @@ _HIGH_TRAFFIC_TAGS = {
 }
 
 
-def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
-	"""Guarantee the post lands in at least one high-traffic tag.
+def _tag_followers(status: dict, slugs: list[str], max_lookups: int = 6) -> dict[str, int]:
+	"""Measured dev.to follower counts for tag slugs, cached in status.
+
+    The public ``GET /api/tags/{slug}`` endpoint is keyless and returns
+    ``followers_count`` -- how many dev.to users will see a post in that tag's
+    feed. Tags are how dev.to distributes a post, so a follower count is a
+    direct measure of reach per tag, and until now nothing read it: tag choice
+    was a static name-list plus a guess.
+
+    Results are cached in ``status['tag_reach']`` so each slug is looked up at
+    most once ever; a failed lookup is not cached, so it is retried next cycle
+    rather than recorded as zero. Bounded to ``max_lookups`` per cycle so a
+    dev.to throttle on this endpoint cannot dominate the run -- the next
+    hourly cycle is the retry, the same policy as backfill.
+    """
+	cache = status.setdefault("tag_reach", {})
+	need = [s for s in slugs if s and s not in cache][:max(0, int(max_lookups))]
+	for slug in need:
+		try:
+			resp = requests.get(
+				f"https://dev.to/api/tags/{slug}", timeout=10,
+				headers={"Accept": "application/json"},
+			)
+			if resp.ok:
+				cache[slug] = int(resp.json().get("followers_count") or 0)
+			else:
+				log.info("[articles] tag lookup %s answered %s; will retry next cycle",
+						 slug, resp.status_code)
+		except Exception as exc:
+			log.info("[articles] tag lookup %s failed: %s", slug, exc)
+	return cache
+
+
+def _boost_tags(status: dict, tags: list[str], preferred: list[str]) -> list[str]:
+	"""Guarantee reach in at least one high-traffic tag, then order by followers.
 
     dev.to distributes almost entirely by tag. A technically perfect article
     tagged only with niche slugs reaches nobody, which is the single cheapest
-    reach bug to fix. ``preferred`` comes from what has actually worked on this
-    account, so the account's own history wins over the static list.
+    reach bug to fix, so the first rule is unchanged: at least one static
+    high-traffic or account-proven tag must be present.
+
+    The second rule is new and measured: subject tags are now ordered by their
+    real dev.to follower counts (``_tag_followers``), not by the order the
+    model happened to list them. Winning_tags on this account are all niche
+    slugs ('twitter', 'selfhosting', 'nginx'), so subject tags genuinely earn
+    readers here -- ordering them by measured reach is how a niche tag with a
+    large following stops being listed fourth and unseen.
     """
 	clean: list[str] = []
 	for tag in tags:
@@ -1092,7 +1134,20 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 		clean = [boost] + clean[:3]
 		log.info("[articles] added high-traffic tag %r for reach", boost)
 
-	return clean[:4] or ["programming", "python"]
+	clean = clean[:4] or ["programming", "python"]
+
+	followers = _tag_followers(status, clean)
+	known = [t for t in clean if followers.get(t, -1) >= 0]
+	if len(known) > 1:
+		ordered = sorted(clean,
+						 key=lambda t: (followers.get(t, -1), t in _HIGH_TRAFFIC_TAGS),
+						 reverse=True)
+		if ordered != clean:
+			log.info("[articles] tags ordered by followers: %s",
+						 ", ".join(f"{t}({followers.get(t, '?')})" for t in ordered))
+		clean = ordered
+
+	return clean
 
 
 def _format_problems(body: str, cfg: dict | None = None) -> list[str]:

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T07:08:28.612089+00:00",
-  "total_runs": 3613,
+  "last_run": "2026-12-28T08:08:41.660999+00:00",
+  "total_runs": 3614,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,48 +31,37 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a measured publish-timing feedback loop: the article window has never been measured against actual views, so articles.py now computes average views per local publish hour from the dev.to stats it already fetches, records it in status[\"publish_timing\"], and nudges publishing toward the measured best hour inside the existing window.",
+    "summary": "Adds a substantive SEARCH DISCOVERABILITY section to the shared article system prompt and the fresh-take user prompt: the account's reach is dominated by one evergreen search post (4468 of 11323 views), so articles are now explicitly written to be found by searchers naming a real problem, error or tool \u2014 a reach lever the feed-click prompts have never addressed.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "This module owns the publish window, the stats refresh that already sees every post's published_at and page_views, and the run loop that decides when to publish. The timing analysis, the status field, and the in-window deferral all belong here; no new module is needed and nothing else calls this."
+        "reason": "The system prompt optimises entirely for feed clicks (TITLE shapes, tags, curiosity gaps) and says nothing about search, yet 39% of all lifetime views come from one search-found evergreen post. Adding a SEARCH DISCOVERABILITY section to _SYSTEM means both the fresh and follow-up paths (which share _SYSTEM via _FOLLOWUP_SYSTEM) write bodies that searchers find months later. This is a substantive prompt redesign serving the reach step, not a gate change and not another title example."
       }
     ],
     "suggestions": [
       {
-        "title": "Put the tip address in the dev.to profile bio",
-        "description": "Carries the receive path on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the one cheap channel left in the scored table that needs no account and no policy change.",
-        "owner_action": "Paste the Solana address from status[\"payout_public\"][\"address\"] into the Bio field at dev.to/settings.",
+        "title": "One bio edit puts the tip ask on every profile visit",
+        "description": "The channel table's one cheap deferred row: the receive address in the dev.to profile bio covers every reader who clicks through from a search hit to check who wrote it, permanently, with no account or processor.",
+        "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open dev.to/settings and edit the Bio field.",
-          "Step 2: Include the address [redacted] (USDT/USDC, Solana) alongside the existing bio text.",
-          "Step 3: Save; receipt_check will observe it on future profile-driven traffic without further action."
-        ]
-      },
-      {
-        "title": "Review and merge or close the 189 open evolve branches",
-        "description": "The review queue has become unusable: useful mechanisms (the LLM retry, the title-candidate fix, the Stack Overflow lane) sit unmerged beside near-duplicates, so each cycle re-proposes over unreviewed work. One triage pass would let merged improvements compound.",
-        "owner_action": "Triage the open review branches: merge the few with real mechanisms, close the rest.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: List open branches matching evolve/*.",
-          "Step 2: For each, read the proposal summary and diff; merge if it touches a mechanism you want, otherwise close it so future cycles stop circling it."
+          "Step 1: Open https://dev.to/settings/profile while signed in as the publishing account.",
+          "Step 2: Append a one-line ask naming the address from the dashboard's tip card (status['payout_public']['address']) to the Bio and save. No API route can do this (Forem exposes users as show-only), which is why it stays an owner action."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel, not the last stage). The funnel's first stage is the feed scan, and the hour a post lands shapes who scans it, yet the 06:00-12:00 window was set by intuition and never checked against data.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel): the audience arrives overwhelmingly through search on one post, so teach every future post to be findable the same way.",
     "evidence": [
-      "article_stats.count = 91 with avg_views 124.4 and best_views 4468 \u2014 reach varies ~36x between posts and nothing explains when to publish",
-      "article_daily = {'published': 1, 'window': '06:00-12:00 UTC+9'} \u2014 the window is a hardcoded default (_DEFAULTS publish_from_hour=6, publish_until_hour=12) never compared against outcomes",
-      "articles.py _refresh_stats already fetches every post's published_at and page_views each cycle and discards the timing half of that data",
-      "PROMPT FOCUS shows no prompt lost a draft in 14 days; article_rejects gate losses are dominated by llm_error=84 (a serving problem, not an instruction problem), so a new prompt edit would not move reach",
-      "This is a measurement lever no prior proposal touched: PRIOR PROPOSALS cover title shapes, per-tag reach, archetype steering, series, covers, cross-links \u2014 none measure publish hour"
+      "article_stats.best_views = 4468 out of article_stats.total_views = 11323 \u2014 one evergreen search-driven post carries 39% of all reach, while avg_views is 124.4",
+      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a problem-named, search-query-shaped title, not a feed-click title",
+      "article_stats.count = 91 posts with avg 124.4 views \u2014 feed distribution alone is not compounding; the outlier is the compounding one",
+      "article_interest archetypes: problem-workaround n=19 avg_engagement=426.0 vs every other archetype under 76.2 \u2014 readers arrive for named problems",
+      "article_daily.published = 1 \u2014 each day gets one shot, so that shot should be built to accrue search traffic, not just one feed-cycle of clicks"
     ],
-    "money_path": "reach-only: more feed impressions on posts that already carry the verified footer (payout.live = true, receipt_check.known_without_footer = 0), so added reach multiplies an existing receive path but adds no new place money enters",
-    "verify": "Next cycle status.json gains a \"publish_timing\" field with per_hour rows ({local_hour, posts, avg_views}) and best_local_hour set once any hour has 3+ posts; thereafter article_daily timestamps should drift toward that hour on non-forced days, and avg_views in later article_interest snapshots is the outcome check. Sample sizes ride on every row (Principle 3j), and the nudge is correlational-only and never publishes outside the owner's configured window.",
+    "money_path": "reach-only: search traffic lands readers on posts that already carry the verified tip footer, widening the funnel into the live receive path without touching it",
+    "verify": "Reviewer reads the next published article's headings and opening paragraph: they should name a concrete problem, error message, or tool by its searchable name, per the new SEARCH rules; no gate tallies should move (title/fabricated counts stay flat since the gates are untouched), and article_interest.problem-workaround avg_engagement should hold or rise over the next ~10 posts. A reviewer can also grep the draft prompt in bot/earning/articles.py for 'SEARCH DISCOVERABILITY' to confirm the instruction ships.",
     "error": null,
-    "branch": "evolve/1.42.0-20261228-070926",
+    "branch": "evolve/1.42.0-20261228-080923",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -81,31 +70,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the tip address in the dev.to profile bio",
-      "description": "Carries the receive path on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the one cheap channel left in the scored table that needs no account and no policy change.",
-      "owner_action": "Paste the Solana address from status[\"payout_public\"][\"address\"] into the Bio field at dev.to/settings.",
+      "title": "One bio edit puts the tip ask on every profile visit",
+      "description": "The channel table's one cheap deferred row: the receive address in the dev.to profile bio covers every reader who clicks through from a search hit to check who wrote it, permanently, with no account or processor.",
+      "owner_action": "Paste the payout address line from status['payout_public'] into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open dev.to/settings and edit the Bio field.",
-        "Step 2: Include the address [redacted] (USDT/USDC, Solana) alongside the existing bio text.",
-        "Step 3: Save; receipt_check will observe it on future profile-driven traffic without further action."
+        "Step 1: Open https://dev.to/settings/profile while signed in as the publishing account.",
+        "Step 2: Append a one-line ask naming the address from the dashboard's tip card (status['payout_public']['address']) to the Bio and save. No API route can do this (Forem exposes users as show-only), which is why it stays an owner action."
       ],
-      "discovered_at": "2026-12-28T07:09:26.258720+00:00"
-    },
-    {
-      "title": "Review and merge or close the 189 open evolve branches",
-      "description": "The review queue has become unusable: useful mechanisms (the LLM retry, the title-candidate fix, the Stack Overflow lane) sit unmerged beside near-duplicates, so each cycle re-proposes over unreviewed work. One triage pass would let merged improvements compound.",
-      "owner_action": "Triage the open review branches: merge the few with real mechanisms, close the rest.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: List open branches matching evolve/*.",
-        "Step 2: For each, read the proposal summary and diff; merge if it touches a mechanism you want, otherwise close it so future cycles stop circling it."
-      ],
-      "discovered_at": "2026-12-28T07:09:26.258720+00:00"
+      "discovered_at": "2026-12-28T08:09:23.122336+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 58,
+  "last_cycle_seconds": 42,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2957,7 +2934,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T07:08:29.025146+00:00",
+    "checked_at": "2026-12-28T08:08:41.971505+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3425,7 +3402,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261228-070926",
+  "last_evolution_branch": "evolve/1.42.0-20261228-080923",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 91,
@@ -3793,7 +3770,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T07:09:26.571826+00:00",
+    "last_run": "2026-12-28T08:09:23.334855+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3803,30 +3780,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T07:09:26.746258+00:00",
+    "last_run": "2026-12-28T08:09:23.521841+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5332163,
-        "at": "2026-12-27T20:24:57.187377+00:00",
-        "ok": true
-      },
-      {
-        "id": 5314829,
-        "at": "2026-12-27T20:24:57.187377+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-27T20:42:11.287880+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-27T20:42:11.287880+00:00",
-        "ok": true
-      },
       {
         "id": 5217583,
         "at": "2026-12-27T20:42:11.287880+00:00",
@@ -4033,11 +3990,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T07:09:26.746258+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-28T07:09:26.746258+00:00",
         "ok": true
@@ -4056,6 +4008,31 @@
         "id": 5012890,
         "at": "2026-12-28T07:09:26.746258+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T08:09:23.521841+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-28T08:09:23.521841+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-28T08:09:23.521841+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-28T08:09:23.521841+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-28T08:09:23.521841+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4063,7 +4040,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.7
+    "oldest_check_age_hours": 11.5
   },
   "llm_engine": {
     "main_provider": "glm",

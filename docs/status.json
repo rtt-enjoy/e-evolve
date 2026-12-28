@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T17:09:32.842272+00:00",
-  "total_runs": 3624,
+  "last_run": "2026-12-28T18:09:41.459208+00:00",
+  "total_runs": 3625,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -31,18 +31,19 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "The follow-up path \u2014 the one lane that deliberately targets the account's proven-reach posts \u2014 is the only article prompt that never receives _audience_guidance(), so its biggest-reach drafts were written with no measured audience evidence; this wires it in and makes the guidance quantitative (per-archetype engagement vs the account average) so the model weights it as evidence rather than a soft hint.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Rewrite _audience_guidance so the steering text carries the measured numbers (per-archetype avg engagement, sample size n, and the account average) instead of the soft 'earns the most engagement here'. The account's gap is 426 vs ~124 average \u2014 magnitude the model can act on. This is the substantive prompt upgrade the PROMPT FOCUS points at, not another stacked example: the instruction block stays one coherent section, and the 'avoid the worst shape' line is kept as-is."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Wire _audience_guidance(status) into the follow-up prompt. The follow-up path is chosen by measured views (followup_min_views = 40, best post 4468), so it is by construction the account's highest-reach writing lane \u2014 yet its user prompt was the only article prompt without the audience-evidence block, so those drafts got the shared system prompt's generic rules with none of what this account's readers demonstrably turn up for. Same block the fresh path uses, so the two paths cannot drift apart on audience steering."
-      }
-    ],
+    "summary": "No new change clears the bar this cycle: the binding reach lever (article angle/format steered by problem-workaround evidence) is already covered by 29 open 2026-12-28 review branches, and anything I add now would be a 200th variation on the same theme.",
+    "changes_applied": [],
     "suggestions": [
+      {
+        "title": "Review and merge the pending reach proposal before generating more",
+        "description": "The idea supply has outrun the review loop: 199 branches are open and the newest 29 all serve step 4. Each unmerged branch is a post shape that never ships, so merging one good proposal is worth more reach than a 200th.",
+        "owner_action": "Read the diff on evolve/1.41.1-20261228-171007 and either merge it or close it, then batch-review the 2026-12-28 articles branches.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open the pull request for evolve/1.41.1-20261228-171007 and merge or reject it.",
+          "Step 2: Prefer merging at most one articles-prompt proposal and one structural proposal per review pass, so article_interest can attribute any view movement to a single change (Principle 3j)."
+        ]
+      },
       {
         "title": "One bio edit puts the tip ask on every profile visit (unchanged, still cheapest)",
         "description": "Search-driven readers who land on an article often check the author profile next; the profile still shows no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
@@ -54,17 +55,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2; Principle 3j sample discipline on the steering signal).",
+    "direction": "Step 4 \u2014 reach into a live receive path; Principle 5, step 2 (publish into the shapes readers measurably prefer)",
     "evidence": [
-      "article_interest.best_archetype = 'problem-workaround' with avg_engagement 426.0 (n=19) vs account-wide avg_views 124.4 \u2014 every other archetype measures \u226476.0, a ~5.6x gap the writing prompts should exploit with numbers, not adjectives",
-      "article_stats.best_views = 4468 on the problem-workaround post 'Reading Twitter Without X...' \u2014 the follow-up path is the mechanism that deliberately mines exactly these proven posts, and _generate_followup builds its prompt without calling _audience_guidance, unlike _generate_article",
-      "PROMPT FOCUS: 'no prompt lost a draft (last 14 days). Upgrade on outcome: the article draft angle and _audience_guidance(), steered by article_interest' \u2014 this is that upgrade, on the path with the highest measured reach",
-      "wallet.received_total_usd = 0.0 with payout.live = true and receipt_check.known_without_footer = 0 \u2014 receive path is clean, so per the checklist the remaining work is exactly this reach work"
+      "article_interest: problem-workaround n=19 avg=426.0 vs runner-up myth-correction n=6 avg=76.0 (3.4x, and the runner-up's n is thin per Principle 3j)",
+      "PRIOR PROPOSALS: 199 open branches, 29 dated 2026-12-28 alone, including substantive redesigns of _audience_guidance(), shape-directive drafting, per-tag reach, title-shape feedback, tag-feed sourcing, follow-up lane, publish timing, volume doubling, and the article prompt's angle rules",
+      "evolution_pending_review = true and last_evolution_branch = 'evolve/1.41.1-20261228-171007' \u2014 the previous proposal is unreviewed",
+      "article_rejects.last = 'weak_title' but PROMPT FOCUS reports no prompt lost a draft in the last 14 days, so there is no live gate loss to fix",
+      "receive path verified (payout.live = true, receipt_check.known_without_footer = 0), wallet.received_total_usd = 0.0 \u2014 the constraint is reach and human review throughput, not mechanism"
     ],
-    "money_path": "reach-only: more views land on posts that already carry the verified tip footer (known_without_footer = 0), so added reach multiplies a live receive path without touching it",
-    "verify": "1) bot/tests.py: the change is two edits in one existing module with no new imports; the reviewer can confirm by reading _generate_followup's prompt construction now ending in '+ _audience_guidance(status)'. 2) Next cycles' status: article_daily.published stays 1 (the strengthened prompt must not increase gate rejects \u2014 watch article_rejects.counts for fabricated/weak_title staying flat over the next 14 days), and the first problem-workaround follow-up's page_views in article_history is the outcome measure against the 124.4 account average.",
+    "money_path": "none this cycle \u2014 reach levers are already proposed and parked on review branches; nothing new would add a place money enters that those branches do not",
+    "verify": "Next cycle: status.evolution_pending_review should flip to false once the owner reviews the pending branch, and the merged reach changes should move article_stats.avg_views above 124.4 and grow the problem-workaround row's n beyond 19",
     "error": null,
-    "branch": "evolve/1.41.1-20261228-171007",
+    "branch": null,
     "proposed_version": "1.41.1"
   },
   "last_earning": {
@@ -72,6 +74,17 @@
     "total_usd": 0.0
   },
   "suggestions": [
+    {
+      "title": "Review and merge the pending reach proposal before generating more",
+      "description": "The idea supply has outrun the review loop: 199 branches are open and the newest 29 all serve step 4. Each unmerged branch is a post shape that never ships, so merging one good proposal is worth more reach than a 200th.",
+      "owner_action": "Read the diff on evolve/1.41.1-20261228-171007 and either merge it or close it, then batch-review the 2026-12-28 articles branches.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open the pull request for evolve/1.41.1-20261228-171007 and merge or reject it.",
+        "Step 2: Prefer merging at most one articles-prompt proposal and one structural proposal per review pass, so article_interest can attribute any view movement to a single change (Principle 3j)."
+      ],
+      "discovered_at": "2026-12-28T18:10:10.357515+00:00"
+    },
     {
       "title": "One bio edit puts the tip ask on every profile visit (unchanged, still cheapest)",
       "description": "Search-driven readers who land on an article often check the author profile next; the profile still shows no receive address. A single Bio edit covers that surface permanently, with no API route able to do it.",
@@ -85,7 +98,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 36,
+  "last_cycle_seconds": 30,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2942,7 +2955,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T17:09:33.029117+00:00",
+    "checked_at": "2026-12-28T18:09:41.753539+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3410,8 +3423,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261228-171007",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 91,
     "total_views": 11323,
@@ -3778,7 +3791,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T17:10:08.207164+00:00",
+    "last_run": "2026-12-28T18:10:10.595392+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3788,30 +3801,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T17:10:08.355283+00:00",
+    "last_run": "2026-12-28T18:10:10.807002+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-28T06:10:59.713610+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-28T07:09:26.746258+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-28T07:09:26.746258+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-28T07:09:26.746258+00:00",
-        "ok": true
-      },
       {
         "id": 5012890,
         "at": "2026-12-28T07:09:26.746258+00:00",
@@ -4018,11 +4011,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T17:10:08.355283+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-28T17:10:08.355283+00:00",
         "ok": true
@@ -4040,6 +4028,31 @@
       {
         "id": 4985893,
         "at": "2026-12-28T17:10:08.355283+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-28T18:10:10.807002+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-28T18:10:10.807002+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-28T18:10:10.807002+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-28T18:10:10.807002+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-28T18:10:10.807002+00:00",
         "ok": true
       }
     ],

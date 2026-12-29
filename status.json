@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T21:51:25.062570+00:00",
-  "total_runs": 3654,
+  "last_run": "2026-12-29T22:51:19.017021+00:00",
+  "total_runs": 3655,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,78 +32,26 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen search-source lane to article sourcing: every 2nd publishing day the daily article is sourced from top dev.to articles under this account's proven winning tags (selfhosting, privacy, nginx...) instead of the last 24h of news, because the audience evidence says evergreen problem-workaround guides reach 36x more readers than news rewrites.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/search_sources.py",
-        "reason": "New editable module, imported and called by articles._pick_source, that sources from the unauthenticated dev.to top-articles API under the account's proven winning tags. No new secret (receipt_check already reads this API keylessly), no owner action, within policy (reading public articles, publishing our own). Keyless, deterministic, no LLM call."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Wire the lane into source selection: _pick_source consults the evergreen lane on its cadence before the trending fetch, with the same duplicate history checks and the same fallback on failure, and records which lane supplied the source so the reviewer can verify it ran."
-      }
-    ],
-    "suggestions": [
-      {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap, permanent widening of the receive path the doctrine's own channel table flags as worth the owner's two minutes; every article page links the profile, so the ask then rides on every profile visit forever.",
-        "owner_action": "Paste the Solana address with a one-line 'Tips:' note into the Bio field at dev.to/settings, once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Add 'Tips (Solana, USDT/USDC): <address>'.",
-          "Step 3: Save. No code or API change is needed; the bot cannot write this field."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of the shapes readers measurably prefer (problem-workaround avg 428.1 vs 57.6 'other'), per Principle 5.",
+    "summary": "No change this cycle: every meaningful lever the evidence names is already an open, unmerged proposal, and the one gap that is not (a second near-tie archetype) is statistically too thin to act on \u2014 another variation would only add a 207th near-duplicate branch.",
+    "changes_applied": [],
+    "suggestions": [],
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); plus the standing rule not to repeat open proposals",
     "evidence": [
-      "article_stats.best_views = 4478 ('Nitter Alternatives' \u2014 an evergreen self-hosting guide) vs article_stats.avg_views = 123.7, a 36x gap",
-      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 evergreen search topics, not daily news tags",
-      "article_interest: problem-workaround n=19 avg_engagement=428.1 vs other n=33 avg=57.6 and news-adjacent archetypes all under 80",
-      "articles.py _pick_source only ever calls trending.fetch_candidates(max_age_hours=24) \u2014 sourcing is structurally limited to yesterday's news, so the proven search-traffic shape is unreachable by the current pipeline",
-      "92 posts published into a news-driven sourcing lane have accumulated avg 123.7 views each, while one evergreen guide out of the same lane's exceptions earned 4478"
+      "article_rejects.counts: llm_error=84 dominates, but 'Adds a structural repair to the article path's largest measured loss \u2014 llm_error' (2026-12-29) and the two-stage draft fallback are already open review branches \u2014 repeating them is explicitly forbidden",
+      "article_rejects.counts: weak_title=19 lifetime but only weak_title=1 in the last 14 days (PROMPT FOCUS), and ~8 distinct title-mechanism proposals (title-candidate pool, deterministic title repair, title-archetype steering, title-salvage, retitle back catalogue, TITLE prompt rewrite) are already open \u2014 the theme is saturated",
+      "article_interest: problem-workaround n=19 avg=428.7 is the clear winner and preferred_archetypes() already steers both source ranking and the writing prompt toward it; the runner-up (myth-correction n=6 avg=76.0) is directionally same but every amplification of it (scaled archetype bonus, proven-subject steering) is already an open proposal",
+      "receipt_check.covered/published_total = 50/94 with coverage_complete None \u2014 the verifier is mid-coverage rotation, which is working as designed (ceil(n/max_per_cycle) cycles) and needs no code",
+      "backfill.skipped shows 5 posts stalled on HTTP 429, but retry loops are a listed dead end and the next hourly cycle is the retry",
+      "wallet.received_total_usd = 0.0 with other_assets empty \u2014 the ask and the meter are both live and correct; only reach remains, and the reach levers are the ones already parked for review"
     ],
-    "money_path": "Reach into the live receive path: every article in this lane carries the validated tip footer via devto.publish, and it targets the archetype the audience demonstrably reads (problem-workaround, 428.1 avg engagement), widening the top of the funnel that feeds the existing ask.",
-    "verify": "Next cycles: on even UTC day-of-years, status.article_daily.last_source_lane = 'evergreen' appears (set only when the lane actually supplied the source), the sourced article's source_title comes from a winning-tag dev.to top feed rather than a 24h news feed, and article_interest.problem-workaround.count grows from 19. The lane is pure fallback-safe: on any fetch failure or duplicate it returns None and the normal trending path runs unchanged, so the daily article never stops.",
+    "money_path": "none this cycle \u2014 no change proposed",
+    "verify": "Next cycle: confirm article_rejects recent window and whether the open llm_error / title proposals get merged; if the owner merges the pending branches, the counters to watch are article_rejects.counts.llm_error slope flattening and published articles/day returning to 1.",
     "error": null,
-    "branch": "evolve/1.41.1-20261229-215229",
+    "branch": null,
     "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "Your Test Environment Credentials Are a Real Attack Path",
-        "url": "https://dev.to/robust_true_try/your-test-environment-credentials-are-a-real-attack-path-1778",
-        "estimated_usd": 0.0,
-        "source_url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
-        "source_title": "Unauthorized exfiltration from a testing environment"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -121,7 +69,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 207,
+  "last_cycle_seconds": 25,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2980,7 +2928,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T21:51:25.350415+00:00",
+    "checked_at": "2026-12-29T22:51:19.370501+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3448,8 +3396,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.41.1-20261229-215229",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 93,
     "total_views": 11395,
@@ -3816,7 +3764,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T21:54:51.550416+00:00",
+    "last_run": "2026-12-29T22:51:43.203825+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3826,30 +3774,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T21:54:51.766829+00:00",
+    "last_run": "2026-12-29T22:51:43.449054+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4931682,
-        "at": "2026-12-29T10:26:13.406097+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-29T11:02:41.439494+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-29T11:02:41.439494+00:00",
-        "ok": true
-      },
-      {
-        "id": 5332163,
-        "at": "2026-12-29T11:02:41.439494+00:00",
-        "ok": true
-      },
       {
         "id": 5314829,
         "at": "2026-12-29T11:02:41.439494+00:00",
@@ -4056,11 +3984,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T21:54:51.766829+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-29T21:54:51.766829+00:00",
         "ok": true
@@ -4079,6 +4002,31 @@
         "id": 4568987,
         "at": "2026-12-29T21:54:51.766829+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T22:51:43.449054+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-29T22:51:43.449054+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-29T22:51:43.449054+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2026-12-29T22:51:43.449054+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-29T22:51:43.449054+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4086,7 +4034,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.5
+    "oldest_check_age_hours": 11.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4099,7 +4047,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 4
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

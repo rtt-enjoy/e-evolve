@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, load_config, parse_dt
 
 log = logging.getLogger(__name__)
 
@@ -667,7 +667,8 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 	# post that has not yet cleared it. The already-followed-up guard still
 	# applies, so this cannot produce the same sequel twice.
 	forced = bool(overrides.get("force_followup"))
-	best = devto_stats.top_performer(
+	best = _top_by_recent_gain(
+		status,
 		published,
 		within_hours=int(cfg["followup_window_hours"]),
 		min_views=1 if forced else int(cfg["followup_min_views"]),
@@ -677,6 +678,65 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
 				 cfg["followup_min_views"], cfg["followup_window_hours"])
 		return None
+	return best
+
+
+def _snapshot_views(status: dict, published: list) -> None:
+	"""Record current lifetime views per post id, keeping the previous snapshot.
+
+	The delta between the two snapshots is what is drawing readers *now*.
+	``status.json`` is rewritten every cycle, so the previous numbers must be
+	carried inside the history rather than read back from anywhere else.
+	"""
+	hist = _history(status)
+	current = {
+		str(p["id"]): int(p.get("page_views") or 0)
+		for p in published if p.get("id") is not None
+	}
+	if not current:
+		return
+	hist["view_prev"] = dict(hist.get("view_totals") or {})
+	hist["view_totals"] = current
+
+
+def _top_by_recent_gain(
+	status: dict,
+	published: list,
+	within_hours: int,
+	min_views: int,
+	exclude_ids: set,
+) -> Optional[dict]:
+	"""Pick the follow-up target by views gained since the last observed cycle.
+
+	Lifetime views rank a 2024 post that has stopped moving above a post that
+	earned two hundred readers this week -- and a sequel can only reach the
+	audience that is reading now. The gain between two snapshots measures
+	current demand; the post's own ``published_at`` still enforces the recency
+	window, so an old giant is never eligible however much it once earned.
+
+	A post observed for the first time has no gain yet and must wait one cycle,
+	so a single reading can never manufacture a trend (Principle 3j). Falls
+	back to None -- the normal fresh-take path -- whenever nothing qualifies.
+	"""
+	_snapshot_views(status, published)
+	prev = dict(_history(status).get("view_prev") or {})
+	now = _clock()
+	cutoff = now - timedelta(hours=max(1, within_hours))
+	best, best_gain = None, min_views
+	for post in published:
+		pid = post.get("id")
+		if pid is None or pid in exclude_ids:
+			continue
+		stamp = parse_dt(post.get("published_at") or post.get("published_timestamp"))
+		if not stamp or stamp > now or stamp < cutoff:
+			continue
+		views = int(post.get("page_views") or 0)
+		gain = views - int(prev.get(str(pid), views))
+		if gain >= best_gain:
+			best, best_gain = post, gain
+	if best is not None:
+		log.info("[articles] follow-up ranked by recent gain: +%d views since last cycle",
+				 best_gain)
 	return best
 
 

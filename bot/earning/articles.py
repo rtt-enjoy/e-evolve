@@ -250,6 +250,45 @@ def _clock() -> datetime:
 	return datetime.now(timezone.utc)
 
 
+def _complete(llm: Any, prompt: str, system: str, max_tokens: int):
+	"""One post-role completion through whichever client shape is present."""
+	if hasattr(llm, "complete_json_for_role"):
+		return llm.complete_json_for_role("post", prompt, system=system, max_tokens=max_tokens)
+	return llm.complete_json(prompt, system=system, max_tokens=max_tokens)
+
+
+def _post_call(llm: Any, prompt: str, system: str, status: dict | None,
+			   max_tokens: int = 6000) -> tuple[Any, bool]:
+	"""Post-role completion with one compact fallback attempt on failure.
+
+    llm_error is 84 of 134 lifetime article rejects -- the largest single
+    cause of lost drafts, ahead of every quality gate combined. A plain
+    repeat can fail for the same reason, so the retry *shrinks* the request:
+    prompt truncated, max_tokens halved. That targets the failure mode a
+    retry can actually fix -- oversized context or truncated JSON on a small
+    free-tier model. If the provider is simply down, both attempts fail and
+    the caller's existing llm_error path runs unchanged.
+
+    Returns (data, recovered). Raises when both attempts fail. Health is
+    written to status["article_llm_health"] so the loss rate is observable
+    in status.json rather than only in scrolled-away workflow logs.
+    """
+	try:
+		return _complete(llm, prompt, system, max_tokens), False
+	except Exception as first:
+		health = (status or {}).setdefault("article_llm_health", {})
+		health["compact_retries"] = int(health.get("compact_retries", 0)) + 1
+		log.warning("[articles] post call failed (%s) -- retrying compact",
+					str(first)[:120])
+		compact = prompt[:6000]
+		if len(prompt) > 6000:
+			compact += "\n\n[truncated for retry]"
+		data = _complete(llm, compact, system, max(2000, max_tokens // 2))
+		health["compact_recovered"] = int(health.get("compact_recovered", 0)) + 1
+		health["last_recovered_at"] = datetime.now(timezone.utc).isoformat()
+		return data, True
+
+
 def _in_window(cfg: dict, local_hour: int) -> bool:
 	"""True when ``local_hour`` is inside the publish window (or none is set)."""
 	start, end = int(cfg["publish_from_hour"]), int(cfg["publish_until_hour"])
@@ -410,10 +449,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+		data, _recovered = _post_call(llm, prompt, _SYSTEM, status)
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
@@ -700,11 +736,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+		data, _recovered = _post_call(llm, prompt, _FOLLOWUP_SYSTEM, status)
 	except Exception as exc:
 		log.warning("[articles] follow-up generation failed: %s", exc)
 		return None

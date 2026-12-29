@@ -175,6 +175,12 @@ know the whole story:
 - Keep list items short and parallel in form, at most 7 per list.
 - Bold at most a few key terms per article. Never bold a whole sentence.
 - End with `## Key takeaways`: 3-5 bullets, each a complete, specific sentence.
+- Then close with `## Your turn`: 2-3 sentences asking ONE specific question the
+  reader can answer from their own experience ("Which retry strategy does your
+  codebase use, and what broke the last time it lied to you?"). Replies are how
+  dev.to decides a post is worth showing to more readers. Ask about their setup,
+  their war story, or their disagreement -- never "what did you think of this
+  article", and no engagement bait or pleading.
 
 CODE AND TABLES:
 - Include at least two fenced code blocks with an explicit language tag
@@ -628,6 +634,17 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Engagement is the other half of dev.to's feed ranking, and until now it
+	# was never written down: article_interest ranks archetypes, but nothing
+	# answered "do readers react or reply at all". Reactions and comments ride
+	# on the same fetch, so recording them costs no extra API call. Reach-only:
+	# higher placement means more readers reach the footer.
+	status["engagement_tally"] = {
+		"posts": len(published),
+		"reactions": sum(int(p.get("public_reactions_count") or 0) for p in published),
+		"comments": sum(int(p.get("comments_count") or 0) for p in published),
+		"updated_at": datetime.now(timezone.utc).isoformat(),
+	}
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.

@@ -81,6 +81,9 @@ STRUCTURE -- a digest, not an essay:
   `Source: [<source title>](<source url>)`
   Use the exact URL given to you. Never invent, shorten, or alter a URL.
 - Close with a `## What I'd watch next` section of 2-4 bullets.
+- Then end with `## Your turn`: one specific question readers can answer from
+  their own experience about this week's stories (which tool they picked, what
+  broke for them). 1-2 sentences. No engagement bait, no "let me know below".
 
 """ + devto.VOICE + """
 - You are reporting, not selling.

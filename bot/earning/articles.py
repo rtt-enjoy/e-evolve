@@ -38,9 +38,16 @@ _DEFAULTS = {
 	"history_limit": 200,
 	"min_words": 700,
 	# Follow-up behaviour: mine the best recent post for a deeper second article.
+	# Window and threshold widened 2026-12-30. The account measures a 7x
+	# engagement gap between follow-ups on proven subjects (problem-workaround
+	# avg 428.7) and cold trending takes (avg 57.4), yet the old 48h/40-view
+	# guard let only a runaway hit into the follow-up path — most days the one
+	# daily slot went to a cold guess. 96h/20 views still sits well above noise
+	# (a post with 20 views in up to four days has real readers) while letting
+	# the proven-subject lane fire on ordinary winners too.
 	"followup_enabled": True,
-	"followup_window_hours": 48,
-	"followup_min_views": 40,
+	"followup_window_hours": 96,
+	"followup_min_views": 20,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }

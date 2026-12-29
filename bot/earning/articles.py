@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, payout, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -308,6 +308,11 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			if attempt:
 				log.info("[articles] forced batch stopped after %d of %d", attempt, wanted)
 			break
+
+	# Reach pass (checklist step 4): send the catalogue's concentrated readers
+	# toward recent posts that carry the footer. Runs after the publish attempt
+	# so a failed article day still improves reach; never raises.
+	_further_reading_pass(status, os.getenv("DEV_TO_API_KEY", "").strip())
 
 	return results
 
@@ -859,6 +864,127 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 	ordered = sorted(candidates, key=key)
 	log.info("[articles] source order steered toward %s", ", ".join(preferred))
 	return ordered
+
+
+# ---- Further-reading pass ---------------------------------------------------
+# The view distribution is top-heavy: the best post alone holds most of the
+# account's readers and links to nothing, so a reader who finishes it leaves.
+# This appends a short deterministic "## Further reading" block to one such
+# post per cycle, linking recent posts on a shared tag. Rules held deliberately
+# tight, for the same reasons backfill holds them:
+#   - never edits prose: the block is appended, inserted above the tip footer
+#     when one is present so the ask stays the last thing a reader sees;
+#   - front-matter bodies are skipped (Forem would re-read title/tags on save);
+#   - one host per cycle, stopping on the first API failure. dev.to throttles
+#     this IP and the next hourly cycle is the retry; no backoff loop.
+_RELATED_RECENT_DAYS = 60
+_RELATED_MAX_LINKS = 3
+_RELATED_MIN_HOST_VIEWS = 100
+
+
+def _further_reading_pass(status: dict, api_key: str, published: list | None = None) -> None:
+	"""Append a Further-reading block to the highest-traffic post lacking one.
+
+    Reach work (checklist step 4). Every linked target already carries the
+    tip footer, so a reader who follows a link lands on a page with the ask
+    on it -- reach into the live receive path, not a new ask. Never raises;
+    a failure here costs nothing but this pass.
+    """
+	try:
+		if not api_key:
+			return
+		from . import devto_stats as _stats
+		if published is None:
+			return
+		if not published:
+			published = _stats.fetch_published(api_key) if api_key else []
+		if not published:
+			return
+		now = _clock()
+		hist = _history(status)
+		done = {i for i in hist.get("further_reading_ids", []) if i is not None}
+		cutoff = now - timedelta(days=_RELATED_RECENT_DAYS)
+
+		def _when(post: dict):
+			raw = str(post.get("published_at") or "").replace("Z", "+00:00")
+			try:
+				dt = datetime.fromisoformat(raw)
+				return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+			except Exception:
+				return None
+
+		recent = [
+			p for p in published
+			if p.get("id") is not None and p.get("url")
+			and (_when(p) is not None and _when(p) >= cutoff)
+		]
+		if not recent:
+			return
+
+		host = max(
+			(
+				p for p in published
+				if p.get("id") is not None
+				and p["id"] not in done
+				and not devto.has_front_matter(str(p.get("body_markdown") or ""))
+				and "further reading" not in str(p.get("body_markdown") or "").lower()
+			),
+			key=lambda p: int(p.get("page_views") or 0),
+			default=None,
+		)
+		if host is None or int(host.get("page_views") or 0) < _RELATED_MIN_HOST_VIEWS:
+			return
+
+		host_tags = {str(t) for t in (host.get("tags") or [])}
+		related = sorted(
+			(
+				p for p in recent
+				if p["id"] != host["id"]
+				and host_tags & {str(t) for t in (p.get("tags") or [])}
+			),
+			key=lambda p: int(p.get("page_views") or 0),
+			reverse=True,
+		)[:_RELATED_MAX_LINKS]
+		if not related:
+			return
+
+		lines = [
+			f"- [{str(p.get('title', '')).strip() or p['id']}]({p.get('url', '')})"
+			for p in related
+		]
+		body = str(host.get("body_markdown") or "").rstrip()
+		block = "\n\n## Further reading\n\n" + "\n".join(lines) + "\n"
+		if payout.has_footer(body):
+			# Insert above the footer so the ask remains the closing note.
+			idx = body.rfind("\n\n---")
+			new_body = (
+				(body[:idx] + block + body[idx:]) if idx != -1
+				else body + block
+			)
+		else:
+			new_body = body + block
+		if new_body == body:
+			return
+
+		result = devto.update_body(int(host["id"]), new_body, api_key)
+		rec = status.setdefault("further_reading", {
+			"updated": 0, "last_host": None, "last_reason": None, "last_run": None,
+		})
+		rec["last_run"] = datetime.now(timezone.utc).isoformat()
+		if result.get("success"):
+			rec["updated"] = int(rec.get("updated", 0)) + 1
+			rec["last_host"] = str(host.get("url", ""))
+			rec["last_reason"] = "updated"
+			ids = hist.setdefault("further_reading_ids", [])
+			ids.append(host["id"])
+			del ids[:-int(_config()["history_limit"])]
+			log.info("[articles] further reading added to %s (%s views)",
+					 str(host.get("title", ""))[:60], host.get("page_views"))
+		else:
+			rec["last_reason"] = str(result.get("error", ""))[:120]
+			log.warning("[articles] further-reading update failed; stopping this cycle")
+	except Exception as exc:					 # pragma: no cover - defensive
+		log.warning("[articles] further-reading pass skipped: %s", exc)
 
 
 def _history(status: dict) -> dict:

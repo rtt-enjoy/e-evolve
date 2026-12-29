@@ -117,6 +117,7 @@ Respond with ONLY a single JSON object.
 Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
+  "title_options": ["second-best candidate", "third-best candidate"],
   "description": "one-sentence summary (max 150 chars)",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
@@ -144,6 +145,9 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   and any ALL-CAPS word. These read as spam and suppress clicks here.
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
+- Provide "title_options": your two next-best headlines, each obeying every
+  rule above. They are real alternates, not paraphrases of "title" — vary the
+  angle (the failure, the question, the mechanism), not the wording.
 
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.
@@ -460,6 +464,13 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# retry of its own. Retitling is one cheap call and does not touch the body.
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
+		# The draft was asked for alternates, so a weak headline is first solved
+		# from candidates it already produced -- no LLM call, no lost draft.
+		better = _best_title_option(data, article.get("title", ""))
+		if better:
+			article["title"] = better
+			title_issues = []
+	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
 		better = _revise_title(llm, article, title_issues)
 		if better:
@@ -511,7 +522,8 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
-		'Respond with ONLY this JSON: {"title": "..."}'
+		'Respond with ONLY this JSON: '
+		'{"titles": ["candidate 1", "candidate 2", "candidate 3"]}'
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -522,15 +534,42 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None
 
-	candidate = str((out or {}).get("title", "")).strip()
-	if not candidate:
+	out = out or {}
+	candidates = [str(c).strip() for c in (out.get("titles") or []) if str(c).strip()]
+	primary = str(out.get("title", "")).strip()
+	if primary:
+		candidates.insert(0, primary)
+	# Any gate-clean candidate wins; the deterministic gate, not the model,
+	# decides what ships.
+	for candidate in candidates:
+		text = devto.fix_title_casing(candidate)
+		if text and not _title_problems(text):
+			log.info("[articles] title improved: %r", text)
+			return text
+	log.info("[articles] revised title still weak (%d candidate(s) tried)", len(candidates))
+	return None
+
+
+def _best_title_option(data: dict, current: str) -> Optional[str]:
+	"""Pick the first gate-clean alternate from the draft's own candidates.
+
+	Called before the rewrite call, so a draft that supplied usable alternates
+	never spends a second LLM request -- or loses the whole article -- over a
+	headline. Pure and deterministic: every candidate must pass the same
+	_title_problems gate the primary title passes.
+	"""
+	options = data.get("title_options")
+	if not isinstance(options, list):
 		return None
-	remaining = _title_problems(candidate)
-	if remaining:
-		log.info("[articles] revised title still weak %s", remaining)
-		return None
-	log.info("[articles] title improved: %r", candidate)
-	return candidate
+	for candidate in options:
+		text = devto.fix_title_casing(str(candidate).strip())
+		if not text or text == current:
+			continue
+		if _title_problems(text):
+			continue
+		log.info("[articles] salvaged title from draft candidates: %r", text)
+		return text
+	return None
 
 
 # What each archetype means as a writing instruction. Kept next to the prompt

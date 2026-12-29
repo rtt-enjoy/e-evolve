@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, drafting, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -409,16 +409,16 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
-
-	if not (data.get("title") and data.get("body_markdown")):
-		return _reject("empty_draft")
+	# The single-shot completion is where 109 of 134 lifetime drafts have
+	# died (llm_error 84, empty_draft 25). drafting tries the same call first
+	# and falls back to a structurally different two-stage attempt before we
+	# give the day up; the gates below still judge whatever comes back.
+	data = drafting.complete_article(llm, prompt, _SYSTEM)
+	if not data:
+		return _reject(
+			"llm_error" if "failed" in drafting.LAST_ERROR else "empty_draft",
+			drafting.LAST_ERROR,
+		)
 
 	article = _finalize(llm, data, source, status)
 	if not article:
@@ -699,18 +699,11 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"the system prompt, including the TITLE rules. JSON only."
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		log.warning("[articles] follow-up generation failed: %s", exc)
-		return None
-
-	if not (data.get("title") and data.get("body_markdown")):
-		log.warning("[articles] follow-up returned no usable article")
+	# Same fallback as the fresh path: a failed single-shot must not cost the
+	# sequel to a post that is provably drawing readers right now.
+	data = drafting.complete_article(llm, prompt, _FOLLOWUP_SYSTEM)
+	if not data:
+		log.warning("[articles] follow-up generation failed: %s", drafting.LAST_ERROR)
 		return None
 
 	article = _finalize(llm, data, source, status)

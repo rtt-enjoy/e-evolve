@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T00:04:10.709863+00:00",
-  "total_runs": 3631,
+  "last_run": "2026-12-29T01:04:11.142061+00:00",
+  "total_runs": 3632,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,46 +32,37 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the 14-day prompt-loss window is down to a single weak_title reject, the historical llm_error and 429 problems are already owned by open review branches or doctrine dead-ends, and every substantive reach lever the evidence supports already sits in one of 203 unmerged proposals \u2014 the bottleneck is human review throughput, not another branch.",
-    "changes_applied": [],
+    "summary": "Ranks follow-up targets by views gained since the last observed cycle instead of lifetime views, so sequels target the audience that is reading now rather than a stale 2024 spike; the reach signal currently ranks on totals a dead post can dominate.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "This module owns follow-up target selection (_followup_target) and already refreshes per-post reach each cycle (_refresh_stats). The change swaps lifetime-view ranking for a delta-between-snapshots ranking computed and persisted here, so no protected module and no new file is touched."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge the open reach-proposal backlog",
-        "description": "203 proposal branches are parked unmerged while the binding work (reach into the live receive path) is exactly what most of them implement. Merging even the strongest handful \u2014 cross-link block, series mechanism, measured tag-reach, publish-timing loop \u2014 does more for reach than any new branch, because an unmerged proposal earns nothing.",
-        "owner_action": "Review the open evolve/* branches and merge the ones serving step 4 (the 2026-12-28 cross-link, series, tag-reach and publish-timing proposals are the evidence-backed core).",
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "Every profile visitor sees the ask permanently; it is the one channel table row that needs no account, no processor and no policy change, and the bot cannot do it (Forem's users API is show-only).",
+        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches with `git branch -r | grep evolve/`.",
-          "Step 2: Review each diff against the doctrine, prioritising proposals that touch the receive path's reach (cross-links, series, timing, tags).",
-          "Step 3: Merge the accepted ones before this cycle proposes further overlapping work."
-        ]
-      },
-      {
-        "title": "Put the receive address in the dev.to profile bio (carried from the standing table)",
-        "description": "Still the one cheap owner-only channel row: one settings edit carries the ask on every profile visit permanently, at zero code cost.",
-        "owner_action": "Paste the Solana address from status.payout_public.address into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Paste the address and save. No API key, account or processor is involved."
+          "Step 1: open dev.to/settings and edit the Bio field.",
+          "Step 2: paste the wallet address already published on the dashboard (Eo6iMN\u2026Kmfg) and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); also Principle 2: rank work by what actually runs, and a proposal the owner never merges runs zero times.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3j (the steering signal needs honest sample discipline)",
     "evidence": [
-      "Drafts lost to a prompt (last 14 days): weak_title=1 (the only gate loss in the window; prompt fixes are working)",
-      "article_rejects.counts total 134, of which llm_error=84 \u2014 historical, and an LLM-retry fix already sits in an open 2026-12-28 proposal, so repeating it is a listed dead end",
-      "backfill.skipped = 5 posts, all '429 Client Error' \u2014 the doctrine explicitly forbids retry/backoff here; the next hourly cycle is the retry",
-      "receipt_check.coverage_complete = None with last_reason 'partially_verified' \u2014 an observation outage, not a code defect this cycle can patch",
-      "wallet.received_total_usd = 0.0, other_assets empty \u2014 the ask is not the constraint; reach is, and every no-secret/no-owner-action reach channel in the doctrine table is built",
-      "203 prior proposals are open and none merged \u2014 including the cross-link block, series mechanism, tag-reach, measured title-shape loop, publish-timing loop, demand-signal sourcing, and title-salvage mechanisms, i.e. the levers this brief's evidence points at are already drafted and waiting",
-      "PROMPT FOCUS names one 'title has ALL-CAPS word' loss in 14 days \u2014 below any bar that justifies rewriting _SYSTEM again, and prior ALL-CAPS example tweaks are explicitly named as the failure pattern to stop repeating"
+      "article_stats.best_views = 4478 on a 2024 post ('Reading Twitter Without X...') vs avg_views = 123.7 \u2014 the lifetime distribution is dominated by one old post",
+      "articles._followup_target calls devto_stats.top_performer, which ranks on lifetime page_views, so a post that has stopped moving outranks one gaining readers this week",
+      "article_interest.archetypes average lifetime views (problem-workaround avg_engagement = 428.1), confirming the account's steering numbers are lifetime totals, not current demand",
+      "preferred_archetypes() = ['problem-workaround'] steers sourcing and writing off these lifetime averages"
     ],
-    "money_path": "none \u2014 no change proposed; publishing and the footer already run every cycle and the constraint is review backlog, not a missing mechanism",
-    "verify": "Next cycle: article_rejects recent window should stay near zero per gate; if the owner merges any of the open reach branches, article_stats.avg_views and the follow-up counters are the fields that should move",
+    "money_path": "reach-only (indirectly serves the receive path: follow-ups are the lane that compounds backlinks onto proven subjects; this makes 'proven' mean currently-read, and the footer rides every published sequel)",
+    "verify": "After merge, status.json should gain article_history.view_totals (current per-post views) and article_history.view_prev (the previous snapshot). Any cycle where a post gains >= followup_min_views (40) views since the prior snapshot and is inside the 48h window should log '[articles] follow-up ranked by recent gain: +N views since last cycle' and publish its sequel; a post observed for the first time can never win on its first snapshot, so a single reading can never manufacture a trend. On cycles with no gainer, behaviour is unchanged (fresh-take path).",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261229-010514",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -79,31 +70,19 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the open reach-proposal backlog",
-      "description": "203 proposal branches are parked unmerged while the binding work (reach into the live receive path) is exactly what most of them implement. Merging even the strongest handful \u2014 cross-link block, series mechanism, measured tag-reach, publish-timing loop \u2014 does more for reach than any new branch, because an unmerged proposal earns nothing.",
-      "owner_action": "Review the open evolve/* branches and merge the ones serving step 4 (the 2026-12-28 cross-link, series, tag-reach and publish-timing proposals are the evidence-backed core).",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "Every profile visitor sees the ask permanently; it is the one channel table row that needs no account, no processor and no policy change, and the bot cannot do it (Forem's users API is show-only).",
+      "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches with `git branch -r | grep evolve/`.",
-        "Step 2: Review each diff against the doctrine, prioritising proposals that touch the receive path's reach (cross-links, series, timing, tags).",
-        "Step 3: Merge the accepted ones before this cycle proposes further overlapping work."
+        "Step 1: open dev.to/settings and edit the Bio field.",
+        "Step 2: paste the wallet address already published on the dashboard (Eo6iMN\u2026Kmfg) and save."
       ],
-      "discovered_at": "2026-12-29T00:04:42.974677+00:00"
-    },
-    {
-      "title": "Put the receive address in the dev.to profile bio (carried from the standing table)",
-      "description": "Still the one cheap owner-only channel row: one settings edit carries the ask on every profile visit permanently, at zero code cost.",
-      "owner_action": "Paste the Solana address from status.payout_public.address into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open https://dev.to/settings/profile.",
-        "Step 2: Paste the address and save. No API key, account or processor is involved."
-      ],
-      "discovered_at": "2026-12-29T00:04:42.974677+00:00"
+      "discovered_at": "2026-12-29T01:05:14.919611+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 33,
+  "last_cycle_seconds": 65,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2964,7 +2943,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T00:04:10.959634+00:00",
+    "checked_at": "2026-12-29T01:04:11.384939+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3432,8 +3411,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261229-010514",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
     "total_views": 11383,
@@ -3800,7 +3779,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T00:04:43.118527+00:00",
+    "last_run": "2026-12-29T01:05:15.144856+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3810,30 +3789,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T00:04:43.425372+00:00",
+    "last_run": "2026-12-29T01:05:15.415371+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5027243,
-        "at": "2026-12-28T12:10:05.067037+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-28T12:10:05.067037+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-28T12:10:05.067037+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-28T12:10:05.067037+00:00",
-        "ok": true
-      },
       {
         "id": 4729472,
         "at": "2026-12-28T13:12:19.151303+00:00",
@@ -4040,11 +3999,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T00:04:43.425372+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-29T00:04:43.425372+00:00",
         "ok": true
@@ -4062,6 +4016,31 @@
       {
         "id": 4996282,
         "at": "2026-12-29T00:04:43.425372+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T01:05:15.415371+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-29T01:05:15.415371+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-29T01:05:15.415371+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-29T01:05:15.415371+00:00",
+        "ok": true
+      },
+      {
+        "id": 5361912,
+        "at": "2026-12-29T01:05:15.415371+00:00",
         "ok": true
       }
     ],

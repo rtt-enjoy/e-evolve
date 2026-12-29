@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T03:25:26.364094+00:00",
-  "total_runs": 3635,
+  "last_run": "2026-12-29T04:25:38.052953+00:00",
+  "total_runs": 3636,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,11 +32,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a structural repair to the article path's largest measured loss \u2014 llm_error (84 of 134 lifetime rejects) \u2014 by retrying a failed post-role LLM call once with a compact request (truncated prompt, halved max_tokens) instead of giving up the day's post, and reporting retry health to status.json so the loss becomes observable instead of silent.",
+    "summary": "Adds a zero-cost title-candidate pool to the article path: the draft and the title rewrite each produce several candidates, and the gate-clean one is chosen deterministically, so a weak headline stops costing the whole post and the day's tip ask.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Owns both post-role LLM call sites (fresh article and follow-up). Adds a shared _post_call helper: on a failed 6000-token request it retries once with the prompt truncated to 6000 chars and max_tokens halved \u2014 the failure mode a retry can actually fix (context overflow, truncated JSON) \u2014 and records attempt/recovery counts to status.article_llm_health so the largest reject cause stops being invisible. Deliberately distinct from a blind same-request retry: if the provider is simply down, both attempts fail and the existing llm_error reject path is unchanged."
+        "reason": "The title gate's failure mode is single-shot: the draft gets one title, the rewrite gets one more, and a second miss discards a finished, gate-passed body plus its tip footer. This asks for a candidate pool in the same JSON response (no extra LLM call), tries the alternates deterministically through the unchanged _title_problems gate, and makes the rewrite request three candidates too. The instruction changes; the gate does not."
       }
     ],
     "suggestions": [
@@ -51,17 +51,17 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 (reach into a live receive path, Principle 5) \u2014 a draft recovered from llm_error is one more published article and one more tip ask; also Principle 3d/3k discipline: a silent failure mode is made visible in status rather than absorbed as 'no article today'.",
+    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5); serves the PROMPT FOCUS gate weak_title by fixing the mechanism that loses drafts to it, not by touching the gate or stacking another title example.",
     "evidence": [
-      "article_rejects.counts: llm_error=84 of total 134 \u2014 the single largest cause of lost drafts, 63% of all rejects, dwarfing weak_title=19 and empty_draft=25",
-      "article_daily = {'published': 1} \u2014 every llm_error cycle is a whole day with no post and no footer ask on fresh reach",
-      "llm_engine serving=glm, model glm-5.3-flash on a free tier with a 6000-token request \u2014 the request size articles.py asks for is the plausible cause of oversized-context/truncated-output failures that a smaller request survives",
-      "PROMPT FOCUS: only weak_title=1 in the last 14 days \u2014 the prompt lever is quiet; the mechanism lever is not"
+      "article_rejects.counts: weak_title=19 lifetime, and article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "article_rejects detail 'title has ALL-CAPS word' x1 \u2014 the rewrite produced one candidate and it also failed",
+      "wallet.received_total_usd = 0.0 and payout.live = true \u2014 every lost draft is a lost post and a lost ask, so reach is the work",
+      "_revise_title() requests exactly one replacement title and returns None on its first failure, then the whole article is discarded"
     ],
-    "money_path": "reach-only (indirect): a recovered draft publishes with the standard tip footer, so it widens the audience the live receive path is exposed to; no change to the receive path itself",
-    "verify": "status.json gains article_llm_health {compact_retries, compact_recovered, last_recovered_at} next cycle; article_rejects.counts.llm_error should grow slower than its historical rate while compact_recovered rises whenever a failed first attempt is salvaged. A cycle that publishes on a day whose first LLM call failed is the end-to-end confirmation.",
+    "money_path": "reach-only: the draft was already paid for with an LLM call; salvaging its title publishes the article and its footer instead of discarding both.",
+    "verify": "Next cycles: article_rejects.counts.weak_title should stop climbing, and article_rejects.recent should show drafts rescued via 'salvaged title from draft candidates' / 'title improved' instead of 'weak_title'. No gate thresholds change, so any weak_title that still fires is a draft where all candidates genuinely failed.",
     "error": null,
-    "branch": "evolve/1.42.0-20261229-032708",
+    "branch": "evolve/1.42.0-20261229-042632",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -82,7 +82,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 103,
+  "last_cycle_seconds": 55,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2943,7 +2943,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T03:25:26.606043+00:00",
+    "checked_at": "2026-12-29T04:25:38.399612+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3411,7 +3411,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261229-032708",
+  "last_evolution_branch": "evolve/1.42.0-20261229-042632",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
@@ -3779,7 +3779,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T03:27:08.566635+00:00",
+    "last_run": "2026-12-29T04:26:32.544231+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3789,30 +3789,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T03:27:08.694611+00:00",
+    "last_run": "2026-12-29T04:26:32.774989+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5162273,
-        "at": "2026-12-28T16:12:24.677042+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-28T16:12:24.677042+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-28T16:12:24.677042+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-28T16:12:24.677042+00:00",
-        "ok": true
-      },
       {
         "id": 5068353,
         "at": "2026-12-28T17:10:08.355283+00:00",
@@ -4019,11 +3999,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T03:27:08.694611+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-29T03:27:08.694611+00:00",
         "ok": true
@@ -4042,6 +4017,31 @@
         "id": 4740283,
         "at": "2026-12-29T03:27:08.694611+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T04:26:32.774989+00:00",
+        "ok": true
+      },
+      {
+        "id": 5371570,
+        "at": "2026-12-29T04:26:32.774989+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-29T04:26:32.774989+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-29T04:26:32.774989+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-29T04:26:32.774989+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4049,7 +4049,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.2
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",

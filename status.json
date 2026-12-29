@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T17:01:51.144995+00:00",
-  "total_runs": 3649,
+  "last_run": "2026-12-29T18:01:41.581302+00:00",
+  "total_runs": 3650,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,37 +32,31 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a title-archetype steering stage plus a firmer top-archetype instruction so the ~1 in 3 drafts that land in the shapeless 'other' bucket get one cheap retitle into the account's measurably dominant shape (problem-workaround, 428 avg vs 58), instead of relying on source-order nudges alone.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The draft-side fix: _audience_guidance currently tells the model the top archetype 'earns the most engagement here' \u2014 advisory phrasing that 33 of 92 posts have ignored into the 'other' bucket. Rank 0 becomes a framing requirement with the evidence stated; _finalize gains one title-steer stage that runs only when the finished title classifies as 'other' or as the measured worst archetype, routing through the existing _revise_title machinery so the steered title must still pass the unchanged weak_title gate."
-      }
-    ],
+    "summary": "No change this cycle: the strongest levers all have open, unmerged review branches, and the live prompt-loss window is down to a single draft, so a new proposal would duplicate an existing one rather than add capability.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Add the tip address to the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row still unticked in the doctrine's table",
-        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
+        "title": "Review and merge the open evolve/* backlog in one pass",
+        "description": "The reach improvements the evidence supports (archetype steering, title repair, llm_error resilience, follow-up tuning) are all written and waiting; every one is reach-only into problem-workaround, and each is blocked only on human review",
+        "owner_action": "Review the open evolve/* branches and merge or close them so the next cycle builds on merged state instead of duplicating it",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open https://dev.to/settings and edit the profile Bio",
-          "Step 2: include the published Solana address so profile visitors see the same ask the articles carry"
+          "Step 1: open the branch list on the repository and triage the 2026-12-28/29 proposals by theme (titles, llm_error, steering, products)",
+          "Step 2: merge the strongest per theme \u2014 merged branches change what the next evolution measures, so even one merge unblocks the loop"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2, prompt upgrade one step per cycle)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5)",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=428.1 while 'other' n=33 avg_engagement=57.6 \u2014 36% of all posts land in an unmeasured shape scoring 7x below the winner",
-      "preferred_archetypes() = ['problem-workaround'] \u2014 the steering signal exists but only re-orders trending sources; it never inspects the draft itself",
-      "article_rejects.counts total=134 with weak_title=19 \u2014 title quality is where drafts die, and 'other'-shaped titles are invisible in the feed",
-      "article_stats.avg_views=123.7 against best_views=4478 \u2014 the account's reach is carried by one outlier post shaped exactly like problem-workaround",
-      "receipt_check.covered/published_total=50/93, wallet.received_total_usd=0.0 \u2014 receive path verified live, so reach is the remaining work"
+      "article_rejects.last = 'weak_title' but drafts lost to a prompt in the last 14 days = 1 (the ALL-CAPS finding)",
+      "article_interest: problem-workaround n=19 avg=428.1 \u2014 archetype steering, source bonus scaling, and proven-subject selection all already have open branches",
+      "PRIOR PROPOSALS show 207 distinct open branches, including title repair, title salvage, title pools, llm_error structural repair, drafting fallback, evergreen refresh, hub, translation, series, retitle, tag reach, timing, description discipline, newsletter reach rules, and reader-demand sourcing",
+      "receive path verified: payout.live=true, backfill.remaining=0, known_without_footer=0 \u2014 the only remaining work is reach, which the open branches already target"
     ],
-    "money_path": "reach-only: more posts landing in the proven shape means more feed clicks, more readers reaching the footer, and a wider top of the funnel into the live Solana receive path; no change to the ask itself",
-    "verify": "Import-only check: articles.py still imports and parses (devto_stats.classify and preferred_archetypes are already used in this file, so no new dependency). Next cycles: article_interest 'other' count shrinks while problem-workaround n grows past 19; weak_title rejects should not rise (steered titles re-pass the same _title_problems gate inside _revise_title); llm_error share unchanged since the steer costs at most one extra call per cycle and only when the draft misses the proven shape",
+    "money_path": "none (no change proposed this cycle)",
+    "verify": "No change; next cycle, watch whether the owner merges any of the open evolve/* branches, then re-grade the prompt ledger on the merged branch rather than stacking a 208th parallel variation.",
     "error": null,
-    "branch": "evolve/1.42.0-20261229-170243",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -71,19 +65,19 @@
   },
   "suggestions": [
     {
-      "title": "Add the tip address to the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row still unticked in the doctrine's table",
-      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
+      "title": "Review and merge the open evolve/* backlog in one pass",
+      "description": "The reach improvements the evidence supports (archetype steering, title repair, llm_error resilience, follow-up tuning) are all written and waiting; every one is reach-only into problem-workaround, and each is blocked only on human review",
+      "owner_action": "Review the open evolve/* branches and merge or close them so the next cycle builds on merged state instead of duplicating it",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open https://dev.to/settings and edit the profile Bio",
-        "Step 2: include the published Solana address so profile visitors see the same ask the articles carry"
+        "Step 1: open the branch list on the repository and triage the 2026-12-28/29 proposals by theme (titles, llm_error, steering, products)",
+        "Step 2: merge the strongest per theme \u2014 merged branches change what the next evolution measures, so even one merge unblocks the loop"
       ],
-      "discovered_at": "2026-12-29T14:02:24.869630+00:00"
+      "discovered_at": "2026-12-29T18:02:10.396978+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 54,
+  "last_cycle_seconds": 30,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2950,7 +2944,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T17:01:51.484476+00:00",
+    "checked_at": "2026-12-29T18:01:41.903872+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3418,8 +3412,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261229-170243",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 92,
     "total_views": 11383,
@@ -3786,7 +3780,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T17:02:44.000976+00:00",
+    "last_run": "2026-12-29T18:02:10.627386+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3796,30 +3790,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T17:02:44.386303+00:00",
+    "last_run": "2026-12-29T18:02:10.816680+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4959304,
-        "at": "2026-12-29T05:27:49.984607+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2026-12-29T05:27:49.984607+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-29T06:25:57.938924+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2026-12-29T06:25:57.938924+00:00",
-        "ok": true
-      },
       {
         "id": 4859277,
         "at": "2026-12-29T06:25:57.938924+00:00",
@@ -4026,11 +4000,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T17:02:44.386303+00:00",
-        "ok": true
-      },
-      {
         "id": 5371570,
         "at": "2026-12-29T17:02:44.386303+00:00",
         "ok": true
@@ -4048,6 +4017,31 @@
       {
         "id": 4740283,
         "at": "2026-12-29T17:02:44.386303+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T18:02:10.816680+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2026-12-29T18:02:10.816680+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-29T18:02:10.816680+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-29T18:02:10.816680+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2026-12-29T18:02:10.816680+00:00",
         "ok": true
       }
     ],

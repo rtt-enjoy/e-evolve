@@ -456,6 +456,15 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	if fabricated:
 		return _reject("fabricated", ", ".join(fabricated))
 
+	# Repair what code can repair before spending an LLM call. A shouted word
+	# ('DOCKER') is a casing fault, not a content fault: title-casing it
+	# deterministically saves the rewrite call, and saves the whole draft when
+	# the rewrite itself fails -- which is exactly how weak_title drafts die.
+	repaired, was_repaired = _repair_title(article.get("title", ""))
+	if was_repaired:
+		log.info("[articles] title repaired deterministically: %r", repaired)
+		article["title"] = repaired
+
 	# The title decides whether the body is ever read, so a weak one is worth a
 	# retry of its own. Retitling is one cheap call and does not touch the body.
 	title_issues = _title_problems(article.get("title", ""))
@@ -525,6 +534,10 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 	candidate = str((out or {}).get("title", "")).strip()
 	if not candidate:
 		return None
+	# The rewrite can itself reintroduce shouting; repair it the same way the
+	# original title is repaired, so a good rewrite is not discarded for a
+	# casing fault.
+	candidate, _ = _repair_title(candidate)
 	remaining = _title_problems(candidate)
 	if remaining:
 		log.info("[articles] revised title still weak %s", remaining)
@@ -1016,6 +1029,25 @@ def _shouted_words(text: str) -> list[str]:
 		word for word in re.findall(r"\b[A-Z]{2,}\b", text)
 		if word.upper() not in _KNOWN_ACRONYMS
 	]
+
+
+def _repair_title(title: str) -> tuple[str, bool]:
+	"""Deterministically fix the title faults code can fix. Returns (title, changed).
+
+	Today that is one fault: non-acronym ALL-CAPS words. A draft whose title's
+	only problem is shouting should not cost an LLM rewrite -- and must not cost
+	the whole article when that rewrite fails. Acronyms in _KNOWN_ACRONYMS are
+	left in their real casing; a deliberately lowercase word is left alone, for
+	the same reason devto.fix_title_casing leaves it alone.
+	"""
+	text = str(title or "").strip()
+	shouted = _shouted_words(text)
+	if not shouted:
+		return text, False
+	fixed = text
+	for word in shouted:
+		fixed = re.sub(rf"\b{re.escape(word)}\b", word.capitalize(), fixed)
+	return fixed, fixed != text
 
 
 def _title_problems(title: str, cfg: dict | None = None) -> list[str]:

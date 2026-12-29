@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T15:01:43.598291+00:00",
-  "total_runs": 3647,
+  "last_run": "2026-12-29T16:01:39.671220+00:00",
+  "total_runs": 3648,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,54 +32,48 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic catalog-relink lane: once per day it appends a short 'Related guides' link block to the account's highest-traffic older post, routing its existing readers (the best post alone holds 4478 of 11383 views) into newer posts that each carry the tip footer.",
-    "changes_applied": [],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified live, so the remaining work is putting more of the audience on posts that carry the ask. This reuses the reach the account already owns instead of only adding new posts.",
-    "evidence": [
-      "article_stats.best_views = 4478 vs article_stats.avg_views = 123.7 (the view distribution is extremely top-heavy: one old post holds ~39% of all 11383 views)",
-      "receipt_check.covered / published_total = 50 / 93 \u2014 every catalogue post now carries a footer, so moving a reader from one post to another moves them onto the receive path",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the ask is live but under-exposed relative to where readers actually are",
-      "article_interest best_archetype = problem-workaround with winning_tags [twitter, selfhosting, privacy, nginx] \u2014 new posts share tags with the top post, so relinks are topically honest",
-      "newsletter published only 18 issues; daily publishing adds ~1 post/day while the back catalogue accrues the traffic \u2014 nothing currently directs catalogue readers to new work"
+    "summary": "Adds a reader-question mining lane: the follow-up path now reads the real comments on the proven post it is already targeting and answers the sharpest actual reader questions, converting confirmed demand into the problem-workaround shape this audience measurably prefers \u2014 a capability no prior proposal touches (the ~206 open branches mine trending feeds, tags, titles and stats, but never the account's own comment section).",
+    "changes_applied": [
+      {
+        "file": "bot/earning/questions.py",
+        "reason": "New editable module imported and called by articles._followup_target: reads the comments on one of this account's own posts through the keyless Forem comments endpoint (a_id param), deterministically extracts genuine question-shaped comments, never raises, throttles out silently. No LLM call \u2014 it is measurement, like devto_stats, not drafting."
+      }
     ],
-    "money_path": "Reach into the live receive path: the relink block sends existing readers of the top post to newer posts whose bodies carry the validated Solana footer, widening the audience the ask touches. No new receive mechanism, no estimate.",
-    "verify": "New status subtree status['relink'] (linked_total, last_post_id, last_linked_ids, last_reason) should appear next cycle with last_reason 'linked' once the first top post gains its block; a later cycle shows 'already_linked' or moves to the next top post. No gate or footer is touched.",
+    "suggestions": [
+      {
+        "title": "Add the tip address to the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row still unticked in the doctrine's table",
+        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open https://dev.to/settings and edit the profile Bio",
+          "Step 2: include the published Solana address so profile visitors see the same ask the articles carry"
+        ]
+      }
+    ],
+    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5): publish more of what readers measurably prefer; Principle 3i \u2014 a source proposal is a reach proposal",
+    "evidence": [
+      "article_interest: problem-workaround n=19 avg_engagement=428.1, 3.5x the next archetype \u2014 this is the shape to feed",
+      "article_stats.best_views = 4478 with best_url on a problem-workaround post \u2014 proven subjects earn, and their comment sections are unread demand",
+      "preferred_archetypes() = ['problem-workaround'] and followup_enabled default True \u2014 the follow-up lane already targets the proven post every cycle but knows nothing its readers actually asked",
+      "article_rejects.counts: weak_title only 1 in the last 14 days, so prompt-level title work is not the binding loss; the lever is subject selection, not wording",
+      "prior proposals cover retitle, series, hub, translations, evergreen, cross-links, tag reach, newsletter cross-promotion \u2014 none read own-article comments",
+      "devto.update_body/devto_stats already authenticate with DEV_TO_API_KEY, so this needs no new secret"
+    ],
+    "money_path": "Reach into the live receive path: follow-ups carry the payout footer via devto.publish, and each follow-up is now sourced from a question a real reader of a proven post explicitly asked \u2014 the highest-intent audience the account has",
+    "verify": "New status field reader_questions = {post_id, questions: [...]} should appear next cycle (empty list on a quiet post is also correct \u2014 it must exist either way and never block the daily article); when a follow-up triggers, its body should visibly answer a listed question, and receipts accumulate in wallet.received_total_usd only on-chain. No gate thresholds change.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261229-160316",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Add the tip address to the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row still unticked, recorded in the doctrine's channel table as needing only a settings edit",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row still unticked in the doctrine's table",
       "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
@@ -90,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 268,
+  "last_cycle_seconds": 97,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2957,7 +2951,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T15:01:43.956532+00:00",
+    "checked_at": "2026-12-29T16:01:39.890642+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3425,8 +3419,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261229-160316",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
     "total_views": 11383,
@@ -3793,7 +3787,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T15:06:10.546779+00:00",
+    "last_run": "2026-12-29T16:03:16.506892+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3803,30 +3797,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T15:06:10.774968+00:00",
+    "last_run": "2026-12-29T16:03:16.719326+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4368781,
-        "at": "2026-12-29T03:27:08.694611+00:00",
-        "ok": true
-      },
-      {
-        "id": 4740283,
-        "at": "2026-12-29T03:27:08.694611+00:00",
-        "ok": true
-      },
-      {
-        "id": 5371570,
-        "at": "2026-12-29T04:26:32.774989+00:00",
-        "ok": true
-      },
-      {
-        "id": 4636715,
-        "at": "2026-12-29T04:26:32.774989+00:00",
-        "ok": true
-      },
       {
         "id": 4826008,
         "at": "2026-12-29T04:26:32.774989+00:00",
@@ -4033,11 +4007,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T15:06:10.774968+00:00",
-        "ok": true
-      },
-      {
         "id": 4729472,
         "at": "2026-12-29T15:06:10.774968+00:00",
         "ok": true
@@ -4056,6 +4025,31 @@
         "id": 4780785,
         "at": "2026-12-29T15:06:10.774968+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T16:03:16.719326+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-29T16:03:16.719326+00:00",
+        "ok": true
+      },
+      {
+        "id": 4840835,
+        "at": "2026-12-29T16:03:16.719326+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-29T16:03:16.719326+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-29T16:03:16.719326+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4063,7 +4057,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.7
+    "oldest_check_age_hours": 11.6
   },
   "llm_engine": {
     "main_provider": "glm",

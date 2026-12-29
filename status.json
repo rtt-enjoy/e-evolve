@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T12:01:37.086323+00:00",
-  "total_runs": 3644,
+  "last_run": "2026-12-29T13:01:34.347244+00:00",
+  "total_runs": 3645,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,82 +32,78 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic title-repair stage to the article path so recoverable title faults (chiefly non-acronym ALL-CAPS words) are fixed in code instead of costing an LLM rewrite or the whole draft.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Root cause of the current weak_title loss lives in _finalize: a title whose only fault is a shouted word is sent to an LLM rewrite that often fails, and the draft is discarded. _shouted_words already identifies the offending words deterministically; a repair pass converts them to title case (respecting the existing _KNOWN_ACRONYMS set) before any LLM call, the same deterministic-first philosophy the module already applies to headings and fences via devto.normalize."
-      }
-    ],
+    "summary": "No change proposed this cycle: every mechanism-level reach lever the current evidence supports is already sitting on an open, unreviewed branch, and the one fresh gate signal (weak_title, 1 draft in 14 days) is covered by at least four of them \u2014 a new proposal would be the documented top merge-failure (rebuilding an open idea), so the honest move is to say the bottleneck is review, not ideation.",
+    "changes_applied": [],
     "suggestions": [
       {
+        "title": "Triage the open evolution branches before the next proposal cycle",
+        "description": "206 unmerged proposals mean every new cycle risks duplicating work already written. Merging or closing the December batch is the single highest-leverage reach action available, because several of them (volume doubling, archetype-scaled sourcing, title repair) directly implement the current binding step.",
+        "owner_action": "Review and merge/close the 2026-12-28 and 2026-12-29 evolve/* branches, prioritising ones serving checklist step 4.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, llm_error, sourcing, lanes).",
+          "Step 2: Merge at most one proposal per theme \u2014 the others in that theme are duplicates by construction.",
+          "Step 3: Close the rest so future cycles stop re-deriving them."
+        ]
+      },
+      {
         "title": "Profile bio carries the ask on every profile visit",
-        "description": "Still the one cheap owner-only channel per the doctrine's channel table: a single Bio edit at dev.to/settings puts the receive address where every profile visitor sees it, permanently.",
-        "owner_action": "Paste a one-line payout note plus the full Solana address from status['payout_public'] into the Bio field at dev.to/settings (two minutes, once).",
+        "description": "Still the one cheap owner-only channel per the doctrine's channel table: a single Bio edit at dev.to/settings puts the receive address where every profile visitor sees it, permanently \u2014 the only remaining row needing no account, processor or policy change.",
+        "owner_action": "Paste a one-line payout note plus the full Solana address from status['payout_public'] into the Bio field at dev.to/settings.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-          "Step 2: Paste a one-line version of the payout_public note and the full address (Solana, USDT or USDC).",
+          "Step 2: Paste a one-line version of the payout_public note and the full address.",
           "Step 3: Save; every future profile visitor then sees the ask."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2): the prompt ledger's binding loss this cycle is weak_title, and the codebase itself already owns deterministic title repair (devto.fix_title_casing); this extends that doctrine instead of stacking another prompt example beside a failing instruction.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; served here by refusing to duplicate the 206 open branches rather than by adding a 207th.",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 1 draft(s); gate finding: 'title has ALL-CAPS word' x1",
-      "article_rejects.counts weak_title=19 lifetime \u2014 the rewrite path already fails often enough to matter",
-      "article_stats.count = 92, avg_views = 123.7 \u2014 every draft saved is one more footer-carrying post in the feed"
+      "article_rejects.counts: weak_title=19 lifetime but only 1 in the last 14 days; llm_error=84 \u2014 and open branches already cover title pools, title salvage, deterministic title repair, and llm_error retry/fallback (at least 7 of the 2026-12-28/29 proposals)",
+      "article_interest: problem-workaround n=19 avg_engagement=428.1, 5.5x the next archetype \u2014 and open branches already cover archetype-scaled source bonuses, proven-subject steering, follow-up targeting, and the hub/series/evergreen lanes",
+      "wallet.received_total_usd = 0.0 and receipt_check.coverage incomplete (50/93) \u2014 the receive path is live and verified in mechanism; nothing this cycle can add to it that the doctrine's channel table has not already built or refused",
+      "PRIOR PROPOSALS = 206 distinct open branches, including every larger lever checked this cycle (volume doubling, tag-reach, publish timing, reader-demand sourcing, translation, back-catalogue retitle, newsletter cross-promotion)",
+      "RECENT MERGED PROPOSALS show the merge pattern: the last merged work is May utility/handling code, while the December reach proposals pile up unreviewed"
     ],
-    "money_path": "Reach into the live receive path: a draft saved by repair publishes with the tip footer instead of dying at the title gate, adding one more ask-bearing post. No change to the receive path itself.",
-    "verify": "Add no tests here (tests.py is out of budget this cycle): next cycle, article_rejects.counts.weak_title should stop incrementing for 'title has ALL-CAPS word' findings, and a repaired title appears in the cycle log ('title repaired deterministically'). The helper is pure and importable for a reviewer smoke test: _repair_title('Why YOUR Docker Build Is Slow') returns 'Why Your Docker Build Is Slow'.",
+    "money_path": "none (maintenance): publishing more or better-shaped articles is already proposed on open branches; adding another duplicate does not move reach or the receive path this cycle.",
+    "verify": "Next cycle: article_rejects recent window and last_evolution_branch \u2014 the correct signal is the reviewer merging or closing branches from the 2026-12-28/29 batch, at which point the reach deltas (published volume, weak_title rate, archetype mix) become measurable from one owner instead of ten overlapping proposals.",
     "error": null,
-    "branch": "evolve/1.42.0-20261229-120209",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
+      "title": "Triage the open evolution branches before the next proposal cycle",
+      "description": "206 unmerged proposals mean every new cycle risks duplicating work already written. Merging or closing the December batch is the single highest-leverage reach action available, because several of them (volume doubling, archetype-scaled sourcing, title repair) directly implement the current binding step.",
+      "owner_action": "Review and merge/close the 2026-12-28 and 2026-12-29 evolve/* branches, prioritising ones serving checklist step 4.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, llm_error, sourcing, lanes).",
+        "Step 2: Merge at most one proposal per theme \u2014 the others in that theme are duplicates by construction.",
+        "Step 3: Close the rest so future cycles stop re-deriving them."
+      ],
+      "discovered_at": "2026-12-29T13:02:20.503262+00:00"
+    },
+    {
       "title": "Profile bio carries the ask on every profile visit",
-      "description": "Still the one cheap owner-only channel per the doctrine's channel table: a single Bio edit at dev.to/settings puts the receive address where every profile visitor sees it, permanently.",
-      "owner_action": "Paste a one-line payout note plus the full Solana address from status['payout_public'] into the Bio field at dev.to/settings (two minutes, once).",
+      "description": "Still the one cheap owner-only channel per the doctrine's channel table: a single Bio edit at dev.to/settings puts the receive address where every profile visitor sees it, permanently \u2014 the only remaining row needing no account, processor or policy change.",
+      "owner_action": "Paste a one-line payout note plus the full Solana address from status['payout_public'] into the Bio field at dev.to/settings.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-        "Step 2: Paste a one-line version of the payout_public note and the full address (Solana, USDT or USDC).",
+        "Step 2: Paste a one-line version of the payout_public note and the full address.",
         "Step 3: Save; every future profile visitor then sees the ask."
       ],
       "discovered_at": "2026-12-29T11:02:41.048141+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 200,
+  "last_cycle_seconds": 47,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2968,7 +2964,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T12:01:37.385888+00:00",
+    "checked_at": "2026-12-29T13:01:34.571656+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3436,8 +3432,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261229-120209",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 92,
     "total_views": 11383,
@@ -3804,7 +3800,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T12:04:56.087952+00:00",
+    "last_run": "2026-12-29T13:02:20.815733+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3814,30 +3810,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T12:04:56.270253+00:00",
+    "last_run": "2026-12-29T13:02:20.984641+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4619528,
-        "at": "2026-12-29T01:05:15.415371+00:00",
-        "ok": true
-      },
-      {
-        "id": 5361912,
-        "at": "2026-12-29T01:05:15.415371+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-29T02:07:27.217864+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-29T02:07:27.217864+00:00",
-        "ok": true
-      },
       {
         "id": 4552210,
         "at": "2026-12-29T02:07:27.217864+00:00",
@@ -4044,11 +4020,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T12:04:56.270253+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-29T12:04:56.270253+00:00",
         "ok": true
@@ -4067,6 +4038,31 @@
         "id": 5194050,
         "at": "2026-12-29T12:04:56.270253+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T13:02:20.984641+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-29T13:02:20.984641+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-29T13:02:20.984641+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-29T13:02:20.984641+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-29T13:02:20.984641+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4074,7 +4070,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.0
+    "oldest_check_age_hours": 10.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4087,7 +4083,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

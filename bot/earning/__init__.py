@@ -18,6 +18,7 @@ are for tests and ad-hoc use.
 """
 from .articles import run as articles_run
 from .backfill import run as backfill_run
+from . import evergreen
 from .code_techs import run as code_techs_run
 from .mrr_ideas import run as mrr_ideas_run
 from .newsletter import run as newsletter_run

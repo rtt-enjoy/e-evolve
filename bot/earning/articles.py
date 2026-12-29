@@ -309,6 +309,15 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 				log.info("[articles] forced batch stopped after %d of %d", attempt, wanted)
 			break
 
+	# Reach-only lane: keep the proven top back-catalogue pages linking forward
+	# to newer own posts (which carry the footer). Runs after publishing and
+	# fully guarded, so it can never delay or block the day's article.
+	try:
+		from . import evergreen
+		evergreen.run(status)
+	except Exception as exc:
+		log.warning("[articles] evergreen refresh skipped: %s", exc)
+
 	return results
 
 

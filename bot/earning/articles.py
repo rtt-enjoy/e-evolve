@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, search_sources, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -781,7 +781,30 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 
 
 def _pick_source(status: dict) -> Optional[dict]:
-	"""Return the best trending candidate that has not been used before."""
+	"""Return the best source that has not been used before.
+
+	Every Nth UTC day the EVERGREEN lane runs first: the account's own numbers
+	(4478 views on one evergreen self-hosting guide vs a 123.7 average, and
+	winning tags that are search topics, not news topics) say its readers turn
+	up for sustained problem-workaround guides, which the 24-hour trending feed
+	can never supply. The lane reuses the same duplicate history and falls
+	through to trending on any failure, so the daily article never depends on
+	it. Reach into the live receive path, per the interest report.
+	"""
+	if search_sources.due():
+		evergreen = search_sources.pick(status)
+		if evergreen:
+			ever_url = trending._canonical_url(evergreen.get("url", ""))
+			ever_title = trending.normalize_title(evergreen.get("title", ""))
+			hist = _history(status)
+			if ((not ever_url or ever_url not in set(hist.get("source_urls", [])))
+					and (not ever_title or ever_title not in set(hist.get("source_titles", [])))):
+				log.info("[articles] evergreen lane source: %s (%s)",
+						 evergreen.get("title", "")[:70], evergreen.get("source"))
+				state = status.setdefault("article_daily", {})
+				state["last_source_lane"] = "evergreen"
+				return evergreen
+			log.info("[articles] evergreen lane source already used -- falling back to trending")
 	try:
 		candidates = trending.fetch_candidates(
 			max_age_hours=int(_config()["source_max_age_hours"]),

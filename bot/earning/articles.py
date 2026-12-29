@@ -537,11 +537,64 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 # builder because this is editorial direction, not analysis -- the analysis
 # lives in devto_stats.
 # How much a proven archetype is worth when ranking sources, in trending-score
-# points. Deliberately smaller than the authority gap between an edited
-# publisher and an open tag feed (see trending._AUTHORITY), so interest breaks
-# ties between comparable sources rather than promoting a weak one.
-_ARCHETYPE_BONUS = 12.0
-_ARCHETYPE_BONUS_STEP = 4.0
+# points. Deliberately capped below the authority gap between an edited
+# publisher and an open tag feed (see trending._AUTHORITY), so interest can
+# never promote a weak source over a credible one -- but within that cap the
+# bonus is SCALED BY MEASURED ENGAGEMENT, not by rank order: this account's
+# readers turn up ~6x more for problem-workaround than for any other shape
+# (428 avg vs 76 and below on n>=4 rows), and a flat rank-ordered bonus could
+# not express that. Floor and cap keep it a steer, never a takeover.
+_ARCHETYPE_BONUS_MAX = 24.0
+_ARCHETYPE_BONUS_MIN = 6.0
+_ARCHETYPE_BONUS_RANK_STEP = 2.0
+# Principle 3j: a row with fewer posts than this is riding on the account's
+# sample, not its own. Applied everywhere an archetype signal is read.
+_MIN_ROW_SAMPLE = 3
+
+
+def _sampled_report(report: dict) -> dict:
+	"""The interest report with rows too thin to trust removed (Principle 3j).
+
+    preferred_archetypes() orders rows it is given; it cannot know that a row
+    with two posts is noise. The failure is silent and self-reinforcing: a thin
+    row earns a source bonus AND an 'also performs well here' prompt line, so
+    the bot publishes more of the shape, which keeps the row populated. The
+    filter is applied at the two read sites in this module so both share it.
+    """
+	rows = [
+		r for r in ((report or {}).get("archetypes") or [])
+		if int(r.get("count", 0) or 0) >= _MIN_ROW_SAMPLE
+	]
+	if not rows:
+		return {}
+	return {**report, "archetypes": rows}
+
+
+def _archetype_bonus(status: dict) -> dict[str, float]:
+	"""Per-archetype source bonus, scaled by measured engagement ratio.
+
+    Each archetype's avg_engagement is divided by the mean across sampled
+    rows; problem-workaround at ~3.7x the mean reaches the cap, a below-average
+    shape falls to the floor. A small rank decay keeps the account's best
+    shape first among equals. Empty until the sampled report supports it.
+    """
+	report = _sampled_report(status.get("article_interest") or {})
+	preferred = devto_stats.preferred_archetypes(report)
+	if not preferred:
+		return {}
+	rows = {
+		str(r.get("archetype")): float(r.get("avg_engagement") or 0.0)
+		for r in report["archetypes"]
+	}
+	mean = sum(rows.values()) / max(1, len(rows))
+	out: dict[str, float] = {}
+	for i, name in enumerate(preferred):
+		rel = (rows.get(name, 0.0) / mean) if mean > 0 else 1.0
+		scaled = _ARCHETYPE_BONUS_MAX * min(rel, _ARCHETYPE_BONUS_MAX / _ARCHETYPE_BONUS_MIN)
+		out[name] = max(_ARCHETYPE_BONUS_MIN, scaled) - i * _ARCHETYPE_BONUS_RANK_STEP
+	log.info("[articles] archetype bonuses %s",
+			 ", ".join(f"{k}={v:.1f}" for k, v in out.items()))
+	return out
 
 _ARCHETYPE_ANGLES = {
 	"problem-workaround": (
@@ -581,8 +634,8 @@ def _audience_guidance(status: dict) -> str:
     rather than a coincidence -- steering the model on an all-zero history would
     just entrench whatever happened to be published first.
     """
-	report = status.get("article_interest") or {}
-	preferred = devto_stats.preferred_archetypes(report)
+	preferred = devto_stats.preferred_archetypes(
+		_sampled_report(status.get("article_interest") or {}))
 	if not preferred:
 		return ""
 
@@ -844,13 +897,12 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
     interest report to mean anything (see ``devto_stats.preferred_archetypes``),
     so a brand-new account is never steered by a single lucky post.
     """
-	report = status.get("article_interest") or {}
-	preferred = devto_stats.preferred_archetypes(report)
+	preferred = devto_stats.preferred_archetypes(
+		_sampled_report(status.get("article_interest") or {}))
 	if not preferred:
 		return candidates
 
-	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
-			 for i, name in enumerate(preferred)}
+	bonus = _archetype_bonus(status)
 
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))

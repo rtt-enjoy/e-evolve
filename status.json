@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T13:01:34.347244+00:00",
-  "total_runs": 3645,
+  "last_run": "2026-12-29T14:01:35.878022+00:00",
+  "total_runs": 3646,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,45 +32,42 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed this cycle: every mechanism-level reach lever the current evidence supports is already sitting on an open, unreviewed branch, and the one fresh gate signal (weak_title, 1 draft in 14 days) is covered by at least four of them \u2014 a new proposal would be the documented top merge-failure (rebuilding an open idea), so the honest move is to say the bottleneck is review, not ideation.",
-    "changes_applied": [],
-    "suggestions": [
+    "summary": "Adds an engagement lane: both writing prompts end with one specific reader question, and a new status field measures reactions and comments per cycle, because dev.to's feed ranking weighs engagement and the account has 11,383 views with no measured or prompted engagement surface.",
+    "changes_applied": [
       {
-        "title": "Triage the open evolution branches before the next proposal cycle",
-        "description": "206 unmerged proposals mean every new cycle risks duplicating work already written. Merging or closing the December batch is the single highest-leverage reach action available, because several of them (volume doubling, archetype-scaled sourcing, title repair) directly implement the current binding step.",
-        "owner_action": "Review and merge/close the 2026-12-28 and 2026-12-29 evolve/* branches, prioritising ones serving checklist step 4.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, llm_error, sourcing, lanes).",
-          "Step 2: Merge at most one proposal per theme \u2014 the others in that theme are duplicates by construction.",
-          "Step 3: Close the rest so future cycles stop re-deriving them."
-        ]
+        "file": "bot/earning/articles.py",
+        "reason": "Two coordinated edits: (1) measure engagement \u2014 _refresh_stats already fetches the published list every cycle and each post carries public_reactions_count/comments_count, but nothing records them, so the engagement half of dev.to's ranking is invisible; write a bounded status['engagement_tally'] alongside article_interest. (2) prompt the engagement itself \u2014 add a deterministic-adjacent rule to the shared _SYSTEM ending: after Key takeaways, one specific reader question ('## Your turn'). This is a mechanism the account has never used, not another title synonym; a comment or reaction is a distribution signal on dev.to and compounds the reach of every subsequent post."
       },
       {
-        "title": "Profile bio carries the ask on every profile visit",
-        "description": "Still the one cheap owner-only channel per the doctrine's channel table: a single Bio edit at dev.to/settings puts the receive address where every profile visitor sees it, permanently \u2014 the only remaining row needing no account, processor or policy change.",
-        "owner_action": "Paste a one-line payout note plus the full Solana address from status['payout_public'] into the Bio field at dev.to/settings.",
+        "file": "bot/earning/newsletter.py",
+        "reason": "The digest is the second product under the same byline and currently ends at 'What I'd watch next' with no reader prompt. One added rule gives the weekly issue the same engagement surface, keeping the two products consistent on the new lane without touching any gate."
+      }
+    ],
+    "suggestions": [
+      {
+        "title": "Add the tip address to the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row still unticked, recorded in the doctrine's channel table as needing only a settings edit",
+        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-          "Step 2: Paste a one-line version of the payout_public note and the full address.",
-          "Step 3: Save; every future profile visitor then sees the ask."
+          "Step 1: open https://dev.to/settings and edit the profile Bio",
+          "Step 2: include the published Solana address so profile visitors see the same ask the articles carry"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; served here by refusing to duplicate the 206 open branches rather than by adding a 207th.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish more, in shapes readers prefer, and give readers a reason to interact so dev.to distributes the posts further.",
     "evidence": [
-      "article_rejects.counts: weak_title=19 lifetime but only 1 in the last 14 days; llm_error=84 \u2014 and open branches already cover title pools, title salvage, deterministic title repair, and llm_error retry/fallback (at least 7 of the 2026-12-28/29 proposals)",
-      "article_interest: problem-workaround n=19 avg_engagement=428.1, 5.5x the next archetype \u2014 and open branches already cover archetype-scaled source bonuses, proven-subject steering, follow-up targeting, and the hub/series/evergreen lanes",
-      "wallet.received_total_usd = 0.0 and receipt_check.coverage incomplete (50/93) \u2014 the receive path is live and verified in mechanism; nothing this cycle can add to it that the doctrine's channel table has not already built or refused",
-      "PRIOR PROPOSALS = 206 distinct open branches, including every larger lever checked this cycle (volume doubling, tag-reach, publish timing, reader-demand sourcing, translation, back-catalogue retitle, newsletter cross-promotion)",
-      "RECENT MERGED PROPOSALS show the merge pattern: the last merged work is May utility/handling code, while the December reach proposals pile up unreviewed"
+      "article_stats.total_views = 11383 across 92 posts (avg 123.7) \u2014 readers arrive but nothing in the pipeline prompts or measures reactions/comments",
+      "article_interest rows are ranked on engagement, yet no status field records total reactions or comments, so the steering signal sees only what devto_stats derives per archetype",
+      "article_rejects.counts: weak_title = 19 lifetime but only 1 in the last 14 days \u2014 the title lever is largely worked; the remaining reach lever is distribution, which on dev.to is engagement-weighted",
+      "best post 4478 views ('Reading Twitter Without X...') is evergreen search traffic; engagement signals are what push posts into dev.to's tag feeds beyond search",
+      "receipt_check known_without_footer = 0, payout.live = true \u2014 the receive path is verified, so reach is the remaining work"
     ],
-    "money_path": "none (maintenance): publishing more or better-shaped articles is already proposed on open branches; adding another duplicate does not move reach or the receive path this cycle.",
-    "verify": "Next cycle: article_rejects recent window and last_evolution_branch \u2014 the correct signal is the reviewer merging or closing branches from the 2026-12-28/29 batch, at which point the reach deltas (published volume, weak_title rate, archetype mix) become measurable from one owner instead of ten overlapping proposals.",
+    "money_path": "reach-only: more engagement raises dev.to feed placement, which raises views on posts that already carry the footer; money still enters only via the on-chain tip address",
+    "verify": "Next cycle, status['engagement_tally'] should appear with posts=93-ish and nonzero reactions/comments counts (the account's 11,383 views guarantee some), refreshed each cycle by _refresh_stats; the prompts' new '## Your turn' rule is observable in the next published article's body as a final question section passing the existing tone and format gates.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261229-140224",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -78,32 +75,19 @@
   },
   "suggestions": [
     {
-      "title": "Triage the open evolution branches before the next proposal cycle",
-      "description": "206 unmerged proposals mean every new cycle risks duplicating work already written. Merging or closing the December batch is the single highest-leverage reach action available, because several of them (volume doubling, archetype-scaled sourcing, title repair) directly implement the current binding step.",
-      "owner_action": "Review and merge/close the 2026-12-28 and 2026-12-29 evolve/* branches, prioritising ones serving checklist step 4.",
+      "title": "Add the tip address to the dev.to profile bio",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row still unticked, recorded in the doctrine's channel table as needing only a settings edit",
+      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches with `git branch -r | grep evolve/` and group them by theme (titles, llm_error, sourcing, lanes).",
-        "Step 2: Merge at most one proposal per theme \u2014 the others in that theme are duplicates by construction.",
-        "Step 3: Close the rest so future cycles stop re-deriving them."
+        "Step 1: open https://dev.to/settings and edit the profile Bio",
+        "Step 2: include the published Solana address so profile visitors see the same ask the articles carry"
       ],
-      "discovered_at": "2026-12-29T13:02:20.503262+00:00"
-    },
-    {
-      "title": "Profile bio carries the ask on every profile visit",
-      "description": "Still the one cheap owner-only channel per the doctrine's channel table: a single Bio edit at dev.to/settings puts the receive address where every profile visitor sees it, permanently \u2014 the only remaining row needing no account, processor or policy change.",
-      "owner_action": "Paste a one-line payout note plus the full Solana address from status['payout_public'] into the Bio field at dev.to/settings.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio field.",
-        "Step 2: Paste a one-line version of the payout_public note and the full address.",
-        "Step 3: Save; every future profile visitor then sees the ask."
-      ],
-      "discovered_at": "2026-12-29T11:02:41.048141+00:00"
+      "discovered_at": "2026-12-29T14:02:24.869630+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 47,
+  "last_cycle_seconds": 50,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2964,7 +2948,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T13:01:34.571656+00:00",
+    "checked_at": "2026-12-29T14:01:36.107843+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3432,8 +3416,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261229-140224",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
     "total_views": 11383,
@@ -3800,7 +3784,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T13:02:20.815733+00:00",
+    "last_run": "2026-12-29T14:02:25.222875+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3810,30 +3794,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T13:02:20.984641+00:00",
+    "last_run": "2026-12-29T14:02:25.482575+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4552210,
-        "at": "2026-12-29T02:07:27.217864+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-29T02:07:27.217864+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-29T02:26:37.776631+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-29T02:26:37.776631+00:00",
-        "ok": true
-      },
       {
         "id": 5296935,
         "at": "2026-12-29T02:26:37.776631+00:00",
@@ -4040,11 +4004,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T13:02:20.984641+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-29T13:02:20.984641+00:00",
         "ok": true
@@ -4063,6 +4022,31 @@
         "id": 4996282,
         "at": "2026-12-29T13:02:20.984641+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T14:02:25.482575+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-29T14:02:25.482575+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-29T14:02:25.482575+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-29T14:02:25.482575+00:00",
+        "ok": true
+      },
+      {
+        "id": 5361912,
+        "at": "2026-12-29T14:02:25.482575+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4070,7 +4054,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 10.9
+    "oldest_check_age_hours": 11.6
   },
   "llm_engine": {
     "main_provider": "glm",

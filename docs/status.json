@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T06:25:26.317436+00:00",
-  "total_runs": 3638,
+  "last_run": "2026-12-29T07:25:48.919549+00:00",
+  "total_runs": 3639,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,44 +32,48 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change clears the bar this cycle: the prompt the ledger points at (weak_title) lost exactly 1 draft in 14 days to the ALL-CAPS gate, the reach steering the evidence supports is already live and working (problem-workaround avg 428.1 vs account avg 123.7, and preferred_archetypes() already steers sourcing, prompts, and tags), and every mechanism the remaining evidence supports has a near-identical proposal already sitting unmerged \u2014 including tag-reach, title pools and redesigns, follow-up ranking, doubling volume, descriptions, timing feedback, cross-linking, hub, covers, and index pages, all dated within the last two days. The dominant lifetime loss (llm_error=84 of 134 rejects) is a provider-reliability problem already addressed by two open proposals from 2026-12-29; adding a third variation would be exactly the circling the directive forbids. The real bottleneck is no longer idea supply or prompt quality \u2014 it is that 205 coherent proposals are parked unreviewed, so nothing they contain is reaching readers.",
-    "changes_applied": [],
+    "summary": "Replaces the flat archetype source-steering bonus with a bonus scaled by each archetype's measured engagement (capped below the publisher-authority gap) and applies the Principle 3j three-post sample floor to every archetype signal the writing and ranking paths read, so source selection is driven by the measured 6x engagement gap instead of rank order alone.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "The flat _ARCHETYPE_BONUS = 12.0 treats a 6x engagement gap as a tiebreak and cannot express 'readers turn up 6x more for this shape'. Replace the constants with an engagement-scaled bonus function and a Principle 3j sample filter shared by the ranking and prompt paths."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge the pending evolution branches in date order",
-        "description": "205 coherent proposals are parked; several independently fix llm_error (84 of 134 lifetime rejects) and tag/title reach. Merging even two or three lets the next cycles measure real effects instead of re-proposing them.",
-        "owner_action": "Open the evolve/* branches from 2026-12-28 and 2026-12-29, merge the two or three that address llm_error and tag reach, and let the next cycles report their verify fields.",
+        "title": "Merge the parked 2026-12-29 branches before more reach proposals stack on them",
+        "description": "205 open proposals; several independently fix llm_error (84 of 134 lifetime rejects). Until two or three merge, every cycle re-derives the same evidence and the reach levers cannot be measured against a stable base.",
+        "owner_action": "Review and merge two or three of the 2026-12-28/29 evolve/* branches, starting with the llm_error repairs.",
         "secret_needed": null,
         "how_to": [
           "Step 1: list open evolve/* branches on the repository.",
-          "Step 2: review the 2026-12-29 llm_error repair and fallback proposals first \u2014 they target the largest measured loss.",
-          "Step 3: merge at most a few per week so status.json can attribute the effect of each."
+          "Step 2: merge the llm_error repair and fallback proposals first.",
+          "Step 3: let a few cycles report before merging more, so effects stay attributable."
         ]
       },
       {
-        "title": "Paste the Solana address into the dev.to profile bio (still the cheapest owner row)",
-        "description": "Every profile visitor sees the ask permanently; it covers visits that end on the profile rather than on a post, and needs no account or processor.",
-        "owner_action": "Paste the full Solana address (Eo6iMN\u2026Kmfg, full form on the dashboard) into the Bio field at dev.to/settings once.",
+        "title": "Paste the Solana address into the dev.to profile bio",
+        "description": "The one channel-table row left that needs no account, no processor and no policy change: the ask then covers every profile visit permanently.",
+        "owner_action": "Paste the full Solana address (on the dashboard) into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: open dev.to/settings and edit the Bio field.",
-          "Step 2: paste the wallet address already published on the dashboard and save."
+          "Step 1: open dev.to/settings.",
+          "Step 2: paste the wallet address shown on the dashboard and save."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); no unmerged mechanism left that the evidence uniquely demands",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2), plus Principle 3j (steering signal needs sample discipline)",
     "evidence": [
-      "article_rejects.last 14 days: weak_title=1 \u2014 the graded prompt is not actually losing drafts at a meaningful rate",
-      "article_interest: problem-workaround n=19 avg_engagement=428.1 vs other 57.6 \u2014 and preferred_archetypes() already returns it, steering _prefer_proven_archetypes, _audience_guidance, and _boost_tags",
-      "article_rejects.counts: llm_error=84 (63% of 134) \u2014 provider reliability, already covered by open proposals 'Adds a structural repair to... llm_error' and 'two-stage draft fallback' (both 2026-12-29, unmerged)",
-      "evolution_pending_review = true and 205 open branches \u2014 the pipeline is saturated upstream of the code",
-      "receipt_check.covered/published_total = 50/93, coverage_complete False \u2014 verification coverage is still building, not a code defect to patch"
+      "article_interest: problem-workaround n=19 avg_engagement=428.1 vs next-best myth-correction n=6 avg=76.0 \u2014 a 5.6x gap that source selection only breaks ties on",
+      "article_interest.worst_archetype = 'engineering-culture' with n=4, and several rows under n=3 would still earn the 'also performs well here' prompt line (Principle 3j)",
+      "article_stats.count = 92, avg_views = 123.7, best_views = 4478 ('Reading Twitter Without X', a problem-workaround post) \u2014 the account's reach is concentrated in one shape the current flat bonus under-weights",
+      "PROMPT FOCUS weak_title lost only 1 draft in 14 days, so the title prompts are not the binding loss; source choice is the open reach lever"
     ],
-    "money_path": "none (maintenance/no-change): the live receive path is verified, and the marginal reach mechanisms the evidence supports are already written and awaiting review",
-    "verify": "Next cycle's status should show weak_title stays near zero in the 14-day window (confirming no prompt fix is needed), and article_interest should keep problem-workaround on top with n>=3 rows only \u2014 if a newly merged proposal lands, its own stated verify field applies instead",
+    "money_path": "reach-only: better source selection puts more articles into the archetype this audience measurably reads (avg 428 vs 57), each carrying the live tip footer",
+    "verify": "Next cycles: status.article_interest should show problem-workaround's share of newly published posts rising (watch the n of that row grow faster than others); a new log line '[articles] archetype bonuses {name: pts}' appears each publish cycle showing engagement-scaled values (problem-workaround near the 24.0 cap, weak rows near the 6.0 floor); thin rows (count < 3) no longer appear in the AUDIENCE EVIDENCE prompt lines",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.1"
+    "branch": "evolve/1.42.0-20261229-072643",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -77,31 +81,31 @@
   },
   "suggestions": [
     {
-      "title": "Review and merge the pending evolution branches in date order",
-      "description": "205 coherent proposals are parked; several independently fix llm_error (84 of 134 lifetime rejects) and tag/title reach. Merging even two or three lets the next cycles measure real effects instead of re-proposing them.",
-      "owner_action": "Open the evolve/* branches from 2026-12-28 and 2026-12-29, merge the two or three that address llm_error and tag reach, and let the next cycles report their verify fields.",
+      "title": "Merge the parked 2026-12-29 branches before more reach proposals stack on them",
+      "description": "205 open proposals; several independently fix llm_error (84 of 134 lifetime rejects). Until two or three merge, every cycle re-derives the same evidence and the reach levers cannot be measured against a stable base.",
+      "owner_action": "Review and merge two or three of the 2026-12-28/29 evolve/* branches, starting with the llm_error repairs.",
       "secret_needed": null,
       "how_to": [
         "Step 1: list open evolve/* branches on the repository.",
-        "Step 2: review the 2026-12-29 llm_error repair and fallback proposals first \u2014 they target the largest measured loss.",
-        "Step 3: merge at most a few per week so status.json can attribute the effect of each."
+        "Step 2: merge the llm_error repair and fallback proposals first.",
+        "Step 3: let a few cycles report before merging more, so effects stay attributable."
       ],
-      "discovered_at": "2026-12-29T06:25:57.635025+00:00"
+      "discovered_at": "2026-12-29T07:26:43.489295+00:00"
     },
     {
-      "title": "Paste the Solana address into the dev.to profile bio (still the cheapest owner row)",
-      "description": "Every profile visitor sees the ask permanently; it covers visits that end on the profile rather than on a post, and needs no account or processor.",
-      "owner_action": "Paste the full Solana address (Eo6iMN\u2026Kmfg, full form on the dashboard) into the Bio field at dev.to/settings once.",
+      "title": "Paste the Solana address into the dev.to profile bio",
+      "description": "The one channel-table row left that needs no account, no processor and no policy change: the ask then covers every profile visit permanently.",
+      "owner_action": "Paste the full Solana address (on the dashboard) into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open dev.to/settings and edit the Bio field.",
-        "Step 2: paste the wallet address already published on the dashboard and save."
+        "Step 1: open dev.to/settings.",
+        "Step 2: paste the wallet address shown on the dashboard and save."
       ],
-      "discovered_at": "2026-12-29T03:27:08.105117+00:00"
+      "discovered_at": "2026-12-29T07:26:43.489295+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 32,
+  "last_cycle_seconds": 55,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2962,7 +2966,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T06:25:26.508229+00:00",
+    "checked_at": "2026-12-29T07:25:49.157020+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3430,8 +3434,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261229-072643",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
     "total_views": 11383,
@@ -3798,40 +3802,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T06:25:57.820251+00:00",
+    "last_run": "2026-12-29T07:26:43.709935+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T06:25:57.938924+00:00",
+    "last_run": "2026-12-29T07:26:43.895076+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2026-12-28T18:10:10.807002+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-28T19:05:25.334640+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-28T19:05:25.334640+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-28T20:06:32.843723+00:00",
-        "ok": true
-      },
       {
         "id": 4633220,
         "at": "2026-12-28T20:06:32.843723+00:00",
@@ -4043,11 +4027,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T06:25:57.938924+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-29T06:25:57.938924+00:00",
         "ok": true
@@ -4061,6 +4040,31 @@
         "id": 4859277,
         "at": "2026-12-29T06:25:57.938924+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T07:26:43.895076+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-29T07:26:43.895076+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-29T07:26:43.895076+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-29T07:26:43.895076+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-29T07:26:43.895076+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4068,7 +4072,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.3
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",

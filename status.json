@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T02:04:12.970333+00:00",
-  "total_runs": 3633,
+  "last_run": "2026-12-29T02:25:20.924130+00:00",
+  "total_runs": 3634,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,17 +32,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic further-reading pass to the article path: each cycle it appends a short '## Further reading' block of recent same-tag posts to the highest-traffic back-catalogue post that lacks one, turning the account's concentrated old readership into a funnel into fresh, footered posts.",
+    "summary": "Adds a two-stage draft fallback to the article path so the cycle's dominant measured loss \u2014 llm_error=84 and empty_draft=25, together 109 of 134 lost drafts \u2014 stops costing whole publish days, by retrying a failed 6000-token single-shot generation as a cheap outline pass plus a body pass instead of rejecting outright.",
     "changes_applied": [
       {
+        "file": "bot/earning/drafting.py",
+        "reason": "New module owning the two-stage draft fallback. It must be a separate editable module because both the fresh-take and follow-up paths in articles.py call it, and putting LLM-call retry structure inside articles.py would grow an already 1174-line file around its longest function. Only articles.py imports it, so it is not dead code."
+      },
+      {
         "file": "bot/earning/articles.py",
-        "reason": "Owns the cycle loop, the refreshed published-post list (_refresh_stats already returns the raw posts with views, tags, body_markdown and published_at) and the article_history state, so it can run the pass with zero new API reads and persist which hosts were already touched. Only appending happens: prose is never edited, front-matter bodies are skipped (same guard backfill uses), one host per cycle, stop on first API failure because dev.to throttles this IP \u2014 no retry loop."
+        "reason": "Wire the two-stage fallback into the two call sites that lose drafts today. The fresh-take path replaces its bare exception-to-reject with drafting.complete_article, and the follow-up path \u2014 which currently discards the whole day's proven-traffic sequel on one failed call \u2014 gets the same fallback. Gates downstream run unchanged."
       }
     ],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio (unchanged, still the cheapest owner row)",
-        "description": "Every profile visitor sees the ask permanently; the further-reading pass moves readers between posts, and a bio catch-all covers the visits that end on the profile instead.",
+        "title": "Paste the Solana address into the dev.to profile bio (unchanged, still the cheapest owner row)",
+        "description": "Every profile visitor sees the ask permanently; it covers visits that end on the profile rather than on a post.",
         "owner_action": "Paste the Solana address (Eo6iMN\u2026Kmfg, full form on the dashboard) into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -51,62 +55,40 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 3): the receive path is verified (coverage 50/93, known_without_footer 0), wallet is a real $0.00, so reach is the remaining work.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles. The prompt ledger shows only 1 weak_title loss in 14 days, so prompts are not where drafts die; article_rejects is.",
     "evidence": [
-      "article_stats.best_views = 4478 out of total_views 11383 \u2014 one post holds ~40% of every view the account has ever had, and it links to nothing",
-      "article_stats.count = 92 with avg_views 123.7 \u2014 new publishing adds reach slowly; the existing top-heavy back catalogue is the larger, unused surface",
-      "article_interest.archetypes[0] = problem-workaround, count 19, avg_engagement 428.1 (next best 76.0) \u2014 the posts worth funneling old readers toward are well defined",
-      "backfill.remaining = 0 and updated_total = 11 \u2014 the edit-our-own-post mechanism (update_body) is proven and the footer lane is idle, so the API write lane is free",
-      "article_rejects.counts.weak_title = 19 lifetime but only 1 in the last 14 days \u2014 the title prompt is no longer the binding loss, so prompt edits would be a micro-tweak"
+      "article_rejects.counts: llm_error=84 and empty_draft=25 \u2014 109 of 134 total rejects, over 3x every other gate combined",
+      "PROMPT FOCUS: weak_title lost 1 draft(s) in 14 days \u2014 the prompt lever is nearly exhausted",
+      "article_daily.published = 1 \u2014 every llm_error in the morning window is a publish day with zero articles and zero footer asks",
+      "article_stats: 92 posts, avg 123.7 views \u2014 each recovered publish day adds one ask-bearing post to a proven problem-workaround audience (avg 428.1)",
+      "llm_engine.serving = glm, live = True \u2014 the engine works; the failure is per-call, which a structurally different second attempt can survive",
+      "llm_engine.calls = {'glm': 2} on a cycle that reported llm_error losses historically \u2014 failures are intermittent, not systemic"
     ],
-    "money_path": "Reach into the receive path: every linked target already carries the tip footer (receipt_check known_without_footer = 0), so readers moved from the catalogue's biggest page onto pages with the ask on them. No new ask is added.",
-    "verify": "A new status field further_reading {updated, last_host, last_reason, last_run} appears in docs/status.json next cycle; on a success cycle it reads updated >= 1 with last_reason = 'updated' and the host post gains a Further reading block. bot/tests.py is outside this proposal's write scope, so the reviewer confirms via that field plus the dev.to post itself.",
+    "money_path": "Reach-only by mechanism, receive-path by effect: each draft this saves becomes a published article that devto.publish attaches the tip footer to. More surviving publish days = more readers reaching the live receive path.",
+    "verify": "Next cycles: article_rejects.counts.llm_error and .empty_draft should grow much slower than their 84/25 baseline (ideally a week with zero new llm_error entries), and article_daily.published should show fewer skipped days. Unit check: importing bot.earning.drafting and calling its outline/body prompt builders with a stub llm object must produce an assembled article dict; the module is imported by articles.py so a parse error fails the cycle immediately.",
     "error": null,
-    "branch": "evolve/1.42.0-20261229-020523",
+    "branch": "evolve/1.42.0-20261229-022637",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio (unchanged, still the cheapest owner row)",
-      "description": "Every profile visitor sees the ask permanently; the further-reading pass moves readers between posts, and a bio catch-all covers the visits that end on the profile instead.",
+      "title": "Paste the Solana address into the dev.to profile bio (unchanged, still the cheapest owner row)",
+      "description": "Every profile visitor sees the ask permanently; it covers visits that end on the profile rather than on a post.",
       "owner_action": "Paste the Solana address (Eo6iMN\u2026Kmfg, full form on the dashboard) into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open dev.to/settings and edit the Bio field.",
         "Step 2: paste the wallet address already published on the dashboard and save."
       ],
-      "discovered_at": "2026-12-29T02:05:24.028074+00:00"
+      "discovered_at": "2026-12-29T02:26:37.264950+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 195,
+  "last_cycle_seconds": 77,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2967,7 +2949,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T02:04:13.315093+00:00",
+    "checked_at": "2026-12-29T02:25:21.274909+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3435,7 +3417,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261229-020523",
+  "last_evolution_branch": "evolve/1.42.0-20261229-022637",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
@@ -3803,7 +3785,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T02:07:27.006290+00:00",
+    "last_run": "2026-12-29T02:26:37.567688+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3813,30 +3795,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T02:07:27.217864+00:00",
+    "last_run": "2026-12-29T02:26:37.776631+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4971614,
-        "at": "2026-12-28T14:10:06.752879+00:00",
-        "ok": true
-      },
-      {
-        "id": 4840835,
-        "at": "2026-12-28T14:10:06.752879+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-28T14:10:06.752879+00:00",
-        "ok": true
-      },
-      {
-        "id": 4740283,
-        "at": "2026-12-28T14:10:06.752879+00:00",
-        "ok": true
-      },
       {
         "id": 5371570,
         "at": "2026-12-28T15:10:42.669606+00:00",
@@ -4043,11 +4005,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T02:07:27.217864+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-29T02:07:27.217864+00:00",
         "ok": true
@@ -4066,6 +4023,31 @@
         "id": 4780785,
         "at": "2026-12-29T02:07:27.217864+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T02:26:37.776631+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-29T02:26:37.776631+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-29T02:26:37.776631+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-29T02:26:37.776631+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-29T02:26:37.776631+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4073,7 +4055,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.0
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4086,7 +4068,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

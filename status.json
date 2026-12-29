@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T09:25:33.938232+00:00",
-  "total_runs": 3641,
+  "last_run": "2026-12-29T10:25:39.866824+00:00",
+  "total_runs": 3642,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,38 +32,46 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds proven-subject steering to article source selection: trending candidates are re-ranked by how many views the account's own past posts on the same subject earned, so sourcing targets the demonstrated reader demand (problem-workaround at 428.1 avg views) instead of only publisher authority plus archetype shape.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Two coordinated edits in the module that owns source selection and stats refresh: (1) _refresh_stats persists a compact per-subject weight map built from what the account's own posts actually earned per tag, so the signal survives the cycle; (2) _pick_source applies that map as a bonus on trending candidates before the archetype tiebreak, on views evidence rather than a flat winning_tags list."
-      }
-    ],
+    "summary": "No change this cycle: every lever the evidence points at is already an open review branch, and the binding constraint is base instability \u2014 84 of 134 lifetime rejects (63%) are llm_error, so any new reach lane would be measured against a draft pipeline that loses most output before the gates run. Building a fifth new mechanism on top of 206 unmerged branches adds review load without a measurable hypothesis.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge the parked llm_error repairs before judging any new lane",
-        "description": "84 of 134 lifetime rejects are llm_error; several open branches independently repair it. Until one merges, every new publishing lane is measured against an unstable base that loses most drafts before the gates even run.",
-        "owner_action": "Merge one of the 2026-12-29 llm_error repair branches and let two cycles report before reviewing further reach proposals.",
+        "title": "Merge one llm_error repair branch before reviewing any new reach lane",
+        "description": "84 of 134 lifetime rejects are LLM failures, not content failures. Until one repair merges, every reach proposal is measured against a pipeline that loses most drafts before the gates run.",
+        "owner_action": "Merge one of the 2026-12-29 llm_error structural-repair branches and let two hourly cycles report.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: list open evolve/* branches dated 2026-12-29.",
-          "Step 2: merge the llm_error structural repair branch.",
-          "Step 3: compare article_rejects.counts.llm_error over the next two cycles."
+          "Step 1: list open evolve/* branches dated 2026-12-29 touching bot/earning/articles.py.",
+          "Step 2: pick the branch whose diff adds a fallback/retry inside _generate_article rather than widening any gate.",
+          "Step 3: after two cycles, compare article_rejects.counts.llm_error and article_daily.published."
+        ]
+      },
+      {
+        "title": "Two-minute owner action with the highest permanent reach: put the wallet ask in the dev.to profile bio",
+        "description": "The only channel-table row that needs no account, no processor and no policy change, and it covers every profile visitor forever \u2014 the bot has proven via Forem API research that it cannot do this itself.",
+        "owner_action": "Paste the receive address sentence into the Bio field at dev.to/settings once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open https://dev.to/settings and edit the Bio field.",
+          "Step 2: add one plain sentence carrying the Solana address from payout_public.address.",
+          "Step 3: save; no bot change needed \u2014 receipt_check continues to verify published posts, and the bio is a standing surface."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3i (a source proposal is a reach proposal, and reach is measured here) and Principle 5 (measure the funnel).",
+    "direction": "Step 4 \u2014 reach into a live receive path; but the doctrine's own ordering (fix the structural failure before multiplying it) governs here: a reach mechanism built on an article path with llm_engine.calls = {'glm': 1} against article_rejects.counts.llm_error = 84 cannot produce a clean reading.",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=19 avg_engagement=428.1 vs 'other' n=33 avg=57.6 \u2014 a 7x spread that source selection currently only sees through the coarse archetype classifier, not the actual subjects that earned the views",
-      "article_stats.best_title = 'Reading Twitter Without X...' best_views=4478, winning_tags = ['twitter','selfhosting','privacy','nginx',...] \u2014 the account's proven subjects are known but never used as a sourcing input",
-      "articles._prefer_proven_archetypes adds only _ARCHETYPE_BONUS=12.0 on classify(title) shape; a trending story about a proven subject in the 'other' bucket gets zero steering",
-      "article_daily.published = 1 \u2014 one sourcing decision per day, so each pick is the whole day's reach"
+      "article_rejects.counts: llm_error=84 of total 134 (63% of all lost drafts, 12x the next cause)",
+      "PROMPT FOCUS: weak_title lost 1 draft in 14 days \u2014 the prompt-loss signal the brief steers on is at noise level",
+      "llm_engine.calls = {'glm': 1} \u2014 the post role made one successful call all cycle",
+      "suggestions[0] (this project's own steering): 'Merge one of the 2026-12-29 llm_error repair branches and let two cycles report before reviewing further reach proposals'",
+      "PRIOR PROPOSALS: 206 open branches, including at least six 2026-12-29 branches that repair llm_error, build title pools, or rewrite the TITLE prompt \u2014 the exact moves this cycle's evidence would otherwise justify",
+      "article_interest: problem-workaround n=19 avg=428.1 vs other n=33 avg=57.6 \u2014 archetype steering is already built and already surfaced"
     ],
-    "money_path": "reach-only: it steers which subject each daily article (and its tip footer) is written about, toward subjects this audience has already turned up for; no change to the receive path itself.",
-    "verify": "Next cycle, status.article_history.subject_weights should be populated (tag -> weighted views from devto_stats data) and the '[articles] source order steered by proven subjects' log line should appear; over 2-3 cycles, article_interest should show new posts clustering into problem-workaround/its proven tags rather than 'other', and article_rejects should not rise.",
+    "money_path": "none this cycle \u2014 declining to add a mechanism on top of an unverified base; the live receive path (payout.live = true, coverage building) is untouched",
+    "verify": "Next cycles after the owner merges one llm_error repair branch: article_rejects.counts.llm_error should flatten while weak_title/empty_draft stay low; then this evolution can propose a reach lane and read its effect off article_daily.published and article_interest without the signal being drowned by LLM failures.",
     "error": null,
-    "branch": "evolve/1.42.0-20261229-092627",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -71,20 +79,32 @@
   },
   "suggestions": [
     {
-      "title": "Merge the parked llm_error repairs before judging any new lane",
-      "description": "84 of 134 lifetime rejects are llm_error; several open branches independently repair it. Until one merges, every new publishing lane is measured against an unstable base that loses most drafts before the gates even run.",
-      "owner_action": "Merge one of the 2026-12-29 llm_error repair branches and let two cycles report before reviewing further reach proposals.",
+      "title": "Merge one llm_error repair branch before reviewing any new reach lane",
+      "description": "84 of 134 lifetime rejects are LLM failures, not content failures. Until one repair merges, every reach proposal is measured against a pipeline that loses most drafts before the gates run.",
+      "owner_action": "Merge one of the 2026-12-29 llm_error structural-repair branches and let two hourly cycles report.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: list open evolve/* branches dated 2026-12-29.",
-        "Step 2: merge the llm_error structural repair branch.",
-        "Step 3: compare article_rejects.counts.llm_error over the next two cycles."
+        "Step 1: list open evolve/* branches dated 2026-12-29 touching bot/earning/articles.py.",
+        "Step 2: pick the branch whose diff adds a fallback/retry inside _generate_article rather than widening any gate.",
+        "Step 3: after two cycles, compare article_rejects.counts.llm_error and article_daily.published."
       ],
-      "discovered_at": "2026-12-29T08:27:25.404286+00:00"
+      "discovered_at": "2026-12-29T10:26:12.858452+00:00"
+    },
+    {
+      "title": "Two-minute owner action with the highest permanent reach: put the wallet ask in the dev.to profile bio",
+      "description": "The only channel-table row that needs no account, no processor and no policy change, and it covers every profile visitor forever \u2014 the bot has proven via Forem API research that it cannot do this itself.",
+      "owner_action": "Paste the receive address sentence into the Bio field at dev.to/settings once.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: open https://dev.to/settings and edit the Bio field.",
+        "Step 2: add one plain sentence carrying the Solana address from payout_public.address.",
+        "Step 3: save; no bot change needed \u2014 receipt_check continues to verify published posts, and the bio is a standing surface."
+      ],
+      "discovered_at": "2026-12-29T10:26:12.858452+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 55,
+  "last_cycle_seconds": 34,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2945,7 +2965,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T09:25:34.213728+00:00",
+    "checked_at": "2026-12-29T10:25:40.228197+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3413,8 +3433,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261229-092627",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 92,
     "total_views": 11383,
@@ -3781,7 +3801,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T09:26:28.108110+00:00",
+    "last_run": "2026-12-29T10:26:13.147610+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3791,30 +3811,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T09:26:28.324729+00:00",
+    "last_run": "2026-12-29T10:26:13.406097+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5332163,
-        "at": "2026-12-28T22:05:30.471867+00:00",
-        "ok": true
-      },
-      {
-        "id": 5314829,
-        "at": "2026-12-28T22:05:30.471867+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-28T23:07:10.510426+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-28T23:07:10.510426+00:00",
-        "ok": true
-      },
       {
         "id": 4820198,
         "at": "2026-12-28T23:07:10.510426+00:00",
@@ -4021,11 +4021,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T09:26:28.324729+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2026-12-29T09:26:28.324729+00:00",
         "ok": true
@@ -4043,6 +4038,31 @@
       {
         "id": 5012890,
         "at": "2026-12-29T09:26:28.324729+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T10:26:13.406097+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2026-12-29T10:26:13.406097+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2026-12-29T10:26:13.406097+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-29T10:26:13.406097+00:00",
+        "ok": true
+      },
+      {
+        "id": 4931682,
+        "at": "2026-12-29T10:26:13.406097+00:00",
         "ok": true
       }
     ],

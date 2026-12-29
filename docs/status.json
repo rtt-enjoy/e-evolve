@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-28T23:04:27.620379+00:00",
-  "total_runs": 3630,
+  "last_run": "2026-12-29T00:04:10.709863+00:00",
+  "total_runs": 3631,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -32,12 +32,23 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a 'classic follow-up' lane: when no recent post clears the 48-hour follow-up window, articles may now write a sequel to an all-time top performer (e.g. the 4,478-view evergreen guide), linking it inline, cadence-limited to every 21 days so it cannot crowd out fresh sourcing.",
+    "summary": "No change this cycle: the 14-day prompt-loss window is down to a single weak_title reject, the historical llm_error and 429 problems are already owned by open review branches or doctrine dead-ends, and every substantive reach lever the evidence supports already sits in one of 203 unmerged proposals \u2014 the bottleneck is human review throughput, not another branch.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap owner-only channel row: one settings edit carries the ask on every profile visit permanently. It gains new weight now that classic follow-ups will drive more readers back to profile-linked evergreen posts.",
+        "title": "Review and merge the open reach-proposal backlog",
+        "description": "203 proposal branches are parked unmerged while the binding work (reach into the live receive path) is exactly what most of them implement. Merging even the strongest handful \u2014 cross-link block, series mechanism, measured tag-reach, publish-timing loop \u2014 does more for reach than any new branch, because an unmerged proposal earns nothing.",
+        "owner_action": "Review the open evolve/* branches and merge the ones serving step 4 (the 2026-12-28 cross-link, series, tag-reach and publish-timing proposals are the evidence-backed core).",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches with `git branch -r | grep evolve/`.",
+          "Step 2: Review each diff against the doctrine, prioritising proposals that touch the receive path's reach (cross-links, series, timing, tags).",
+          "Step 3: Merge the accepted ones before this cycle proposes further overlapping work."
+        ]
+      },
+      {
+        "title": "Put the receive address in the dev.to profile bio (carried from the standing table)",
+        "description": "Still the one cheap owner-only channel row: one settings edit carries the ask on every profile visit permanently, at zero code cost.",
         "owner_action": "Paste the Solana address from status.payout_public.address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
@@ -46,61 +57,53 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish into the shapes and subjects readers measurably prefer (problem-workaround, avg 428.1 on n=19), and mine the proven demand the account already owns.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); also Principle 2: rank work by what actually runs, and a proposal the owner never merges runs zero times.",
     "evidence": [
-      "article_stats.best_views = 4478 ('Reading Twitter Without X...', a problem-workaround post) \u2014 the account's reach is top-heavy and evergreen, but _followup_target only looks within followup_window_hours = 48",
-      "article_interest: problem-workaround n=19 avg_engagement=428.1, the dominant proven archetype; preferred_archetypes() = ['problem-workaround']",
-      "backfill.remaining = 0 and receipt_check.known_without_footer = 0, so the 4,478-view post already carries the footer \u2014 a sequel's inline backlink sends new readers to a live receive path",
-      "recent proposals already mine the 48h window ('The follow-up path', 'evergreen-refresh lane') but nothing targets the all-time winners; newsletter last published 2026-12-25 while article_daily shows steady daily output, so publishing capacity exists"
+      "Drafts lost to a prompt (last 14 days): weak_title=1 (the only gate loss in the window; prompt fixes are working)",
+      "article_rejects.counts total 134, of which llm_error=84 \u2014 historical, and an LLM-retry fix already sits in an open 2026-12-28 proposal, so repeating it is a listed dead end",
+      "backfill.skipped = 5 posts, all '429 Client Error' \u2014 the doctrine explicitly forbids retry/backoff here; the next hourly cycle is the retry",
+      "receipt_check.coverage_complete = None with last_reason 'partially_verified' \u2014 an observation outage, not a code defect this cycle can patch",
+      "wallet.received_total_usd = 0.0, other_assets empty \u2014 the ask is not the constraint; reach is, and every no-secret/no-owner-action reach channel in the doctrine table is built",
+      "203 prior proposals are open and none merged \u2014 including the cross-link block, series mechanism, tag-reach, measured title-shape loop, publish-timing loop, demand-signal sourcing, and title-salvage mechanisms, i.e. the levers this brief's evidence points at are already drafted and waiting",
+      "PROMPT FOCUS names one 'title has ALL-CAPS word' loss in 14 days \u2014 below any bar that justifies rewriting _SYSTEM again, and prior ALL-CAPS example tweaks are explicitly named as the failure pattern to stop repeating"
     ],
-    "money_path": "The new post carries the footer via devto.publish as always, and its mandatory inline backlink routes its readers to the account's highest-traffic post, which is already footered \u2014 reach multiplied into an existing live receive path.",
-    "verify": "No test file edit is possible this cycle (bot/tests.py content unavailable), so verify by status next cycles: after a cycle where no recent post clears followup_min_views=40 in 48h, article_history.classic_followup_at should be set and followed_up_ids should gain the top post's id; the resulting post should appear in article_history with _followup_of set, and article_interest should gain another problem-workaround row. Add a unit test pinning _classic_target() to a fake published list (only the old high-view post qualifies, cadence gate blocks a second pick within 21 days) before merge.",
+    "money_path": "none \u2014 no change proposed; publishing and the footer already run every cycle and the constraint is review backlog, not a missing mechanism",
+    "verify": "Next cycle: article_rejects recent window should stay near zero per gate; if the owner merges any of the open reach branches, article_stats.avg_views and the follow-up counters are the fields that should move",
     "error": null,
     "branch": null,
-    "proposed_version": "1.42.0"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap owner-only channel row: one settings edit carries the ask on every profile visit permanently. It gains new weight now that classic follow-ups will drive more readers back to profile-linked evergreen posts.",
+      "title": "Review and merge the open reach-proposal backlog",
+      "description": "203 proposal branches are parked unmerged while the binding work (reach into the live receive path) is exactly what most of them implement. Merging even the strongest handful \u2014 cross-link block, series mechanism, measured tag-reach, publish-timing loop \u2014 does more for reach than any new branch, because an unmerged proposal earns nothing.",
+      "owner_action": "Review the open evolve/* branches and merge the ones serving step 4 (the 2026-12-28 cross-link, series, tag-reach and publish-timing proposals are the evidence-backed core).",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches with `git branch -r | grep evolve/`.",
+        "Step 2: Review each diff against the doctrine, prioritising proposals that touch the receive path's reach (cross-links, series, timing, tags).",
+        "Step 3: Merge the accepted ones before this cycle proposes further overlapping work."
+      ],
+      "discovered_at": "2026-12-29T00:04:42.974677+00:00"
+    },
+    {
+      "title": "Put the receive address in the dev.to profile bio (carried from the standing table)",
+      "description": "Still the one cheap owner-only channel row: one settings edit carries the ask on every profile visit permanently, at zero code cost.",
       "owner_action": "Paste the Solana address from status.payout_public.address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings/profile.",
         "Step 2: Paste the address and save. No API key, account or processor is involved."
       ],
-      "discovered_at": "2026-12-28T19:05:25.095211+00:00"
+      "discovered_at": "2026-12-29T00:04:42.974677+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 163,
+  "last_cycle_seconds": 33,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2961,7 +2964,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-28T23:04:27.924780+00:00",
+    "checked_at": "2026-12-29T00:04:10.959634+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3797,7 +3800,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-28T23:07:10.319607+00:00",
+    "last_run": "2026-12-29T00:04:43.118527+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3807,30 +3810,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-28T23:07:10.510426+00:00",
+    "last_run": "2026-12-29T00:04:43.425372+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4579420,
-        "at": "2026-12-28T11:10:00.293481+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-28T11:10:00.293481+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-28T11:10:00.293481+00:00",
-        "ok": true
-      },
-      {
-        "id": 5361912,
-        "at": "2026-12-28T11:10:00.293481+00:00",
-        "ok": true
-      },
       {
         "id": 5027243,
         "at": "2026-12-28T12:10:05.067037+00:00",
@@ -4037,11 +4020,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-28T23:07:10.510426+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-28T23:07:10.510426+00:00",
         "ok": true
@@ -4060,6 +4038,31 @@
         "id": 5194050,
         "at": "2026-12-28T23:07:10.510426+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-29T00:04:43.425372+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-29T00:04:43.425372+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-29T00:04:43.425372+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2026-12-29T00:04:43.425372+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-29T00:04:43.425372+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4067,7 +4070,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.0
+    "oldest_check_age_hours": 11.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4080,7 +4083,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

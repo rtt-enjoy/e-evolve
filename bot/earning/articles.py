@@ -466,6 +466,16 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 			article["title"] = better
 		else:
 			return _reject("weak_title", ", ".join(title_issues))
+	else:
+		# The gate is happy but the shape may still be one this audience does
+		# not read. 36% of this account's posts sit in the shapeless 'other'
+		# bucket at a fraction of the proven shape's engagement, and nothing
+		# downstream ever noticed. One cheap retitle, gated on the measured
+		# winner -- the body is never touched, and a refused steer costs the
+		# same single call a weak-title rewrite already budgeted for.
+		steered = _steer_archetype(llm, article, status)
+		if steered:
+			article["title"] = steered
 
 	problems = _format_problems(article["body_markdown"])
 	if problems:
@@ -533,6 +543,46 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 	return candidate
 
 
+def _steer_archetype(llm: Any, article: dict, status: dict) -> Optional[str]:
+	"""One retitle toward the account's proven best shape, when the draft missed it.
+
+    Source-order steering (_prefer_proven_archetypes) picks which story gets
+    written; it cannot control what shape the model then writes it in. The
+    interest report says a third of published posts landed shapeless, so this
+    inspects the finished title with the same classifier that scored the
+    history and, only when the title reads as 'other' or as the measured
+    worst archetype, asks for one rewrite framed as the top performer.
+
+    Routing through ``_revise_title`` keeps every property the weak-title
+    gate already guarantees: the candidate must clear _title_problems or it
+    is discarded and the original title stands. A steer never softens a
+    gate -- it is an extra chance, not a bypass. Deterministic trigger, at
+    most one LLM call, and None whenever the interest report is too thin to
+    steer on (same guard as _audience_guidance).
+	"""
+	report = status.get("article_interest") or {}
+	preferred = devto_stats.preferred_archetypes(report)
+	if not preferred:
+		return None
+	best = preferred[0]
+	worst = str(report.get("worst_archetype", ""))
+	if worst == best:
+		return None
+	title = str(article.get("title", ""))
+	kind = devto_stats.classify(title)
+	if kind not in ("other", worst):
+		return None
+	frame = _ARCHETYPE_ANGLES.get(best, "")
+	if not frame:
+		return None
+	problems = [
+		f"the title reads as a '{kind}' shape, which has earned far less "
+		f"engagement on this account than '{best}'",
+	]
+	log.info("[articles] title shape '%s' misses proven '%s' -- steering", kind, best)
+	return _revise_title(llm, article, problems)
+
+
 # What each archetype means as a writing instruction. Kept next to the prompt
 # builder because this is editorial direction, not analysis -- the analysis
 # lives in devto_stats.
@@ -596,7 +646,14 @@ def _audience_guidance(status: dict) -> str:
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
-		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
+		if rank == 0:
+			lead = ("is this account's single best-performing shape by a wide "
+					"margin. Frame THIS article in that shape unless the source "
+					"material genuinely cannot support it -- and if you choose a "
+					"different shape anyway, the title must still name the concrete "
+					"problem, failure, or question at stake")
+		else:
+			lead = "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
 
 	weak = str(report.get("worst_archetype", ""))

@@ -326,6 +326,9 @@ def publish(article: dict, api_key: str) -> dict:
 			"title": article.get("title", "Untitled")[:80],
 			"body_markdown": article.get("body_markdown", ""),
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+			# A translation declares its original here, so search engines credit
+			# the source post rather than splitting its ranking across copies.
+			"canonical_url": str(article.get("canonical_url", "") or ""),
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],
 		}

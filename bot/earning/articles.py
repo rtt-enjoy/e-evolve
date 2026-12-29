@@ -634,7 +634,44 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Persist what each SUBJECT has earned here, so source selection can steer
+	# on the account's real demand rather than the coarse archetype shape.
+	_history(status)["subject_weights"] = _subject_weights(published)
 	return published
+
+
+def _subject_weights(published: list) -> dict:
+	"""Map subject tag -> normalised views across the posts that carry it.
+
+	A post's views belong to its subject, not to the archetype label the
+	classifier guessed, so this reads the tags the post actually shipped with.
+	Each post contributes its views split evenly across its own tags, then the
+	posts per tag are averaged: a tag that earned views on every post ranks
+	above one that earned them all on a single fluke. Bounded to tags seen on
+	at least two posts so one lucky article cannot own the signal (Principle
+	3j sample discipline). Never raises; an empty list yields {}.
+	"""
+	try:
+		per_tag: dict[str, list[float]] = {}
+		for post in published if isinstance(published, list) else []:
+			if not isinstance(post, dict):
+				continue
+			views = float(post.get("page_views") or 0)
+			tags = [str(t).lower() for t in (post.get("tags") or []) if str(t).strip()]
+			if not tags:
+				continue
+			share = views / len(tags)
+			for tag in tags:
+				per_tag.setdefault(tag, []).append(share)
+		# Normalise to 0..1 against the strongest subject so the bonus stays a
+		# tiebreak below the authority gap in trending._AUTHORITY.
+		qualified = {t: sum(v) / len(v) for t, v in per_tag.items() if len(v) >= 2}
+		top = max(qualified.values(), default=0.0)
+		if top <= 0:
+			return {}
+		return {t: round(v / top, 3) for t, v in sorted(qualified.items(), key=lambda kv: -kv[1])}
+	except Exception:
+		return {}
 
 
 def _followup_target(status: dict, api_key: str) -> Optional[dict]:
@@ -801,6 +838,7 @@ def _pick_source(status: dict) -> Optional[dict]:
 	# filtered: a proven archetype is a tiebreak among good sources, and
 	# filtering on it would starve the pool on a quiet day.
 	candidates = _prefer_proven_archetypes(candidates, status)
+	candidates = _prefer_proven_subjects(candidates, status)
 
 	for item in candidates:
 		url_key = trending._canonical_url(item.get("url", ""))
@@ -858,6 +896,38 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 
 	ordered = sorted(candidates, key=key)
 	log.info("[articles] source order steered toward %s", ", ".join(preferred))
+	return ordered
+
+
+def _prefer_proven_subjects(candidates: list, status: dict) -> list:
+	"""Nudge sourcing toward subjects this account's readers already paid attention to.
+
+	Unlike the archetype bonus (a shape guess from the title), this matches the
+	candidate's words against the tags of past posts weighted by the views those
+	posts earned. One daily pick is the whole day's reach, so a subject the
+	audience has repeatedly read (problem-workaround material on twitter,
+	selfhosting, nginx) is worth more than a same-shape story on a subject that
+	has never drawn a reader here. The bonus is capped below the archetype
+	bonus's own ceiling so authority still wins mismatches; empty weights (a
+	fresh account, or the stats fetch failed) leave the list untouched.
+	"""
+	weights = (_history(status).get("subject_weights") or {})
+	if not weights:
+		return candidates
+
+	_SUBJECT_BONUS_MAX = 10.0  # below _ARCHETYPE_BONUS: subject breaks ties last
+
+	def key(item):
+		words = set(trending.normalize_title(item.get("title", "")).split())
+		hit = max(
+			(float(weights.get(tag, 0.0)) for tag in weights if tag in words),
+			default=0.0,
+		)
+		return -(hit * _SUBJECT_BONUS_MAX)
+
+	ordered = sorted(candidates, key=lambda it: (key(it), float(it.get("score", 0))))
+	log.info("[articles] source order steered by proven subjects (top: %s)",
+			 next(iter(weights), "none"))
 	return ordered
 
 

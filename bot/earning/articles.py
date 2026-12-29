@@ -126,12 +126,20 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
 - 25-70 characters. Long titles get truncated in the dev.to feed and on social cards.
 - Lead with the concrete thing at stake. A reader scanning a feed must learn what
   they gain or avoid within the first four words.
-- Use ONE of these proven shapes, whichever fits the content honestly:
-  * The specific failure: "The Postgres Index That Made Queries Slower"
-  * The corrected belief: "I Was Wrong About Async Context Managers"
-  * The concrete number: "Three Retry Bugs That Survive Code Review"
-  * The direct question a reader is already asking: "Why Is Your Docker Build Slow?"
+- DEFAULT to the problem-and-escape shape: name the concrete thing that
+  breaks, so the reader recognises their own situation, and signal the way
+  out. "The Postgres Index That Made Queries Slower", "Your Python Retry
+  Loop Is Lying To You", "Reading Twitter Without X". This shape is the
+  strongest evidence-backed instruction you have: it is what earns the most
+  engagement here by a wide margin. Use another shape ONLY when the source
+  contains no real problem to name.
+- If no failure applies, one of these fallbacks, in this order:
   * The mechanism revealed: "How Rate Limiters Actually Drop Your Requests"
+  * The corrected belief: "I Was Wrong About Async Context Managers"
+  * The direct question a reader is already asking: "Why Is Your Docker Build Slow?"
+- Whatever the shape, the first four words must name a concrete technology,
+  error, or situation. Never open with an abstraction ("Better", "Why You
+  Should", "The Importance Of").
 - Name a real technology, error, or mechanism. "Better Python Code" is invisible;
   "Your Python Retry Loop Is Lying To You" is not.
 - Create a curiosity gap and then PAY IT OFF in the body. Never promise something
@@ -507,10 +515,12 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"Current title: {data.get('title', '')}\n"
 		f"Problems with it: {'; '.join(problems)}\n\n"
 		f"Article opening for context:\n{opening}\n\n"
-		"Follow the TITLE rules in the system prompt exactly: "
+		"The strongest title here names a concrete problem and signals the escape "
+		"route: the reader recognises their own broken situation in the first four "
+		"words. Follow the TITLE rules in the system prompt exactly: "
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
-		"ALL-CAPS, no colon-subtitle padding.\n\n"
+		"ALL-CAPS words, no colon-subtitle padding.\n\n"
 		'Respond with ONLY this JSON: {"title": "..."}'
 	)
 	try:

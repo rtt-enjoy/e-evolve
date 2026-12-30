@@ -18,7 +18,7 @@ from typing import Any
 
 import requests
 
-from . import payout
+from . import covers, payout
 
 log = logging.getLogger(__name__)
 
@@ -313,6 +313,10 @@ def publish(article: dict, api_key: str) -> dict:
     footer is appended to what they approved.
     """
 	article = payout.add_footer(dict(article))
+	# The cover is attached here for the same reason the footer is: one call
+	# site, after every gate, and both products get it for free. It is purely
+	# cosmetic reach — a feed card with an image — and attach never raises.
+	article = covers.attach(article)
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.
 	article["title"] = fix_title_casing(article.get("title", "")) or "Untitled"
@@ -330,6 +334,11 @@ def publish(article: dict, api_key: str) -> dict:
 			"tags": article.get("tags", ["python", "automation"])[:4],
 		}
 	}
+	# Forem accepts cover_image as an article field. Only sent when a real URL
+	# was produced; an empty value would blank a card that worked before.
+	cover = str(article.get("cover_image") or "").strip()
+	if cover:
+		payload["article"]["cover_image"] = cover
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)

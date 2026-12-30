@@ -30,9 +30,15 @@ _DEFAULTS = {
 	# UTC + publish_utc_offset_hours (9 = KST). A fixed offset, not a zone name,
 	# so nothing depends on tzdata being installed on the runner. Set until <=
 	# from to lift the restriction. `force articles N` ignores the window.
-	"publish_utc_offset_hours": 9,
-	"publish_from_hour": 6,
-	"publish_until_hour": 12,
+	# Publish into the readers' day, not the owner's. 06:00-12:00 KST was
+	# 21:00-03:00 UTC: dev.to's US/EU readership was asleep for every post's
+	# first hours, which is when the feed decides how many people ever see it.
+	# 13:00-17:00 UTC is morning in the Americas and afternoon in Europe.
+	# Reach experiment 2026-12-30: watch article_stats.avg_views for ~14 posts;
+	# a flat average means revert these three lines (config can also override).
+	"publish_utc_offset_hours": 0,
+	"publish_from_hour": 13,
+	"publish_until_hour": 17,
 	"source_max_age_hours": 24,
 	# How many past titles/sources to remember for duplicate detection.
 	"history_limit": 200,

@@ -36,6 +36,12 @@ _DEFAULTS = {
 	"items_per_issue": 7,
 	"min_items": 4,
 	"source_max_age_hours": 168,
+	# Same audience window as articles (13:00-17:00 UTC). The digest publishes
+	# when its 168h cadence expires, which lands on a different UTC hour every
+	# week; this pins the actual publish inside the hours the readership is
+	# awake. until <= from disables the check.
+	"publish_from_hour": 13,
+	"publish_until_hour": 17,
 	"history_limit": 200,
 	"min_words": 500,
 	# Empty means today's behaviour: a general developer digest. Set it to angle
@@ -122,6 +128,20 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			return []
 	else:
 		log.info("[newsletter] cadence bypassed by 'force newsletter' command")
+
+	# Audience window, after the cadence gate: due is necessary but not
+	# sufficient. An hourly-cadence bot fires the moment the timer expires,
+	# so without this the publish hour drifts week to week on the timer, not
+	# on when readers are present. Bypassed by 'force newsletter' like the
+	# cadence itself.
+	from_h = int(cfg.get("publish_from_hour", 0))
+	until_h = int(cfg.get("publish_until_hour", 0))
+	if not forced and until_h > from_h:
+		hour = datetime.now(timezone.utc).hour
+		if not (from_h <= hour < until_h):
+			log.info("[newsletter] outside the audience window (%02d:00-%02d:00 UTC) — waiting",
+					 from_h, until_h)
+			return []
 
 	if not llm:
 		log.warning("[newsletter] no LLM available — publishing nothing")

@@ -118,6 +118,7 @@ Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
   "description": "one-sentence summary (max 150 chars)",
+  "archetype": "the one shape this article commits to, e.g. problem-workaround",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
 }
@@ -577,21 +578,36 @@ _ARCHETYPE_ANGLES = {
 def _audience_guidance(status: dict) -> str:
 	"""Extra prompt text describing what this account's readers actually read.
 
-    Empty until the interest report is backed by enough posts to be a signal
-    rather than a coincidence -- steering the model on an all-zero history would
-    just entrench whatever happened to be published first.
+    Never empty: even with no measured history it still requires the draft to
+    commit to one named archetype shape. Before the commitment existed the
+    model drifted into whatever it reached for, and a third of the catalogue
+    landed in the unclassifiable 'other' bucket -- which starved the very
+    interest signal this guidance is meant to serve.
     """
 	report = status.get("article_interest") or {}
 	preferred = devto_stats.preferred_archetypes(report)
-	if not preferred:
-		return ""
-
 	lines = [
 		"",
 		"",
-		"AUDIENCE EVIDENCE -- measured from this account's own published posts, "
-		"not a guess. Weight it above your instinct about what 'should' do well:",
+		"ANGLE -- commit this article to exactly ONE shape and write the whole "
+		"piece to it: the title, the opening problem, and the section order must "
+		"all serve that one shape. Do not drift between shapes halfway.",
 	]
+	if not preferred:
+		# No measured history yet. Requiring a named shape anyway keeps the
+		# choice deliberate and the label recordable; default to the shape the
+		# account is built around rather than leaving it to instinct.
+		lines.append(
+			"- No measured preference yet, so default to 'problem-workaround' "
+			"unless the source genuinely does not fit it."
+		)
+	else:
+		lines.append(
+			"AUDIENCE EVIDENCE -- measured from this account's own published "
+			"posts, not a guess. Weight it above your instinct about what "
+			"'should' do well:"
+		)
+
 	for rank, name in enumerate(preferred):
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
@@ -607,8 +623,12 @@ def _audience_guidance(status: dict) -> str:
 		)
 
 	lines.append(
-		"Apply this to the ANGLE and the TITLE. Do not mention this evidence, "
-		"the account, or its statistics anywhere in the article."
+		"- Put the name of your chosen shape in the JSON \"archetype\" field. "
+		"Never invent a shape that is not listed above."
+	)
+	lines.append(
+		"Do not mention this evidence, the account, or its statistics anywhere "
+		"in the article."
 	)
 	return "\n".join(lines)
 
@@ -881,6 +901,14 @@ def _record_publish(status: dict, article: dict) -> None:
 		if not value:
 			continue
 		bounded_append(hist.setdefault(key, []), value, limit)
+
+	# Record the shape this article was written to. article_interest only
+	# classifies titles after the fact, which left a third of the catalogue in
+	# 'other'; this is the decision actually made at draft time, kept in the
+	# bounded history so the steering signal can be checked against it.
+	kind = str(article.get("archetype", "")).strip()
+	if kind:
+		bounded_append(hist.setdefault("archetypes", []), kind, limit)
 
 	# Remember which post we already mined for a follow-up, so the same winner is
 	# not followed up every cycle for as long as it stays the top performer.

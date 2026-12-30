@@ -697,6 +697,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
+		+ _audience_guidance(status)
 	)
 
 	try:

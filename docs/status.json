@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T04:40:23.621512+00:00",
-  "total_runs": 3661,
+  "last_run": "2026-12-30T05:40:23.093920+00:00",
+  "total_runs": 3662,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,78 +33,56 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed this cycle: every substantive reach lever the evidence supports already has an open, unmerged review branch, so the bottleneck is human review capacity, not a missing idea \u2014 and a 205th competing branch would add to the pile that produced 204 stale proposals.",
+    "summary": "No change proposed this cycle: every evidence-backed reach lever the brief supports already exists as an unmerged review branch, so another proposal would duplicate parked work while the real bottleneck is review throughput.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Triage the 204 open evolve branches \u2014 merge or close them",
-        "description": "The system's highest-leverage reach changes (two-per-day cadence, proven-archetype steering, deterministic title repair, llm_error recovery) are all written and parked on review branches. Merging even a handful puts the measured problem-workaround steering into production weeks sooner than any new proposal could.",
-        "owner_action": "Review the open evolve/* branches newest-first and either merge or explicitly close each, so future cycles propose against a clean slate instead of duplicating parked work.",
+        "title": "Merge the parked reach branches newest-first instead of accumulating more",
+        "description": "203 open branches already contain the two-per-day cadence, proven-archetype steering scaled by sample size, deterministic title repair, llm_error recovery, cross-linking, the hub post, catalogue retitling and reader-demand mining. Any of these merged beats a new proposal, because each addresses a measured loss (llm_error=84, weak_title=19) or the 6.6x archetype engagement gap that no fresh edit can reach faster.",
+        "owner_action": "Review open evolve/* branches newest-first and merge or explicitly close each; start with 2026-12-29/30 and close unread the near-identical title-microtweak branches the doctrine already marks exhausted.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches: git branch -r | grep evolve/ (204 as of 2026-12-30).",
-          "Step 2: Start with 2026-12-29's archetype-bonus and 2026-12-30's cadence branches \u2014 they are the ones the article_interest evidence directly supports (problem-workaround avg 428.7 vs under 80 elsewhere).",
-          "Step 3: Close the near-identical title-microtweak branches unread; the doctrine already records that theme as exhausted."
+          "Step 1: git branch -r | grep evolve/ and sort newest-first.",
+          "Step 2: Merge the archetype-bonus, cadence, and llm_error-repair branches; they directly target article_interest and article_rejects evidence.",
+          "Step 3: Close duplicate title-tweak branches unread so future cycles stop re-deriving them."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2), and Principle 3j sample discipline on the steering signal",
     "evidence": [
-      "PRIOR PROPOSALS = 204 distinct open branches, none merged; they already cover cadence, archetype steering, title mechanics, tag reach, series, hub, evergreen refresh, translation, sourcing lanes, and llm_error recovery",
-      "article_rejects.counts: weak_title=1 in the last 14 days \u2014 the prompt-ledger signal is nearly quiet, so a prompt edit is not the binding loss",
-      "article_interest: problem-workahead n=19 avg_engagement=428.7 vs all other archetypes under 80 \u2014 the steering change that serves this is already proposed (2026-12-29 archetype-bonus and proven-subject branches)",
-      "receipt_check.covered/published_total = 50/94, coverage_complete=False \u2014 the receive path observation is still incomplete, which is waiting on cycles, not on new code",
-      "last_evolution_branch = 'evolve/1.41.1-20261230-034104' with evolution_pending_review=true \u2014 yesterday's proposal is still unreviewed"
+      "article_rejects.counts = {'llm_error': 84, 'empty_draft': 25, 'weak_title': 19, 'fabricated': 5} \u2014 the dominant losses already have structural fixes parked",
+      "article_interest: problem-workaround n=19 avg_engagement=428.7 vs all other archetypes under 80 \u2014 archetype steering branches already written (2026-12-29)",
+      "receipt_check.covered / published_total = 50 / 94, coverage_complete = False \u2014 receive path verification is still mid-coverage, per Principle 3g",
+      "wallet.received_total_usd = 0.0 with other_assets = {} \u2014 problem is reach/audience fit, not the ask",
+      "suggestions[0] = 'Triage the 204 open evolve branches \u2014 merge or close them' (discovered 2026-12-30)",
+      "PROMPT FOCUS: weak_title lost 1 draft in 14 days ('title has ALL-CAPS word' x1) \u2014 below the bar for any prompt redesign"
     ],
-    "money_path": "reach-only (and only after review); no merged change this cycle means nothing reaches readers",
-    "verify": "Next cycle, check that PRIOR PROPOSALS shrinks (branches merged or closed); any merged reach proposal should move article_daily.published and, within days, article_interest on its target archetype",
+    "money_path": "none this cycle. The receive path is live (payout.live = true) and backfill.remaining = 0, so every reader can pay. All remaining upside flows through reach, and the highest-leverage reach changes are already written and awaiting review; publishing a new variation now would not put the address in front of a single additional reader.",
+    "verify": "Owner merges a handful of the newest evidence-aligned branches (2026-12-29/30 archetype-bonus, cadence, llm_error structural repair). Next cycles should show article_daily.published rising toward 2, article_rejects.counts['llm_error'] flattening, and receipt_check.covered climbing toward published_total = 94.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 67,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (67 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Triage the 204 open evolve branches \u2014 merge or close them",
-      "description": "The system's highest-leverage reach changes (two-per-day cadence, proven-archetype steering, deterministic title repair, llm_error recovery) are all written and parked on review branches. Merging even a handful puts the measured problem-workaround steering into production weeks sooner than any new proposal could.",
-      "owner_action": "Review the open evolve/* branches newest-first and either merge or explicitly close each, so future cycles propose against a clean slate instead of duplicating parked work.",
+      "title": "Merge the parked reach branches newest-first instead of accumulating more",
+      "description": "203 open branches already contain the two-per-day cadence, proven-archetype steering scaled by sample size, deterministic title repair, llm_error recovery, cross-linking, the hub post, catalogue retitling and reader-demand mining. Any of these merged beats a new proposal, because each addresses a measured loss (llm_error=84, weak_title=19) or the 6.6x archetype engagement gap that no fresh edit can reach faster.",
+      "owner_action": "Review open evolve/* branches newest-first and merge or explicitly close each; start with 2026-12-29/30 and close unread the near-identical title-microtweak branches the doctrine already marks exhausted.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches: git branch -r | grep evolve/ (204 as of 2026-12-30).",
-        "Step 2: Start with 2026-12-29's archetype-bonus and 2026-12-30's cadence branches \u2014 they are the ones the article_interest evidence directly supports (problem-workaround avg 428.7 vs under 80 elsewhere).",
-        "Step 3: Close the near-identical title-microtweak branches unread; the doctrine already records that theme as exhausted."
+        "Step 1: git branch -r | grep evolve/ and sort newest-first.",
+        "Step 2: Merge the archetype-bonus, cadence, and llm_error-repair branches; they directly target article_interest and article_rejects evidence.",
+        "Step 3: Close duplicate title-tweak branches unread so future cycles stop re-deriving them."
       ],
-      "discovered_at": "2026-12-30T04:40:57.897389+00:00"
+      "discovered_at": "2026-12-30T05:40:52.961717+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 161,
+  "last_cycle_seconds": 31,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2953,7 +2931,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T04:40:23.986649+00:00",
+    "checked_at": "2026-12-30T05:40:23.311431+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3789,7 +3767,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T04:43:03.855941+00:00",
+    "last_run": "2026-12-30T05:40:53.217589+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3799,30 +3777,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-30T04:43:04.042622+00:00",
+    "last_run": "2026-12-30T05:40:53.388097+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4740283,
-        "at": "2026-12-29T17:02:44.386303+00:00",
-        "ok": true
-      },
-      {
-        "id": 5162273,
-        "at": "2026-12-29T18:02:10.816680+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-29T18:02:10.816680+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-29T18:02:10.816680+00:00",
-        "ok": true
-      },
       {
         "id": 4356423,
         "at": "2026-12-29T18:02:10.816680+00:00",
@@ -4029,11 +3987,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T04:43:04.042622+00:00",
-        "ok": true
-      },
-      {
         "id": 4971614,
         "at": "2026-12-30T04:43:04.042622+00:00",
         "ok": true
@@ -4052,6 +4005,31 @@
         "id": 5296935,
         "at": "2026-12-30T04:43:04.042622+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T05:40:53.388097+00:00",
+        "ok": true
+      },
+      {
+        "id": 5371570,
+        "at": "2026-12-30T05:40:53.388097+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2026-12-30T05:40:53.388097+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2026-12-30T05:40:53.388097+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2026-12-30T05:40:53.388097+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4059,7 +4037,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.7
+    "oldest_check_age_hours": 11.6
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4072,7 +4050,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

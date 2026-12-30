@@ -214,6 +214,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		log.info("[newsletter] removed %d fabricated spec table(s)", dropped)
 
 	issue["body_markdown"] = _ensure_sources(issue["body_markdown"], items)
+	issue["body_markdown"] = _further_reading(issue["body_markdown"], status)
 
 	problems = _digest_problems(issue["body_markdown"], items, cfg)
 	if problems:
@@ -308,6 +309,47 @@ def _ensure_sources(body: str, items: list[dict]) -> str:
 		for i in missing
 	]
 	return body.rstrip() + "\n\n## Also Covered\n\n" + "\n".join(lines) + "\n"
+
+
+def _further_reading(body: str, status: dict) -> str:
+	"""Append links to this account's proven best posts.
+
+    The digest earns readers every week and, until now, sent every one of
+    them off-account at the last source line. The posts that measurably hold
+    this audience all carry the support footer, so linking the top few
+    routes existing reach toward the receive path instead of ending it at
+    the final section. Deterministic -- no LLM call, for the same reason the
+    footer itself is a template: a model rewriting links to live posts can
+    invent URLs, and nothing downstream would catch it.
+
+    Posts the model already linked are skipped, and the block is appended
+    only when measured traffic says there is something proven to send
+    readers to. Never raises: a missing stats snapshot costs the block, not
+    the issue.
+    """
+	try:
+		stats = status.get("article_stats") or {}
+		links = []
+		for post in stats.get("top_posts") or []:
+			if not isinstance(post, dict):
+				continue
+			title = str(post.get("title", "")).strip()
+			url = str(post.get("url", "")).strip()
+			if title and url and url not in body:
+				links.append(f"- [{title}]({url})")
+			if len(links) >= 3:
+				break
+		if not links:
+			return body
+		log.info("[newsletter] added %d further-reading link(s)", len(links))
+		return body.rstrip() + (
+			"\n\n## Further reading\n\n"
+			"Deep dives from this blog that readers keep coming back to:\n\n"
+			+ "\n".join(links) + "\n"
+		)
+	except Exception as exc:                  # pragma: no cover - defensive
+		log.warning("[newsletter] further-reading block skipped: %s", exc)
+		return body
 
 
 def _digest_problems(body: str, items: list[dict], cfg: dict) -> list[str]:

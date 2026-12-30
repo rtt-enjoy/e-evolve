@@ -625,6 +625,23 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 		return []
 	status["article_stats"] = devto_stats.summarize(published)
 	status["article_stats"]["winning_tags"] = devto_stats.winning_tags(published)
+	# The posts that measurably hold the audience. The digest links these so
+	# its readers land on pages that carry the support footer. Views decide
+	# the order; the list is capped small because status.json is committed
+	# hourly and three links is what a reader will actually follow.
+	top = sorted(
+		(p for p in published if int(p.get("page_views") or 0) > 0),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)[:5]
+	status["article_stats"]["top_posts"] = [
+		{
+			"title": str(p.get("title", "")),
+			"url": str(p.get("url", "")),
+			"views": int(p.get("page_views") or 0),
+		}
+		for p in top
+	]
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T15:56:07.109926+00:00",
-  "total_runs": 3673,
+  "last_run": "2026-12-30T16:08:10.999928+00:00",
+  "total_runs": 3674,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,43 +33,45 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Realigns both dev.to products' publish windows from the owner's night (21:00-03:00 UTC) into the audience's working day (13:00-17:00 UTC), because every fresh-feed impression currently lands while dev.to's US/EU readership is asleep \u2014 a reach experiment on the live receive path, not a prompt tweak.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Owns the article publish window. Shifts it from 06:00-12:00 KST (21:00-03:00 UTC, the readers' night) to 13:00-17:00 UTC (morning US, afternoon Europe) so each post's first hours \u2014 when dev.to feed placement is decided \u2014 land in the audience's working day."
-      },
-      {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The weekly digest had no audience-hour gate: it published whenever its 168h timer expired (last issue 10:11 UTC, fine by luck, not by design). Adds the same 13:00-17:00 UTC window so the account's second product stops shipping into the readers' night; 'force newsletter' still bypasses it."
-      }
-    ],
+    "summary": "No change this cycle: every substantive lever on the binding reach step already has an open, unmerged proposal branch awaiting the owner's review, so a 202nd variation would add review noise rather than reach.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Confirm the timing experiment with real per-post data",
-        "description": "dev.to shows page_views per post but the dashboard only keeps lifetime totals; recording views 48h after publish would let the window change be judged on evidence instead of a two-week average, and would later say which publish hour actually earns.",
-        "owner_action": "None required now \u2014 if the avg_views trend is ambiguous after two weeks, consider allowing the bot to re-fetch per-post view deltas for the previous day's posts (it already has the API key and the code path in devto_stats).",
+        "title": "Add the wallet address to the dev.to profile bio",
+        "description": "The doctrine's own channel table names this the one cheap exception: a single manual edit that puts the receive ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the only unbuilt surface needing no account, no processor and no policy change.",
+        "owner_action": "One edit at dev.to/settings: paste the receive address (or a short 'If this saved you time, tips: <address>' line) into the Bio field.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: After ~14 posts under the new window, compare article_stats.avg_views against the current 122.5 baseline.",
-          "Step 2: If flat, revert config/strategy.json articles.publish_* to the old window rather than editing code \u2014 the config keys already override these defaults."
+          "Step 1: Open https://dev.to/settings, edit the profile Bio.",
+          "Step 2: Paste the same address payout_public publishes (Solana, USDT/USDC) so every surface names one receive path.",
+          "Step 3: Save; no bot change is needed \u2014 the next receipt_check cycle will observe the profile-adjacent posts as usual, and the bio persists with no maintenance."
+        ]
+      },
+      {
+        "title": "Review the 201 open evolve/* branches in one pass",
+        "description": "The strongest reach improvements already written \u2014 the llm_error fallback, proven-archetype steering, cross-linking \u2014 have sat unmerged for days while new cycles keep proposing variations of them. A single review pass converts the parked work into reach, or rejects it so future cycles stop circling.",
+        "owner_action": "Triage the open evolve/* branches: merge the few coherent ones (fallback, steering, cross-links), close the rest.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List branches with 'git branch --list \"evolve/*\"'.",
+          "Step 2: Merge at most the three highest-evidence ones (llm_error fallback, archetype steering, cross-link block); close the remainder so the ledger stops re-deriving them.",
+          "Step 3: After merging, watch article_rejects.counts for two cycles: llm_error should flatten and published should hold at 1/day."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); the brief explicitly allows a reach experiment logged as reach work.",
+    "direction": "Checklist step 4 (reach into a live receive path) and Principle 5 \u2014 but served here by not stacking another branch on the same evidence.",
     "evidence": [
-      "article_daily.window = '06:00-12:00 UTC+9' \u2014 with publish_utc_offset_hours=9 this is 21:00-03:00 UTC, overnight for Europe and evening-to-3am for the Americas, where dev.to's reader base sits",
-      "article_stats.avg_views = 122.5 against best_views = 4488 \u2014 the distribution is dominated by evergreen search traffic, meaning the fresh-feed distribution a post gets in its first hours is largely being missed",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the receive path works, so the binding constraint is readers-per-post, which is decided in the feed's first hours",
-      "article_interest.archetypes: problem-workaround n=19 avg_engagement=428.7 vs other n=34 avg=57.4 \u2014 content fit is already steering well; timing is the untested lever",
-      "newsletter last published 2026-12-25T10:11:01Z \u2014 the weekly product ships whenever its 168h cadence expires, with no audience-hour gate at all",
-      "PROMPT FOCUS weak_title lost 1 draft(s) in 14 days with gate finding 'title has ALL-CAPS word' \u2014 a prompt/mechanism theme already covered by several open prior proposals; switching levers"
+      "article_interest: problem-workaround n=19 avg_engagement=428.7 vs worst engineering-culture n=4 avg=48.8 \u2014 the steer exists and is already implemented (_prefer_proven_archetypes, _audience_guidance)",
+      "article_rejects.counts: llm_error=84, empty_draft=25 of total 134 \u2014 the dominant loss, but structural repairs for it already sit in PRIOR PROPOSALS ('two-stage draft fallback' with drafting.py, 'structural repair to the largest measured loss \u2014 llm_error')",
+      "PROMPT FOCUS: weak_title lost 1 draft in 14 days ('title has ALL-CAPS word' x1) \u2014 one lost draft in two weeks is noise, not a failing rule to redesign",
+      "wallet.received_total_usd = 0.0, payout.live = true, receipt_check known_without_footer = 0 \u2014 the receive path is verified and clean; the binding work is purely reach",
+      "PRIOR PROPOSALS contain 201 open branches, and this cycle's candidate ideas are each already present: tag/subject steering ('proven-subject steering to article source selection'), title redesigns (x5 branches), llm_error fallbacks (x2), cross-linking/series (x3), evergreen/translation/pillar lanes (x3), cadence and publish-window changes (x2), newsletter reach alignment (x2)"
     ],
-    "money_path": "reach-only by itself: more first-hour feed impressions on posts that already carry the verified tip footer, so a higher share of the existing 11,395-view audience sees the ask. It widens the top of the funnel the receive path sits under; no change to the ask itself.",
-    "verify": "Next cycle status.json should show article_daily.window = '13:00-17:00 UTC+0' (confirming the new window is live), and the newsletter's next publish_at should fall inside 13:00-17:00 UTC instead of whenever the cadence timer expires. Over the following ~2 weeks, article_stats.avg_views (currently 122.5) is the metric that should move if feed-hour was suppressing reach; if avg_views is flat after ~14 posts, the experiment is honestly negative and the window can be reverted with one config edit.",
+    "money_path": "none \u2014 reach-only work was the candidate, and the specific mechanisms proposed are already parked on open branches; publishing nothing new avoids duplicating them",
+    "verify": "No code change. Next cycle, confirm whether the owner merges or rejects the open prior branches: if the fallback/steering branches merge, article_rejects.counts.llm_error and weak_title should both stop growing, and article_daily.published should hold at 1/day into problem-workaround sources.",
     "error": null,
-    "branch": "evolve/1.42.0-20261230-155703",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -77,19 +79,32 @@
   },
   "suggestions": [
     {
-      "title": "Confirm the timing experiment with real per-post data",
-      "description": "dev.to shows page_views per post but the dashboard only keeps lifetime totals; recording views 48h after publish would let the window change be judged on evidence instead of a two-week average, and would later say which publish hour actually earns.",
-      "owner_action": "None required now \u2014 if the avg_views trend is ambiguous after two weeks, consider allowing the bot to re-fetch per-post view deltas for the previous day's posts (it already has the API key and the code path in devto_stats).",
+      "title": "Add the wallet address to the dev.to profile bio",
+      "description": "The doctrine's own channel table names this the one cheap exception: a single manual edit that puts the receive ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the only unbuilt surface needing no account, no processor and no policy change.",
+      "owner_action": "One edit at dev.to/settings: paste the receive address (or a short 'If this saved you time, tips: <address>' line) into the Bio field.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: After ~14 posts under the new window, compare article_stats.avg_views against the current 122.5 baseline.",
-        "Step 2: If flat, revert config/strategy.json articles.publish_* to the old window rather than editing code \u2014 the config keys already override these defaults."
+        "Step 1: Open https://dev.to/settings, edit the profile Bio.",
+        "Step 2: Paste the same address payout_public publishes (Solana, USDT/USDC) so every surface names one receive path.",
+        "Step 3: Save; no bot change is needed \u2014 the next receipt_check cycle will observe the profile-adjacent posts as usual, and the bio persists with no maintenance."
       ],
-      "discovered_at": "2026-12-30T15:57:03.276255+00:00"
+      "discovered_at": "2026-12-30T16:08:57.016898+00:00"
+    },
+    {
+      "title": "Review the 201 open evolve/* branches in one pass",
+      "description": "The strongest reach improvements already written \u2014 the llm_error fallback, proven-archetype steering, cross-linking \u2014 have sat unmerged for days while new cycles keep proposing variations of them. A single review pass converts the parked work into reach, or rejects it so future cycles stop circling.",
+      "owner_action": "Triage the open evolve/* branches: merge the few coherent ones (fallback, steering, cross-links), close the rest.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List branches with 'git branch --list \"evolve/*\"'.",
+        "Step 2: Merge at most the three highest-evidence ones (llm_error fallback, archetype steering, cross-link block); close the remainder so the ledger stops re-deriving them.",
+        "Step 3: After merging, watch article_rejects.counts for two cycles: llm_error should flatten and published should hold at 1/day."
+      ],
+      "discovered_at": "2026-12-30T16:08:57.016898+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 57,
+  "last_cycle_seconds": 46,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2947,7 +2962,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T15:56:07.445244+00:00",
+    "checked_at": "2026-12-30T16:08:11.212334+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3415,8 +3430,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261230-155703",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 93,
     "total_views": 11395,
@@ -3783,30 +3798,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T15:57:03.504830+00:00",
+    "last_run": "2026-12-30T16:08:57.126372+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-30T15:57:03.718459+00:00",
+    "last_run": "2026-12-30T16:08:57.236152+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5361912,
-        "at": "2026-12-30T03:41:04.788493+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2026-12-30T04:43:04.042622+00:00",
-        "ok": true
-      },
       {
         "id": 4840835,
         "at": "2026-12-30T04:43:04.042622+00:00",
@@ -4023,11 +4028,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T15:57:03.718459+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-30T15:57:03.718459+00:00",
         "ok": true
@@ -4046,6 +4046,21 @@
         "id": 5314829,
         "at": "2026-12-30T15:57:03.718459+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T16:08:57.236152+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-30T16:08:57.236152+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-30T16:08:57.236152+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4053,7 +4068,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.3
+    "oldest_check_age_hours": 11.4
   },
   "llm_engine": {
     "main_provider": "glm",

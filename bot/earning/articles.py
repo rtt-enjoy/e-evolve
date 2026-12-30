@@ -1071,13 +1071,42 @@ _HIGH_TRAFFIC_TAGS = {
 }
 
 
+# Broad sibling of a niche tag, used when the boost needs a topical broad tag.
+# A generic "programming" slapped on a privacy write-up reads as tag-spam to a
+# reader who followed the tag, and dev.to ranks relevance too -- so each niche
+# this account actually wins in maps to the broad tag its readers also follow.
+# Only pairs where the sibling is genuinely co-followed; unmatched niche tags
+# fall through to the static defaults below.
+_TAG_SIBLINGS = {
+	"privacy": "security",
+	"infosec": "security",
+	"security": "security",
+	"nginx": "devops",
+	"selfhosting": "linux",
+	"twitter": "webdev",
+	"computervision": "machinelearning",
+	"machinelearning": "ai",
+	"automation": "python",
+}
+
+# Ordered fallback: the broadest, most-followed tags on dev.to.
+_BROAD_DEFAULTS = ["programming", "python", "webdev", "devops", "ai"]
+
+
 def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
-	"""Guarantee the post lands in at least one high-traffic tag.
+	"""Guarantee the post lands in at least TWO high-traffic tags.
 
     dev.to distributes almost entirely by tag. A technically perfect article
     tagged only with niche slugs reaches nobody, which is the single cheapest
     reach bug to fix. ``preferred`` comes from what has actually worked on this
     account, so the account's own history wins over the static list.
+
+    The floor is two broad tags, not one: this account's proven tags are all
+    niche (twitter, selfhosting, privacy, nginx, infosec, computervision), so
+    under a one-tag floor every post was discoverable through a single broad
+    channel at most. Each added tag is chosen topically -- a proven broad tag,
+    then the broad sibling of a niche tag already on the post -- so the extra
+    placement matches the subject instead of reading as generic tag-spam.
     """
 	clean: list[str] = []
 	for tag in tags:
@@ -1085,13 +1114,36 @@ def _boost_tags(tags: list[str], preferred: list[str]) -> list[str]:
 		if slug and slug not in clean:
 			clean.append(slug)
 
-	if not any(t in _HIGH_TRAFFIC_TAGS for t in clean):
-		# Prefer a tag proven on this account, else fall back to the broadest one.
-		boost = next((t for t in preferred if t in _HIGH_TRAFFIC_TAGS), "programming")
-		# Drop the weakest (last) tag rather than exceeding dev.to's 4-tag limit.
-		clean = [boost] + clean[:3]
-		log.info("[articles] added high-traffic tag %r for reach", boost)
+	broad = [t for t in clean if t in _HIGH_TRAFFIC_TAGS]
+	need = 2 - len(broad)
+	if need > 0:
+		# Choice order: a broad tag proven on this account, then the broad
+		# sibling of a niche tag the post already carries, then the static
+		# broadest defaults.
+		choices: list[str] = [t for t in preferred if t in _HIGH_TRAFFIC_TAGS and t not in clean]
+		for tag in clean:
+			sibling = _TAG_SIBLINGS.get(tag)
+			if sibling and sibling not in clean:
+				choices.append(sibling)
+		choices.extend(t for t in _BROAD_DEFAULTS if t not in clean)
 
+		seen: set[str] = set()
+		added: list[str] = []
+		for choice in choices:
+			if need <= 0:
+				break
+			if choice in seen or choice in clean:
+				continue
+			seen.add(choice)
+			added.append(choice)
+			need -= 1
+
+		if added:
+			clean = added + clean
+			log.info("[articles] added high-traffic tag(s) %s for reach",
+					 ", ".join(added))
+
+	# Keep the newest niche tags, never exceed dev.to's 4-tag limit.
 	return clean[:4] or ["programming", "python"]
 
 

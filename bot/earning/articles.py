@@ -126,12 +126,19 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
 - 25-70 characters. Long titles get truncated in the dev.to feed and on social cards.
 - Lead with the concrete thing at stake. A reader scanning a feed must learn what
   they gain or avoid within the first four words.
-- Use ONE of these proven shapes, whichever fits the content honestly:
-  * The specific failure: "The Postgres Index That Made Queries Slower"
+- DEFAULT to the concrete-failure shape. It is the shape readers on this
+  platform demonstrably click, and it forces you to name something specific:
+  "The Postgres Index That Made Queries Slower". If the source describes a
+  real failure, breakage, cost, or footgun, the title states that failure and
+  implies the way out.
+- Use a different shape ONLY when the source genuinely contains no failure:
   * The corrected belief: "I Was Wrong About Async Context Managers"
   * The concrete number: "Three Retry Bugs That Survive Code Review"
   * The direct question a reader is already asking: "Why Is Your Docker Build Slow?"
   * The mechanism revealed: "How Rate Limiters Actually Drop Your Requests"
+  If you reach for one of these, the title must still name a concrete
+  technology and a concrete stake — the fallback shapes are not a licence to
+  go generic.
 - Name a real technology, error, or mechanism. "Better Python Code" is invisible;
   "Your Python Retry Loop Is Lying To You" is not.
 - Create a curiosity gap and then PAY IT OFF in the body. Never promise something
@@ -510,7 +517,9 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		"Follow the TITLE rules in the system prompt exactly: "
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
-		"ALL-CAPS, no colon-subtitle padding.\n\n"
+		"ALL-CAPS, no colon-subtitle padding. Default to the concrete-failure "
+		"shape: state the specific thing that breaks or costs the reader "
+		"something, and imply the way out.\n\n"
 		'Respond with ONLY this JSON: {"title": "..."}'
 	)
 	try:

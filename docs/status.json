@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T07:40:29.324879+00:00",
-  "total_runs": 3664,
+  "last_run": "2026-12-30T07:55:51.791337+00:00",
+  "total_runs": 3665,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,102 +33,62 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful reach lever the evidence supports is already drafted on the 201 open evolve/* branches, so a fresh proposal would duplicate parked work rather than add reach.",
-    "changes_applied": [],
+    "summary": "Adds a deterministic cover-image lane: every published dev.to post gets an auto-generated SVG cover hosted on the already-live GitHub Pages, because dev.to feed and social cards give image-carrying posts far more visual reach and the account's current posts render as bare text cards.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/covers.py",
+        "reason": "New module that deterministically renders a per-article SVG cover into docs/covers/ (a directory this project may write) and returns its GitHub Pages URL, so devto.publish \u2014 the one call site both products converge on \u2014 can attach cover_image with no LLM call, no secret, and no owner action."
+      },
+      {
+        "file": "bot/earning/devto.py",
+        "reason": "devto.publish is the single call site both products pass through (same reason the footer is attached here), so the cover is attached after every gate alongside the footer, and the Forem payload gains cover_image only when a URL was actually produced \u2014 an empty value is never sent."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge the parked reach branches newest-first instead of accumulating more",
-        "description": "The 202 open branches already contain the cadence increase, sample-scaled archetype steering, title repair, llm_error recovery, cross-linking, hub, retitle, translations and reader-demand mining. Each targets a measured loss (llm_error=84, weak_title=19) or the measured problem-workaround engagement gap (428.7 vs 48.8). Merging any of them moves reach immediately; a fresh proposal cannot.",
-        "owner_action": "Review open evolve/* branches newest-first; merge or explicitly close each, closing unread the near-identical title-microtweak branches the doctrine marks exhausted.",
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "The one deferred channel that needs no account, no processor and no policy change; it carries the ask on every profile visit permanently, which matters now that the receive path is live on all posts but the profile is still an unaddressed surface readers reach from every article.",
+        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: git branch -r | grep evolve/ sorted newest-first.",
-          "Step 2: Merge the cadence, archetype-bonus and llm_error-repair branches \u2014 they target article_daily.published=1 and article_rejects directly.",
-          "Step 3: Close duplicate title-tweak branches unread so evolution stops re-deriving them."
-        ]
-      },
-      {
-        "title": "Add the receive address to the dev.to profile bio",
-        "description": "The one cheap owner-only channel left on the doctrine table: one settings edit carries the ask on every profile visit permanently, covering readers who arrive via the profile rather than a post.",
-        "owner_action": "Paste the Solana receive address into the Bio field at dev.to/settings once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the address already published in payout_public.address and save.",
-          "Step 3: (Optional) confirm it renders on the public profile page."
+          "Step 1: Open dev.to/settings and edit the profile Bio.",
+          "Step 2: Paste the masked address shown in status.payout_public and save."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into the live receive path (Principle 5); served here by refusing to add a 202nd competing branch against the same evidence.",
+    "direction": "Step 4 \u2014 reach into a live receive path: widen the funnel ahead of the existing footer (Principle 5); no gate is touched and no new secret is needed.",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=428.7 vs other n=34 avg=57.4 and engineering-culture n=4 avg=48.8 (the 6.6\u20138.8x gap every parked branch targets)",
-      "article_rejects.counts total=134: llm_error=84, empty_draft=25, weak_title=19 \u2014 all three loss classes have open repair branches",
-      "article_stats.avg_views=122.5, best_views=4488 \u2014 reach is concentrated in problem-workaround posts already addressed by cadence/steering/follow-up branches",
-      "PRIOR PROPOSALS: 201 open branches, including cadence-to-two, archetype-bonus scaling, title-candidate pool, deterministic title repair, llm_error retry and two-stage fallback, cross-linking, hub, retitle, translations, evergreen refresh, comment mining, demand mining, series, retention surface, tag-reach, pillar, search-source lane, description discipline",
-      "wallet.received_total_usd = 0.0 and payout.live = true \u2014 the receive path is live and verified; only reach multiplies it",
-      "suggestions[0].title = 'Merge the parked reach branches newest-first instead of accumulating more' \u2014 the system's own last proposal, still unactioned"
+      "wallet.received_total_usd = 0.0 with payout.live = true, so the receive path is live and reach is the binding work",
+      "article_stats.count = 93 with avg_views = 122.5 and best_views = 4488 \u2014 39x the average \u2014 showing feed click-through decides which post earns readers",
+      "article_interest best_archetype = problem-workaround already steered; nothing in the publish path currently affects how a post LOOKS in the feed before the title is read",
+      "status.github_repo/env GITHUB_REPO is already used by bot/dashboard.py, so the Pages base URL for hosting covers is already available with no new secret",
+      "newsletter last published 2026-12-25, 18 issues \u2014 the same bare-text-card deficit applies to both products, so the fix belongs at the shared devto.publish call site"
     ],
-    "money_path": "none \u2014 no change proposed; the receive path (footer on every publish, backfill, receipt_check) is live and verified, and adding a duplicate branch changes no reader-visible artifact",
-    "verify": "Reviewer merges the parked reach branches newest-first (or explicitly closes them); next cycle, article_daily.published should rise above 1 and article_rejects.counts.llm_error / weak_title should stop growing \u2014 none of which a 202nd proposal accelerates",
+    "money_path": "reach-only: covers raise how many people click through to the post, where the existing verified tip footer (receipt_check.covered = 50/94, live) is the receive path; no change to the ask itself",
+    "verify": "Next cycle, earnings-log and the dev.to publish result should show a cover_image URL on every newly published post, and a docs/covers/<slug>.svg file should appear in the commit; the reviewer can also confirm the SVG renders by opening the Pages URL. bot/earning/covers.py is pure and importable, so a smoke test is `python -c \"from bot.earning import covers; a=covers.attach({'title':'Why Is Your Docker Build Slow?'}); print(a['cover_image'])\"` which must print a URL ending in .svg",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261230-075650",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge the parked reach branches newest-first instead of accumulating more",
-      "description": "The 202 open branches already contain the cadence increase, sample-scaled archetype steering, title repair, llm_error recovery, cross-linking, hub, retitle, translations and reader-demand mining. Each targets a measured loss (llm_error=84, weak_title=19) or the measured problem-workaround engagement gap (428.7 vs 48.8). Merging any of them moves reach immediately; a fresh proposal cannot.",
-      "owner_action": "Review open evolve/* branches newest-first; merge or explicitly close each, closing unread the near-identical title-microtweak branches the doctrine marks exhausted.",
+      "title": "Put the wallet address in the dev.to profile bio",
+      "description": "The one deferred channel that needs no account, no processor and no policy change; it carries the ask on every profile visit permanently, which matters now that the receive path is live on all posts but the profile is still an unaddressed surface readers reach from every article.",
+      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: git branch -r | grep evolve/ sorted newest-first.",
-        "Step 2: Merge the cadence, archetype-bonus and llm_error-repair branches \u2014 they target article_daily.published=1 and article_rejects directly.",
-        "Step 3: Close duplicate title-tweak branches unread so evolution stops re-deriving them."
+        "Step 1: Open dev.to/settings and edit the profile Bio.",
+        "Step 2: Paste the masked address shown in status.payout_public and save."
       ],
-      "discovered_at": "2026-12-30T05:40:52.961717+00:00"
-    },
-    {
-      "title": "Add the receive address to the dev.to profile bio",
-      "description": "The one cheap owner-only channel left on the doctrine table: one settings edit carries the ask on every profile visit permanently, covering readers who arrive via the profile rather than a post.",
-      "owner_action": "Paste the Solana receive address into the Bio field at dev.to/settings once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the address already published in payout_public.address and save.",
-        "Step 3: (Optional) confirm it renders on the public profile page."
-      ],
-      "discovered_at": "2026-12-30T07:41:10.294622+00:00"
+      "discovered_at": "2026-12-30T07:56:50.130001+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 141,
+  "last_cycle_seconds": 59,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2978,7 +2938,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T07:40:29.580676+00:00",
+    "checked_at": "2026-12-30T07:55:51.968044+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3446,8 +3406,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261230-075650",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
     "total_views": 11395,
@@ -3814,7 +3774,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T07:42:49.688757+00:00",
+    "last_run": "2026-12-30T07:56:50.310488+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3824,30 +3784,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-30T07:42:49.794453+00:00",
+    "last_run": "2026-12-30T07:56:50.526508+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4859277,
-        "at": "2026-12-29T19:51:56.177496+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2026-12-29T19:51:56.177496+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2026-12-29T20:52:07.508189+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2026-12-29T20:52:07.508189+00:00",
-        "ok": true
-      },
       {
         "id": 5178663,
         "at": "2026-12-29T20:52:07.508189+00:00",
@@ -4054,11 +3994,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T07:42:49.794453+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2026-12-30T07:42:49.794453+00:00",
         "ok": true
@@ -4077,6 +4012,31 @@
         "id": 4356423,
         "at": "2026-12-30T07:42:49.794453+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T07:56:50.526508+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2026-12-30T07:56:50.526508+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2026-12-30T07:56:50.526508+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2026-12-30T07:56:50.526508+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-30T07:56:50.526508+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4084,7 +4044,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.8
+    "oldest_check_age_hours": 11.1
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4097,7 +4057,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

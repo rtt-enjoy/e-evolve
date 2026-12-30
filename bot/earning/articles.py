@@ -362,6 +362,7 @@ def _publish_once(
 				result["source_title"] = source.get("title", "")
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
+					_link_parent(article, result, status, devto_api_key)
 
 	return results, published
 
@@ -725,6 +726,10 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# Kept for _link_parent after publish: the parent's own body, as the stats
+	# fetch read it, so the reciprocal link can be appended without a second
+	# API call.
+	article["_parent"] = target
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
@@ -966,6 +971,47 @@ def _ensure_attribution(article: dict, source: dict) -> dict:
 		"and tradeoffs for practitioners.\n"
 	)
 	article["body_markdown"] = body
+	return article
+
+
+def _link_parent(article: dict, result: dict, status: dict, api_key: str) -> None:
+	"""Link a published follow-up from the proven parent post that earns traffic.
+
+    ``_ensure_backlink`` points the sequel at its parent, but the parent --
+    usually the post holding most of this account's readers, arriving from
+    search -- says nothing about the sequel. This appends a short
+    'Continue reading' section to the parent body, under the same rules as
+    ``backfill``: never edits prose, makes no model call, is skipped on a
+    front-matter body, and leaves the tip footer exactly where the gates put
+    it, so receipt_check keeps seeing the ask. Reach-only: it walks existing
+    readers onto fresh posts that carry the footer.
+    """
+	parent = article.get("_parent") or {}
+	parent_id = parent.get("id")
+	url = str(result.get("url") or "").strip()
+	body = str(parent.get("body_markdown") or "")
+	if not parent_id or not url or not body.strip():
+		return
+	if devto.has_front_matter(body):
+		log.info("[articles] parent %s uses front matter -- series link skipped", parent_id)
+		return
+	if url in body:
+		return
+	title = str(article.get("title") or "").strip() or "the follow-up"
+	new_body = body.rstrip() + (
+		"\n\n## Continue reading\n\n"
+		f"This subject continues in [{title}]({url}), going deeper than this post does.\n"
+	)
+	outcome = devto.update_body(int(parent_id), new_body, api_key)
+	if outcome.get("success"):
+		bounded_append(
+			_history(status).setdefault("series_linked_ids", []), parent_id,
+			int(_config()["history_limit"]),
+		)
+		log.info("[articles] series link added to parent %s", parent_id)
+	else:
+		log.info("[articles] series link on parent %s failed: %s",
+				 parent_id, outcome.get("error", ""))
 	return article
 
 

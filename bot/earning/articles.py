@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, devto_sources, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -827,7 +827,32 @@ def _pick_source(status: dict) -> Optional[dict]:
 			# eligible exactly as it was.
 			item["summary"] = trending.fetch_source_text(item)
 		return item
-	return None
+
+	# The trending pool is dry. Publishing nothing still costs one post and
+	# one tip ask, so fall back to dev.to's own top weekly posts in the tags
+	# this account has already proven it wins on. Same gates apply downstream:
+	# history, archetype steering, too_similar, title and fabrication.
+	return devto_source(status)
+
+
+def devto_source(status: dict) -> Optional[dict]:
+	"""Best unused dev.to top-week post in a proven winning tag, or None."""
+	hist = _history(status)
+	exclude = set(hist.get("source_urls", []))
+	exclude.update(devto.own_post_urls(status))
+	winning = [str(t) for t in (status.get("article_stats", {}) or {}).get("winning_tags", []) or []]
+	if not winning:
+		return None
+	candidates = devto_sources.fetch_top_candidates(winning, exclude)
+	if not candidates:
+		return None
+	# Archetype steering still applies: a top post whose shape matches what
+	# this account's readers turn up for goes first.
+	ordered = _prefer_proven_archetypes(candidates, status)
+	pick = ordered[0]
+	log.info("[articles] trending dry -- using dev.to top post in %s: %s",
+			 winning[0], pick.get("title", "")[:60])
+	return pick
 
 
 def _prefer_proven_archetypes(candidates: list, status: dict) -> list:

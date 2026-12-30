@@ -41,6 +41,14 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# A recent post that clears followup_min_views earns a sequel within 48h.
+	# When the recent window is quiet, this much-larger lifetime threshold
+	# lets the all-time proven performer earn one instead, so the follow-up
+	# lane keeps steering toward the shapes this audience actually reads
+	# rather than falling straight back to a cold trending source. Kept well
+	# above followup_min_views so 'proven' means proven: a post must have
+	# several times the account average to qualify on lifetime views.
+	"proven_followup_min_views": 400,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -673,6 +681,29 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		min_views=1 if forced else int(cfg["followup_min_views"]),
 		exclude_ids=done,
 	)
+	# No recent post earned a sequel this window. Before writing a cold take
+	# from an untested trending source, ask the account's whole history: an
+	# all-time performer has already proven it draws this audience, and the
+	# interest report shows those shapes out-earn cold picks by several times.
+	# The same exclude_ids guard applies, so each proven post is followed up
+	# at most once and this can never loop on one winner. Skipped when forced
+	# ('force followup' means the recent window specifically) and when the
+	# recent check itself returned nothing because stats are down -- a dev.to
+	# outage must not redirect the lane on stale numbers it cannot see.
+	if not best and not forced:
+		proven_min = int(cfg["proven_followup_min_views"])
+		best = devto_stats.top_performer(
+			published,
+			within_hours=24 * 3650,
+			min_views=proven_min,
+			exclude_ids=done,
+		)
+		if best:
+			log.info(
+				"[articles] no recent post cleared %d views in %dh -- following up "
+				"the all-time proven performer instead",
+				cfg["followup_min_views"], cfg["followup_window_hours"],
+			)
 	if not best:
 		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
 				 cfg["followup_min_views"], cfg["followup_window_hours"])

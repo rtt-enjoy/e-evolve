@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T18:08:08.114082+00:00",
-  "total_runs": 3676,
+  "last_run": "2026-12-30T19:08:03.176047+00:00",
+  "total_runs": 3677,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,21 +33,21 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic fallback article source: when the trending pool runs dry, the daily article is sourced from dev.to's own top weekly posts in the tags this account has already proven it wins with (selfhosting, privacy, nginx, infosec), so a dry trending day no longer costs one post and one tip ask.",
+    "summary": "Gives the follow-up lane \u2014 the account's highest-ROI reach mechanism, sequels to posts readers already turned up for \u2014 a real dev.to series: the sequel and its parent are published into one named series so dev.to renders cross-navigation between them on both post pages, with no hand-edited links and no LLM call.",
     "changes_applied": [
       {
-        "file": "bot/earning/devto_sources.py",
-        "reason": "New small module owning the dev.to top-week fallback source pool. Called from articles._pick_source, so it is not dead code. Keyless, deterministic filtering, no LLM call."
+        "file": "bot/earning/articles.py",
+        "reason": "The follow-up builder is the one place a parent and sequel both exist; tagging the sequel with a deterministic series slug derived from the parent's title groups them on dev.to without editing either body or spending an LLM call. A second helper derives the slug; deriving it from the PARENT (not the sequel) means both posts land in one series even if the title gate retitles the sequel."
       },
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Wire the fallback in at the exact point the day is currently lost: _pick_source's terminal return. The fallback inherits every existing guard -- history exclusion, archetype steering, the too_similar and title gates -- so no new behaviour bypasses quality control."
+        "file": "bot/earning/devto.py",
+        "reason": "The publish payload is the one call site both products converge on. Adding the series key only when an article carries one leaves fresh articles and newsletter issues byte-for-byte unchanged, and reporting it back on the success result makes the feature observable from status without scraping the live site."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently -- the one channel row needing no account, no processor and no policy change; already researched as owner-only because Forem exposes users as show-only.",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one channel row needing no account, no processor and no policy change; already researched as owner-only because Forem exposes users as show-only.",
         "owner_action": "One edit of the Bio field at dev.to/settings to include the published Solana address.",
         "secret_needed": null,
         "how_to": [
@@ -56,50 +56,28 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles, in the shapes readers measurably prefer (problem-workaround, n=19 avg=428.7).",
+    "direction": "Checklist step 4 \u2014 reach into the live receive path (Principle 5): make the proven-performer content reach more readers per post published.",
     "evidence": [
-      "article_rejects.counts.no_source-class losses: llm_error=84 plus sourcing gaps; last cycle published only 1 article (article_daily.published=1)",
-      "article_stats.best_title='Reading Twitter Without X...' best_views=4488 of total_views=11395 \u2014 the account's wins are problem-workaround posts on selfhosting/privacy/nginx tags, and winning_tags=['twitter','selfhosting','privacy','nginx','infosec','computervision']",
-      "devto_stats.preferred_archetypes()=['problem-workaround'] \u2014 dev.to's top-week feed in exactly those tags is a pool of reader-proven problem stories on this platform's own distribution network",
-      "articles._pick_source returns None outright when no unused trending candidate exists, recording nothing and publishing nothing for the day"
+      "article_interest.archetypes: problem-workaround count=19 avg_engagement=428.7 \u2014 the follow-up/fresh-split lane already targets proven posts, but a sequel currently links its parent only once, inline, inside prose",
+      "article_stats: best post 4488 views vs account avg 122.5 \u2014 readers arrive on one post and have no structural path to its sequel",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the receive path is verified, so per doctrine the binding work is reach",
+      "article_daily.published = 1 with receipt_check coverage building (50/92) \u2014 publishing and coverage are healthy; nothing in the current code widens navigation between related posts",
+      "No prior proposal among the 202 open branches adds dev.to series grouping; the closest, the reciprocal-link branch, edits prose bodies, while this uses the platform's own series field"
     ],
-    "money_path": "Reach-only into the live receive path: the extra article still gets the validated tip footer via devto.publish; no new channel, no new secret, no revenue estimate.",
-    "verify": "New unit-testable seam devto_sources.fetch_top_candidates (pure given a fake requests response); next cycle, when trending yields no unused candidate, article_daily should show published>=1 with the action's source_url on dev.to and article_rejects.counts should show no new 'no_source' entry; _record_publish already stores the source URL in article_history.source_urls, so the same dev.to top post can never be used twice.",
+    "money_path": "reach-only: series navigation moves more readers over posts that already carry the verified tip footer; the wallet address and meter are unchanged",
+    "verify": "Next time the follow-up lane fires, devto.publish's action record carries a non-null \"series\" value (visible in earnings-log/status), and opening either post's URL on dev.to shows the series navigation block linking both posts. Unit-checkable without network: articles._series_slug('Reading Twitter Without X: A Practical Guide') returns 'reading twitter without x a practical guide'.",
     "error": null,
-    "branch": "evolve/1.42.0-20261230-180901",
+    "branch": "evolve/1.42.0-20261230-190947",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently -- the one channel row needing no account, no processor and no policy change; already researched as owner-only because Forem exposes users as show-only.",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one channel row needing no account, no processor and no policy change; already researched as owner-only because Forem exposes users as show-only.",
       "owner_action": "One edit of the Bio field at dev.to/settings to include the published Solana address.",
       "secret_needed": null,
       "how_to": [
@@ -110,7 +88,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 155,
+  "last_cycle_seconds": 106,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2969,7 +2947,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T18:08:08.443660+00:00",
+    "checked_at": "2026-12-30T19:08:03.415934+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3437,7 +3415,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261230-180901",
+  "last_evolution_branch": "evolve/1.42.0-20261230-190947",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
@@ -3805,7 +3783,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T18:10:41.750522+00:00",
+    "last_run": "2026-12-30T19:09:47.991833+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3815,20 +3793,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-30T18:10:42.169936+00:00",
+    "last_run": "2026-12-30T19:09:48.228544+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4636715,
-        "at": "2026-12-30T05:40:53.388097+00:00",
-        "ok": true
-      },
-      {
-        "id": 4368781,
-        "at": "2026-12-30T05:40:53.388097+00:00",
-        "ok": true
-      },
       {
         "id": 5130466,
         "at": "2026-12-30T05:40:53.388097+00:00",
@@ -4055,11 +4023,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T18:10:42.169936+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2026-12-30T18:10:42.169936+00:00",
         "ok": true
@@ -4068,6 +4031,21 @@
         "id": 4780785,
         "at": "2026-12-30T18:10:42.169936+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T19:09:48.228544+00:00",
+        "ok": true
+      },
+      {
+        "id": 5371570,
+        "at": "2026-12-30T19:09:48.228544+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2026-12-30T19:09:48.228544+00:00",
+        "ok": true
       }
     ],
     "published_total": 92,
@@ -4075,7 +4053,7 @@
     "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.5
+    "oldest_check_age_hours": 13.5
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4088,7 +4066,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

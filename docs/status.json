@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T01:40:20.927000+00:00",
-  "total_runs": 3658,
+  "last_run": "2026-12-30T02:40:23.616773+00:00",
+  "total_runs": 3659,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,101 +33,74 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the only fresh prompt loss is weak_title=1 in 14 days (noise, not a failing rule), the dominant reject code llm_error=84 is already addressed by three open review branches (single retry, two-stage fallback, structural llm_error repair) that must not be duplicated, and every substantive reach lever the evidence supports \u2014 archetype steering, follow-ups, tag reach, evergreen work, newsletter improvements \u2014 is already parked on open branches awaiting the owner's merge decision; adding a fourth variant of any of them would be exactly the near-identical-proposal pattern this cycle is told to break.",
+    "summary": "No change this cycle: the binding reach step is saturated \u2014 204 open review branches already cover every articles.py lever (archetype steering, title repair, source lanes, cross-linking, series, hub, retitling, tag reach, follow-ups, draft fallbacks, and the llm_error=84 mechanism), the one prompt loss in the last 14 days is weak_title=1 (inside the gate's known ALL-CAPS finding, already addressed by open branches), and a 205th variation would collide with the unmerged stack rather than add reach. The honest move is for the owner to merge from the existing pool, not for a new branch to compete with it.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge or close the 205 open review branches, starting with the llm_error cluster",
-        "description": "The evolution engine's effective output is near zero: 205 unmerged branches mean every new proposal competes with near-identical ones and none of the measured improvements (llm_error retry/fallback, archetype steering, follow-up work) has ever reached production. Deciding the top cluster unblocks the largest single measured loss (llm_error=84 of 134 rejects).",
-        "owner_action": "Review and merge or close the three 2026-12-29 llm_error branches (single retry, two-stage fallback, structural repair) \u2014 pick one and reject the other two.",
+        "title": "Merge one (and only one) of the 204 open reach branches before any new proposal",
+        "description": "The bot's reach work is already designed and waiting; nearly every open branch edits bot/earning/articles.py, so they conflict with each other and the longest-waiting, most-evidence-backed one (scaled archetype bonus or the llm_error structural fix) is the highest-leverage single action available",
+        "owner_action": "Review and merge the oldest open reach branch touching bot/earning/articles.py, then let one cycle measure before merging the next",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open branches matching 'llm_error' in the proposal summaries.",
-          "Step 2: Choose the smallest one that adds the retry/fallback, read the diff against bot/earning/articles.py, merge it.",
-          "Step 3: Close the other two as superseded, so future cycles stop re-deriving the same fix."
+          "Step 1: open the review branches from 2026-12-28/29 and pick the one addressing llm_error (84 lost drafts, the largest measured loss)",
+          "Step 2: merge it, run one cycle, and read article_rejects.counts and article_interest in status.json before merging any second branch"
         ]
       },
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap permanent widening of the receive path: every article page links the profile, so the ask then rides on every profile visit forever, including traffic the follow-up lane sends to the 4,488-view top post. The API cannot write this field; only the owner can.",
-        "owner_action": "Paste the Solana address with a one-line 'Tips:' note into the Bio field at dev.to/settings, once.",
+        "title": "Add the wallet address to the dev.to profile bio",
+        "description": "Carries the ask on every profile visit permanently \u2014 the one channel table row that needs no account, no processor and no policy change, and it covers the 4,488-view best post's traffic that lands on the profile",
+        "owner_action": "Two-minute manual edit of the Bio field at dev.to/settings to include the published Solana address",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Add 'Tips (Solana, USDT/USDC): [redacted]'.",
-          "Step 3: Save. No code or API change is needed."
+          "Step 1: sign in at dev.to/settings",
+          "Step 2: paste the receive address (Eo6iMN\u2026Kmfg, USDT/USDC on Solana) into the Bio field and save \u2014 the API cannot do this; users is read-only in Forem's routes"
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel), Principle 3j (sample discipline on the steering signal)",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5), served here by refusing to add a colliding branch and by surfacing the two actions only the owner can take",
     "evidence": [
-      "article_rejects.last = 'weak_title', and PROMPT LEDGER shows weak_title lost 1 draft(s) in the last 14 days \u2014 the gate findings behind it ('title has ALL-CAPS word' x1) are already answered by the open title-repair, title-archetype, and title-candidate-pool branches",
-      "article_rejects.counts llm_error=84 of 134 total \u2014 the real loss driver, but PRIOR PROPOSALS 2026-12-29 already hold three distinct fixes for it ('single immediate retry', 'two-stage draft fallback', 'structural repair to llm_error'), so a fourth would compete with itself",
-      "article_interest problem-workaround n=19 avg=428.7 vs other n=34 avg=57.4 \u2014 steering exists and works; every mechanism to deepen it (scaled bonus, proven-subject source ranking, audience-guidance widening) is an open 2026-12-29 branch",
-      "receipt_check.coverage_complete = False / covered 50 of 94 \u2014 the receive path's own observation is incomplete, but receipt_check.py is omitted from this cycle's codebase view, so editing its rotation without reading it risks exactly the lost-code rewrite the rules refuse",
-      "newsletter last published 2026-12-25 with 18 issues \u2014 cadence is running; both newsletter levers (measured reach rules, cross-promotion, quarterly best-of) are open branches"
+      "article_rejects.counts: weak_title=1 in the last 14 days (prompt ledger) \u2014 no live prompt problem to fix",
+      "PRIOR PROPOSALS lists 204 distinct open branches, almost all bot/earning/articles.py reach edits from 2026-12-28/29 that will conflict on merge",
+      "article_interest: problem-workaround n=19 avg=428.7 vs other n=34 avg=57.4 \u2014 steering mechanisms for exactly this gap are already proposed (scaled bonus, widened follow-up, proven-subject ranking, archetype-angled titles)",
+      "receipt_check.covered/published_total = 50/94 and backfill.skipped = 5 (429s) \u2014 known dead ends, next hourly cycle is the retry",
+      "wallet.received_total_usd = 0.0 \u2014 reach is the work, and reach proposals cannot merge while none of the existing 204 is merged"
     ],
-    "money_path": "none (maintenance/observation cycle) \u2014 the receive path is live and backfilled (remaining 0); this cycle adds no new channel and no prompt that would change what readers see, so money entry is unchanged",
-    "verify": "No code change to verify. Next cycle, re-read article_rejects.counts: if the open llm_error branches are merged, llm_error should fall sharply; if they stay unmerged, the honest number to watch remains llm_error (84) rather than weak_title (1 in 14 days).",
+    "money_path": "none this cycle \u2014 a change now would duplicate open work; the receive path is live and verified, so the lever the owner controls (merging the proposed reach work, and the bio edit) is what unlocks it",
+    "verify": "Next cycle's status should show prior-branch merges appearing on the branch and, once one archetype-steering proposal lands, article_interest problem-workaround share rising in the next published posts and weak_title staying at or near 0 in the 14-day window",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 14
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 117
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge or close the 205 open review branches, starting with the llm_error cluster",
-      "description": "The evolution engine's effective output is near zero: 205 unmerged branches mean every new proposal competes with near-identical ones and none of the measured improvements (llm_error retry/fallback, archetype steering, follow-up work) has ever reached production. Deciding the top cluster unblocks the largest single measured loss (llm_error=84 of 134 rejects).",
-      "owner_action": "Review and merge or close the three 2026-12-29 llm_error branches (single retry, two-stage fallback, structural repair) \u2014 pick one and reject the other two.",
+      "title": "Merge one (and only one) of the 204 open reach branches before any new proposal",
+      "description": "The bot's reach work is already designed and waiting; nearly every open branch edits bot/earning/articles.py, so they conflict with each other and the longest-waiting, most-evidence-backed one (scaled archetype bonus or the llm_error structural fix) is the highest-leverage single action available",
+      "owner_action": "Review and merge the oldest open reach branch touching bot/earning/articles.py, then let one cycle measure before merging the next",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open branches matching 'llm_error' in the proposal summaries.",
-        "Step 2: Choose the smallest one that adds the retry/fallback, read the diff against bot/earning/articles.py, merge it.",
-        "Step 3: Close the other two as superseded, so future cycles stop re-deriving the same fix."
+        "Step 1: open the review branches from 2026-12-28/29 and pick the one addressing llm_error (84 lost drafts, the largest measured loss)",
+        "Step 2: merge it, run one cycle, and read article_rejects.counts and article_interest in status.json before merging any second branch"
       ],
-      "discovered_at": "2026-12-30T01:40:52.983071+00:00"
+      "discovered_at": "2026-12-30T02:40:57.147729+00:00"
     },
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap permanent widening of the receive path: every article page links the profile, so the ask then rides on every profile visit forever, including traffic the follow-up lane sends to the 4,488-view top post. The API cannot write this field; only the owner can.",
-      "owner_action": "Paste the Solana address with a one-line 'Tips:' note into the Bio field at dev.to/settings, once.",
+      "title": "Add the wallet address to the dev.to profile bio",
+      "description": "Carries the ask on every profile visit permanently \u2014 the one channel table row that needs no account, no processor and no policy change, and it covers the 4,488-view best post's traffic that lands on the profile",
+      "owner_action": "Two-minute manual edit of the Bio field at dev.to/settings to include the published Solana address",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Add 'Tips (Solana, USDT/USDC): [redacted]'.",
-        "Step 3: Save. No code or API change is needed."
+        "Step 1: sign in at dev.to/settings",
+        "Step 2: paste the receive address (Eo6iMN\u2026Kmfg, USDT/USDC on Solana) into the Bio field and save \u2014 the API cannot do this; users is read-only in Forem's routes"
       ],
-      "discovered_at": "2026-12-29T20:52:07.167356+00:00"
+      "discovered_at": "2026-12-30T02:40:57.147729+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 147,
+  "last_cycle_seconds": 35,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -3000,7 +2973,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T01:40:21.240266+00:00",
+    "checked_at": "2026-12-30T02:40:23.987809+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3836,7 +3809,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T01:42:46.906193+00:00",
+    "last_run": "2026-12-30T02:40:57.406369+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3846,30 +3819,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-30T01:42:47.067490+00:00",
+    "last_run": "2026-12-30T02:40:57.638167+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5361912,
-        "at": "2026-12-29T14:02:25.482575+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2026-12-29T15:06:10.774968+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2026-12-29T15:06:10.774968+00:00",
-        "ok": true
-      },
-      {
-        "id": 4552210,
-        "at": "2026-12-29T15:06:10.774968+00:00",
-        "ok": true
-      },
       {
         "id": 4780785,
         "at": "2026-12-29T15:06:10.774968+00:00",
@@ -4076,11 +4029,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T01:42:47.067490+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2026-12-30T01:42:47.067490+00:00",
         "ok": true
@@ -4099,6 +4047,31 @@
         "id": 5194050,
         "at": "2026-12-30T01:42:47.067490+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T02:40:57.638167+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2026-12-30T02:40:57.638167+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2026-12-30T02:40:57.638167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2026-12-30T02:40:57.638167+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-30T02:40:57.638167+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4106,7 +4079,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.7
+    "oldest_check_age_hours": 11.6
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4119,7 +4092,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T21:08:08.573783+00:00",
-  "total_runs": 3679,
+  "last_run": "2026-12-30T22:07:05.302989+00:00",
+  "total_runs": 3680,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,72 +33,30 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Upgrades the deterministic tag-boost so every post carries TWO high-traffic tags (chosen topically via a niche-to-broad sibling map) instead of one, because the account's entire proven tag set is niche-only while dev.to distributes almost entirely by tag \u2014 a direct reach mechanism fix, not another title tweak.",
+    "summary": "Routes the account's measured audience evidence (preferred archetypes) into the follow-up lane: the highest-performing path on the account currently publishes with zero archetype steering because _audience_guidance() is only appended to the fresh-source prompt.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Rewrite _boost_tags: today it guarantees only ONE high-traffic tag, and the measured winning_tags show the account lives entirely on niche tags (twitter, selfhosting, privacy, nginx, infosec, computervision \u2014 none broad). dev.to distributes by tag, so each post is discoverable through a single broad channel at most. The rewrite guarantees two high-traffic tags when the draft supplies fewer, and chooses them topically \u2014 first from proven winning tags that are broad, then via a niche-to-broad sibling map (privacy/infosec->security, selfhosting->linux, twitter->webdev, computervision->machinelearning), falling back to the broad defaults \u2014 so the added reach tag matches the article's subject instead of the generic 'programming'. No gate, no prompt, no LLM call: purely deterministic post-processing of tags, exactly where the existing single-tag boost already lives."
+        "reason": "The follow-up path is the account's proven-performer lane \u2014 it writes sequels to the posts readers actually showed up for \u2014 yet its user prompt carries no audience evidence, so a follow-up to a 4,488-view problem-workaround post can ship in any shape or with an unsteered title. This change appends the same _audience_guidance(status) block the fresh-source path already uses (it begins with '\\n\\n', so concatenation is safe), so the archetype angles and the 'avoid the worst shape' instruction steer follow-ups too. Instruction change only; no gate is touched and _FOLLOWUP_SYSTEM's voice rules stay intact."
       }
     ],
-    "suggestions": [
-      {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the one unbuilt channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently.",
-        "owner_action": "One edit of the Bio field at dev.to/settings to include the published Solana address.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and paste the receive address and a one-line ask into the Bio field.",
-          "Step 2: Save. The Forem API exposes users as show-only, so no automation can write this field."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel: tags are the distribution stage that decides who ever sees the ask).",
+    "suggestions": [],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2).",
     "evidence": [
-      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', 'infosec', 'computervision'] \u2014 not one of these is in _HIGH_TRAFFIC_TAGS, so every proven post on this account reaches the feed through at most ONE broad tag (the single boost _boost_tags adds)",
-      "article_stats: 93 posts, avg_views = 122.5 \u2014 thin, feed-distribution-limited reach beside the receive path that has been verified live since 2026-09-04",
-      "payout.live = true and receipt_check.known_without_footer = 0, so the ask is on every post; what is missing is readers, not the receive path",
-      "article_rejects.weak_title = 19 lifetime but only 1 in the last 14 days \u2014 the title prompts are no longer the binding loss, so another title edit would circle the exhausted theme in PRIOR PROPOSALS"
+      "article_interest.best_archetype = 'problem-workaround', n=19, avg_engagement=430.8 \u2014 over 5x every other populated archetype (next best: build-tutorial 77.0, n=4)",
+      "article_stats.best_views = 4488 ('Reading Twitter Without X\u2026'), a problem-workaround post \u2014 the follow-up lane's parent targets are exactly these proven posts",
+      "articles.py: _generate_article()'s fresh-source user prompt ends with '+ _audience_guidance(status)', while _generate_followup()'s user prompt ends with 'JSON only.' and appends nothing \u2014 the steering signal stops at the lane that reaches the most readers",
+      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the binding work is reach, and follow-ups are the account's highest-ROI reach mechanism",
+      "article_rejects.counts weak_title = 19 lifetime with last reject 'weak_title' \u2014 unsteered titles are a measured loss the audience-evidence block is designed to reduce, and it never runs on follow-ups"
     ],
-    "money_path": "reach-only: the tip footer is already attached to every published post (payout.live = true, known_without_footer = 0), so more feed placement puts the existing ask in front of more readers; no money logic changes.",
-    "verify": "Reviewer can call articles._boost_tags(['twitter', 'selfhosting', 'privacy'], []) directly and see two high-traffic tags returned ('webdev' via the twitter sibling plus a broad default). On status.json next cycle: newly published posts' tag lists (visible in article_history/newsletter output) should contain two high-traffic slugs whenever the draft supplied fewer, and article_stats.winning_tags should start including high-traffic slugs as those posts accumulate views.",
+    "money_path": "Reach-only: more of the preferred shape ships through the follow-up lane, each carrying the footer on a verified receive path; no change to the receive path itself.",
+    "verify": "Reviewer reads the diff: _generate_followup's user prompt now concatenates _audience_guidance(status). Next cycles: follow-up titles/angles should visibly frame as problem-workaround (named failure + escape route) matching preferred_archetypes(), and the weak_title reject count for follow-up drafts should stop growing; a later cycle can confirm via article_interest retaining problem-workaround dominance on a larger n.",
     "error": null,
-    "branch": "evolve/1.42.0-20261230-210902",
+    "branch": "evolve/1.42.0-20261230-220727",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
-        "platform": "dev.to",
-        "success": true,
-        "title": "Build a Bigram Language Model and Watch It Fail",
-        "url": "https://dev.to/robust_true_try/build-a-bigram-language-model-and-watch-it-fail-3ddm",
-        "estimated_usd": 0.0,
-        "source_url": "https://www.jonathanlhuang.com/llms/",
-        "source_title": "How LLMs work, an intuitive and visual guide"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -115,7 +73,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 193,
+  "last_cycle_seconds": 23,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2982,7 +2940,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T21:08:08.869787+00:00",
+    "checked_at": "2026-12-30T22:07:05.613513+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3450,7 +3408,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261230-210902",
+  "last_evolution_branch": "evolve/1.42.0-20261230-220727",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
@@ -3818,7 +3776,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T21:11:20.987426+00:00",
+    "last_run": "2026-12-30T22:07:27.784716+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3828,20 +3786,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-30T21:11:21.158493+00:00",
+    "last_run": "2026-12-30T22:07:28.002397+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5068353,
-        "at": "2026-12-30T07:42:49.794453+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-30T07:42:49.794453+00:00",
-        "ok": true
-      },
       {
         "id": 4959304,
         "at": "2026-12-30T07:42:49.794453+00:00",
@@ -4068,11 +4016,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T21:11:21.158493+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-30T21:11:21.158493+00:00",
         "ok": true
@@ -4081,6 +4024,21 @@
         "id": 5130466,
         "at": "2026-12-30T21:11:21.158493+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T22:07:28.002397+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-30T22:07:28.002397+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-30T22:07:28.002397+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4088,7 +4046,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.5
+    "oldest_check_age_hours": 14.4
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4101,7 +4059,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 4
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

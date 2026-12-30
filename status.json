@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T22:07:05.302989+00:00",
-  "total_runs": 3680,
+  "last_run": "2026-12-30T23:06:59.583727+00:00",
+  "total_runs": 3681,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,26 +33,36 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Routes the account's measured audience evidence (preferred archetypes) into the follow-up lane: the highest-performing path on the account currently publishes with zero archetype steering because _audience_guidance() is only appended to the fresh-source prompt.",
+    "summary": "Closes the loop between measurement and the title prompt: the account's own real winning titles (with view counts) are injected into the article and follow-up generation prompts as concrete few-shot evidence, replacing instruction-only title guidance with what this audience actually clicked.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The follow-up path is the account's proven-performer lane \u2014 it writes sequels to the posts readers actually showed up for \u2014 yet its user prompt carries no audience evidence, so a follow-up to a 4,488-view problem-workaround post can ship in any shape or with an unsteered title. This change appends the same _audience_guidance(status) block the fresh-source path already uses (it begins with '\\n\\n', so concatenation is safe), so the archetype angles and the 'avoid the worst shape' instruction steer follow-ups too. Instruction change only; no gate is touched and _FOLLOWUP_SYSTEM's voice rules stay intact."
+        "reason": "The title prompt currently teaches abstract shapes only. This adds the account's own measured title evidence \u2014 its single best title with real views, plus the best title of each measured archetype \u2014 as few-shot examples in the fresh-article and follow-up prompts. It is a data feedback loop, not another instruction: the exemplars update themselves from article_stats as the account's audience shifts, and the instruction text stays fixed."
       }
     ],
-    "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2).",
-    "evidence": [
-      "article_interest.best_archetype = 'problem-workaround', n=19, avg_engagement=430.8 \u2014 over 5x every other populated archetype (next best: build-tutorial 77.0, n=4)",
-      "article_stats.best_views = 4488 ('Reading Twitter Without X\u2026'), a problem-workaround post \u2014 the follow-up lane's parent targets are exactly these proven posts",
-      "articles.py: _generate_article()'s fresh-source user prompt ends with '+ _audience_guidance(status)', while _generate_followup()'s user prompt ends with 'JSON only.' and appends nothing \u2014 the steering signal stops at the lane that reaches the most readers",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 the binding work is reach, and follow-ups are the account's highest-ROI reach mechanism",
-      "article_rejects.counts weak_title = 19 lifetime with last reject 'weak_title' \u2014 unsteered titles are a measured loss the audience-evidence block is designed to reduce, and it never runs on follow-ups"
+    "suggestions": [
+      {
+        "title": "Put the wallet address in the dev.to profile bio",
+        "description": "Still the one unbuilt channel needing no account, no processor and no policy change; it carries the ask on every profile visit permanently.",
+        "owner_action": "One edit of the Bio field at dev.to/settings to include the published Solana address.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings and paste the receive address and a one-line ask into the Bio field.",
+          "Step 2: Save. The Forem API exposes users as show-only, so no automation can write this field."
+        ]
+      }
     ],
-    "money_path": "Reach-only: more of the preferred shape ships through the follow-up lane, each carrying the footer on a verified receive path; no change to the receive path itself.",
-    "verify": "Reviewer reads the diff: _generate_followup's user prompt now concatenates _audience_guidance(status). Next cycles: follow-up titles/angles should visibly frame as problem-workaround (named failure + escape route) matching preferred_archetypes(), and the weak_title reject count for follow-up drafts should stop growing; a later cycle can confirm via article_interest retaining problem-workaround dominance on a larger n.",
+    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5): publish more of the shapes readers measurably prefer; also serves the PROMPT FOCUS (weak_title, the gate losing drafts).",
+    "evidence": [
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed' (19 lifetime weak_title rejects, the most recent reject this cycle)",
+      "article_stats = 92 posts, avg 124.3 views, best 4488 \u2014 the feed click is decided by the title, yet the title prompt is written from generic shapes, not from this account's measured winners",
+      "article_interest best row: problem-workaround n=19 avg 430.8 vs 'other' n=34 avg 57.4 \u2014 the proven-shape steering exists for angles but the title half of the prompt never sees the real evidence",
+      "receipt_check.covered / published_total = 50 / 93 and wallet.received_total_usd = 0.0 \u2014 receive path live and verified, so the remaining work is purely reach"
+    ],
+    "money_path": "reach-only: stronger titles earn more feed clicks per published post, and every post already carries the verified footer; no change to the receive path itself.",
+    "verify": "Deterministic and testable without network: after merge, articles._title_evidence({'article_stats': {'best_title': 'X', 'best_views': 4488}, 'article_interest': {'archetypes': [{'archetype': 'problem-workaround', 'best_title': 'Y', 'count': 19}]}}) returns a prompt block naming both real titles; with empty stats it returns ''. Next cycles: article_rejects.counts.weak_title should stop growing and article_interest rows should consolidate toward the proven shapes.",
     "error": null,
-    "branch": "evolve/1.42.0-20261230-220727",
+    "branch": "evolve/1.42.0-20261230-230741",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -73,7 +83,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 23,
+  "last_cycle_seconds": 43,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2940,7 +2950,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T22:07:05.613513+00:00",
+    "checked_at": "2026-12-30T23:06:59.867820+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3408,7 +3418,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261230-220727",
+  "last_evolution_branch": "evolve/1.42.0-20261230-230741",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
@@ -3776,35 +3786,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T22:07:27.784716+00:00",
+    "last_run": "2026-12-30T23:07:41.405010+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-30T22:07:28.002397+00:00",
+    "last_run": "2026-12-30T23:07:41.577229+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4959304,
-        "at": "2026-12-30T07:42:49.794453+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-30T07:42:49.794453+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-30T07:56:50.526508+00:00",
-        "ok": true
-      },
       {
         "id": 4820684,
         "at": "2026-12-30T07:56:50.526508+00:00",
@@ -4026,11 +4021,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T22:07:28.002397+00:00",
-        "ok": true
-      },
-      {
         "id": 5050733,
         "at": "2026-12-30T22:07:28.002397+00:00",
         "ok": true
@@ -4039,6 +4029,26 @@
         "id": 4740283,
         "at": "2026-12-30T22:07:28.002397+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T23:07:41.577229+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-30T23:07:41.577229+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-30T23:07:41.577229+00:00",
+        "ok": true
+      },
+      {
+        "id": 4996282,
+        "at": "2026-12-30T23:07:41.577229+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4046,7 +4056,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 14.4
+    "oldest_check_age_hours": 15.2
   },
   "llm_engine": {
     "main_provider": "glm",

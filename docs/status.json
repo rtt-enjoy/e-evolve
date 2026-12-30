@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T07:55:51.791337+00:00",
-  "total_runs": 3665,
+  "last_run": "2026-12-30T08:55:55.290908+00:00",
+  "total_runs": 3666,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,42 +33,38 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic cover-image lane: every published dev.to post gets an auto-generated SVG cover hosted on the already-live GitHub Pages, because dev.to feed and social cards give image-carrying posts far more visual reach and the account's current posts render as bare text cards.",
+    "summary": "Requires every article draft to commit to one named archetype shape (recorded at publish time), because the interest signal is blind on a third of the catalogue: 34 of 93 posts sit in 'other' (avg 57 views) versus problem-workaround's 428, and the archetype decision made at draft time is currently discarded, so neither _audience_guidance nor the source bonus can be checked against what was actually written.",
     "changes_applied": [
       {
-        "file": "bot/earning/covers.py",
-        "reason": "New module that deterministically renders a per-article SVG cover into docs/covers/ (a directory this project may write) and returns its GitHub Pages URL, so devto.publish \u2014 the one call site both products converge on \u2014 can attach cover_image with no LLM call, no secret, and no owner action."
-      },
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "devto.publish is the single call site both products pass through (same reason the footer is attached here), so the cover is attached after every gate alongside the footer, and the Forem payload gains cover_image only when a URL was actually produced \u2014 an empty value is never sent."
+        "file": "bot/earning/articles.py",
+        "reason": "The draft schema never names a shape, so archetype choice is implicit and unmeasurable; adding the field makes the editorial decision explicit and storable."
       }
     ],
     "suggestions": [
       {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "The one deferred channel that needs no account, no processor and no policy change; it carries the ask on every profile visit permanently, which matters now that the receive path is live on all posts but the profile is still an unaddressed surface readers reach from every article.",
-        "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
+        "title": "Paste the receive address into the dev.to profile bio",
+        "description": "Still the only deferred channel needing no account and no policy change; it carries the ask on every profile visit permanently, and profile visits come from every article's byline.",
+        "owner_action": "Paste the receive address shown in status.payout_public into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the masked address shown in status.payout_public and save."
+          "Step 2: Paste the address from status.payout_public (Eo6iMN\u2026Kmfg, Solana SPL, USDT/USDC) and save."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path: widen the funnel ahead of the existing footer (Principle 5); no gate is touched and no new secret is needed.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish consistently into the shapes readers measurably prefer, and upgrade the prompt that steers them; also serves Principle 3j (the steering signal needs real sample discipline \u2014 it cannot have that while the label it steers on is reconstructed from titles instead of recorded).",
     "evidence": [
-      "wallet.received_total_usd = 0.0 with payout.live = true, so the receive path is live and reach is the binding work",
-      "article_stats.count = 93 with avg_views = 122.5 and best_views = 4488 \u2014 39x the average \u2014 showing feed click-through decides which post earns readers",
-      "article_interest best_archetype = problem-workaround already steered; nothing in the publish path currently affects how a post LOOKS in the feed before the title is read",
-      "status.github_repo/env GITHUB_REPO is already used by bot/dashboard.py, so the Pages base URL for hosting covers is already available with no new secret",
-      "newsletter last published 2026-12-25, 18 issues \u2014 the same bare-text-card deficit applies to both products, so the fix belongs at the shared devto.publish call site"
+      "article_interest.archetypes: other n=34 avg_engagement=57.4 vs problem-workaround n=19 avg_engagement=428.7 \u2014 a ~7.5x gap, and the largest bucket is the unclassified one",
+      "article_interest.sample_size = 93 with 34 rows landing in 'other': the account's own shape classification covers only 63% of posts, so the archetype bonus in _prefer_proven_archetypes and the guidance lines in _audience_guidance steer on a partial reconstruction",
+      "devto_stats.classify is applied to titles after publication; nothing in articles.py records which archetype the draft was instructed to write, so the control input and the editorial decision never meet",
+      "preferred_archetypes() = ['problem-workaround'] \u2014 the steering signal exists and is proven, but the prompt only mentions it as optional evidence ('Weight it above your instinct'), never as a commitment",
+      "article_rejects.counts weak_title=19 lifetime but only 1 in the last 14 days, so the prompt-lever budget is best spent on shape discipline, not another title rule"
     ],
-    "money_path": "reach-only: covers raise how many people click through to the post, where the existing verified tip footer (receipt_check.covered = 50/94, live) is the receive path; no change to the ask itself",
-    "verify": "Next cycle, earnings-log and the dev.to publish result should show a cover_image URL on every newly published post, and a docs/covers/<slug>.svg file should appear in the commit; the reviewer can also confirm the SVG renders by opening the Pages URL. bot/earning/covers.py is pure and importable, so a smoke test is `python -c \"from bot.earning import covers; a=covers.attach({'title':'Why Is Your Docker Build Slow?'}); print(a['cover_image'])\"` which must print a URL ending in .svg",
+    "money_path": "reach-only: more drafts land in the proven problem-workaround shape, which earns ~7x the views per post here, and every view is a reader who reaches the live tip footer (receive path verified, wallet real at $0.00). No change to the receive path itself.",
+    "verify": "Reviewer reads bot/earning/articles.py: _audience_guidance now always emits an ANGLE commitment (never returns empty), the draft schema gains an \"archetype\" field, and _record_publish appends the chosen shape to status.article_history.archetypes. Next cycles: status.article_history.archetypes should fill with named shapes (mostly problem-workaround), and over subsequent weeks article_interest's 'other' share should fall from 34/93 while problem-workaround's avg_engagement stays the account leader. No gate is touched: the archetype field is not gated, so a missing field changes nothing about whether a draft publishes.",
     "error": null,
-    "branch": "evolve/1.42.0-20261230-075650",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.43.0-20261230-085716",
+    "proposed_version": "1.43.0"
   },
   "last_earning": {
     "actions": [],
@@ -76,19 +72,19 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet address in the dev.to profile bio",
-      "description": "The one deferred channel that needs no account, no processor and no policy change; it carries the ask on every profile visit permanently, which matters now that the receive path is live on all posts but the profile is still an unaddressed surface readers reach from every article.",
-      "owner_action": "Paste the receive address into the Bio field at dev.to/settings once.",
+      "title": "Paste the receive address into the dev.to profile bio",
+      "description": "Still the only deferred channel needing no account and no policy change; it carries the ask on every profile visit permanently, and profile visits come from every article's byline.",
+      "owner_action": "Paste the receive address shown in status.payout_public into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the masked address shown in status.payout_public and save."
+        "Step 2: Paste the address from status.payout_public (Eo6iMN\u2026Kmfg, Solana SPL, USDT/USDC) and save."
       ],
-      "discovered_at": "2026-12-30T07:56:50.130001+00:00"
+      "discovered_at": "2026-12-30T08:57:16.209677+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 59,
+  "last_cycle_seconds": 82,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2938,7 +2934,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T07:55:51.968044+00:00",
+    "checked_at": "2026-12-30T08:55:55.639537+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3406,7 +3402,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261230-075650",
+  "last_evolution_branch": "evolve/1.43.0-20261230-085716",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
@@ -3774,7 +3770,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T07:56:50.310488+00:00",
+    "last_run": "2026-12-30T08:57:16.474179+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3784,30 +3780,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-30T07:56:50.526508+00:00",
+    "last_run": "2026-12-30T08:57:16.659449+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5178663,
-        "at": "2026-12-29T20:52:07.508189+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-29T20:52:07.508189+00:00",
-        "ok": true
-      },
-      {
-        "id": 5025764,
-        "at": "2026-12-29T21:54:51.766829+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-29T21:54:51.766829+00:00",
-        "ok": true
-      },
       {
         "id": 4633220,
         "at": "2026-12-29T21:54:51.766829+00:00",
@@ -4014,11 +3990,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T07:56:50.526508+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2026-12-30T07:56:50.526508+00:00",
         "ok": true
@@ -4037,6 +4008,31 @@
         "id": 4662663,
         "at": "2026-12-30T07:56:50.526508+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T08:57:16.659449+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-30T08:57:16.659449+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-30T08:57:16.659449+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-30T08:57:16.659449+00:00",
+        "ok": true
+      },
+      {
+        "id": 4985893,
+        "at": "2026-12-30T08:57:16.659449+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4044,7 +4040,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.0
   },
   "llm_engine": {
     "main_provider": "glm",

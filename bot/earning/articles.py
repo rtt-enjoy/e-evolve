@@ -634,6 +634,11 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Reader-facing index on the repo's own GitHub Pages surface, carrying the
+	# receive address to visitors who arrive here rather than on dev.to.
+	# Deterministic and never raising; see archive module docstring.
+	from . import archive
+	archive.rebuild(status, published)
 	return published
 
 

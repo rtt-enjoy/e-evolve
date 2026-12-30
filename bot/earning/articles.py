@@ -407,6 +407,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."
 		+ _audience_guidance(status)
+		+ _title_evidence(status)
 	)
 
 	try:
@@ -574,6 +575,44 @@ _ARCHETYPE_ANGLES = {
 }
 
 
+def _title_evidence(status: dict) -> str:
+	"""The account's own measured winning titles, as prompt few-shot evidence.
+
+    The TITLE rules describe shapes in the abstract; this attaches the real
+    headlines this audience demonstrably clicked, with their view counts.
+    Grounding the title instruction in the account's own data is stronger
+    than any paraphrase of it, and it self-updates: as article_stats moves,
+    the exemplars move with it and no prompt edit is needed. Deterministic,
+    no LLM call, and empty until there is measured evidence to show.
+    """
+	stats = status.get("article_stats") or {}
+	best = str(stats.get("best_title") or "").strip()
+	if not best:
+		return ""
+	lines = [
+		"",
+		"",
+		"PROVEN TITLES ON THIS ACCOUNT -- real published posts with real views. "
+		"Match their level of concreteness; never copy their subjects:",
+		f"- \"{best}\" ({int(stats.get('best_views') or 0)} views, this account's best)",
+	]
+	seen = {best.lower()}
+	for row in (status.get("article_interest") or {}).get("archetypes") or []:
+		title = str(row.get("best_title") or "").strip()
+		if not title or title.lower() in seen:
+			continue
+		seen.add(title.lower())
+		lines.append(
+			f"- \"{title}\" (best of {int(row.get('count') or 0)} "
+			f"posts of the '{row.get('archetype', '')}' shape here)"
+		)
+	lines.append(
+		"Apply this evidence to the TITLE only. Do not mention it, the account, "
+		"or any view count anywhere in the article."
+	)
+	return "\n".join(lines)
+
+
 def _audience_guidance(status: dict) -> str:
 	"""Extra prompt text describing what this account's readers actually read.
 
@@ -697,6 +736,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"what you would do differently, or the problem a reader hits right after "
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
+		+ _title_evidence(status)
 	)
 
 	try:

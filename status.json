@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-30T12:56:11.086942+00:00",
-  "total_runs": 3670,
+  "last_run": "2026-12-30T13:56:04.526864+00:00",
+  "total_runs": 3671,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,41 +33,40 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Redesigns the TITLE instruction in the article draft prompt so the concrete-failure headline is the default shape rather than one of five equal options, and teaches the title-repair prompt the same default, because every measurable reach signal on this account says failure-shaped titles are what earn clicks.",
+    "summary": "Routes the weekly newsletter's existing readers onto the account's proven best posts with a deterministic 'Further reading' block, so reach the digest already earns flows to pages that carry the tip footer instead of ending at the last section.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "The TITLE block lists five shapes as equals, so the model picks among them roughly at random; the account's measured evidence (problem-workaround 428.7 avg vs 57-76 for everything else, best post 37x average) says the specific-failure shape is the one that earns clicks. This edit makes that shape the default and demotes the rest to fallbacks, instead of stacking another example beside the list \u2014 the redesign replaces the rule rather than enlarging it, and the ALL-CAPS/banned-word rules the gate enforces stay untouched (instruction changed, gate unchanged)."
+        "reason": "_refresh_stats already fetches every published post with its view count each cycle but discards all but summary fields; recording the top posts by views there gives every product on the account (here, the newsletter) the measured list of pages worth routing readers to, at zero extra API cost."
       },
       {
-        "file": "bot/earning/articles.py",
-        "reason": "The title-repair prompt only re-states the mechanical rules (length, no clickbait, no caps) and no shape guidance, so when a draft fails the weak_title gate the rewrite is produced under weaker editorial instruction than the original draft \u2014 which is exactly the failure recorded in article_rejects.last ('the rewrite failed'). Giving it the same default shape keeps the repair stage consistent with the redesigned TITLE block."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The digest is the account's second product and its only recurring surface, yet it links exclusively outward: 18 issues and not one link to the account's own posts. Appending a deterministic 'Further reading' block of the top-viewed posts sends the issue's audience to the pages with the tip footer. Deterministic, no LLM call, and it runs before the gates like _ensure_sources, so a dropped link cannot silently vanish."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row the doctrine's own table flags as the exception, needing no account, processor, or policy change.",
+        "description": "Still the one cheap unbuilt channel row: one manual edit carries the ask on every profile visit permanently, including readers arriving from the newsletter and the top posts this proposal routes them to.",
         "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Sign in to dev.to and open settings.",
-          "Step 2: Add the address (Eo6iMN\u2026Kmfg, the full address is in status.payout_public) to the Bio field and save."
+          "Step 2: Add the address (Eo6iMN\u2026Kmfg, full address in status.payout_public) to the Bio field and save."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5): publish more of the shape readers measurably prefer; checklist step 4's 'upgrade the prompts that write it, one step per cycle'.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): use the audience the newsletter already has to feed the posts that measurably draw readers and carry the ask.",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=428.7, vs the next-best archetype myth-correction n=6 avg=76.0 \u2014 a 5.6x gap on a healthy sample (n=19 clears the Principle 3j floor)",
-      "article_stats: best_views=4488 for 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives' (a concrete problem-plus-escape title) vs account avg_views=122.5 \u2014 37x the average, confirming the top-heavy distribution rewards exactly this title shape",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'; gate finding 'title has ALL-CAPS word' x1 \u2014 the rewrite stage produced the losing draft, so the rewrite prompt needs the same default as the draft prompt",
-      "devto_stats.preferred_archetypes() = ['problem-workaround'] \u2014 the steering signal already names this shape; the TITLE prompt is the one place it is not yet expressed as a title rule",
-      "PROMPT LEDGER: weak_title lost 1 draft in 14 days via 'article draft' and 'title rewrite' \u2014 both prompts are in scope for this fix, and the ledger names no other prompt losing drafts"
+      "article_stats: 93 posts, 11395 views, best 4488 views on one problem-workaround post \u2014 reach is heavily concentrated on a handful of pages",
+      "newsletter published 18 issues, last 2026-12-25, and currently links only external sources: zero internal links to any of the account's own posts",
+      "preferred_archetypes() = ['problem-workaround'] with avg 428.7 vs every other archetype under 80 \u2014 the posts worth routing readers to are known and measured",
+      "wallet.received_total_usd = 0.0 with a verified live receive path, so the binding work is moving existing readers toward the footer, not publishing more cold posts"
     ],
-    "money_path": "Reach into the live receive path: titles decide feed clicks (Principle 5), and every click lands on a post carrying the tip footer \u2014 more readers into the verified ask. No change to the receive path itself.",
-    "verify": "Next cycles: article_rejects.counts.weak_title should not grow, and the gate finding behind it should stop being an ALL-CAPS or vague-filler title on a problem-workaround source. Longer term, article_interest.problem-workaround.count should keep rising with its avg_engagement holding near 428 rather than decaying toward the 57.4 'other' baseline. Reviewer can also diff two or three freshly published titles against the shape rule.",
+    "money_path": "The newsletter's readers are sent to the account's highest-traffic posts, which all carry the validated Solana tip footer, so an existing audience gains a path to the wallet with no new publishing cost.",
+    "verify": "Next cycle: status.article_stats.top_posts should be a list of up to 5 {title, url, views} entries led by the 4488-view Nitter post, and the newest newsletter issue's body should end with a '## Further reading' section linking up to 3 of those posts.",
     "error": null,
-    "branch": "evolve/1.42.0-20261230-125653",
+    "branch": "evolve/1.42.0-20261230-135649",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -77,18 +76,18 @@
   "suggestions": [
     {
       "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Carries the ask on every profile visit permanently \u2014 the one cheap channel row the doctrine's own table flags as the exception, needing no account, processor, or policy change.",
+      "description": "Still the one cheap unbuilt channel row: one manual edit carries the ask on every profile visit permanently, including readers arriving from the newsletter and the top posts this proposal routes them to.",
       "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Sign in to dev.to and open settings.",
-        "Step 2: Add the address (Eo6iMN\u2026Kmfg, the full address is in status.payout_public) to the Bio field and save."
+        "Step 2: Add the address (Eo6iMN\u2026Kmfg, full address in status.payout_public) to the Bio field and save."
       ],
       "discovered_at": "2026-12-30T12:56:53.739667+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 43,
+  "last_cycle_seconds": 46,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2945,7 +2944,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-30T12:56:11.279323+00:00",
+    "checked_at": "2026-12-30T13:56:04.869253+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3413,7 +3412,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261230-125653",
+  "last_evolution_branch": "evolve/1.42.0-20261230-135649",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
@@ -3781,30 +3780,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-30T12:56:53.894557+00:00",
+    "last_run": "2026-12-30T13:56:49.835958+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-30T12:56:53.998081+00:00",
+    "last_run": "2026-12-30T13:56:49.963562+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4503417,
-        "at": "2026-12-30T01:42:47.067490+00:00",
-        "ok": true
-      },
-      {
-        "id": 5194050,
-        "at": "2026-12-30T01:42:47.067490+00:00",
-        "ok": true
-      },
       {
         "id": 5027243,
         "at": "2026-12-30T02:40:57.638167+00:00",
@@ -4021,11 +4010,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-30T12:56:53.998081+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-30T12:56:53.998081+00:00",
         "ok": true
@@ -4044,14 +4028,29 @@
         "id": 4931682,
         "at": "2026-12-30T12:56:53.998081+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T13:56:49.963562+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-30T13:56:49.963562+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2026-12-30T13:56:49.963562+00:00",
+        "ok": true
       }
     ],
-    "published_total": 94,
+    "published_total": 92,
     "covered": 50,
-    "unverified": 44,
+    "unverified": 42,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.2
+    "oldest_check_age_hours": 11.3
   },
   "llm_engine": {
     "main_provider": "glm",

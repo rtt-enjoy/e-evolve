@@ -21,8 +21,15 @@ log = logging.getLogger(__name__)
 _PLATFORM = "dev.to"
 
 _DEFAULTS = {
-	"max_articles_per_cycle": 1,
-	# NOTE: articles gate on the calendar date (one per local day), not on an
+	# Two per morning. The receive path is verified on every post (the footer is
+	# attached in devto.publish after all gates), so each extra slot is additional
+	# reach with the ask already on it, and the archetype steering in
+	# _pick_source ranks the second attempt's source by the same proven-interest
+	# evidence as the first. The per-attempt loop in run() stops the batch on the
+	# first failure, so a weak day costs one failed attempt, not two. Owner can
+	# set it back to 1 (or up to 5) in strategy.json without a code change.
+	"max_articles_per_cycle": 2,
+	# NOTE: articles gate on the calendar date (per local day), not on an
 	# elapsed interval, so strategy.json's articles.min_interval_hours is not
 	# read here. It is left in the config file rather than silently honoured.
 	# The article goes out in the owner's morning: only cycles whose local hour

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-29T23:51:27.748733+00:00",
-  "total_runs": 3656,
+  "last_run": "2026-12-30T00:40:16.435746+00:00",
+  "total_runs": 3657,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,12 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Reallocates the one daily article slot toward proven subjects by widening the follow-up lane (window 48h to 96h, view threshold 40 to 20), because the account's readers measurably turn up for follow-ups on winners (problem-workaround avg 428.7 vs 57.4 for everything else) and today most days still spend the slot on a cold trending guess.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The follow-up lane is the only mechanism that aims the scarce one-article-per-day slot at a subject already proven to draw this account's readers, but its 48h/40-view guard means most cycles fall through to a cold trending source. Widening the window to 96h and lowering the threshold to 20 views (still above noise: a post with 20+ views in two days has real readers) lets the measured winner-following behaviour actually engage most days, instead of only when a post is a runaway hit inside two days. This is a mechanism change to slot allocation, not another prompt synonym \u2014 the prompts already write fine once aimed correctly."
-      }
-    ],
+    "summary": "Adds an evergreen follow-up lane to the article path: when no recent post clears the 48-hour follow-up window, the lane periodically (default every 10 days) writes a deeper sequel to the account's all-time top performer, so the single biggest reach asset (4,488 views, evergreen search traffic) stops being permanently unreachable by the follow-up mechanism.",
+    "changes_applied": [],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap, permanent widening of the receive path the doctrine's own channel table flags as worth the owner's two minutes; every article page links the profile, so the ask then rides on every profile visit forever.",
+        "description": "Still the one cheap permanent widening of the receive path; every article page links the profile, so the ask then rides on every profile visit forever, including the traffic the evergreen follow-up lane sends to the top post.",
         "owner_action": "Paste the Solana address with a one-line 'Tips:' note into the Bio field at dev.to/settings, once.",
         "secret_needed": null,
         "how_to": [
@@ -53,40 +48,28 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 / doctrine Principle 5 \u2014 reach into the live receive path by publishing into the shapes readers measurably prefer.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer (Principle 5, step 2).",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=19 avg_engagement=428.7 vs other n=34 avg=57.4 \u2014 a 7x measured preference",
-      "article_stats.avg_views = 122.5 \u2014 most daily posts land far below the proven winners",
-      "articles._DEFAULTS followup_window_hours = 48 and followup_min_views = 40 \u2014 the follow-up path only fires for a post that cleared 40 views within 48h, so most cycles fall through to _pick_source() and a cold subject",
-      "max_articles_per_cycle = 1 \u2014 the daily slot is the entire reach budget, so where it is spent is the binding reach decision",
-      "preferred_archetypes() = ['problem-workaround'] \u2014 the steering signal already exists but only nudges source ranking; it does not change what the slot is spent on",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 receive path is live, reach is the remaining work"
+      "article_stats.best_views = 4488 ('Reading Twitter Without X...', an evergreen problem-workaround guide) \u2014 the account's largest audience by 9x over the average post",
+      "config default followup_window_hours = 48 and followup_min_views = 40: _followup_target() can never select a post older than 48h, so the top performer is structurally out of reach of the follow-up lane forever",
+      "article_interest: problem-workaround count=19 avg_engagement=428.7, ~6x every other archetype \u2014 exactly the shape the best post and its sequel belong to",
+      "wallet.received_total_usd = 0.0 with payout.live = true: per the checklist the binding work is reach, and a follow-up doubles the ask surfaces on the account's most-read subject",
+      "article_rejects last-14-day prompt loss weak_title = 1: the gates are not the bottleneck, so the lever is publishing more into proven shapes, not another title prompt edit"
     ],
-    "money_path": "Reach-only, into a verified live receive path: the same daily footer-carrying post, aimed at the subjects this account's readers demonstrably show up for, where the ask gets the most impressions.",
-    "verify": "Next cycles: status.article_history.followed_up_ids grows faster (follow-ups fire on posts that earned 20-40 views or are 48-96h old, which were previously skipped), and the share of daily posts carrying followup_of in the dev.to results rises. The daily post count stays 1 by design; what moves is its subject allocation. No gate is touched.",
+    "money_path": "The sequel carries the tip footer (attached in devto.publish after the gates) and an inline backlink from a new post to the 4,488-view article, widening the ask on the audience the account already has; the article itself never mentions money.",
+    "verify": "Reviewer confirms by code reading plus next-cycle status: article_history gains an 'evergreen_followup_at' stamp and, on the first cycle with no recent 48h performer, the published article's followup_of equals the top post's id (followed_up_ids gains it, and the new post carries the backlink). A reviewer can also pin _FOLLOWUP_OVERRIDE/clock in bot/tests.py to exercise _followup_target's evergreen branch offline.",
     "error": null,
-    "branch": "evolve/1.42.0-20261229-235159",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "mrr-ideas",
-        "success": true,
-        "idea_count": 2,
-        "refused_count": 18,
-        "llm": true,
-        "estimated_usd": 0.0,
-        "title": "MRR idea triage refreshed (2 viable, 18 refused)",
-        "url": "status.json#mrr_ideas"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap, permanent widening of the receive path the doctrine's own channel table flags as worth the owner's two minutes; every article page links the profile, so the ask then rides on every profile visit forever.",
+      "description": "Still the one cheap permanent widening of the receive path; every article page links the profile, so the ask then rides on every profile visit forever, including the traffic the evergreen follow-up lane sends to the top post.",
       "owner_action": "Paste the Solana address with a one-line 'Tips:' note into the Bio field at dev.to/settings, once.",
       "secret_needed": null,
       "how_to": [
@@ -98,7 +81,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 48,
+  "last_cycle_seconds": 61,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2957,7 +2940,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-29T23:51:28.000244+00:00",
+    "checked_at": "2026-12-30T00:40:16.774627+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3425,8 +3408,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261229-235159",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 93,
     "total_views": 11395,
@@ -3793,7 +3776,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-29T23:52:14.901574+00:00",
+    "last_run": "2026-12-30T00:41:16.806482+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3803,30 +3786,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-29T23:52:15.082070+00:00",
+    "last_run": "2026-12-30T00:41:17.003790+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5194050,
-        "at": "2026-12-29T12:04:56.270253+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-29T13:02:20.984641+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-29T13:02:20.984641+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-29T13:02:20.984641+00:00",
-        "ok": true
-      },
       {
         "id": 4996282,
         "at": "2026-12-29T13:02:20.984641+00:00",
@@ -4033,11 +3996,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-29T23:52:15.082070+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2026-12-29T23:52:15.082070+00:00",
         "ok": true
@@ -4056,6 +4014,31 @@
         "id": 5332163,
         "at": "2026-12-29T23:52:15.082070+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-30T00:41:17.003790+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-30T00:41:17.003790+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-30T00:41:17.003790+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2026-12-30T00:41:17.003790+00:00",
+        "ok": true
+      },
+      {
+        "id": 5314829,
+        "at": "2026-12-30T00:41:17.003790+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4063,7 +4046,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.8
+    "oldest_check_age_hours": 11.6
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4076,7 +4059,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

@@ -328,6 +328,10 @@ def publish(article: dict, api_key: str) -> dict:
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],
+			# Set only by follow-ups (see articles._series_slug). Absent for
+			# fresh articles and newsletter issues, so the payload for them is
+			# unchanged; an unset key means no series on dev.to.
+			**({"series": str(article["series"])} if article.get("series") else {}),
 		}
 	}
 	
@@ -342,6 +346,10 @@ def publish(article: dict, api_key: str) -> dict:
 			"success": True,
 			"title": article.get("title", "Untitled"),
 			"url": article_url,
+			# None unless this was a follow-up; lets the action log and status
+			# show which posts were grouped into a series without re-reading
+			# the live site.
+			"series": article.get("series") or None,
 			# Still 0.0, and still for the original reason: a non-zero constant
 			# here fabricates earnings. dev.to pays nothing for a post.
 			#

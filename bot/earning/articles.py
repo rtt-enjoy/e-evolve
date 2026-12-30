@@ -722,6 +722,11 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		log.warning("[articles] follow-up title too close to the original -- discarding")
 		return None
 
+	# Group the sequel with its parent as a dev.to series, so a reader who
+	# lands on either post sees the other in the series navigation. Derived
+	# deterministically from the parent, so the same parent always maps to
+	# the same series across cycles. Reach-only: no money path changes.
+	article["series"] = _series_slug(target.get("title", ""))
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
@@ -743,6 +748,20 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 		"source": "dev.to",
 		"summary": target.get("description", ""),
 	}
+
+
+def _series_slug(title: str) -> str:
+	"""A stable dev.to series name for a follow-up, derived from its parent.
+
+	Follow-ups are the account's highest-ROI lane: they are written only
+	about posts readers already turned up for. dev.to renders a series block
+	on every post in a series, so the sequel links back to the parent and
+	the parent to the sequel with no hand-edited cross-links and no LLM
+	call. The slug comes from the parent's title, not the sequel's, so both
+	posts land in one series even if the title gate retitles the sequel.
+	"""
+	words = re.findall(r"[a-z0-9]+", str(title or "").lower())
+	return " ".join(words)[:60].strip() or "series"
 
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:

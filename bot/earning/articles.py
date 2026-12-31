@@ -338,6 +338,12 @@ def _publish_once(
 
 	results = []
 
+	# Internal linking, appended after every gate for the same reason the
+	# footer is: the gates judge what the model wrote, and this block is
+	# deterministic bot output. It routes this post's readers onto the account's
+	# proven performer, which already carries the tip footer.
+	article = _add_related_reading(article, status)
+
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)
@@ -1168,6 +1174,44 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
+
+
+def _add_related_reading(article: dict, status: dict) -> dict:
+	"""Append one 'Related reading' link to the account's best-performing post.
+
+	New posts average ~124 views while one evergreen post holds ~4.5k. Every
+	fresh article is therefore a small stream of readers arriving on the
+	account, and until now nothing connected them to the pages that already
+	carry the tip footer and the deepest content. This is the cheapest
+	deterministic reach win on the table: no LLM call, no new reject path, and
+	one outbound dev.to link per post.
+
+	Rules it keeps:
+	- The link is our own real URL, so it cannot trip the fabrication gate.
+	- The block carries no view counts, no mention of the account or its
+	  statistics -- a post never talks about its own performance.
+	- It is skipped when the body already links the target (a follow-up to the
+	  best post must not link it twice).
+	- Inserted before the '## Source' section so attribution stays last, where
+	  _ensure_attribution and the prompt both put it.
+	"""
+	stats = status.get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	title = str(stats.get("best_title") or "").strip()
+	body = str(article.get("body_markdown") or "")
+	if not url or not title or url in body:
+		return article
+	block = (
+		"\n\n## Related reading\n\n"
+		f"- [{title}]({url}) goes deeper on this ground.\n"
+	)
+	marker = "\n## Source"
+	idx = body.find(marker)
+	if idx == -1:
+		article["body_markdown"] = body.rstrip() + block
+	else:
+		article["body_markdown"] = body[:idx] + block.lstrip("\n") + body[idx:]
+	return article
 
 
 

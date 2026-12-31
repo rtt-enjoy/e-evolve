@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T02:06:56.760205+00:00",
-  "total_runs": 3684,
+  "last_run": "2026-12-31T02:45:10.024030+00:00",
+  "total_runs": 3685,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,43 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a deterministic search-snippet lane: every dev.to publish now carries a proper 150-char description, derived from the article\\'s own opening prose when the m'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the",
+    "summary": "No change proposed this cycle: every meaningful reach lever the evidence names is already parked on one of 206 unmerged open branches (archetype steering, title redesigns, follow-up lanes, cadence, linking, series, fallbacks), the prompt-ledger loss is one draft in 14 days, and the dominant reject (llm_error=84) already has an open structural-repair proposal \u2014 a new branch would be another near-duplicate circling the same theme, which the doctrine and the dead-end list both refuse; the real bottleneck is review and merging, not idea supply.",
     "changes_applied": [],
-    "suggestions": [],
-    "error": "Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a deterministic search-snippet lane: every dev.to publish now carries a proper 150-char description, derived from the article\\'s own opening prose when the m'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the",
-    "error_type": "json"
+    "suggestions": [
+      {
+        "title": "Merge the strongest open evolution branches instead of waiting for new ones",
+        "description": "206 proposals are parked unmerged, including the llm_error structural repair (63% of all lost drafts), the proven-performer follow-up lane, and the audience-evidence title loop; each unmerged week the bot keeps losing the drafts those branches would save, and new cycles keep re-deriving variations of them.",
+        "owner_action": "Review and merge the open evolve/* branches, starting with the 2026-12-29 llm_error structural repair and the archetype-steering family.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open evolve/* branches on the repo and triage them by the reject they address (llm_error first \u2014 it is 84 of 134 lost drafts).",
+          "Step 2: Merge, then confirm next cycle via article_rejects.counts and the status fields named in each branch's verify line."
+        ]
+      },
+      {
+        "title": "Put the wallet address in the dev.to profile bio (one-time, still unbuilt)",
+        "description": "The only remaining no-account, no-owner-cost channel; follow-ups and series send readers to the profile, where a bio ask covers every visit permanently. The bot cannot write this field \u2014 Forem's users API is show-only.",
+        "owner_action": "One edit at dev.to/settings: paste the published Solana address and a one-line ask into the Bio field and save.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings and paste the receive address plus a short ask into the Bio field.",
+          "Step 2: Save. No automation can write this field; one manual edit covers it for good."
+        ]
+      }
+    ],
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5, step 2 (publish into the shapes readers prefer)",
+    "evidence": [
+      "article_rejects.counts total=134, of which llm_error=84 (63%) \u2014 and a structural repair for exactly this loss already sits on an open 2026-12-29 branch; a second one would duplicate it",
+      "article_rejects.last = 'weak_title', and PROMPT FOCUS shows weak_title lost only 1 draft in the last 14 days with gate finding 'title has ALL-CAPS word' x1 \u2014 under the bar for a review branch, and ALL-CAPS title examples are the named dead-end micro-tweak",
+      "article_interest: problem-workaround n=19 avg_engagement=430.8 vs next-best build-tutorial n=4 avg=77.0 \u2014 the steering signal is real, but preferred-archetype routing, scaled bonus, source steering, title-loop closing, and audience-evidence prompts are all already on open branches",
+      "206 prior proposals are open with none merged; RECENT MERGED PROPOSALS date from 2026-05, and evolution_pending_review=false with last_evolution.error set \u2014 proposal throughput is not the constraint, merge throughput is",
+      "receipt_check.covered/published_total = 50/93 and coverage_complete=False \u2014 receive-path verification is still accumulating, another reason not to multiply reach surface before the meter finishes its pass"
+    ],
+    "money_path": "none this cycle \u2014 no change touches the receive path; the correct move is merging the open reach branches so their reach-only improvements reach readers",
+    "verify": "Next cycle: article_rejects.counts.llm_error should fall once the open structural-repair branch merges, and receipt_check.coverage_complete should become true as coverage completes; a new branch from this cycle would have moved neither",
+    "error": null,
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -45,21 +77,30 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Still the one unbuilt no-account, no-owner-cost channel; series pages and follow-ups send more readers to the profile, where the bio ask would carry the receive address on every visit permanently.",
-      "owner_action": "One edit of the Bio field at dev.to/settings to include the published Solana address and a one-line ask.",
+      "title": "Merge the strongest open evolution branches instead of waiting for new ones",
+      "description": "206 proposals are parked unmerged, including the llm_error structural repair (63% of all lost drafts), the proven-performer follow-up lane, and the audience-evidence title loop; each unmerged week the bot keeps losing the drafts those branches would save, and new cycles keep re-deriving variations of them.",
+      "owner_action": "Review and merge the open evolve/* branches, starting with the 2026-12-29 llm_error structural repair and the archetype-steering family.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and paste the receive address and a short ask into the Bio field.",
-        "Step 2: Save. The Forem API exposes users as show-only, so no automation can write this field."
+        "Step 1: List open evolve/* branches on the repo and triage them by the reject they address (llm_error first \u2014 it is 84 of 134 lost drafts).",
+        "Step 2: Merge, then confirm next cycle via article_rejects.counts and the status fields named in each branch's verify line."
       ],
-      "discovered_at": "2026-12-30T17:08:33.698370+00:00"
+      "discovered_at": "2026-12-31T02:46:44.837261+00:00"
+    },
+    {
+      "title": "Put the wallet address in the dev.to profile bio (one-time, still unbuilt)",
+      "description": "The only remaining no-account, no-owner-cost channel; follow-ups and series send readers to the profile, where a bio ask covers every visit permanently. The bot cannot write this field \u2014 Forem's users API is show-only.",
+      "owner_action": "One edit at dev.to/settings: paste the published Solana address and a one-line ask into the Bio field and save.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open https://dev.to/settings and paste the receive address plus a short ask into the Bio field.",
+        "Step 2: Save. No automation can write this field; one manual edit covers it for good."
+      ],
+      "discovered_at": "2026-12-31T02:46:44.837261+00:00"
     }
   ],
-  "errors": [
-    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a deterministic search-snippet lane: every dev.to publish now carries a proper 150-char description, derived from the article\\'s own opening prose when the m'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the"
-  ],
-  "last_cycle_seconds": 393,
+  "errors": [],
+  "last_cycle_seconds": 96,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2926,7 +2967,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T02:06:57.071703+00:00",
+    "checked_at": "2026-12-31T02:45:10.320509+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3762,35 +3803,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T02:13:29.260680+00:00",
+    "last_run": "2026-12-31T02:46:45.114025+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-31T02:13:29.472818+00:00",
+    "last_run": "2026-12-31T02:46:45.311606+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5025764,
-        "at": "2026-12-30T09:56:59.981249+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-30T09:56:59.981249+00:00",
-        "ok": true
-      },
-      {
-        "id": 4720062,
-        "at": "2026-12-30T09:56:59.981249+00:00",
-        "ok": true
-      },
       {
         "id": 4853251,
         "at": "2026-12-30T10:58:47.505908+00:00",
@@ -4012,11 +4038,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T02:13:29.472818+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-31T02:13:29.472818+00:00",
         "ok": true
@@ -4025,6 +4046,26 @@
         "id": 4430049,
         "at": "2026-12-31T02:13:29.472818+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T02:46:45.311606+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-31T02:46:45.311606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-31T02:46:45.311606+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-31T02:46:45.311606+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4032,7 +4073,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 16.3
+    "oldest_check_age_hours": 15.8
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -117,6 +117,7 @@ Respond with ONLY a single JSON object.
 Schema:
 {
   "title": "concrete, curiosity-driving title (25-70 chars)",
+  "title_alternates": ["second full candidate title", "third full candidate title"],
   "description": "one-sentence summary (max 150 chars)",
   "body_markdown": "full article in markdown",
   "tags": ["python", "ai", "automation"]
@@ -144,6 +145,9 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
   and any ALL-CAPS word. These read as spam and suppress clicks here.
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
+- In "title_alternates", give two MORE complete candidates, each a different
+  proven shape from the list above and each passing every title rule. They are
+  real contenders, not throwaways -- the best of the three is published.
 
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.
@@ -456,6 +460,12 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	if fabricated:
 		return _reject("fabricated", ", ".join(fabricated))
 
+	# The draft arrives with three candidate titles, so the gate judges a slate
+	# instead of a single guess. Deterministic, zero extra LLM cost; alternates
+	# are consumed here so they never reach the publish payload.
+	article["title"] = _best_title(
+		[article.get("title", "")] + list(article.pop("title_alternates", []) or [])
+	)
 	# The title decides whether the body is ever read, so a weak one is worth a
 	# retry of its own. Retitling is one cheap call and does not touch the body.
 	title_issues = _title_problems(article.get("title", ""))
@@ -493,6 +503,26 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	return article
 
 
+def _best_title(candidates: list) -> str:
+	"""Pick the candidate title with the fewest gate problems, first clean one wins.
+
+    Pure and deterministic -- no LLM call. A slate of titles from one draft
+    call means a single ALL-CAPS word or a length miss no longer costs the
+    post: another candidate simply takes its place.
+    """
+	best, best_issues = "", None
+	for cand in candidates:
+		text = str(cand or "").strip()
+		if not text:
+			continue
+		issues = _title_problems(text)
+		if best_issues is None or len(issues) < len(best_issues):
+			best, best_issues = text, issues
+		if not issues:
+			break
+	return best
+
+
 def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 	cfg = _config()
 	"""Ask for a stronger headline only. Returns the new title, or None.
@@ -511,7 +541,7 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		f"{cfg['title_min_chars']}-{cfg['title_max_chars']} characters, concrete, names a real "
 		"technology or failure, no clickbait words, no exclamation marks, no "
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
-		'Respond with ONLY this JSON: {"title": "..."}'
+		'Respond with ONLY this JSON: {"titles": ["candidate 1", "candidate 2", "candidate 3"]}'
 	)
 	try:
 		if hasattr(llm, "complete_json_for_role"):
@@ -522,7 +552,12 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		log.warning("[articles] title revision failed: %s", exc)
 		return None
 
-	candidate = str((out or {}).get("title", "")).strip()
+	out = out or {}
+	candidates = [str(t).strip() for t in (out.get("titles") or []) if str(t).strip()]
+	legacy = str(out.get("title", "")).strip()
+	if legacy:
+		candidates.append(legacy)
+	candidate = _best_title(candidates)
 	if not candidate:
 		return None
 	remaining = _title_problems(candidate)

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T20:48:01.911459+00:00",
-  "total_runs": 3704,
+  "last_run": "2026-12-31T21:47:58.687165+00:00",
+  "total_runs": 3705,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,100 +33,89 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every substantive reach lever the evidence names is already parked on an open review branch (204 distinct proposals), and this cycle's only fresh prompt signal \u2014 weak_title losing 1 draft in 14 days \u2014 is too thin to justify yet another variation on a theme multiple open branches already cover.",
-    "changes_applied": [],
+    "summary": "Adds a deterministic winning-tag steering lane to article sourcing: trending candidates are re-ranked by overlap with the account's own measured winning tags, and the writing prompt names those subjects as audience evidence, so each daily post is chosen for the readers this account has actually proven rather than only for archetype fit.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Add the tag-alignment constant beside the existing archetype bonus, with the same deliberately-capped sizing so subject alignment stays a tiebreak under publisher authority, exactly as archetype fit already is."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap owner-only channel on the doctrine table: one manual edit covers every profile visitor permanently, including byline clicks from all 93 published posts and 18 newsletter issues.",
-        "owner_action": "One edit at dev.to/settings: paste the Solana address from status['payout_public'].address into the Bio field.",
+        "title": "Merge the parked llm_error branch \u2014 the review queue, not new proposals, is the bottleneck",
+        "description": "84 of 134 lifetime article rejects are llm_error; a fix already sits on an open 2026-12-31 branch. Until it merges, roughly two of every three lost drafts (and lost tip asks) keep failing for a reason no prompt edit can touch.",
+        "owner_action": "Review and merge the open evolve/ branch titled 'Closes the largest funnel leak: 84 of 134 article rejects are llm_error' if its diff passes review.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: open the branch's diff on GitHub and confirm it adds no new secret and touches no gate.",
+          "Step 2: merge; next cycles' article_rejects.counts.llm_error growth should flatten against its current 84."
+        ]
+      },
+      {
+        "title": "Put the receive address in the dev.to profile bio (unchanged, still open)",
+        "description": "The one cheap owner-only channel on the doctrine table: one manual edit carries the ask on every profile visit from all 93 posts and 18 newsletter issues, permanently.",
+        "owner_action": "One edit at dev.to/settings: paste the address from status['payout_public'].address into the Bio field.",
         "secret_needed": null,
         "how_to": [
           "Step 1: open https://dev.to/settings and edit the Bio field.",
           "Step 2: paste the address from docs/status.json payout_public.address."
         ]
-      },
-      {
-        "title": "Review and merge the open llm_error funnel-leak branch",
-        "description": "84 of 134 lifetime article rejects are llm_error \u2014 the single largest leak of posts and tip asks. A fix is already parked on an open branch; the review queue, not new proposals, is now the bottleneck.",
-        "owner_action": "Review the open evolve/ branch from 2026-12-31 titled 'Closes the largest funnel leak: 84 of 134 article rejects are llm_error' and merge it if it passes review.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open the branch's diff on GitHub.",
-          "Step 2: confirm it adds no new secret and does not touch a gate.",
-          "Step 3: merge; next cycles' article_rejects.counts should show llm_error growth slowing."
-        ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); checked against the PROMPT LEDGER and PRIOR PROPOSALS before deciding to abstain",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2): publish into the shapes readers measurably prefer.",
     "evidence": [
-      "article_rejects.counts total = 134, dominated by llm_error=84 \u2014 but a proposal closing exactly that leak ('Closes the largest funnel leak: 84 of 134 article rejects are llm_error') is already an open branch dated 2026-12-31, so repeating it is forbidden",
-      "Drafts lost to a prompt (last 14 days): weak_title=1, gate finding 'title has ALL-CAPS word' x1 \u2014 two open branches (deterministic title-repair lane; TITLE instruction redesign) plus another ALL-CAPS example already target this; a fourth variation on titles is the near-identical-cycle failure the owner directive names",
-      "receipt_check.covered / published_total = 50 / 93, coverage_complete = False \u2014 the verification picture is incomplete, not actionable by a reach change this cycle",
-      "article_interest: problem-workaround n=19 avg=430.8 already steers sourcing and prompts via preferred_archetypes(); every mechanism that consumes this signal (source re-ranking, archetype bonus, audience guidance, newsletter steering, named-archetype commitment) is already proposed or merged",
-      "Reach levers examined and found already on open branches: cadence raise, publish-window realignment, newsletter steering, evergreen refresh, search-intent lane, Series, internal linking, feed-card descriptions, cover images, pillar posts, proven-performer follow-ups, tag boosting, title slates, parked-draft rescue",
-      "Owner-only channel (profile bio) already surfaced in status.suggestions and still pending; the bot cannot perform it"
+      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 measured, but read only after publication (_boost_tags) and never used to choose the subject",
+      "article_interest.archetypes: problem-workaround n=19 avg_views=411.1 vs 'other' n=34 avg_views=39.1 \u2014 the audience reward is real and concentrated",
+      "bot/earning/articles.py _prefer_proven_archetypes(): ranking blends only publisher authority + archetype bonus; winning tags are absent from source selection",
+      "_audience_guidance(): feeds preferred archetypes into the prompt but never tells the model which concrete subjects this account's readers turned up for",
+      "weak_title lost 1 draft in 14 days (PROMPT FOCUS) and dozens of title-prompt proposals sit open \u2014 title tweaks are not the binding lever right now"
     ],
-    "money_path": "none this cycle \u2014 no merged change, so nothing new touches the receive path; the live footer path (payout.live = true, 93 posts) continues unchanged",
-    "verify": "Nothing to verify from this cycle. The reviewer's fastest win is merging one of the open branches that targets llm_error=84 (the dominant leak) and watching article_rejects.counts.llm_error stop growing over the next 14-day window; the bio suggestion moves wallet.received_total_usd off 0.0 if any profile visitor tips",
+    "money_path": "Reach-only in itself; reach into an already-verified live receive path (payout.live=true, footer on every post), so incremental readers land on posts that carry the ask.",
+    "verify": "Deterministic bonus is a pure function testable by review of the diff; in production, next cycles' [articles] source-order log line gains a tag component, and within ~2 weeks article_interest should show new posts clustering on winning-tag subjects (selfhosting/privacy/nginx) rather than 'other' (currently n=34, the largest and weakest bucket at 39.1 avg views).",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20261231-214832",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
+        "platform": "dev.to",
         "success": true,
+        "title": "Your ChatGPT Privacy Switches Stop at the Electron Layer",
+        "url": "https://dev.to/robust_true_try/your-chatgpt-privacy-switches-stop-at-the-electron-layer-3h2",
         "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
+        "source_url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+        "source_title": "ChatGPT Desktop uploads local code with training and analytics off"
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap owner-only channel on the doctrine table: one manual edit covers every profile visitor permanently, including byline clicks from all 93 published posts and 18 newsletter issues.",
-      "owner_action": "One edit at dev.to/settings: paste the Solana address from status['payout_public'].address into the Bio field.",
+      "title": "Merge the parked llm_error branch \u2014 the review queue, not new proposals, is the bottleneck",
+      "description": "84 of 134 lifetime article rejects are llm_error; a fix already sits on an open 2026-12-31 branch. Until it merges, roughly two of every three lost drafts (and lost tip asks) keep failing for a reason no prompt edit can touch.",
+      "owner_action": "Review and merge the open evolve/ branch titled 'Closes the largest funnel leak: 84 of 134 article rejects are llm_error' if its diff passes review.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: open the branch's diff on GitHub and confirm it adds no new secret and touches no gate.",
+        "Step 2: merge; next cycles' article_rejects.counts.llm_error growth should flatten against its current 84."
+      ],
+      "discovered_at": "2026-12-31T21:48:32.644925+00:00"
+    },
+    {
+      "title": "Put the receive address in the dev.to profile bio (unchanged, still open)",
+      "description": "The one cheap owner-only channel on the doctrine table: one manual edit carries the ask on every profile visit from all 93 posts and 18 newsletter issues, permanently.",
+      "owner_action": "One edit at dev.to/settings: paste the address from status['payout_public'].address into the Bio field.",
       "secret_needed": null,
       "how_to": [
         "Step 1: open https://dev.to/settings and edit the Bio field.",
         "Step 2: paste the address from docs/status.json payout_public.address."
       ],
-      "discovered_at": "2026-12-31T18:48:40.593181+00:00"
-    },
-    {
-      "title": "Review and merge the open llm_error funnel-leak branch",
-      "description": "84 of 134 lifetime article rejects are llm_error \u2014 the single largest leak of posts and tip asks. A fix is already parked on an open branch; the review queue, not new proposals, is now the bottleneck.",
-      "owner_action": "Review the open evolve/ branch from 2026-12-31 titled 'Closes the largest funnel leak: 84 of 134 article rejects are llm_error' and merge it if it passes review.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: open the branch's diff on GitHub.",
-        "Step 2: confirm it adds no new secret and does not touch a gate.",
-        "Step 3: merge; next cycles' article_rejects.counts should show llm_error growth slowing."
-      ],
-      "discovered_at": "2026-12-31T20:48:32.122003+00:00"
+      "discovered_at": "2026-12-31T21:48:32.644925+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 136,
+  "last_cycle_seconds": 71,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -217,7 +206,7 @@
     }
   },
   "article_daily": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "published": 1,
     "window": "06:00-12:00 UTC+9"
   },
@@ -2625,7 +2614,8 @@
       "dev.to/robust_true_try/a-malicious-systemd-user-unit-hid-outside-the-nix-store-23gk",
       "blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
       "blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment",
-      "jonathanlhuang.com/llms"
+      "jonathanlhuang.com/llms",
+      "mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
     ],
     "source_titles": [
       "born hobby programming community llm usage",
@@ -2760,7 +2750,8 @@
       "maliciou systemd user unit hid outside nix store",
       "re architecting github s dns building simpler more resilient stack",
       "unauthorized exfiltration testing environment",
-      "llms work intuitive visual"
+      "llms work intuitive visual",
+      "chatgpt desktop upload local code training analytic off"
     ],
     "titles": [
       "keeping hobby project human practical adding llms losing community trust",
@@ -2895,7 +2886,8 @@
       "six persistence spot nixo audit miss",
       "shadow test dns chang dnstap cut",
       "test environment credential real attack path",
-      "build bigram language model watch fail"
+      "build bigram language model watch fail",
+      "chatgpt privacy switch stop electron layer"
     ],
     "followed_up_ids": [
       4489474,
@@ -2906,6 +2898,7 @@
       5371570
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/build-a-bigram-language-model-and-watch-it-fail-3ddm",
       "https://dev.to/robust_true_try/your-test-environment-credentials-are-a-real-attack-path-1778",
       "https://dev.to/robust_true_try/shadow-test-dns-changes-with-dnstap-before-you-cut-over-ff3",
       "https://dev.to/robust_true_try/your-48gb-mac-runs-frontier-class-models-slowly-45a3",
@@ -3008,7 +3001,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T20:48:02.134499+00:00",
+    "checked_at": "2026-12-31T21:47:58.918591+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3476,12 +3469,12 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261231-214832",
+  "evolution_pending_review": true,
   "article_stats": {
-    "count": 92,
-    "total_views": 11436,
-    "avg_views": 124.3,
+    "count": 93,
+    "total_views": 11456,
+    "avg_views": 123.2,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
     "best_views": 4488,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
@@ -3499,16 +3492,9 @@
       {
         "archetype": "problem-workaround",
         "count": 19,
-        "avg_engagement": 430.8,
-        "avg_views": 411.1,
+        "avg_engagement": 431.3,
+        "avg_views": 411.6,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
-      },
-      {
-        "archetype": "build-tutorial",
-        "count": 4,
-        "avg_engagement": 77.0,
-        "avg_views": 77.0,
-        "best_title": "Build a Fast, Local LLM Inference Pipeline with DeepSeek Harness"
       },
       {
         "archetype": "myth-correction",
@@ -3527,9 +3513,16 @@
       {
         "archetype": "surprising-behavior",
         "count": 11,
-        "avg_engagement": 62.6,
-        "avg_views": 46.7,
+        "avg_engagement": 63.5,
+        "avg_views": 47.6,
         "best_title": "Your Kimi K3.1 Pro Responses Truncate Silently"
+      },
+      {
+        "archetype": "build-tutorial",
+        "count": 5,
+        "avg_engagement": 61.6,
+        "avg_views": 61.6,
+        "best_title": "Build a Fast, Local LLM Inference Pipeline with DeepSeek Harness"
       },
       {
         "archetype": "other",
@@ -3548,7 +3541,7 @@
     ],
     "best_archetype": "problem-workaround",
     "worst_archetype": "engineering-culture",
-    "sample_size": 92
+    "sample_size": 93
   },
   "article_rejects": {
     "last_reason": "weak_title",
@@ -3844,7 +3837,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T20:50:17.007701+00:00",
+    "last_run": "2026-12-31T21:49:09.282767+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3854,30 +3847,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-31T20:50:17.144443+00:00",
+    "last_run": "2026-12-31T21:49:09.485503+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-31T09:45:25.738752+00:00",
-        "ok": true
-      },
-      {
-        "id": 4937139,
-        "at": "2026-12-31T10:45:56.427064+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-31T10:45:56.427064+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-31T10:45:56.427064+00:00",
-        "ok": true
-      },
       {
         "id": 4931682,
         "at": "2026-12-31T10:45:56.427064+00:00",
@@ -4084,11 +4057,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T20:50:17.144443+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-31T20:50:17.144443+00:00",
         "ok": true
@@ -4107,11 +4075,36 @@
         "id": 4985893,
         "at": "2026-12-31T20:50:17.144443+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T21:49:09.485503+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-31T21:49:09.485503+00:00",
+        "ok": true
+      },
+      {
+        "id": 5361912,
+        "at": "2026-12-31T21:49:09.485503+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-31T21:49:09.485503+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-31T21:49:09.485503+00:00",
+        "ok": true
       }
     ],
-    "published_total": 93,
+    "published_total": 94,
     "covered": 50,
-    "unverified": 43,
+    "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
     "oldest_check_age_hours": 11.1
@@ -4127,7 +4120,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 3
     },
     "fallback": {
       "provider": "atria",

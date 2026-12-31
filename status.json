@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T08:45:09.837507+00:00",
-  "total_runs": 3691,
+  "last_run": "2026-12-31T09:45:02.782154+00:00",
+  "total_runs": 3692,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,46 +33,44 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Gives every published post a governed feed-card description: the description is the second-most-seen text after the title (feed card, search snippet, social preview) and is currently ungoverned \u2014 devto.publish silently substitutes the title itself when the model omits one, so the card shows the same words twice \u2014 while every prior proposal and gate has circled only the title.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "Owns the shared publish path and the shared text gates. Add ensure_description() next to fix_title_casing (same pattern: deterministic, shared by every product) and call it in publish() so articles AND newsletter get a real card description with no product drift."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The draft prompt governs the title in detail but leaves the schema's description field as a throwaway one-liner. Add a DESCRIPTION rule block so the model produces a real summary instead of relying on the new fallback."
-      },
-      {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The newsletter's digest description feeds the same feed card and social previews; its schema line asked for a generic summary. Make it specific so the shared fallback rarely has to fire on the weekly issue."
-      }
-    ],
+    "summary": "No change this cycle: every substantive lever the evidence supports is already parked in an open, unmerged review branch, so a new proposal would be a near-duplicate of one of them rather than new capability.",
+    "changes_applied": [],
     "suggestions": [
       {
         "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt channel: a single manual edit carries the receive address on every profile visit permanently, including the steady search traffic arriving at the 4,488-view best post.",
+        "description": "Still the only cheap unbuilt receive surface: one manual edit carries the published Solana address on every profile visit permanently, including search traffic arriving at the 4,488-view best post. Repeated because it remains the highest value-per-minute owner action.",
         "owner_action": "Paste the published Solana receive address into the Bio field at dev.to/settings (two minutes, once).",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open dev.to/settings and edit the Bio field.",
           "Step 2: Paste the address shown in status.payout_public, save, and confirm it renders on the public profile."
         ]
+      },
+      {
+        "title": "Review and merge the open reach branches",
+        "description": "209 evolution branches are parked unmerged. The strongest reach levers (title-evidence loop, llm_error rescue, two-post cadence, follow-up lanes) are already written and waiting; merging the best of them moves reach faster than any new proposal can.",
+        "owner_action": "Review the oldest open evolve/* branches and merge or close them so future cycles stop avoiding their themes.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open evolve/* branches by date.",
+          "Step 2: Review the proposal summary in each branch's commit message; merge coherent ones, close duplicates."
+        ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): publish in shapes readers prefer; this widens the click-through surface both products share, without touching any gate.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); the decision here is which reach change is genuinely new versus already awaiting review.",
     "evidence": [
-      "article_stats.avg_views = 124.3 over 92 posts \u2014 the funnel leaks hard at the feed card, before the body is ever seen",
-      "article_rejects.counts: weak_title=19 \u2014 the project already treats the title as decisive, but the description beside it has no rule and no fallback anywhere",
-      "devto.publish payload falls back to article.get('description')[:150] or title[:150] \u2014 an empty description literally duplicates the headline on the card",
-      "92 posts, 11436 views, best 4488 \u2014 small per-post CTR gains compound across the whole catalogue and both products (articles + newsletter)",
-      "PROMPT FOCUS weak_title lost only 1 draft in 14 days \u2014 the title prompts are no longer the binding loss; the adjacent untuned surface is"
+      "wallet.received_total_usd = 0.0 with payout.live = true, so reach is the binding work",
+      "article_interest: problem-workaround n=19 avg_engagement=430.8 vs engineering-culture n=4 avg=48.8 \u2014 steering exists and is correct",
+      "article_rejects.counts: weak_title=19 lifetime but only weak_title=1 in the last 14 days; llm_error=84 (not a prompt problem)",
+      "PROMPT FOCUS: weak_title lost 1 draft(s); gate finding 'title has ALL-CAPS word' x1 \u2014 a single-draft signal, below the bar for another prompt redesign",
+      "PRIOR PROPOSALS (209 open branches) already cover: title prompt redesigns, archetype routing into the draft prompt, the measured-evidence title loop, cadence increase, proven-performer and evergreen follow-up lanes, search-intent/alternatives lanes, series, internal linking, covers, description cards, the llm_error=84 funnel-leak fix, and newsletter archetype steering",
+      "RECENT MERGED PROPOSALS contain nothing on this theme that a new idea could build on without repeating an open branch"
     ],
-    "money_path": "reach-only: more feed clicks put more readers in front of the verified footer; no change to the receive path itself.",
-    "verify": "Deterministic: after merge, run `python -c \"from bot.earning.devto import ensure_description; print(ensure_description({'title':'X','body_markdown':'The retry loop drops the first request silently. More prose follows.## Key takeaways\\n- x'})['description'])\"` \u2014 it must print the derived sentence, not the title. Live: next cycle's published article and the next newsletter issue must show a feed-card description that is a distinct sentence from the title (visible on dev.to and in docs/status.json article_history).",
+    "money_path": "none this cycle \u2014 a maintenance decision, not a reach change",
+    "verify": "Next cycle: article_rejects.counts.weak_title in the 14-day window; and whichever of the open branches (title-evidence loop, llm_error rescue lane, cadence) merges first should move rejects and article_stats.avg_views, which is the real reach test.",
     "error": null,
-    "branch": "evolve/1.42.0-20261231-084621",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -81,7 +79,7 @@
   "suggestions": [
     {
       "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Still the one cheap unbuilt channel: a single manual edit carries the receive address on every profile visit permanently, including the steady search traffic arriving at the 4,488-view best post.",
+      "description": "Still the only cheap unbuilt receive surface: one manual edit carries the published Solana address on every profile visit permanently, including search traffic arriving at the 4,488-view best post. Repeated because it remains the highest value-per-minute owner action.",
       "owner_action": "Paste the published Solana receive address into the Bio field at dev.to/settings (two minutes, once).",
       "secret_needed": null,
       "how_to": [
@@ -89,10 +87,21 @@
         "Step 2: Paste the address shown in status.payout_public, save, and confirm it renders on the public profile."
       ],
       "discovered_at": "2026-12-31T03:46:12.734285+00:00"
+    },
+    {
+      "title": "Review and merge the open reach branches",
+      "description": "209 evolution branches are parked unmerged. The strongest reach levers (title-evidence loop, llm_error rescue, two-post cadence, follow-up lanes) are already written and waiting; merging the best of them moves reach faster than any new proposal can.",
+      "owner_action": "Review the oldest open evolve/* branches and merge or close them so future cycles stop avoiding their themes.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open evolve/* branches by date.",
+        "Step 2: Review the proposal summary in each branch's commit message; merge coherent ones, close duplicates."
+      ],
+      "discovered_at": "2026-12-31T09:45:25.252713+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 73,
+  "last_cycle_seconds": 24,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2961,7 +2970,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T08:45:10.127354+00:00",
+    "checked_at": "2026-12-31T09:45:03.086823+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3429,8 +3438,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261231-084621",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 92,
     "total_views": 11436,
@@ -3797,40 +3806,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T08:46:21.709536+00:00",
+    "last_run": "2026-12-31T09:45:25.538398+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-31T08:46:21.887576+00:00",
+    "last_run": "2026-12-31T09:45:25.738752+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4937139,
-        "at": "2026-12-30T13:56:49.963562+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2026-12-30T14:59:16.789285+00:00",
-        "ok": true
-      },
-      {
-        "id": 4503417,
-        "at": "2026-12-30T14:59:16.789285+00:00",
-        "ok": true
-      },
-      {
-        "id": 5332163,
-        "at": "2026-12-30T14:59:16.789285+00:00",
-        "ok": true
-      },
       {
         "id": 5027243,
         "at": "2026-12-30T15:57:03.718459+00:00",
@@ -4042,11 +4031,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T08:46:21.887576+00:00",
-        "ok": true
-      },
-      {
         "id": 4848276,
         "at": "2026-12-31T08:46:21.887576+00:00",
         "ok": true
@@ -4060,6 +4044,31 @@
         "id": 4720062,
         "at": "2026-12-31T08:46:21.887576+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T09:45:25.738752+00:00",
+        "ok": true
+      },
+      {
+        "id": 4579420,
+        "at": "2026-12-31T09:45:25.738752+00:00",
+        "ok": true
+      },
+      {
+        "id": 5361912,
+        "at": "2026-12-31T09:45:25.738752+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2026-12-31T09:45:25.738752+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2026-12-31T09:45:25.738752+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4067,7 +4076,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 18.8
+    "oldest_check_age_hours": 17.8
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -21,7 +21,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import devto, trending
+from . import devto, devto_stats, trending
 from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
@@ -174,6 +174,9 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		return None
 
 	log.info("[newsletter] building digest from %d sources", len(items))
+	status.setdefault("newsletter_daily", {})["steered_archetypes"] = (
+		devto_stats.preferred_archetypes(status.get("article_interest") or {})
+	)
 
 	prompt = (
 		"Write this week's developer digest from the stories below. Cover them in "
@@ -181,6 +184,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		"voice rule in the system prompt. Use each URL exactly as written. "
 		"JSON only.\n\n"
 		+ "\n\n".join(_format_item(i, item) for i, item in enumerate(items, 1))
+		+ _audience_note(status)
 	)
 
 	# Angle the issue for one audience when the owner has chosen one. Appended to
@@ -267,7 +271,39 @@ def _pick_sources(status: dict, cfg: dict) -> list[dict]:
 		picked.append(item)
 		if len(picked) >= int(cfg["items_per_issue"]):
 			break
+
+	# Same measured-interest steering the daily article uses: this account's
+	# readers turn up overwhelmingly for problem-workaround stories, so a
+	# digest built from whatever is newest misses the audience it already
+	# has. A bonus on top of the trending order, never a filter -- a quiet
+	# week must still fill the issue. Degenerates to the original order
+	# until the interest report is backed by enough posts to be a signal
+	# (preferred_archetypes returns [] under the sample floor).
+	preferred = devto_stats.preferred_archetypes(status.get("article_interest") or {})
+	if preferred:
+		bonus = {name: 12.0 - i * 4.0 for i, name in enumerate(preferred)}
+		picked.sort(
+			key=lambda item: -(
+				float(item.get("score", 0))
+				+ bonus.get(devto_stats.classify(item.get("title", "")), 0.0)
+			)
+		)
+		log.info("[newsletter] story order steered toward %s", ", ".join(preferred))
 	return picked
+
+
+def _audience_note(status: dict) -> str:
+	"""Measured-audience framing note for the digest prompt. Empty without signal."""
+	preferred = devto_stats.preferred_archetypes(status.get("article_interest") or {})
+	if not preferred:
+		return ""
+	lead = preferred[0]
+	return (
+		"\n\nAudience evidence from this account's own posts: the "
+		f"'{lead}' shape earns the most engagement here. Lead each story "
+		"section with what breaks or what the reader gains, not with the "
+		"announcement. Do not mention the account or its statistics anywhere."
+	)
 
 
 def _history(status: dict) -> dict:

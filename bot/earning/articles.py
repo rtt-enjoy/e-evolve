@@ -389,6 +389,13 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
 
+	# A parked draft costs one title call to publish, against a fresh
+	# source's whole draft plus its own title risk. Rescue it before a new
+	# source is spent, but never ahead of a follow-up, which has proven reach.
+	rescued = _rescue_parked(llm, status)
+	if rescued:
+		return rescued
+
 	source = _pick_source(status)
 	if not source:
 		return _reject("no_source")
@@ -465,6 +472,12 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		if better:
 			article["title"] = better
 		else:
+			# The body already passed fabrication and tone; only the headline
+			# failed, and the single rewrite call failed with it. Park the draft
+			# instead of destroying it -- the next cycle tries three fresh
+			# titles before this gated body is lost. See _park_draft and
+			# _rescue_parked.
+			_park_draft(status, article, source)
 			return _reject("weak_title", ", ".join(title_issues))
 
 	problems = _format_problems(article["body_markdown"])
@@ -1167,6 +1180,95 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("description", data.get("description", ""))
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
+	return None
+
+
+# How many otherwise-gated bodies to hold while waiting for a title that
+# clears the gate. Small on purpose: the park exists to save a good body from
+# one unlucky headline, not to build a backlog of retitled reruns.
+_PARK_LIMIT = 10
+
+
+def _park_draft(status: dict, article: dict, source: dict) -> None:
+	"""Hold a draft whose only failure was its title, for rescue next cycle.
+
+	Bounded and quiet: parking is bookkeeping, and a full park just means the
+	oldest is dropped when the newest arrives.
+	"""
+	hist = _history(status)
+	parked = hist.setdefault("parked_drafts", [])
+	parked.append({
+		"title": article.get("title", ""),
+		"description": article.get("description", ""),
+		"body_markdown": article.get("body_markdown", ""),
+		"tags": article.get("tags", []),
+		"_source": source or {},
+		"parked_at": datetime.now(timezone.utc).isoformat(),
+	})
+	del parked[:-_PARK_LIMIT]
+	rec = status.setdefault("article_rejects", {})
+	rec["parked_drafts_total"] = int(rec.get("parked_drafts_total", 0)) + 1
+	log.info("[articles] parked draft for a title retry (%d parked)", len(parked))
+
+
+def _rescue_parked(llm: Any, status: dict) -> Optional[dict]:
+	"""Publish an old parked draft under a fresh title, or discard it.
+
+	The title was the only gate this draft ever failed, and titles are cheap
+	to regenerate while a whole gated body is not. Asks for three candidates
+	and takes the first that clears _finalize -- the exact same gate set a
+	fresh draft passes, so a rescue can never publish anything weaker.
+	"""
+	hist = _history(status)
+	parked = hist.setdefault("parked_drafts", [])
+	min_words = int(_config()["min_words"])
+	while parked:
+		draft = parked.pop(0)
+		body = str(draft.get("body_markdown", ""))
+		if len(body.split()) < min_words:
+			continue
+		opening = " ".join(body.split()[:120])
+		prompt = (
+			"Write THREE alternative titles for this already-written dev.to "
+			"article, as a JSON array of strings. Follow the TITLE rules in the "
+			"system prompt exactly: "
+			f"{_config()['title_min_chars']}-{_config()['title_max_chars']} characters, "
+			"concrete, curiosity-driving, names a real technology or failure, "
+			"no clickbait words, no exclamation marks, no ALL-CAPS, no "
+			"colon-subtitle padding. The three must differ from each other and "
+			"from the rejected title.\n\n"
+			f"Rejected title: {draft.get('title', '')}\n\n"
+			f"Article opening:\n{opening}\n\n"
+			'Respond with ONLY: {"titles": ["...", "...", "..."]}'
+		)
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=400)
+			else:
+				out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=400)
+		except Exception as exc:
+			# Leave the draft parked; the next cycle is the retry.
+			log.warning("[articles] title candidates failed: %s", exc)
+			parked.insert(0, draft)
+			return None
+		candidates = [str(t).strip() for t in ((out or {}).get("titles") or []) if str(t).strip()][:3]
+		source = draft.get("_source") or {}
+		for candidate in candidates:
+			data = {
+				"title": candidate,
+				"description": draft.get("description", ""),
+				"body_markdown": body,
+				"tags": draft.get("tags", []),
+			}
+			article = _finalize(llm, data, source, status)
+			if article:
+				article["_source"] = source
+				article["_rescued"] = True
+				rec = status.setdefault("article_rejects", {})
+				rec["rescued_from_park"] = int(rec.get("rescued_from_park", 0)) + 1
+				log.info("[articles] rescued parked draft with title %r", candidate)
+				return article
+		log.info("[articles] parked draft could not be retitled -- discarded")
 	return None
 
 

@@ -543,6 +543,16 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 _ARCHETYPE_BONUS = 12.0
 _ARCHETYPE_BONUS_STEP = 4.0
 
+# How much a trending candidate is worth per measured winning tag its title or
+# summary actually mentions, capped at two tags. Same reasoning as the
+# archetype bonus: nudge subject choice toward readers this account has
+# already proven ("selfhosting", "nginx", "privacy"...), never enough to
+# promote a low-authority source over a reputable one. Winning tags come from
+# this account's own view counts (article_stats.winning_tags), so the signal
+# is earned, not guessed.
+_WINNING_TAG_BONUS = 6.0
+_WINNING_TAG_BONUS_MAX = 12.0
+
 _ARCHETYPE_ANGLES = {
 	"problem-workaround": (
 		"Frame it as a concrete thing that breaks and the way out. Name the "
@@ -598,6 +608,19 @@ def _audience_guidance(status: dict) -> str:
 			continue
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
+
+	# Concrete subjects, not just shapes. "problem-workaround" says how to
+	# frame it; "selfhosting" and "nginx" say what to write it about. These
+	# come from article_stats.winning_tags, measured on this account's views.
+	subjects = [str(t) for t in
+				(status.get("article_stats", {}) or {}).get("winning_tags", []) or []][:4]
+	if subjects:
+		lines.append(
+			"- Readers on this account have turned up most for these subjects: "
+			+ ", ".join(subjects)
+			+ ". When the source touches one of them, lean into that concrete "
+			"angle in the title and opening."
+		)
 
 	weak = str(report.get("worst_archetype", ""))
 	if weak and weak not in preferred and weak in _ARCHETYPE_ANGLES:
@@ -852,12 +875,25 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
 			 for i, name in enumerate(preferred)}
 
+	# Subject alignment: the archetype says what shape readers want; the
+	# winning tags say which concrete subjects they showed up for. Only tags
+	# appearing in the candidate's own title/summary count, so the bonus can
+	# never rank a source for a subject it is not actually about.
+	winning = [str(t).lower() for t in
+			   (status.get("article_stats", {}) or {}).get("winning_tags", []) or []][:4]
+
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
-		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
+		subject = 0.0
+		if winning:
+			text = f"{item.get('title', '')} {item.get('summary', '')}".lower()
+			subject = min(_WINNING_TAG_BONUS_MAX,
+						  _WINNING_TAG_BONUS * sum(1 for t in winning if t in text))
+		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0) + subject)
 
 	ordered = sorted(candidates, key=key)
-	log.info("[articles] source order steered toward %s", ", ".join(preferred))
+	log.info("[articles] source order steered toward %s (subjects: %s)",
+			 ", ".join(preferred), ", ".join(winning) or "none measured yet")
 	return ordered
 
 

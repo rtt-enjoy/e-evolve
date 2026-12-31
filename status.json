@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T07:45:07.604436+00:00",
-  "total_runs": 3690,
+  "last_run": "2026-12-31T08:45:09.837507+00:00",
+  "total_runs": 3691,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,11 +33,19 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a parked-draft rescue lane: a draft whose body passed every gate but whose title failed (19 lifetime weak_title losses) is parked instead of destroyed, and the next cycle tries three fresh titles before any new source is spent \u2014 recovering whole gated articles that currently get thrown away.",
+    "summary": "Gives every published post a governed feed-card description: the description is the second-most-seen text after the title (feed card, search snippet, social preview) and is currently ungoverned \u2014 devto.publish silently substitutes the title itself when the model omits one, so the card shows the same words twice \u2014 while every prior proposal and gate has circled only the title.",
     "changes_applied": [
       {
+        "file": "bot/earning/devto.py",
+        "reason": "Owns the shared publish path and the shared text gates. Add ensure_description() next to fix_title_casing (same pattern: deterministic, shared by every product) and call it in publish() so articles AND newsletter get a real card description with no product drift."
+      },
+      {
         "file": "bot/earning/articles.py",
-        "reason": "Parks a draft whose body cleared the fabrication and tone gates when its title fails and the single rewrite call also fails; rescues it next cycle under three regenerated titles, re-running the full gate set. This is the module that owns the weak_title loss, so the mechanism fix lives here."
+        "reason": "The draft prompt governs the title in detail but leaves the schema's description field as a throwaway one-liner. Add a DESCRIPTION rule block so the model produces a real summary instead of relying on the new fallback."
+      },
+      {
+        "file": "bot/earning/newsletter.py",
+        "reason": "The newsletter's digest description feeds the same feed card and social previews; its schema line asked for a generic summary. Make it specific so the shared fallback rarely has to fire on the weekly issue."
       }
     ],
     "suggestions": [
@@ -52,45 +60,22 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: every published article carries the tip footer, so each recovered draft is a new ask placed in front of readers; Principle 5 (measure the funnel, not the last stage).",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5): publish in shapes readers prefer; this widens the click-through surface both products share, without touching any gate.",
     "evidence": [
-      "article_rejects.counts total = 134, of which weak_title = 19 (whole drafts lost at the title gate)",
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "_revise_title() gets exactly one call; when it fails, _finalize returns None and a body that already cleared fabrication, tone, and format gates is discarded",
-      "wallet.received_total_usd = 0.0 with a live receive path, so reach is the remaining work",
-      "PROMPT FOCUS shows weak_title is the prompt losing drafts; this fixes the mechanism that discards the draft, not the gate or another title synonym"
+      "article_stats.avg_views = 124.3 over 92 posts \u2014 the funnel leaks hard at the feed card, before the body is ever seen",
+      "article_rejects.counts: weak_title=19 \u2014 the project already treats the title as decisive, but the description beside it has no rule and no fallback anywhere",
+      "devto.publish payload falls back to article.get('description')[:150] or title[:150] \u2014 an empty description literally duplicates the headline on the card",
+      "92 posts, 11436 views, best 4488 \u2014 small per-post CTR gains compound across the whole catalogue and both products (articles + newsletter)",
+      "PROMPT FOCUS weak_title lost only 1 draft in 14 days \u2014 the title prompts are no longer the binding loss; the adjacent untuned surface is"
     ],
-    "money_path": "reach-into-receive-path: each rescued draft publishes through the normal devto.publish path with the footer attached after the gates, adding one more tip ask; no revenue is estimated.",
-    "verify": "New status fields: article_rejects.parked_drafts_total increments when a draft is parked, and article_rejects.rescued_from_park increments when a parked draft publishes under a new title; article_history.parked_drafts is visible in status.json. Next time a weak_title reject occurs, the reviewer should see the draft appear in parked_drafts and, on a later cycle, rescued_from_park rise instead of only weak_title climbing. The rescued article passes the identical _finalize gates, so nothing weaker than a normal draft can ship.",
+    "money_path": "reach-only: more feed clicks put more readers in front of the verified footer; no change to the receive path itself.",
+    "verify": "Deterministic: after merge, run `python -c \"from bot.earning.devto import ensure_description; print(ensure_description({'title':'X','body_markdown':'The retry loop drops the first request silently. More prose follows.## Key takeaways\\n- x'})['description'])\"` \u2014 it must print the derived sentence, not the title. Live: next cycle's published article and the next newsletter issue must show a feed-card description that is a distinct sentence from the title (visible on dev.to and in docs/status.json article_history).",
     "error": null,
-    "branch": "evolve/1.42.0-20261231-074651",
+    "branch": "evolve/1.42.0-20261231-084621",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -107,7 +92,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 205,
+  "last_cycle_seconds": 73,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2976,7 +2961,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T07:45:07.862854+00:00",
+    "checked_at": "2026-12-31T08:45:10.127354+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3444,7 +3429,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261231-074651",
+  "last_evolution_branch": "evolve/1.42.0-20261231-084621",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
@@ -3812,35 +3797,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T07:48:31.960297+00:00",
+    "last_run": "2026-12-31T08:46:21.709536+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 3,
-    "with_footer": 3,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 2,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2026-12-31T07:48:32.087308+00:00",
+    "last_run": "2026-12-31T08:46:21.887576+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-30T12:56:53.998081+00:00",
-        "ok": true
-      },
-      {
-        "id": 4931682,
-        "at": "2026-12-30T12:56:53.998081+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2026-12-30T13:56:49.963562+00:00",
-        "ok": true
-      },
       {
         "id": 4937139,
         "at": "2026-12-30T13:56:49.963562+00:00",
@@ -4062,11 +4032,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T07:48:32.087308+00:00",
-        "ok": true
-      },
-      {
         "id": 5012890,
         "at": "2026-12-31T07:48:32.087308+00:00",
         "ok": true
@@ -4075,6 +4040,26 @@
         "id": 4985893,
         "at": "2026-12-31T07:48:32.087308+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T08:46:21.887576+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2026-12-31T08:46:21.887576+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2026-12-31T08:46:21.887576+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2026-12-31T08:46:21.887576+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4082,7 +4067,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 18.9
+    "oldest_check_age_hours": 18.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4095,7 +4080,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

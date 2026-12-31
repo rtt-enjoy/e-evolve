@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T10:59:31.439866+00:00",
-  "total_runs": 3694,
+  "last_run": "2026-12-31T11:59:38.971468+00:00",
+  "total_runs": 3695,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,76 +33,78 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every high-leverage reach lever the evidence names is already written and parked on an unreviewed evolve/* branch, and the only fresh prompt signal (weak_title x1, an ALL-CAPS finding) is a duplicate of at least four parked title proposals \u2014 adding a new variation would repeat the exact circling pattern the directive forbids.",
+    "summary": "No change this cycle: the reach work the binding step calls for already exists as 209 open review branches spanning every lever the evidence names (title repair, archetype steering, follow-ups, tag boosts, cadence, evergreen refresh, search-intent sourcing), so a new proposal can only duplicate one of them; the bottleneck is review, not generation.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Review the 209 open evolve/* branches \u2014 the reach work is already written",
-        "description": "This cycle's evidence (problem-workahead steering live, weak_title at 1/14 days, 84 llm_errors parked) says the binding reach improvements exist as branches awaiting review. Every further cycle either duplicates them or stalls.",
-        "owner_action": "Review open evolve/* branches oldest-first; merge the strongest per theme (llm_error rescue, evergreen refresh, title repair) and close the rest.",
+        "title": "Review the 209 open evolve/* branches oldest-first and merge one representative per theme",
+        "description": "Every reach improvement the evidence supports (title repair, archetype steering into sourcing and titles, follow-up upgrades, tag boosting, cadence, evergreen refresh) is already written and parked; merging converts them into published posts through the live footer, which is the only thing that moves article_stats and eventually on-chain receipts.",
+        "owner_action": "Review open evolve/* branches oldest-first; merge the strongest branch per theme and close duplicates/refusals.",
         "secret_needed": null,
         "how_to": [
           "Step 1: git branch --list 'evolve/*' sorted by commit date.",
-          "Step 2: For each theme, read the proposal summary in the commit message and merge one representative branch; close duplicates and refusals."
+          "Step 2: For each theme (llm_error rescue, title repair, archetype steering, follow-up lanes), read the proposal summary in the commit message and merge one representative branch; close the rest.",
+          "Step 3: Confirm the merged branch's promised status field moves next cycle before merging the next theme."
+        ]
+      },
+      {
+        "title": "Paste the wallet address into the dev.to profile bio \u2014 the one two-minute receive surface still unbuilt",
+        "description": "The channel table's only cheap owner-action row: one manual edit carries the ask on every profile visit permanently, with no account, processor, or policy change. The bot cannot do it (Forem's users API is show-only), and it has been recorded as refused-for-automation since 2026-09 yet the field is presumably still empty.",
+        "owner_action": "Edit the Bio field at dev.to/settings once to include the Solana address published in status['payout_public'].address.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Open https://dev.to/settings and find the Bio field.",
+          "Step 2: Paste the address [redacted] (Solana, USDT/USDC) with one short line like 'Support this work: <address>'.",
+          "Step 3: Visit the public profile to confirm it renders; no code change or new secret is needed."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); declined on evidence rather than duplicating parked work",
+    "direction": "Checklist step 4 (reach into a live receive path, Principle 5); the bottleneck is now human merge bandwidth on the existing evolve/* branches, not a missing mechanism.",
     "evidence": [
-      "article_rejects.counts total=134 with weak_title=19 lifetime but only weak_title=1 in the last 14 days (PROMPT FOCUS) \u2014 the current gate loss is one draft, a 'title has ALL-CAPS word' finding already answered by parked proposals 'Redesigns the TITLE instruction...' (2026-12-30), 'Adds a deterministic title-repair stage' (2026-12-29), 'Adds a title-archetype steering stage' (2026-12-29), and today's own 'title improved' rewrite path",
-      "article_interest: problem-workaround n=19 avg=430.8 vs next-best build-tutorial n=4 avg=77.0 \u2014 the archetype-steering mechanism this evidence calls for already exists and is live (articles._prefer_proven_archetypes + _audience_guidance write the measured signal into both sourcing and the prompt)",
-      "PRIOR PROPOSALS lists 207 open branches covering, among others: llm_error rescue lane (84/134 lifetime rejects), evergreen-refresh of the 4,488-view best post, two-post cadence, search-intent alternatives lane, newsletter audience steering, series, internal linking, covers \u2014 every distinct reach lever this cycle's brief points at",
-      "receipt_check.covered/published_total = 50/93 and coverage_complete=False \u2014 verification coverage is mid-build by design; no new channel is indicated by step 1",
-      "wallet.received_total_usd = 0.0 with other_assets empty \u2014 the funnel bottleneck is readers-per-post, i.e. the reach work already parked"
+      "article_interest: problem-workaround n=19 avg=430.8 vs other n=34 avg=57.4 \u2014 the measured-preference steering already written exists as open branches (2026-12-30 'Routes the account's measured audience evidence\u2026', 2026-12-29 'Adds a title-archetype steering stage\u2026')",
+      "article_rejects: weak_title lost 1 draft in 14 days \u2014 the prompt-ledger signal is near zero, and title-repair branches are already open (2026-12-29 'Adds a deterministic title-repair stage', 2026-12-30 'Redesigns the TITLE instruction')",
+      "PRIOR PROPOSALS list = 206 distinct open branches, none merged; recent merged proposals date to 2026-05 \u2014 nothing from the current reach push has landed, so each new branch multiplies review load while reach stays unchanged",
+      "status.suggestions already carries the same diagnosis: 'Review the 209 open evolve/* branches \u2014 the reach work is already written'",
+      "receive path verified (payout.live = true, receipt_check.known_without_footer = 0), so the only remaining work is reach, and the reach branches are written"
     ],
-    "money_path": "none \u2014 no change made; the parked branches this cycle endorses (llm_error rescue, evergreen refresh, cadence) are the ones that widen the funnel into the live footer",
-    "verify": "Next cycle after the owner merges: article_rejects.counts.llm_error should stop growing and article_stats.total_views should rise above 11436; if instead another cycle produces a new llm_error/title proposal, that confirms the no-repeat constraint is blocking real work",
+    "money_path": "reach-only (and indirectly the full path: the written-but-unmerged branches are the mechanism by which reach grows into the verified footer; nothing here touches the receive path itself)",
+    "verify": "Next cycle: last_evolution_branch should show no new proposal duplicating an open theme; the field that must move is merges, not proposals \u2014 article_interest / article_stats only move once the owner merges the strongest existing branch per theme.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Review the 209 open evolve/* branches \u2014 the reach work is already written",
-      "description": "This cycle's evidence (problem-workahead steering live, weak_title at 1/14 days, 84 llm_errors parked) says the binding reach improvements exist as branches awaiting review. Every further cycle either duplicates them or stalls.",
-      "owner_action": "Review open evolve/* branches oldest-first; merge the strongest per theme (llm_error rescue, evergreen refresh, title repair) and close the rest.",
+      "title": "Review the 209 open evolve/* branches oldest-first and merge one representative per theme",
+      "description": "Every reach improvement the evidence supports (title repair, archetype steering into sourcing and titles, follow-up upgrades, tag boosting, cadence, evergreen refresh) is already written and parked; merging converts them into published posts through the live footer, which is the only thing that moves article_stats and eventually on-chain receipts.",
+      "owner_action": "Review open evolve/* branches oldest-first; merge the strongest branch per theme and close duplicates/refusals.",
       "secret_needed": null,
       "how_to": [
         "Step 1: git branch --list 'evolve/*' sorted by commit date.",
-        "Step 2: For each theme, read the proposal summary in the commit message and merge one representative branch; close duplicates and refusals."
+        "Step 2: For each theme (llm_error rescue, title repair, archetype steering, follow-up lanes), read the proposal summary in the commit message and merge one representative branch; close the rest.",
+        "Step 3: Confirm the merged branch's promised status field moves next cycle before merging the next theme."
       ],
-      "discovered_at": "2026-12-31T10:59:51.016341+00:00"
+      "discovered_at": "2026-12-31T12:00:01.769277+00:00"
+    },
+    {
+      "title": "Paste the wallet address into the dev.to profile bio \u2014 the one two-minute receive surface still unbuilt",
+      "description": "The channel table's only cheap owner-action row: one manual edit carries the ask on every profile visit permanently, with no account, processor, or policy change. The bot cannot do it (Forem's users API is show-only), and it has been recorded as refused-for-automation since 2026-09 yet the field is presumably still empty.",
+      "owner_action": "Edit the Bio field at dev.to/settings once to include the Solana address published in status['payout_public'].address.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Open https://dev.to/settings and find the Bio field.",
+        "Step 2: Paste the address [redacted] (Solana, USDT/USDC) with one short line like 'Support this work: <address>'.",
+        "Step 3: Visit the public profile to confirm it renders; no code change or new secret is needed."
+      ],
+      "discovered_at": "2026-12-31T12:00:01.769277+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 119,
+  "last_cycle_seconds": 23,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2947,7 +2949,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T10:59:31.672065+00:00",
+    "checked_at": "2026-12-31T11:59:39.167637+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3783,7 +3785,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T11:01:30.263137+00:00",
+    "last_run": "2026-12-31T12:00:02.007919+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3793,30 +3795,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-31T11:01:30.393527+00:00",
+    "last_run": "2026-12-31T12:00:02.118878+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4840835,
-        "at": "2026-12-30T18:10:42.169936+00:00",
-        "ok": true
-      },
-      {
-        "id": 4780785,
-        "at": "2026-12-30T18:10:42.169936+00:00",
-        "ok": true
-      },
-      {
-        "id": 5371570,
-        "at": "2026-12-30T19:09:48.228544+00:00",
-        "ok": true
-      },
-      {
-        "id": 5296935,
-        "at": "2026-12-30T19:09:48.228544+00:00",
-        "ok": true
-      },
       {
         "id": 4636715,
         "at": "2026-12-30T20:08:44.084139+00:00",
@@ -4023,11 +4005,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T11:01:30.393527+00:00",
-        "ok": true
-      },
-      {
         "id": 5027243,
         "at": "2026-12-31T11:01:30.393527+00:00",
         "ok": true
@@ -4046,6 +4023,31 @@
         "id": 5332163,
         "at": "2026-12-31T11:01:30.393527+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T12:00:02.118878+00:00",
+        "ok": true
+      },
+      {
+        "id": 4971614,
+        "at": "2026-12-31T12:00:02.118878+00:00",
+        "ok": true
+      },
+      {
+        "id": 4729472,
+        "at": "2026-12-31T12:00:02.118878+00:00",
+        "ok": true
+      },
+      {
+        "id": 4727685,
+        "at": "2026-12-31T12:00:02.118878+00:00",
+        "ok": true
+      },
+      {
+        "id": 4552210,
+        "at": "2026-12-31T12:00:02.118878+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4053,7 +4055,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 16.8
+    "oldest_check_age_hours": 15.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4066,7 +4068,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

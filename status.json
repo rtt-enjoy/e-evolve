@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T01:07:17.150556+00:00",
-  "total_runs": 3683,
+  "last_run": "2026-12-31T02:06:56.760205+00:00",
+  "total_runs": 3684,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,67 +33,14 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Gives follow-up sequels a native dev.to Series: each follow-up joins the collection of the proven post it builds on, so a reader who lands on part one sees parts two and three in one place \u2014 a structural reach multiplier on the account's measured best subjects that no inline backlink provides.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "publish() is the single call site every product converges on; it must forward the series name to Forem so sequels land in the platform's native collection. A fresh article without '_series' is sent exactly as before, so nothing else changes."
-      },
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "_generate_followup already tags a sequel with '_followup_of'; it now also sets '_series' from the parent's title so every sequel to the same proven post joins one collection. Deterministic, no LLM call, and the parent title is exactly what a reader searching for the subject would look for."
-      }
-    ],
-    "suggestions": [
-      {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the one unbuilt no-account, no-owner-cost channel; series pages and follow-ups send more readers to the profile, where the bio ask would carry the receive address on every visit permanently.",
-        "owner_action": "One edit of the Bio field at dev.to/settings to include the published Solana address and a one-line ask.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and paste the receive address and a short ask into the Bio field.",
-          "Step 2: Save. The Forem API exposes users as show-only, so no automation can write this field."
-        ]
-      }
-    ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: deepen the follow-up lane, the path that targets the shapes readers measurably prefer (problem-workaround, avg 430.8 vs account avg 124.3)",
-    "evidence": [
-      "article_stats.best_views = 4488 ('Reading Twitter Without X...') \u2014 one post holds ~39% of all 11436 views; keeping those readers on the byline is the highest-value reach move",
-      "article_interest best_archetype = 'problem-workaround' (n=19, avg 430.8) \u2014 follow-ups are already steered here, but each sequel currently reaches only readers who happen onto it in the feed",
-      "newsletter.daily shows digest readers (18 issues) plus article readers, but dev.to's own grouping mechanism \u2014 series/collections \u2014 is unused anywhere in devto.publish",
-      "devto.publish payload sends only title/body/description/published/tags; the Forem API's 'series' field is never populated, so the platform's next-part navigation is a structural zero here"
-    ],
-    "money_path": "reach-only: series pages keep a reader who arrived on one post moving to its sequels, and every post in the chain carries the footer ask; no change to the receive path itself",
-    "verify": "Reviewer confirms two things: (1) the diff shows the follow-up result carries a 'series' name derived from its proven parent, and devto.publish forwards it in the Forem payload; (2) next time a follow-up publishes (status article_daily + result.url), the dev.to post shows under the parent's series page \u2014 checkable by opening the published URL's series link. A unit check is also possible: devto.publish payload includes the series key only when the article dict has '_series', and omits it on fresh articles.",
-    "error": null,
-    "branch": "evolve/1.42.0-20261231-010752",
-    "proposed_version": "1.42.0"
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a deterministic search-snippet lane: every dev.to publish now carries a proper 150-char description, derived from the article\\'s own opening prose when the m'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the",
+    "changes_applied": [],
+    "suggestions": [],
+    "error": "Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a deterministic search-snippet lane: every dev.to publish now carries a proper 150-char description, derived from the article\\'s own opening prose when the m'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the",
+    "error_type": "json"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 68,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (68 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -109,8 +56,10 @@
       "discovered_at": "2026-12-30T17:08:33.698370+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 159,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a deterministic search-snippet lane: every dev.to publish now carries a proper 150-char description, derived from the article\\'s own opening prose when the m'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the"
+  ],
+  "last_cycle_seconds": 393,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2977,7 +2926,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T01:07:17.474401+00:00",
+    "checked_at": "2026-12-31T02:06:57.071703+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3445,8 +3394,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261231-010752",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 92,
     "total_views": 11436,
@@ -3813,30 +3762,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T01:09:55.284017+00:00",
+    "last_run": "2026-12-31T02:13:29.260680+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-31T01:09:55.480613+00:00",
+    "last_run": "2026-12-31T02:13:29.472818+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4985893,
-        "at": "2026-12-30T08:57:16.659449+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2026-12-30T09:56:59.981249+00:00",
-        "ok": true
-      },
       {
         "id": 5025764,
         "at": "2026-12-30T09:56:59.981249+00:00",
@@ -4058,11 +3997,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T01:09:55.480613+00:00",
-        "ok": true
-      },
-      {
         "id": 4820684,
         "at": "2026-12-31T01:09:55.480613+00:00",
         "ok": true
@@ -4076,6 +4010,21 @@
         "id": 5194050,
         "at": "2026-12-31T01:09:55.480613+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T02:13:29.472818+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2026-12-31T02:13:29.472818+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-31T02:13:29.472818+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4083,7 +4032,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 16.2
+    "oldest_check_age_hours": 16.3
   },
   "llm_engine": {
     "main_provider": "glm",

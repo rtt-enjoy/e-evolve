@@ -312,6 +312,43 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 	return results
 
 
+# Transient LLM failures were the single largest cause of lost drafts: 84 of
+# 134 lifetime article rejects read "LLM call failed". The hourly cycle gets
+# one serving window, so one bad call used to end the day's article. The
+# provider layer (llm.py) already rotates to the fallback model inside a call;
+# this covers the residual case where a request still fails transiently. One
+# immediate retry of the SAME prompt is not a throttle loop: no sleep, no
+# backoff, and the next hourly cycle remains the outer retry.
+_RETRY_STATS = {"calls": 0, "recovered": 0}
+_LAST_LLM_ERROR: str = ""
+
+
+def _llm_json(llm: Any, prompt: str, system: str, max_tokens: int) -> Optional[dict]:
+	"""One LLM JSON call, retried once on a transient failure.
+
+	Returns None only when both attempts failed; ``_LAST_LLM_ERROR`` then holds
+	the second error for the reject record. Recoveries are counted so status can
+	show whether the retry is actually earning drafts back.
+	"""
+	global _LAST_LLM_ERROR
+	_LAST_LLM_ERROR = ""
+	_RETRY_STATS["calls"] += 1
+	for attempt in (1, 2):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				data = llm.complete_json_for_role("post", prompt, system=system, max_tokens=max_tokens)
+			else:
+				data = llm.complete_json(prompt, system=system, max_tokens=max_tokens)
+			if attempt == 2:
+				_RETRY_STATS["recovered"] += 1
+				log.info("[articles] LLM retry recovered the draft")
+			return data or {}
+		except Exception as exc:
+			_LAST_LLM_ERROR = str(exc)[:200]
+			log.warning("[articles] LLM call %d/2 failed: %s", attempt, _LAST_LLM_ERROR)
+	return None
+
+
 def _publish_once(
 	llm: Any,
 	status: dict[str, Any],
@@ -323,6 +360,9 @@ def _publish_once(
 	global _LAST_REJECT, _LAST_DETAIL
 	_LAST_REJECT = ""
 	_LAST_DETAIL = ""
+	# Snapshot the retry counters every attempt so the dashboard can see how
+	# many drafts the retry path is earning back, without a new module.
+	status["article_llm_retry"] = dict(_RETRY_STATS)
 	article = _generate_article(llm, status)
 	if not article:
 		code = _LAST_REJECT or "unknown"
@@ -409,13 +449,9 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		+ _audience_guidance(status)
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		return _reject("llm_error", str(exc))
+	data = _llm_json(llm, prompt, _SYSTEM, 6000)
+	if data is None:
+		return _reject("llm_error", _LAST_LLM_ERROR)
 
 	if not (data.get("title") and data.get("body_markdown")):
 		return _reject("empty_draft")
@@ -513,13 +549,9 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 		"ALL-CAPS, no colon-subtitle padding.\n\n"
 		'Respond with ONLY this JSON: {"title": "..."}'
 	)
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=300)
-		else:
-			out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=300)
-	except Exception as exc:
-		log.warning("[articles] title revision failed: %s", exc)
+	out = _llm_json(llm, prompt, _SYSTEM, 300)
+	if out is None:
+		log.warning("[articles] title revision failed: %s", _LAST_LLM_ERROR)
 		return None
 
 	candidate = str((out or {}).get("title", "")).strip()
@@ -699,14 +731,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"the system prompt, including the TITLE rules. JSON only."
 	)
 
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		log.warning("[articles] follow-up generation failed: %s", exc)
+	data = _llm_json(llm, prompt, _FOLLOWUP_SYSTEM, 6000)
+	if data is None:
+		log.warning("[articles] follow-up generation failed: %s", _LAST_LLM_ERROR)
 		return None
 
 	if not (data.get("title") and data.get("body_markdown")):
@@ -1149,13 +1176,9 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		f"Current body:\n{data.get('body_markdown', '')}\n\n"
 		"Return the same JSON schema with the corrected body_markdown."
 	)
-	try:
-		if hasattr(llm, "complete_json_for_role"):
-			revised = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			revised = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
-	except Exception as exc:
-		log.warning("[articles] format revision failed: %s", exc)
+	revised = _llm_json(llm, prompt, _SYSTEM, 6000)
+	if revised is None:
+		log.warning("[articles] format revision failed: %s", _LAST_LLM_ERROR)
 		return None
 
 	if not revised.get("body_markdown"):

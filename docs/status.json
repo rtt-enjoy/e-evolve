@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T16:59:43.637607+00:00",
-  "total_runs": 3700,
+  "last_run": "2026-12-31T17:59:43.388398+00:00",
+  "total_runs": 3701,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,23 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic salvage-retry for incomplete LLM drafts, repairing the second-largest funnel leak (empty_draft = 25 lifetime lost posts-and-asks) that the existing llm_error proposal does not cover \u2014 a mechanism fix, not another prompt synonym.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "empty_draft is discarded with no recovery today: one incomplete LLM return (usually JSON truncated at max_tokens or broken by a stray fence) throws away the whole publishing day. A single tightened-instruction retry rescues it deterministically without touching any gate."
-      }
-    ],
+    "summary": "No change this cycle: every substantive lever the evidence names is already an open, unmerged review branch, so a new proposal would be a duplicate variation rather than new work.",
+    "changes_applied": [],
     "suggestions": [
       {
+        "title": "Triage and merge (or close) the 205 open evolve/* branches",
+        "description": "The evolution loop's proposals are converging on the same ideas because nothing is ever merged; each rejected duplicate wastes a cycle and the genuinely good lanes (llm_error salvage, title slate, measured-audience steering) stay unshipped. One review pass converts hours of bot work into live reach.",
+        "owner_action": "Review the open evolve/* branches in one sitting: merge the ones worth having, close the rest so the loop stops re-deriving them.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches (git branch -r | grep evolve/) ordered by date; start with the 2026-12-30/31 batch.",
+          "Step 2: For each, read the diff against the File Inventory; merge those that change the binding prompt or mechanism, close duplicates.",
+          "Step 3: Record the merge decision so future cycles see RECENT MERGED themes update."
+        ]
+      },
+      {
         "title": "Put the receive address in the dev.to profile bio (still pending, two minutes)",
-        "description": "Carries the ask on every profile visit permanently; still the one cheap owner-action channel row and still absent from the live profile as of this cycle.",
+        "description": "Carries the ask on every profile visit permanently; the one cheap owner-action channel row, still absent as of this cycle.",
         "owner_action": "Paste the Solana address (Eo6iMN\u2026Kmfg, from status.payout_public) into the Bio field at dev.to/settings and save once.",
         "secret_needed": null,
         "how_to": [
@@ -53,50 +59,40 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: every draft a gate refuses is one post and one tip ask that never ships; this recovers drafts that were lost for free.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 3)",
     "evidence": [
-      "article_rejects.counts: empty_draft = 25 of 134 lifetime rejects \u2014 the second-largest single cause of lost posts after llm_error (84), and 25 lost drafts means 25 days the live receive path published no ask",
-      "article_stats.count = 92 posts, avg_views = 124.3 \u2014 losing 25 drafts is ~27% of a catalogue's worth of publishing days forfeited",
-      "PROMPT FOCUS: weak_title lost only 1 draft in 14 days \u2014 prompt-side title work is saturated by prior proposals; the empty_draft mechanism has no prior proposal",
-      "llm_engine.calls = {glm: 1} and live = true \u2014 the LLM serves fine; the loss is in what happens after an incomplete return, which the current code discards with no retry"
+      "article_rejects.counts total = 134, llm_error = 84 \u2014 the biggest funnel leak, but 'Closes the largest funnel leak: 84 of 134 lifetime article rejects are llm_error' is already an open 2026-12-31 branch",
+      "article_rejects.last = 'weak_title', and only weak_title = 1 draft lost in the last 14 days \u2014 the prompt gates are not currently the binding loss; another prompt redesign would fight an already-open branch (title slate, title redesign, parked-draft rescue) for a one-draft-per-fortnight problem",
+      "article_interest: problem-workaround count = 19, avg_engagement = 430.8 \u2014 preferred_archetypes() already feeds both source ranking (_prefer_proven_archetypes) and the writing prompt (_audience_guidance), and archetype-commit, pillar posts, follow-up lanes, series, internal linking, covers, descriptions, cadence, windows and tag boosts each already sit on an open branch",
+      "receipt_check.covered / published_total = 50 / 93 with coverage_complete = False \u2014 the verifier is running at its capped pace; the dead-end list forbids retry/backoff for the 429s (backfill.skipped shows 5), and backfill.remaining = 0 means no post lacks the ask",
+      "wallet.received_total_usd = 0.0, other_assets = {} \u2014 no receipts yet, so attribution-driven steering has no input beyond what article_interest already provides"
     ],
-    "money_path": "Every rescued draft is one more published article carrying the tip footer on a verified receive path; recovery of ~25 publishing-days of reach directly widens the ask's exposure.",
-    "verify": "Mechanism is exercised in code by the retry path: on the next cycles where a draft returns incomplete, logs show 'salvage attempt' and either a publish or a fresh empty_draft reject. Status field to watch: article_rejects.counts.empty_draft should stop climbing at its current rate while article_daily.published continues; the two edits are pure Python in one existing module and import-check by parsing.",
+    "money_path": "none \u2014 no change proposed; the live receive path is already on every post and the verifier is covering the catalogue",
+    "verify": "Next cycle: article_rejects should show whether any open branch merged (last_evolution_branch moves off evolve/*), and weak_title in the 14-day window should stay near zero; receipt_check.covered should continue rising toward 93 as the verifier's capped rotation proceeds.",
     "error": null,
-    "branch": "evolve/1.42.0-20261231-170027",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
+      "title": "Triage and merge (or close) the 205 open evolve/* branches",
+      "description": "The evolution loop's proposals are converging on the same ideas because nothing is ever merged; each rejected duplicate wastes a cycle and the genuinely good lanes (llm_error salvage, title slate, measured-audience steering) stay unshipped. One review pass converts hours of bot work into live reach.",
+      "owner_action": "Review the open evolve/* branches in one sitting: merge the ones worth having, close the rest so the loop stops re-deriving them.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches (git branch -r | grep evolve/) ordered by date; start with the 2026-12-30/31 batch.",
+        "Step 2: For each, read the diff against the File Inventory; merge those that change the binding prompt or mechanism, close duplicates.",
+        "Step 3: Record the merge decision so future cycles see RECENT MERGED themes update."
+      ],
+      "discovered_at": "2026-12-31T18:00:20.000380+00:00"
+    },
+    {
       "title": "Put the receive address in the dev.to profile bio (still pending, two minutes)",
-      "description": "Carries the ask on every profile visit permanently; still the one cheap owner-action channel row and still absent from the live profile as of this cycle.",
+      "description": "Carries the ask on every profile visit permanently; the one cheap owner-action channel row, still absent as of this cycle.",
       "owner_action": "Paste the Solana address (Eo6iMN\u2026Kmfg, from status.payout_public) into the Bio field at dev.to/settings and save once.",
       "secret_needed": null,
       "how_to": [
@@ -108,7 +104,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 265,
+  "last_cycle_seconds": 38,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2984,7 +2980,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T16:59:43.883831+00:00",
+    "checked_at": "2026-12-31T17:59:43.578580+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3452,8 +3448,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261231-170027",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 92,
     "total_views": 11436,
@@ -3820,7 +3816,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T17:04:07.336582+00:00",
+    "last_run": "2026-12-31T18:00:20.269656+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3830,30 +3826,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-31T17:04:07.714796+00:00",
+    "last_run": "2026-12-31T18:00:20.483298+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5025764,
-        "at": "2026-12-31T03:46:13.268040+00:00",
-        "ok": true
-      },
-      {
-        "id": 4562180,
-        "at": "2026-12-31T03:46:13.268040+00:00",
-        "ok": true
-      },
-      {
-        "id": 4853251,
-        "at": "2026-12-31T04:47:23.423829+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-31T04:47:23.423829+00:00",
-        "ok": true
-      },
       {
         "id": 4633220,
         "at": "2026-12-31T05:45:45.052190+00:00",
@@ -4060,11 +4036,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T17:04:07.714796+00:00",
-        "ok": true
-      },
-      {
         "id": 4545446,
         "at": "2026-12-31T17:04:07.714796+00:00",
         "ok": true
@@ -4083,6 +4054,31 @@
         "id": 5194050,
         "at": "2026-12-31T17:04:07.714796+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T18:00:20.483298+00:00",
+        "ok": true
+      },
+      {
+        "id": 4430049,
+        "at": "2026-12-31T18:00:20.483298+00:00",
+        "ok": true
+      },
+      {
+        "id": 5178663,
+        "at": "2026-12-31T18:00:20.483298+00:00",
+        "ok": true
+      },
+      {
+        "id": 4662663,
+        "at": "2026-12-31T18:00:20.483298+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2026-12-31T18:00:20.483298+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4090,7 +4086,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.3
+    "oldest_check_age_hours": 12.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4103,7 +4099,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

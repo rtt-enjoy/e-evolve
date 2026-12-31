@@ -397,7 +397,8 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 
 	prompt = (
 		"Write your own substantially better article on the subject of this trending piece.\n\n"
-		f"SOURCE TITLE: {source.get('title', '')}\n"
+		+ _alternatives_guidance(source)
+		+ f"SOURCE TITLE: {source.get('title', '')}\n"
 		f"SOURCE URL: {source.get('url', '')}\n"
 		f"SOURCE PUBLISHER: {source.get('source', '')}\n"
 		f"SOURCE SUMMARY: {source.get('summary', '') or '(no summary provided; rely on the title)'}\n\n"
@@ -572,6 +573,73 @@ _ARCHETYPE_ANGLES = {
 		"setup steps."
 	),
 }
+
+
+# Titles that signal readers are about to go looking for a replacement: a tool
+# is shutting down, losing support, or being deprecated. That is the moment
+# 'what do I use instead of X' searches spike, and search intent is evergreen
+# feed-independent reach. This account's all-time best post (4,488 views, 36x
+# the account average) is exactly this shape: a practical guide to alternatives
+# for a service people were being pushed off. No other archetype on the account
+# comes close, so this signal is worth more than any generic archetype bonus.
+_ALTERNATIVES_RE = re.compile(
+	 r"\b(alternatives?|instead of|switch(ing)? (from|to)|migrat\w+ (from|off|away)"
+	 r"|replac(e|ing|ement)|deprecat\w+|shut\w* (down|ting down)|end of life|eol"
+	 r"|discontinu\w+|drop(s|ping)? support|no longer (supported|maintained|free)"
+	 r"|sunset\w*|wind(ing)? down)\b",
+	 re.IGNORECASE,
+)
+
+
+def _prefer_alternatives_guides(candidates: list, status: dict) -> list:
+	"""Move sources signalling a shutdown/deprecation to the front of the queue.
+
+	Pure ordering, like ``_prefer_proven_archetypes``: nothing is filtered, so a
+	quiet news day still publishes from the best remaining candidate. Records the
+	last source it boosted into ``article_history.alternatives_last_source`` so a
+	reviewer can see the lane fire from status.json rather than from scrolled-away
+	workflow logs.
+	"""
+	matches = [c for c in candidates if _ALTERNATIVES_RE.search(str(c.get("title", "")))]
+	if not matches:
+		return candidates
+	# Keep the incoming (already archetype-steered) order inside each group.
+	matched = {id(c) for c in matches}
+	ordered = matches + [c for c in candidates if id(c) not in matched]
+	top = str(matches[0].get("title", ""))[:120]
+	status.setdefault("article_history", {})["alternatives_last_source"] = top
+	log.info("[articles] alternatives-guide lane boosted: %s", top)
+	return ordered
+
+
+def _alternatives_guidance(source: dict) -> str:
+	"""Prompt block turning a shutdown/deprecation source into an alternatives guide.
+
+	Returns '' for sources that do not match, so the fresh-take prompt is unchanged.
+	The shape mirrors what measurably worked on this account: name the situation,
+	then give real alternatives with honest qualitative tradeoffs and working setup
+	for the recommended pick. Never invents an alternative or a deadline -- facts
+	come from the source; anything else is described qualitatively or left out.
+	"""
+	if not _ALTERNATIVES_RE.search(str(source.get("title", ""))):
+		return ""
+	return (
+		"ALTERNATIVES-GUIDE MODE -- this source signals readers losing or leaving a "
+		"tool, so they are actively searching for a replacement. Write the practical "
+		"guide they are looking for:\n"
+		"- Open with the situation: what is changing or going away, and who it hits.\n"
+		"- Cover two to four REAL alternatives you are confident exist, each with what "
+		"it is good at and what it costs the reader in effort or tradeoffs. Compare on "
+		"approach and tradeoffs only -- never a table of specs, latency, or prices.\n"
+		"- Recommend one pick for the most common case and say why in one sentence.\n"
+		"- Give working setup for that pick: a fenced code block or config the reader "
+		"can copy. Only flags, endpoints and config keys the source documents or that "
+		"you are certain exist; use https://api.example.com style placeholders otherwise.\n"
+		"- Close with how to migrate existing data or configuration, at the level the "
+		"source supports -- say when a step needs the reader to check current docs.\n"
+		"- Title it as the guide a searcher would type, naming the concrete tool and "
+		"the concrete replacement situation, following every TITLE rule.\n\n"
+	)
 
 
 def _audience_guidance(status: dict) -> str:
@@ -801,6 +869,7 @@ def _pick_source(status: dict) -> Optional[dict]:
 	# filtered: a proven archetype is a tiebreak among good sources, and
 	# filtering on it would starve the pool on a quiet day.
 	candidates = _prefer_proven_archetypes(candidates, status)
+	candidates = _prefer_alternatives_guides(candidates, status)
 
 	for item in candidates:
 		url_key = trending._canonical_url(item.get("url", ""))

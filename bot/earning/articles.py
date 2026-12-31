@@ -366,6 +366,32 @@ def _publish_once(
 	return results, published
 
 
+def _salvage_json(llm: Any, prompt: str, system: str) -> dict:
+	"""One retry for a draft the model returned incomplete.
+
+    An incomplete return is usually truncation at max_tokens or JSON broken by
+    a stray fence -- not a missing idea -- so one retry that explicitly demands
+    every required field, and permits a shorter body, rescues the draft without
+    a second full writing pass or another source. Returns {} on failure and
+    never raises: a failed salvage costs the same as the empty draft it tried
+    to save, nothing more.
+    """
+	repair = (
+		"Your previous response could not be used because it was incomplete. "
+		"Return ONLY the JSON object again, with every required field present. "
+		"If you were cut off, write a shorter but complete article -- an "
+		"unfinished draft publishes nothing. No code fence, no commentary.\n\n"
+		+ prompt
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			return llm.complete_json_for_role("post", repair, system=system, max_tokens=6000) or {}
+		return llm.complete_json(repair, system=system, max_tokens=6000) or {}
+	except Exception as exc:
+		log.warning("[articles] salvage attempt failed: %s", exc)
+		return {}
+
+
 def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	"""Write today's article: a deeper follow-up if one is earned, else a fresh take.
 
@@ -418,7 +444,10 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		return _reject("llm_error", str(exc))
 
 	if not (data.get("title") and data.get("body_markdown")):
-		return _reject("empty_draft")
+		log.info("[articles] draft incomplete -- one salvage attempt with a tightened JSON instruction")
+		data = _salvage_json(llm, prompt, _SYSTEM)
+		if not (data.get("title") and data.get("body_markdown")):
+			return _reject("empty_draft")
 
 	article = _finalize(llm, data, source, status)
 	if not article:
@@ -710,8 +739,11 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		return None
 
 	if not (data.get("title") and data.get("body_markdown")):
-		log.warning("[articles] follow-up returned no usable article")
-		return None
+		log.info("[articles] follow-up draft incomplete -- one salvage attempt")
+		data = _salvage_json(llm, prompt, _FOLLOWUP_SYSTEM)
+		if not (data.get("title") and data.get("body_markdown")):
+			log.warning("[articles] follow-up returned no usable article")
+			return None
 
 	article = _finalize(llm, data, source, status)
 	if not article:

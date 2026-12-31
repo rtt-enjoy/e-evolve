@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T02:45:10.024030+00:00",
-  "total_runs": 3685,
+  "last_run": "2026-12-31T03:44:57.218576+00:00",
+  "total_runs": 3686,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,43 +33,38 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change proposed this cycle: every meaningful reach lever the evidence names is already parked on one of 206 unmerged open branches (archetype steering, title redesigns, follow-up lanes, cadence, linking, series, fallbacks), the prompt-ledger loss is one draft in 14 days, and the dominant reject (llm_error=84) already has an open structural-repair proposal \u2014 a new branch would be another near-duplicate circling the same theme, which the doctrine and the dead-end list both refuse; the real bottleneck is review and merging, not idea supply.",
-    "changes_applied": [],
+    "summary": "Adds an evergreen-refresh lane: when this account's all-time most-read post carries a stale year in its title (the 4,488-view Nitter post says '2024'), the follow-up machinery now writes an updated edition of it instead of only ever mining the last 48 hours, so the proven winner's search traffic is re-captured onto a post carrying the footer.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "This module owns the follow-up machinery that already knows how to write a sequel to a proven post, but its target pool is bounded to the last 48 hours. The account's all-time winner (4488 views, title dated 2024) sits permanently outside it. Reusing the same machinery with a second target source is the smallest structural change that puts an ask in front of the account's biggest audience."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Merge the strongest open evolution branches instead of waiting for new ones",
-        "description": "206 proposals are parked unmerged, including the llm_error structural repair (63% of all lost drafts), the proven-performer follow-up lane, and the audience-evidence title loop; each unmerged week the bot keeps losing the drafts those branches would save, and new cycles keep re-deriving variations of them.",
-        "owner_action": "Review and merge the open evolve/* branches, starting with the 2026-12-29 llm_error structural repair and the archetype-steering family.",
+        "title": "Put the wallet ask in the dev.to profile bio",
+        "description": "The one cheap channel row still unbuilt: a single manual edit covers every profile visitor permanently, and profile visits come from exactly the readers the evergreen lane re-engages.",
+        "owner_action": "Paste the receive address into the Bio field at dev.to/settings (two minutes, once).",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open evolve/* branches on the repo and triage them by the reject they address (llm_error first \u2014 it is 84 of 134 lost drafts).",
-          "Step 2: Merge, then confirm next cycle via article_rejects.counts and the status fields named in each branch's verify line."
-        ]
-      },
-      {
-        "title": "Put the wallet address in the dev.to profile bio (one-time, still unbuilt)",
-        "description": "The only remaining no-account, no-owner-cost channel; follow-ups and series send readers to the profile, where a bio ask covers every visit permanently. The bot cannot write this field \u2014 Forem's users API is show-only.",
-        "owner_action": "One edit at dev.to/settings: paste the published Solana address and a one-line ask into the Bio field and save.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings and paste the receive address plus a short ask into the Bio field.",
-          "Step 2: Save. No automation can write this field; one manual edit covers it for good."
+          "Step 1: Open dev.to/settings and edit the Bio field.",
+          "Step 2: Paste the Solana address already published in payout_public, save, and confirm it renders on the public profile."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5, step 2 (publish into the shapes readers prefer)",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): publish into the shapes and subjects readers measurably turn up for",
     "evidence": [
-      "article_rejects.counts total=134, of which llm_error=84 (63%) \u2014 and a structural repair for exactly this loss already sits on an open 2026-12-29 branch; a second one would duplicate it",
-      "article_rejects.last = 'weak_title', and PROMPT FOCUS shows weak_title lost only 1 draft in the last 14 days with gate finding 'title has ALL-CAPS word' x1 \u2014 under the bar for a review branch, and ALL-CAPS title examples are the named dead-end micro-tweak",
-      "article_interest: problem-workaround n=19 avg_engagement=430.8 vs next-best build-tutorial n=4 avg=77.0 \u2014 the steering signal is real, but preferred-archetype routing, scaled bonus, source steering, title-loop closing, and audience-evidence prompts are all already on open branches",
-      "206 prior proposals are open with none merged; RECENT MERGED PROPOSALS date from 2026-05, and evolution_pending_review=false with last_evolution.error set \u2014 proposal throughput is not the constraint, merge throughput is",
-      "receipt_check.covered/published_total = 50/93 and coverage_complete=False \u2014 receive-path verification is still accumulating, another reason not to multiply reach surface before the meter finishes its pass"
+      "article_stats.best_views = 4488 vs avg_views = 124.3 \u2014 one stale-dated post holds ~39% of the account's entire 11436 lifetime views",
+      "article_stats.best_title = 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 the biggest audience lands on a title whose year is two years stale",
+      "article_interest: problem-workaround n=19 avg_engagement=430.8 \u2014 the winner's shape is exactly the account's proven archetype, and it can never be followed up because followup_window_hours = 48 only mines recent posts",
+      "article_rejects.counts: weak_title down to 1 in 14 days \u2014 title prompts are no longer the binding loss; the lever is subject selection, not another title rule",
+      "payout.live = true with wallet.received_total_usd = 0.0 \u2014 the receive path is live, so the work is reach"
     ],
-    "money_path": "none this cycle \u2014 no change touches the receive path; the correct move is merging the open reach branches so their reach-only improvements reach readers",
-    "verify": "Next cycle: article_rejects.counts.llm_error should fall once the open structural-repair branch merges, and receipt_check.coverage_complete should become true as coverage completes; a new branch from this cycle would have moved neither",
+    "money_path": "reach-only: the new edition publishes through devto.publish, which attaches the tip footer after the gates, so the account's largest existing readership stream gets a current post carrying the ask; no change to the receive path itself",
+    "verify": "Reviewer reads the diff and its three seams: (1) when the lane fires, article_history.evergreen_urls gains article_stats.best_url and evergreen_last_at is stamped, so it cannot repeat for evergreen_refresh_days; (2) until then _evergreen_target returns None and the daily path is byte-for-byte unchanged; (3) the sequel still passes the existing _titles_overlap, weak_title and fabricated gates \u2014 a fire is visible next cycle as a published followup_of-style post whose parent is the 4488-view URL.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20261231-034612",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -77,30 +72,19 @@
   },
   "suggestions": [
     {
-      "title": "Merge the strongest open evolution branches instead of waiting for new ones",
-      "description": "206 proposals are parked unmerged, including the llm_error structural repair (63% of all lost drafts), the proven-performer follow-up lane, and the audience-evidence title loop; each unmerged week the bot keeps losing the drafts those branches would save, and new cycles keep re-deriving variations of them.",
-      "owner_action": "Review and merge the open evolve/* branches, starting with the 2026-12-29 llm_error structural repair and the archetype-steering family.",
+      "title": "Put the wallet ask in the dev.to profile bio",
+      "description": "The one cheap channel row still unbuilt: a single manual edit covers every profile visitor permanently, and profile visits come from exactly the readers the evergreen lane re-engages.",
+      "owner_action": "Paste the receive address into the Bio field at dev.to/settings (two minutes, once).",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open evolve/* branches on the repo and triage them by the reject they address (llm_error first \u2014 it is 84 of 134 lost drafts).",
-        "Step 2: Merge, then confirm next cycle via article_rejects.counts and the status fields named in each branch's verify line."
+        "Step 1: Open dev.to/settings and edit the Bio field.",
+        "Step 2: Paste the Solana address already published in payout_public, save, and confirm it renders on the public profile."
       ],
-      "discovered_at": "2026-12-31T02:46:44.837261+00:00"
-    },
-    {
-      "title": "Put the wallet address in the dev.to profile bio (one-time, still unbuilt)",
-      "description": "The only remaining no-account, no-owner-cost channel; follow-ups and series send readers to the profile, where a bio ask covers every visit permanently. The bot cannot write this field \u2014 Forem's users API is show-only.",
-      "owner_action": "One edit at dev.to/settings: paste the published Solana address and a one-line ask into the Bio field and save.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open https://dev.to/settings and paste the receive address plus a short ask into the Bio field.",
-        "Step 2: Save. No automation can write this field; one manual edit covers it for good."
-      ],
-      "discovered_at": "2026-12-31T02:46:44.837261+00:00"
+      "discovered_at": "2026-12-31T03:46:12.734285+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 96,
+  "last_cycle_seconds": 77,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2967,7 +2951,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T02:45:10.320509+00:00",
+    "checked_at": "2026-12-31T03:44:57.602258+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3435,8 +3419,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20261231-034612",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
     "total_views": 11436,
@@ -3803,30 +3787,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T02:46:45.114025+00:00",
+    "last_run": "2026-12-31T03:46:13.015118+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-31T02:46:45.311606+00:00",
+    "last_run": "2026-12-31T03:46:13.268040+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4853251,
-        "at": "2026-12-30T10:58:47.505908+00:00",
-        "ok": true
-      },
-      {
-        "id": 4908316,
-        "at": "2026-12-30T10:58:47.505908+00:00",
-        "ok": true
-      },
       {
         "id": 4633220,
         "at": "2026-12-30T10:58:47.505908+00:00",
@@ -4048,11 +4022,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T02:46:45.311606+00:00",
-        "ok": true
-      },
-      {
         "id": 5178663,
         "at": "2026-12-31T02:46:45.311606+00:00",
         "ok": true
@@ -4066,6 +4035,21 @@
         "id": 4859277,
         "at": "2026-12-31T02:46:45.311606+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T03:46:13.268040+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2026-12-31T03:46:13.268040+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2026-12-31T03:46:13.268040+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4073,7 +4057,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 15.8
+    "oldest_check_age_hours": 16.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4086,7 +4070,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

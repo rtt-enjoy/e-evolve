@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T04:44:58.431664+00:00",
-  "total_runs": 3687,
+  "last_run": "2026-12-31T05:44:56.893429+00:00",
+  "total_runs": 3688,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,81 +33,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Closes the largest funnel leak: 84 of 134 lifetime article rejects are 'llm_error' \u2014 a whole day's post and footer ask lost to one transient LLM call \u2014 so every JSON call in the article path now retries the same prompt once and reports how many drafts the retry recovered.",
+    "summary": "Gives the weekly newsletter the same measured-audience steering the daily article already has: story selection and the digest prompt now rank toward problem-workaround sources (430.8 avg engagement, n=19) instead of generic release-note digests, widening reach on a second weekly surface that today ignores the account's own evidence.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Route all four LLM call sites (fresh draft, follow-up, title revision, format revision) through one helper that retries the identical prompt once on a transient exception, so a single failed call no longer costs the day's post, sequel, or title repair. This is a mechanism fix, not a prompt synonym: llm_error is the dominant reject code and no prompt edit can touch it."
+        "file": "bot/earning/newsletter.py",
+        "reason": "The digest is the system's second reader-facing product and it currently sources stories purely by trending recency, ignoring article_interest entirely \u2014 while the daily article is steered by the same measured evidence. This reuses articles' proven pattern (a bonus on the trending score, never a filter; empty until the archetype sample is real) inside the module that owns the digest, so both products on the byline serve the shape readers actually read."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "The one cheap channel row still unbuilt: a single manual edit carries the receive address on every profile visit permanently, including visits arriving from the account's most-read post.",
-        "owner_action": "Paste the receive address into the Bio field at dev.to/settings (two minutes, once).",
+        "description": "Still the one cheap unbuilt channel row: a single manual edit carries the receive address on every profile visit permanently, including traffic arriving from the 4,488-view best post.",
+        "owner_action": "Paste the published Solana receive address into the Bio field at dev.to/settings (two minutes, once).",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open dev.to/settings and edit the Bio field.",
-          "Step 2: Paste the Solana address already published in payout_public, save, and confirm it renders on the public profile."
+          "Step 2: Paste the address shown in status.payout_public, save, and confirm it renders on the public profile."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: each recovered draft is one more published article carrying the verified tip footer (Principle 5); the failed-call leak sits upstream of every prompt or archetype improvement.",
+    "direction": "Checklist step 4 \u2014 reach into the live receive path; Principle 5: publish consistently into the shapes the audience measurably prefers, on every product, not just articles.",
     "evidence": [
-      "article_rejects.counts: llm_error=84 of total 134 \u2014 63% of all lost drafts, far ahead of empty_draft=25 and weak_title=19",
-      "llm_engine.calls = {'glm': 1}: the cycle gets one serving window; a single transient failure ends the day's article",
-      "llm_engine.fallback.live = true: the provider layer already rotates models, so the residual failures are transient per-request, not a dead key",
-      "article_stats.count = 92, avg_views 124.3: each recovered publish adds real reader reach onto a receive path that is live (payout.live = true)",
-      "receipt_check.covered / published_total = 50 / 93: coverage builds over cycles, so every additional published post also enters the verified catalogue"
+      "article_interest.archetypes: problem-workaround n=19 avg_engagement=430.8 vs other n=34 avg=57.4, build-tutorial n=4 avg=77.0, myth-correction n=6 avg=76.0",
+      "devto_stats.preferred_archetypes() = ['problem-workaround'] \u2014 a control input per the doctrine once the receive path is live",
+      "newsletter_daily: 18 issues published, last 2026-12-25, last_title a broad 'this week in AI and tooling' digest with no archetype steering",
+      "newsletter _DEFAULTS.niche_focus = '' \u2014 the digest's only audience lever is unset and nothing in it reads article_interest",
+      "payout.live = true, wallet $0.00, coverage still incomplete \u2014 reach is the binding work"
     ],
-    "money_path": "More published posts, each carrying the footer on a live receive path \u2014 recovered drafts convert directly into additional tip asks. No estimate is made; revenue stays the on-chain balance.",
-    "verify": "New status field article_llm_retry {calls, recovered} written each cycle in articles._publish_once; over coming cycles recovered should rise above 0 and article_rejects.counts['llm_error'] should grow far more slowly than its historical 84-in-134 pace. Behaviour is deterministic and pure-Python, so the reviewer can also confirm by reading _llm_json: one retry of the identical prompt, then None with the error preserved.",
+    "money_path": "reach-only: the digest carries the same post-publish footer via devto.publish, so more readers on steered issues means more eyes on the ask; no change to the receive path itself.",
+    "verify": "After the next weekly issue, status.newsletter_daily.steered_archetypes should read ['problem-workaround'], the issue's section headings should be outcome-framed (one '##' per story, angled as what breaks/what the reader gains), and the log line '[newsletter] story order steered toward problem-workaround' should appear; behaviour is a no-op reorder (never a filter) so the min_items=4 guard and _digest_problems gates are unchanged. devto_stats.preferred_archetypes already returns [] below the n=3 sample floor, so the steering silently stays off until the signal is real (Principle 3j).",
     "error": null,
-    "branch": "evolve/1.42.0-20261231-044543",
+    "branch": "evolve/1.42.0-20261231-054544",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 16
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 60,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (60 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "The one cheap channel row still unbuilt: a single manual edit carries the receive address on every profile visit permanently, including visits arriving from the account's most-read post.",
-      "owner_action": "Paste the receive address into the Bio field at dev.to/settings (two minutes, once).",
+      "description": "Still the one cheap unbuilt channel row: a single manual edit carries the receive address on every profile visit permanently, including traffic arriving from the 4,488-view best post.",
+      "owner_action": "Paste the published Solana receive address into the Bio field at dev.to/settings (two minutes, once).",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open dev.to/settings and edit the Bio field.",
-        "Step 2: Paste the Solana address already published in payout_public, save, and confirm it renders on the public profile."
+        "Step 2: Paste the address shown in status.payout_public, save, and confirm it renders on the public profile."
       ],
       "discovered_at": "2026-12-31T03:46:12.734285+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 145,
+  "last_cycle_seconds": 49,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2840,7 +2817,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T04:44:58.776932+00:00",
+    "checked_at": "2026-12-31T05:44:57.118641+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3308,7 +3285,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261231-044543",
+  "last_evolution_branch": "evolve/1.42.0-20261231-054544",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
@@ -3676,7 +3653,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T04:47:23.013692+00:00",
+    "last_run": "2026-12-31T05:45:44.823384+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3686,20 +3663,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-31T04:47:23.423829+00:00",
+    "last_run": "2026-12-31T05:45:45.052190+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4391849,
-        "at": "2026-12-30T11:56:36.051040+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-30T11:56:36.051040+00:00",
-        "ok": true
-      },
       {
         "id": 5012890,
         "at": "2026-12-30T11:56:36.051040+00:00",
@@ -3926,11 +3893,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T04:47:23.423829+00:00",
-        "ok": true
-      },
-      {
         "id": 4853251,
         "at": "2026-12-31T04:47:23.423829+00:00",
         "ok": true
@@ -3939,6 +3901,21 @@
         "id": 4908316,
         "at": "2026-12-31T04:47:23.423829+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T05:45:45.052190+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2026-12-31T05:45:45.052190+00:00",
+        "ok": true
+      },
+      {
+        "id": 5079541,
+        "at": "2026-12-31T05:45:45.052190+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -3946,7 +3923,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 16.8
+    "oldest_check_age_hours": 17.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -3959,7 +3936,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

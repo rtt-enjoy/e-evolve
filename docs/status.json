@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T13:59:38.486419+00:00",
-  "total_runs": 3697,
+  "last_run": "2026-12-31T14:59:37.690499+00:00",
+  "total_runs": 3698,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,82 +33,76 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Turns the title from a single guess into a slate: each draft LLM call now returns three candidate titles and a deterministic selector picks the cleanest before the weak_title gate runs, so one bad headline no longer costs the whole post (and often saves the extra rewrite call).",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "The draft schema yields exactly one title, so one ALL-CAPS word kills the draft and forces an extra rewrite call that can also fail. Asking for three candidates in the SAME call costs no extra tokens per draft beyond two short lines, and a deterministic selector picks the cleanest before the gate \u2014 the mechanism fix for the ledger's weak_title finding."
-      }
-    ],
+    "summary": "No change proposed: the reach space within policy is saturated \u2014 206 open review branches already cover every lever the current evidence supports, and the binding constraint is now review/merge capacity, not a missing mechanism.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap, allowed, unbuilt row on the channel table: every profile visitor arriving from any of the 93 published posts sees the ask permanently.",
+        "title": "Clear the evolution review backlog before asking for more proposals",
+        "description": "206 proposals are parked, ~40 of them from the last two days, covering the entire in-policy reach space (alternatives lanes, series, linking, cadence, title mechanisms, archetype steering). Until some are merged, every new cycle re-derives variations of the same levers; merged proposals are the only thing that can move article_interest and views.",
+        "owner_action": "Review and merge (or close) the open evolve/* branches, starting with the funnel-leak and title-slate ones that address the largest reject causes.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches with `git branch -r | grep evolve/` and triage by summary against the current status.json signals.",
+          "Step 2: Merge the highest-evidence proposals (llm_error funnel leak, title slate, alternatives-guide lane) and close stale duplicates.",
+          "Step 3: After merges, watch article_interest and article_rejects.counts next cycle to confirm the levers actually moved."
+        ]
+      },
+      {
+        "title": "Put the receive address in the dev.to profile bio (re-affirmed)",
+        "description": "Still the only cheap, allowed, unbuilt channel row; it covers every profile visitor arriving from all 93 posts with a one-time manual edit and no code change.",
         "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address and a one-line ask.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and locate the profile Bio field.",
-          "Step 2: Paste a short ask naming the Solana address already published in status payout_public and save.",
-          "Step 3: No bot change needed; wallet polling observes any resulting tips with no code edit."
+          "Step 1: Open https://dev.to/settings, paste a short ask naming the address already published in payout_public, and save.",
+          "Step 2: No bot change needed; wallet polling observes any resulting tips with no code edit."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more articles in the shapes readers prefer. The prompt ledger's binding loss is weak_title ('title has ALL-CAPS word'); this fixes the mechanism, not another synonym.",
+    "direction": "Step 4 \u2014 reach into a live receive path; Principle 5, step 2 (publish into shapes readers measurably prefer)",
     "evidence": [
-      "article_rejects.counts: weak_title=19 lifetime, last='weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "article_rejects.last detail: gate finding 'title has ALL-CAPS word' \u2014 the single-shot title passes or the whole draft dies",
-      "article_interest: problem-workaround n=19 avg=430.8 \u2014 proven demand exists; drafts lost at the title gate are the funnel's cheapest leak",
-      "wallet.received_total_usd = 0.0 with payout.live = true \u2014 every unsold draft is footer impressions that never shipped"
+      "article_interest = problem-workaround n=19 avg=430.8 vs other n=34 avg=57.4 \u2014 the preferred archetype is already steered via _ARCHETYPE_ANGLES, _prefer_proven_archetypes and _audience_guidance",
+      "article_stats.avg_views = 124.3, best 4488 \u2014 the one dominant post is a problem-workaround search-intent piece; an 'alternatives guide' lane, evergreen-refresh lane, and proven-performer follow-up lane are all already open on review branches",
+      "article_rejects.counts = llm_error=84, weak_title=19 \u2014 a title-slate proposal and an llm_error-closure proposal are both already parked for review",
+      "newsletter last published 2026-12-25, 18 issues \u2014 a newsletter measured-audience-steering proposal is already open",
+      "PRIOR PROPOSALS list 206 open branches, ~40 from the last two days, all circling articles.py/newsletter.py reach levers (series, internal linking, cover images, pillar posts, cadence, titles, archetypes, fallback sources)"
     ],
-    "money_path": "reach-only into a live receive path: each draft the gate rescues ships a post carrying the tip footer, widening the audience the ask reaches; no change to the receive path itself",
-    "verify": "Next cycle read status.article_rejects: counts.weak_title should stop climbing (lifetime 19, 1 in the last 14 days) and last_reason should no longer be weak_title for ALL-CAPS findings. Also verify in the diff that _best_title is deterministic (no LLM call added): the selection runs entirely in Python before _title_problems.",
+    "money_path": "none this cycle \u2014 every money-adjacent reach mechanism I could design is a variation of a proposal already parked on an open review branch; merging the existing backlog is what moves reach now",
+    "verify": "Next cycle, article_interest rows for problem-workaround should continue to widen (n rising above 19) as already-proposed mechanisms get merged; the honest bottleneck signal is evolution_pending_review staying true across cycles while identical levers re-park",
     "error": null,
-    "branch": "evolve/1.42.0-20261231-140023",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap, allowed, unbuilt row on the channel table: every profile visitor arriving from any of the 93 published posts sees the ask permanently.",
+      "title": "Clear the evolution review backlog before asking for more proposals",
+      "description": "206 proposals are parked, ~40 of them from the last two days, covering the entire in-policy reach space (alternatives lanes, series, linking, cadence, title mechanisms, archetype steering). Until some are merged, every new cycle re-derives variations of the same levers; merged proposals are the only thing that can move article_interest and views.",
+      "owner_action": "Review and merge (or close) the open evolve/* branches, starting with the funnel-leak and title-slate ones that address the largest reject causes.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches with `git branch -r | grep evolve/` and triage by summary against the current status.json signals.",
+        "Step 2: Merge the highest-evidence proposals (llm_error funnel leak, title slate, alternatives-guide lane) and close stale duplicates.",
+        "Step 3: After merges, watch article_interest and article_rejects.counts next cycle to confirm the levers actually moved."
+      ],
+      "discovered_at": "2026-12-31T15:00:03.972536+00:00"
+    },
+    {
+      "title": "Put the receive address in the dev.to profile bio (re-affirmed)",
+      "description": "Still the only cheap, allowed, unbuilt channel row; it covers every profile visitor arriving from all 93 posts with a one-time manual edit and no code change.",
       "owner_action": "Edit the Bio field at dev.to/settings to include the published Solana address and a one-line ask.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and locate the profile Bio field.",
-        "Step 2: Paste a short ask naming the Solana address already published in status payout_public and save.",
-        "Step 3: No bot change needed; wallet polling observes any resulting tips with no code edit."
+        "Step 1: Open https://dev.to/settings, paste a short ask naming the address already published in payout_public, and save.",
+        "Step 2: No bot change needed; wallet polling observes any resulting tips with no code edit."
       ],
-      "discovered_at": "2026-12-31T13:00:01.094012+00:00"
+      "discovered_at": "2026-12-31T15:00:03.972536+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 263,
+  "last_cycle_seconds": 27,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2967,7 +2961,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T13:59:38.726321+00:00",
+    "checked_at": "2026-12-31T14:59:37.944672+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3435,8 +3429,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261231-140023",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 92,
     "total_views": 11436,
@@ -3803,7 +3797,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T14:04:01.280300+00:00",
+    "last_run": "2026-12-31T15:00:04.265666+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3813,30 +3807,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2026-12-31T14:04:01.476283+00:00",
+    "last_run": "2026-12-31T15:00:04.498692+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4996282,
-        "at": "2026-12-30T23:07:41.577229+00:00",
-        "ok": true
-      },
-      {
-        "id": 4421693,
-        "at": "2026-12-31T00:07:29.679522+00:00",
-        "ok": true
-      },
-      {
-        "id": 4959304,
-        "at": "2026-12-31T00:07:29.679522+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2026-12-31T00:07:29.679522+00:00",
-        "ok": true
-      },
       {
         "id": 4820684,
         "at": "2026-12-31T01:09:55.480613+00:00",
@@ -4043,11 +4017,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T14:04:01.476283+00:00",
-        "ok": true
-      },
-      {
         "id": 5162273,
         "at": "2026-12-31T14:04:01.476283+00:00",
         "ok": true
@@ -4066,6 +4035,31 @@
         "id": 5130466,
         "at": "2026-12-31T14:04:01.476283+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T15:00:04.498692+00:00",
+        "ok": true
+      },
+      {
+        "id": 5068353,
+        "at": "2026-12-31T15:00:04.498692+00:00",
+        "ok": true
+      },
+      {
+        "id": 4826008,
+        "at": "2026-12-31T15:00:04.498692+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2026-12-31T15:00:04.498692+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2026-12-31T15:00:04.498692+00:00",
+        "ok": true
       }
     ],
     "published_total": 93,
@@ -4073,7 +4067,7 @@
     "unverified": 43,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 14.9
+    "oldest_check_age_hours": 13.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4086,7 +4080,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

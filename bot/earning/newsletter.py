@@ -50,6 +50,44 @@ def _config() -> dict:
 	return load_config("newsletter", _DEFAULTS)
 
 
+# Why an issue was thrown away. run() used to report every loss as "not enough
+# fresh trending sources or LLM output unusable" -- a string naming sourcing
+# even when the LLM or a quality gate was the real cause, exactly the failure
+# articles.py documented and fixed in its own run path. Without these counts
+# the prompt ledger cannot grade this product's prompts at all: a gate that
+# silently kills one issue in three looks identical to one that never fired.
+_REJECTS = {
+	"no_source": "not enough fresh unused trending sources",
+	"llm_error": "LLM call failed",
+	"empty_draft": "LLM returned no usable title/body",
+	"gate_failed": "digest failed a quality gate",
+}
+_RECENT_REJECTS = 50
+
+
+def _reject(status: dict, code: str, detail: str = "") -> None:
+	"""Record why this issue publishes nothing, then return None to the caller.
+
+    Mirrors articles._record_reject so both products report their funnels the
+    same way: one last_reason answers "what happened this week", counts answer
+    "which gate costs us issues". Never raises.
+    """
+	try:
+		rec = status.setdefault("newsletter_rejects", {})
+		rec["last_reason"] = code
+		rec["last_detail"] = _REJECTS.get(code, code)
+		rec["last_at"] = datetime.now(timezone.utc).isoformat()
+		counts = rec.setdefault("counts", {})
+		counts[code] = int(counts.get(code, 0)) + 1
+		rec["total"] = int(rec.get("total", 0)) + 1
+		recent = rec.setdefault("recent", [])
+		recent.append({"code": code, "at": rec["last_at"], "detail": str(detail)[:160]})
+		del recent[:-_RECENT_REJECTS]
+	except Exception:
+		pass
+	return None
+
+
 _SYSTEM = """\
 You are a senior engineer writing a short weekly digest for other developers on dev.to.
 
@@ -129,11 +167,13 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 
 	issue = _generate_issue(llm, status, cfg)
 	if not issue:
+		reason = str((status.get("newsletter_rejects") or {}).get("last_reason") or "unknown")
 		return [{
 			"platform": _PLATFORM,
 			"success": False,
 			"skipped": True,
-			"error": "not enough fresh trending sources or LLM output unusable",
+			"reject_code": reason,
+			"error": _REJECTS.get(reason, "digest not produced"),
 			"estimated_usd": 0.0,
 		}]
 
@@ -171,7 +211,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 			"[newsletter] only %d fresh source(s), need %d — publishing nothing",
 			len(items), min_items,
 		)
-		return None
+		return _reject(status, "no_source", f"{len(items)} fresh, need {min_items}")
 
 	log.info("[newsletter] building digest from %d sources", len(items))
 
@@ -201,11 +241,11 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
 	except Exception as exc:
 		log.warning("[newsletter] LLM generation failed: %s — publishing nothing", exc)
-		return None
+		return _reject(status, "llm_error", str(exc)[:160])
 
 	if not (data.get("title") and data.get("body_markdown")):
 		log.warning("[newsletter] LLM returned no usable digest — publishing nothing")
-		return None
+		return _reject(status, "empty_draft")
 
 	# Deterministic cleanup first, so no LLM call is spent on fixable artifacts.
 	issue = devto.normalize(data)
@@ -218,7 +258,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 	problems = _digest_problems(issue["body_markdown"], items, cfg)
 	if problems:
 		log.warning("[newsletter] %s — publishing nothing", "; ".join(problems))
-		return None
+		return _reject(status, "gate_failed", "; ".join(problems))
 
 	issue["_items"] = items
 	return issue

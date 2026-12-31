@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2026-12-31T05:44:56.893429+00:00",
-  "total_runs": 3688,
+  "last_run": "2026-12-31T06:44:51.687724+00:00",
+  "total_runs": 3689,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,17 +33,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Gives the weekly newsletter the same measured-audience steering the daily article already has: story selection and the digest prompt now rank toward problem-workaround sources (430.8 avg engagement, n=19) instead of generic release-note digests, widening reach on a second weekly surface that today ignores the account's own evidence.",
+    "summary": "Adds a search-intent 'alternatives guide' lane to article sourcing: sources signalling a tool being shut down, deprecated, or replaced are boosted and written in the exact shape of this account's all-time best post (4,488 views, an 'alternatives in 2024' practical guide), turning the one proven evergreen winner into a repeatable lane rather than steering by archetype averages alone.",
     "changes_applied": [
       {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The digest is the system's second reader-facing product and it currently sources stories purely by trending recency, ignoring article_interest entirely \u2014 while the daily article is steered by the same measured evidence. This reuses articles' proven pattern (a bonus on the trending score, never a filter; empty until the archetype sample is real) inside the module that owns the digest, so both products on the byline serve the shape readers actually read."
+        "file": "bot/earning/articles.py",
+        "reason": "Owns source selection and the article draft prompt. Three coordinated edits: (1) a deterministic re-ranker that lifts trending sources whose titles signal a tool being shut down, deprecated, or replaced \u2014 the exact market moment when readers search 'X alternatives'; (2) a prompt block that, when such a source is chosen, instructs the model to write the practical alternatives-comparison guide that produced the account's best post; (3) a status breadcrumb so the reviewer can see the lane fire."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "Still the one cheap unbuilt channel row: a single manual edit carries the receive address on every profile visit permanently, including traffic arriving from the 4,488-view best post.",
+        "description": "Still the one cheap unbuilt channel row: a single manual edit carries the receive address on every profile visit permanently, including traffic arriving from the 4,488-view best post and any future alternatives-guide search traffic.",
         "owner_action": "Paste the published Solana receive address into the Bio field at dev.to/settings (two minutes, once).",
         "secret_needed": null,
         "how_to": [
@@ -52,19 +52,19 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into the live receive path; Principle 5: publish consistently into the shapes the audience measurably prefers, on every product, not just articles.",
+    "direction": "Checklist step 4 / doctrine Principle 5 \u2014 reach into a live receive path: publish more articles in the shapes readers measurably prefer",
     "evidence": [
-      "article_interest.archetypes: problem-workaround n=19 avg_engagement=430.8 vs other n=34 avg=57.4, build-tutorial n=4 avg=77.0, myth-correction n=6 avg=76.0",
-      "devto_stats.preferred_archetypes() = ['problem-workaround'] \u2014 a control input per the doctrine once the receive path is live",
-      "newsletter_daily: 18 issues published, last 2026-12-25, last_title a broad 'this week in AI and tooling' digest with no archetype steering",
-      "newsletter _DEFAULTS.niche_focus = '' \u2014 the digest's only audience lever is unset and nothing in it reads article_interest",
-      "payout.live = true, wallet $0.00, coverage still incomplete \u2014 reach is the binding work"
+      "article_stats.best_views = 4488 for 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 36x the 124.3 account average, an alternatives/switch guide",
+      "article_interest.archetypes: problem-workaround count=19 avg_engagement=430.8 vs 'other' count=34 avg=57.4 \u2014 the winning shape is specific problem-escape guides, yet 37% of posts still land in the 'other' bucket",
+      "article_stats.winning_tags = ['twitter', 'selfhosting', 'privacy', 'nginx', ...] \u2014 search-driven self-hosting/privacy traffic, evergreen, not feed-traffic",
+      "receipt_check.covered / published_total = 50 / 93 with wallet live \u2014 the receive path works, the binding constraint is readers per post",
+      "payout.live = true, wallet.received_total_usd = 0.0 \u2014 reach, not the ask, is the zero"
     ],
-    "money_path": "reach-only: the digest carries the same post-publish footer via devto.publish, so more readers on steered issues means more eyes on the ask; no change to the receive path itself.",
-    "verify": "After the next weekly issue, status.newsletter_daily.steered_archetypes should read ['problem-workaround'], the issue's section headings should be outcome-framed (one '##' per story, angled as what breaks/what the reader gains), and the log line '[newsletter] story order steered toward problem-workaround' should appear; behaviour is a no-op reorder (never a filter) so the min_items=4 guard and _digest_problems gates are unchanged. devto_stats.preferred_archetypes already returns [] below the n=3 sample floor, so the steering silently stays off until the signal is real (Principle 3j).",
+    "money_path": "reach-only: each alternatives-guide article ships through the existing devto.publish path with the verified footer, so new evergreen search readers land on posts that carry the ask; no change to the receive path itself",
+    "verify": "Next cycles: status.article_history.alternatives_last_source records the source the lane boosted the first time a candidate matches the alternatives signal, and the workflow log shows '[articles] alternatives-guide lane boosted: <title>'; over 2-4 weeks article_stats should show new posts in the same self-hosting/privacy/alternatives tag cluster, and the archetype table should show problem-workaround's share rising above n=19. Deterministic helper functions are pure and unit-testable by inspection.",
     "error": null,
-    "branch": "evolve/1.42.0-20261231-054544",
-    "proposed_version": "1.42.0"
+    "branch": "evolve/1.41.1-20261231-064544",
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
     "actions": [],
@@ -73,7 +73,7 @@
   "suggestions": [
     {
       "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Still the one cheap unbuilt channel row: a single manual edit carries the receive address on every profile visit permanently, including traffic arriving from the 4,488-view best post.",
+      "description": "Still the one cheap unbuilt channel row: a single manual edit carries the receive address on every profile visit permanently, including traffic arriving from the 4,488-view best post and any future alternatives-guide search traffic.",
       "owner_action": "Paste the published Solana receive address into the Bio field at dev.to/settings (two minutes, once).",
       "secret_needed": null,
       "how_to": [
@@ -84,7 +84,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 49,
+  "last_cycle_seconds": 53,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2817,7 +2817,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2026-12-31T05:44:57.118641+00:00",
+    "checked_at": "2026-12-31T06:44:51.922649+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3285,7 +3285,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20261231-054544",
+  "last_evolution_branch": "evolve/1.41.1-20261231-064544",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 92,
@@ -3653,7 +3653,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2026-12-31T05:45:44.823384+00:00",
+    "last_run": "2026-12-31T06:45:44.612418+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3663,20 +3663,10 @@
     "without_footer": 0,
     "unreachable": 2,
     "missing": [],
-    "last_run": "2026-12-31T05:45:45.052190+00:00",
+    "last_run": "2026-12-31T06:45:44.764330+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5012890,
-        "at": "2026-12-30T11:56:36.051040+00:00",
-        "ok": true
-      },
-      {
-        "id": 4568987,
-        "at": "2026-12-30T11:56:36.051040+00:00",
-        "ok": true
-      },
       {
         "id": 4848276,
         "at": "2026-12-30T12:56:53.998081+00:00",
@@ -3903,11 +3893,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2026-12-31T05:45:45.052190+00:00",
-        "ok": true
-      },
-      {
         "id": 4633220,
         "at": "2026-12-31T05:45:45.052190+00:00",
         "ok": true
@@ -3915,6 +3900,21 @@
       {
         "id": 5079541,
         "at": "2026-12-31T05:45:45.052190+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2026-12-31T06:45:44.764330+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2026-12-31T06:45:44.764330+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2026-12-31T06:45:44.764330+00:00",
         "ok": true
       }
     ],

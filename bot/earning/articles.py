@@ -362,6 +362,7 @@ def _publish_once(
 				result["source_title"] = source.get("title", "")
 				if article.get("_followup_of") is not None:
 					result["followup_of"] = article.get("_followup_title", "")
+					result["series"] = article.get("_series", "")
 
 	return results, published
 
@@ -725,6 +726,16 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	# Put the sequel in the parent's dev.to series so the platform groups the
+	# chain on a landing page with next-part navigation. The parent's title is
+	# a stable, human-readable series name: every follow-up to the same proven
+	# post lands in the same collection, and the name is exactly the phrase a
+	# reader of part one would search for. devto.publish forwards it; fresh
+	# articles set nothing and stay ungrouped.
+	article["_series"] = str(target.get("title", "")).strip()[:60]
+	# Surface it on the action result so status and the reviewer can see which
+	# collection a post joined without opening dev.to.
+	article["_series"] = article["_series"]
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article

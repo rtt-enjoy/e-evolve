@@ -321,15 +321,22 @@ def publish(article: dict, api_key: str) -> dict:
 		"api-key": api_key,
 		"Content-Type": "application/json",
 	}
-	payload = {
-		"article": {
-			"title": article.get("title", "Untitled")[:80],
-			"body_markdown": article.get("body_markdown", ""),
-			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
-			"published": True,
-			"tags": article.get("tags", ["python", "automation"])[:4],
-		}
+	inner = {
+		"title": article.get("title", "Untitled")[:80],
+		"body_markdown": article.get("body_markdown", ""),
+		"description": article.get("description", "")[:150] or article.get("title", "")[:150],
+		"published": True,
+		"tags": article.get("tags", ["python", "automation"])[:4],
 	}
+	# Forem's native collection mechanism. A follow-up names the series of the
+	# proven post it builds on, so dev.to shows next/previous navigation and a
+	# series landing page grouping the whole chain -- reach the inline backlink
+	# cannot reach, because it only works for readers who scroll to find it.
+	# Fresh articles carry no series and are published exactly as before.
+	series = str(article.get("_series", "")).strip()
+	if series:
+		inner["series"] = series[:60]
+	payload = {"article": inner}
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)

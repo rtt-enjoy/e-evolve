@@ -431,6 +431,46 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	return article
 
 
+def _repair_title(title: str, problems: list[str], cfg: dict | None = None) -> Optional[str]:
+	"""Fix a mechanically broken title without an LLM call. None when it cannot.
+
+    The title gate's most common finding — an ALL-CAPS word — is a casing
+    defect, not a content defect: the headline idea is often fine. Sending that
+    to the model costs a call that can come back with a different, still-weak
+    title (the recorded failure: the rewrite failed and the whole draft died).
+    What a regex can fix, it fixes first, and only what it cannot fix reaches
+    ``_revise_title``. The gate is never softened here: the repaired title must
+    pass ``_title_problems`` clean, or this returns None.
+    """
+	cfg = cfg or _config()
+	text = str(title or "").strip()
+	if not text:
+		return None
+
+	shouted = _shouted_words(text)
+	if shouted:
+		# Title-case each shouted word in place. A known acronym that arrived
+		# lowercased is restored too ("Json" -> "JSON") via devto's table later
+		# in publish; here we only demote the shouting the gate flagged.
+		for word in shouted:
+			text = re.sub(rf"\b{re.escape(word)}\b", word.capitalize(), text)
+
+	# An exclamation mark is always removable.
+	text = text.replace("!", "").strip()
+
+	# Over-length: cut at the last word boundary that fits, and drop a trailing
+	# clause connector the cut may leave dangling.
+	hi = int(cfg["title_max_chars"])
+	if len(text) > hi:
+		cut = text[:hi].rsplit(" ", 1)[0].rstrip(",;:- ")
+		if len(cut) >= int(cfg["title_min_chars"]):
+			text = cut
+
+	if _title_problems(text, cfg):
+		return None
+	return text
+
+
 def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict]:
 	"""Run every quality gate shared by the fresh and follow-up paths.
 
@@ -457,8 +497,18 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 		return _reject("fabricated", ", ".join(fabricated))
 
 	# The title decides whether the body is ever read, so a weak one is worth a
-	# retry of its own. Retitling is one cheap call and does not touch the body.
+	# retry of its own. Mechanical defects (shouting, exclamation marks,
+	# over-length) are repaired deterministically first: free, and the rewrite
+	# call for those cases has more than once come back with nothing usable,
+	# which is how a good body dies at weak_title. Only defects a regex cannot
+	# fix reach the LLM rewrite.
 	title_issues = _title_problems(article.get("title", ""))
+	if title_issues:
+		repaired = _repair_title(article.get("title", ""), title_issues)
+		if repaired:
+			log.info("[articles] title repaired deterministically: %r", repaired)
+			article["title"] = repaired
+			title_issues = []
 	if title_issues:
 		log.info("[articles] title issues %s -- requesting a better title", title_issues)
 		better = _revise_title(llm, article, title_issues)

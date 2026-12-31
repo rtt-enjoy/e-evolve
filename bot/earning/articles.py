@@ -145,6 +145,11 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
 
+DESCRIPTION -- the feed card, search snippet, and social preview all render it:
+- One specific sentence, 80-140 characters, naming the concrete payoff.
+- Never restate the title in other words and never write "A guide to ...".
+- Lead with what the reader gets: the fix, the check, or the mechanism.
+
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.
 - Include at least two large, high-traffic tags a reader actually follows

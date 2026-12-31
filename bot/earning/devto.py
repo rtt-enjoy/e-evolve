@@ -301,6 +301,46 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+_DESCRIPTION_MIN_CHARS = 60
+
+
+def ensure_description(article: dict) -> dict:
+	"""Give every post a real feed-card description.
+
+    The description is the second-most-seen text a reader gets, after the
+    title: dev.to renders it under the headline in the feed, in search
+    snippets, and on social cards. Until now it was ungoverned -- a missing
+    or empty one silently fell back to the title itself, so the card showed
+    the same words twice and earned nothing from the second line.
+
+    Deterministic, like fix_title_casing: the body passed every quality gate
+    already, so deriving the summary from its own opening cannot fabricate
+    anything and costs no LLM call.
+    """
+	description = str(article.get("description") or "").strip()
+	title = str(article.get("title") or "").strip()
+	if (
+		_DESCRIPTION_MIN_CHARS <= len(description) <= 150
+		and description.lower() != title.lower()
+	):
+		return article
+	body = str(article.get("body_markdown") or "")
+	# First useful prose paragraph: the opening states the concrete problem,
+	# which is exactly what a scanning reader needs from the card.
+	for para in re.split(r"\n\s*\n", body):
+		para = para.strip()
+		if not para or para.startswith(("#", "```", "|", "-", "*", ">")):
+			continue
+		sentence = re.split(r"(?<=[.!?])\s", para)[0].strip()
+		if len(sentence) >= 40:
+			description = sentence
+			break
+	if len(description) > 150:
+		description = description[:147].rsplit(" ", 1)[0] + "..."
+	article["description"] = description or title[:150]
+	return article
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
@@ -316,6 +356,9 @@ def publish(article: dict, api_key: str) -> dict:
 	# Here, not in normalize: titles are also replaced later by _revise_title and
 	# re-applied after a format revision, and this is the one place all converge.
 	article["title"] = fix_title_casing(article.get("title", "")) or "Untitled"
+	# One call site, so both products ship a real card description and a
+	# future third product cannot skip it -- same reasoning as the footer.
+	article = ensure_description(article)
 	url = "https://dev.to/api/articles"
 	headers = {
 		"api-key": api_key,

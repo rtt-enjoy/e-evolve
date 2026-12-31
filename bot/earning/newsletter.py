@@ -61,7 +61,7 @@ Respond with ONLY a single JSON object.
 Schema:
 {
   "title": "specific digest title naming the week's theme (max 80 chars)",
-  "description": "one-sentence summary (max 150 chars)",
+  "description": "one specific sentence on this week's theme and what a developer gains from reading it (max 150 chars, never a restatement of the title)",
   "body_markdown": "full digest in markdown",
   "tags": ["news", "programming", "ai"]
 }

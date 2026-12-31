@@ -41,6 +41,11 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen refresh: once every N days, the all-time most-read post may be
+	# re-authored as an updated edition when its title carries a stale year.
+	# 0 disables the lane. min_views keeps it pointed at genuinely large posts.
+	"evergreen_refresh_days": 30,
+	"evergreen_min_views": 500,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -244,6 +249,82 @@ actually turned up for. The subject is proven; do not re-explain it.
 
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
+# The all-time winner is a different sequel job again: readers keep arriving
+# from search on its stale-dated title, so the second piece is an update, not
+# a deeper dive. Sharing _SYSTEM keeps voice, gates and source rules intact.
+_EVERGREEN_EXTRA = """\
+
+EVERGREEN REFRESH MODE -- the post you are writing a sequel to is this
+account's single most-read article, and its title carries a year that is
+now stale. Readers are still arriving from search on the old year.
+- Write the updated edition: what has changed since the original, what
+  still works, what has been replaced, and what a reader should do today.
+- Accuracy is unchanged: if a tool has changed and you are not certain how,
+  describe the category of change ("has since been archived") rather than
+  inventing a version number, release date, or endpoint.
+- Do NOT pad the title with a bare year ("... in 2026"): the title gate
+  rejects vague year padding. Signal freshness through specificity instead
+  ("now that X shut down", "what still works").
+- Link the original post inline once, early, where a reader would want the
+  background. The `## Source` section still credits the ORIGINAL external
+  source, exactly as a normal follow-up does."""
+
+_EVERGREEN_SYSTEM = _SYSTEM + _EVERGREEN_EXTRA
+
+
+def _evergreen_target(status: dict) -> Optional[dict]:
+	"""The account's all-time top post, when it is worth an updated edition.
+
+	Returns None unless every condition holds: the lane is configured on, the
+	winner clears the view floor, its title carries a year at least two years
+	old, and this URL has not been refreshed inside the cadence window. A
+	stale dated title on the account's biggest post is a measurable reach leak
+	-- search demand keyed to the old year decays while the subject itself may
+	still be current. Deterministic: costs no LLM call to decide.
+	"""
+	cfg = _config()
+	days = int(cfg["evergreen_refresh_days"])
+	if days <= 0:
+		return None
+	stats = status.get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	title = str(stats.get("best_title") or "").strip()
+	if not url or not title:
+		return None
+	if int(stats.get("best_views") or 0) < int(cfg["evergreen_min_views"]):
+		return None
+	m = re.search(r"\b(20\d{2})\b", title)
+	if not m or int(m.group(1)) >= _clock().year - 1:
+		return None
+	hist = _history(status)
+	if url in set(hist.get("evergreen_urls", [])):
+		return None
+	last = str(hist.get("evergreen_last_at") or "").strip()
+	if last:
+		try:
+			then = datetime.fromisoformat(last.replace("Z", "+00:00"))
+			if then.tzinfo is None:
+				then = then.replace(tzinfo=timezone.utc)
+			if _clock() - then < timedelta(days=days):
+				return None
+		except ValueError:
+			pass
+	log.info(
+		"[articles] evergreen refresh due: %r (%s views, dated %s)",
+		title[:60], stats.get("best_views"), m.group(1),
+	)
+	return {
+		"title": title,
+		"url": url,
+		"description": "",
+		"page_views": int(stats.get("best_views") or 0),
+		"reactions": 0,
+		"comments": 0,
+		"tags": [],
+		"id": None,
+		"_evergreen": True,
+	}
+
 
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
@@ -379,7 +460,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	# Prefer following up a post that readers actually showed up for. A proven
 	# subject beats a cold trending guess, and the backlink compounds reach
 	# across both posts.
-	target = _followup_target(status, os.getenv("DEV_TO_API_KEY", "").strip())
+	# The evergreen lane goes first: the account's biggest audience outranks a
+	# recent 48-hour winner. It decides from article_stats, so it costs no API
+	# call; when it declines, the normal recent-performer path runs unchanged.
+	target = _evergreen_target(status) or _followup_target(
+		status, os.getenv("DEV_TO_API_KEY", "").strip())
 	if target:
 		log.info("[articles] following up %r (%d views)",
 				 target.get("title", "")[:60], target.get("page_views", 0))
@@ -702,7 +787,9 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	try:
 		if hasattr(llm, "complete_json_for_role"):
 			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+				"post", prompt,
+				system=_EVERGREEN_SYSTEM if target.get("_evergreen") else _FOLLOWUP_SYSTEM,
+				max_tokens=6000)
 		else:
 			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
 	except Exception as exc:
@@ -725,6 +812,8 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
 	article["_followup_title"] = target.get("title", "")
+	if target.get("_evergreen"):
+		article["_evergreen_of"] = target.get("url", "")
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
@@ -887,6 +976,13 @@ def _record_publish(status: dict, article: dict) -> None:
 	parent_id = article.get("_followup_of")
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
+
+	# And which post the evergreen lane has refreshed, so it cannot fire again
+	# until the cadence window closes.
+	ev = article.get("_evergreen_of")
+	if ev:
+		bounded_append(hist.setdefault("evergreen_urls", []), ev, limit)
+		hist["evergreen_last_at"] = datetime.now(timezone.utc).isoformat()
 
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:

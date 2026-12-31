@@ -32,7 +32,12 @@ _PLATFORM = "dev.to-newsletter"
 
 _DEFAULTS = {
 	"enabled": True,
-	"min_interval_hours": 168,
+	# Twice weekly (84h), raised from 168h: each issue is an ask-bearing
+	# publish on the verified receive path, and 7 days between issues left the
+	# second product at one audience touchpoint per week against the daily
+	# article's seven. Trending supplies 40 candidates per fetch, so a second
+	# issue does not starve either product of sources.
+	"min_interval_hours": 84,
 	"items_per_issue": 7,
 	"min_items": 4,
 	"source_max_age_hours": 168,
@@ -214,6 +219,7 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 		log.info("[newsletter] removed %d fabricated spec table(s)", dropped)
 
 	issue["body_markdown"] = _ensure_sources(issue["body_markdown"], items)
+	issue["body_markdown"] = _archive_feature(status, issue["body_markdown"])
 
 	problems = _digest_problems(issue["body_markdown"], items, cfg)
 	if problems:
@@ -308,6 +314,36 @@ def _ensure_sources(body: str, items: list[dict]) -> str:
 		for i in missing
 	]
 	return body.rstrip() + "\n\n## Also Covered\n\n" + "\n".join(lines) + "\n"
+
+
+def _archive_feature(status: dict, body: str) -> str:
+	"""Point issue readers at this account's best-performing post.
+
+	The account's traffic is extremely top-heavy: one problem-workaround post
+	holds a large share of all lifetime views, and it carries the same tip
+	footer as everything else (verified each cycle by receipt_check). A reader
+	who liked this week's stories is the warmest audience that post will ever
+	get, so every issue ends with one honest section linking it -- unless the
+	body already links it, or the account has no measured winner yet.
+
+	Deterministic: no LLM call, and nothing is claimed about the post beyond
+	what article_stats measured. Never mentions the account's statistics,
+	tips, or the wallet -- it is a reading recommendation, nothing else.
+	"""
+	stats = status.get("article_stats") or {}
+	url = str(stats.get("best_url") or "").strip()
+	title = str(stats.get("best_title") or "").strip()
+	if not url or not title or int(stats.get("best_views") or 0) <= 0:
+		return body
+	if url in body:
+		return body
+	section = (
+		"\n\n## From the archive\n\n"
+		f"The most-read piece on this blog is [{title}]({url}) -- a concrete "
+		"problem with a working way around it. If today's stories were useful, "
+		"that one probably is too.\n"
+	)
+	return body.rstrip() + section + "\n"
 
 
 def _digest_problems(body: str, items: list[dict], cfg: dict) -> list[str]:

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T19:27:43.519363+00:00",
-  "total_runs": 3728,
+  "last_run": "2027-01-01T20:27:47.163120+00:00",
+  "total_runs": 3729,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,11 +34,15 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a measured publish-time rotation to the daily article product: the morning publish hour now cycles through the configured window one day at a time and the hour each post actually went out is recorded, turning publish timing from a fixed guess into the next reach variable the account can measure.",
+    "summary": "Adds a deterministic title-hygiene sweep to the backfill product: the back catalogue was written before devto.fix_title_casing existed, so live posts still carry the acronym-casing defects that module was built to fix, and the title is the one surface that decides whether a feed reader ever reaches the article and its tip footer.",
     "changes_applied": [
       {
-        "file": "bot/earning/articles.py",
-        "reason": "Pin each day's publish to one rotating hour inside the existing morning window, and record the target and the hour actually published, so publish timing becomes a measured reach variable instead of always the first cycle in the window."
+        "file": "bot/earning/devto.py",
+        "reason": "Add update_title(): a title-only PUT for an already-published post. Forem leaves absent keys alone, so this touches the title and nothing else \u2014 no body race, no tag wipe, no feed re-promotion (published_at is preserved on update). Mirrors the safety notes already written on update_body."
+      },
+      {
+        "file": "bot/earning/backfill.py",
+        "reason": "This module already owns safe, deterministic mutation of the back catalogue (same key, same skip guards, stop-on-first-failure). Add a title-casing sweep beside the footer sweep: fix_title_casing only, never an LLM rewrite, only when the fix actually changes the title, and front-matter posts skipped exactly as the footer path skips them. Reports titles_fixed / titles_fixed_total in status."
       }
     ],
     "suggestions": [
@@ -54,44 +58,22 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5); the receive path is verified, so reach is the remaining work and this adds a new measurable reach lever rather than another prompt edit.",
+    "direction": "Binding step 4 \u2014 reach into the live receive path (Principle 5): put the account's strongest ask surface (its titles) into the shape the codebase itself already established as correct, on the posts that already hold the readers.",
     "evidence": [
-      "article_stats.count = 93, avg_views = 123.2 with best_views = 4488 \u2014 reach per post varies enormously and only subject/archetype is currently measured",
-      "article_daily = {'date': '2027-01-01', 'published': 1, 'window': '06:00-12:00 UTC+9'} \u2014 every post currently lands at the first hourly cycle inside a fixed 6-hour window, and no status field records which hour it actually published at",
-      "article_interest shows the archetype signal is now well-populated (n=93) and already steers sourcing; publish timing is the next unmeasured reach input",
-      "prompt focus weak_title lost only 1 draft in 14 days \u2014 prompt edits are not the binding loss this cycle"
+      "receipt_check.known_without_footer = 0 and payout.live = true, so the receive path itself is clean; the remaining work is reach",
+      "article_stats: 93 posts, 11456 views, best 4488 \u2014 the distribution is extremely top-heavy, so per-post title quality on existing posts is the marginal reach lever, not new publishing",
+      "devto.py fix_title_casing exists because of a real published defect ('The Pdf Parsing Script That Wastes Your Hours') \u2014 the catalogue predates the fix, so live posts still carry it",
+      "articles._finalize applies fix_title_casing only at publish time via devto.publish; no code path ever repairs an already-published title",
+      "devto.update_body's own docstring confirms Forem PUT leaves absent keys untouched, so a title-only update cannot disturb a post's proven body, tags or feed position"
     ],
-    "money_path": "reach-only \u2014 a post published at a better hour reaches more readers, each of whom sees the live footer; no change to the receive path itself.",
-    "verify": "Next cycles: status.article_daily gains publish_hour_experiment (the hour today's rotation targets) and, after a publish, published_local_hour. Over ~a week the recorded hour varies across the window while still publishing exactly once per day inside it; no gate or cadence changes. Reviewer can also confirm in the diff that _in_window and max_articles_per_day are untouched.",
+    "money_path": "reach-only: repaired titles earn more feed clicks on posts that already carry the tip footer; no change to the receive path itself.",
+    "verify": "Next cycle, read status backfill.titles_fixed and backfill.titles_fixed_total: any catalogue title containing a known acronym mis-casing (e.g. 'Pdf', 'Api') should flip to 1 and then rest at 0; the reviewer can also open a repaired post on dev.to and confirm the title casing changed while the body and published_at are untouched.",
     "error": null,
-    "branch": "evolve/1.42.0-20270101-192819",
+    "branch": "evolve/1.42.0-20270101-202848",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
@@ -109,7 +91,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 136,
+  "last_cycle_seconds": 62,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2942,7 +2924,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T19:27:43.801115+00:00",
+    "checked_at": "2027-01-01T20:27:47.391235+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3425,7 +3407,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270101-192819",
+  "last_evolution_branch": "evolve/1.42.0-20270101-202848",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
@@ -3793,7 +3775,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T19:29:59.197257+00:00",
+    "last_run": "2027-01-01T20:28:48.635582+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3803,30 +3785,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T19:29:59.329411+00:00",
+    "last_run": "2027-01-01T20:28:48.777854+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4633220,
-        "at": "2027-01-01T08:24:31.602532+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2027-01-01T09:24:33.968999+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2027-01-01T09:24:33.968999+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2027-01-01T09:24:33.968999+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2027-01-01T09:24:33.968999+00:00",
@@ -4033,11 +3995,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T19:29:59.329411+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2027-01-01T19:29:59.329411+00:00",
         "ok": true
@@ -4055,6 +4012,31 @@
       {
         "id": 5194050,
         "at": "2027-01-01T19:29:59.329411+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T20:28:48.777854+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2027-01-01T20:28:48.777854+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2027-01-01T20:28:48.777854+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2027-01-01T20:28:48.777854+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2027-01-01T20:28:48.777854+00:00",
         "ok": true
       }
     ],
@@ -4076,7 +4058,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

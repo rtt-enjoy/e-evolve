@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T23:27:51.961192+00:00",
-  "total_runs": 3732,
+  "last_run": "2027-01-01T23:41:04.798836+00:00",
+  "total_runs": 3733,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,46 +34,36 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every substantive lever the evidence supports is already an open review branch, and the one prompt loss the ledger names is a single draft that cannot justify a redesign without repeating banned micro-tweak territory.",
+    "summary": "No change this cycle: every substantive lever the reach evidence supports is already parked on an open review branch (207 of them), so a 208th variation would add review load, not reach.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the one cheap channel in the doctrine table undone: one manual edit carries the ask on every profile visit permanently, across all 95 posts, 11,486 lifetime views, and the newsletter \u2014 and it is the only remaining row that needs no account, no processor and no policy change.",
-        "owner_action": "Paste the published receive address into the Bio field at dev.to/settings once.",
+        "title": "Review and merge the open proposal backlog in priority order",
+        "description": "The reach evidence (llm_error=84, weak_title=1/14d, problem-workahead dominance) is already answered by drafted, unmerged branches. Every new cycle that stacks another branch on top dilutes review attention, which \u2014 not idea supply \u2014 is now the bottleneck between the bot and more readers.",
+        "owner_action": "Merge the 2026-12-31 llm_error funnel-leak proposal first (largest measured draft loss), then the title-slate and multi-article-per-day proposals, then re-read status.json after a week of cycles.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the Solana address already published in payout_public, naming the network (Solana) and asset (USDT or USDC).",
-          "Step 3: Save \u2014 no recurring maintenance, no bot change."
-        ]
-      },
-      {
-        "title": "Merge or close the 207 open review branches",
-        "description": "Every cycle that produced a coherent reach mechanism is parked unmerged, so later cycles keep re-deriving the same ideas and refusing them as duplicates. One review pass that merges the good lanes (funnel-leak fix, title slate, archetype weights, evergreen refresh) would let the next cycles build on them instead of circling.",
-        "owner_action": "Review the evolve/* branches and merge the strongest few, closing the rest.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: List open branches starting with evolve/ and skim each summary against article_rejects and article_interest.",
-          "Step 2: Merge at most the two or three that serve the problem-workaround archetype and the llm_error leak; close the near-identical title-tweak branches.",
-          "Step 3: No config or secret changes are required for any of them."
+          "Step 1: Open the review branches from 2026-12-31 and later, ordered by the reject counts they claim to fix.",
+          "Step 2: Merge the funnel-leak proposal, run seven hourly cycles, and compare article_rejects.counts before and after.",
+          "Step 3: If the evidence does not move, reject the branch and the next evolution cycle will re-derive a different lever against fresh data."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); no unclaimed work found this cycle",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); also the meta-lesson of Principle 3d: a mechanism that produces proposals nobody merges is a mechanism whose output is not reaching anyone.",
     "evidence": [
-      "article_rejects: drafts lost to prompts in the last 14 days = weak_title x1 (gate finding 'title has ALL-CAPS word' x1)",
-      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=19 \u2014 the largest leaks already have an open proposal (2026-12-31 'Closes the largest funnel leak: llm_error')",
-      "PRIOR PROPOSALS: 207 open branches, including title slates, title-repair, title-evidence loop, deterministic lanes (exploration, topic-hub, roundup, evergreen-refresh, evergreen backfill sweep, internal linking, series, feed cards, cover images, publish rotation, multi-article knob), newsletter cross-product reach, and comment feedback \u2014 every coherent reach mechanism this cycle considered is already parked for the same human reviewer",
-      "article_interest: problem-workaround n=20 avg=410.2 dominates and preferred_archetypes() already steers sourcing and the writing prompt \u2014 the steering loop is built and running",
-      "wallet.received_total_usd = 0.0, wallet.other_assets = {}, payout.live = true: reach is the work, but no new channel scores above the built rows on Principle 2",
-      "backfill.remaining = 0, payout.live = true, receipt_check.covered/published_total = 50/96: the receive path and its meter are healthy; the only coverage gap is the normal per-cycle rotation, not a defect to fix"
+      "article_rejects.counts: weak_title=19 lifetime but only weak_title=1 in the last 14 days \u2014 the title prompts are already improving under the current instructions",
+      "PROMPT FOCUS gate finding 'title has ALL-CAPS word' x1 \u2014 a single instance, below any meaningful failure rate",
+      "article_rejects.counts llm_error=84 \u2014 the dominant funnel leak, already covered by the open 2026-12-31 'Closes the largest funnel leak' proposal",
+      "article_interest: problem-workaround n=20 avg=410.2 vs next-best 76.0 \u2014 archetype steering already exists in articles._prefer_proven_archetypes and _audience_guidance, and refinements (weights from preferences, winning-tag steering, exploration lane) are open proposals",
+      "PRIOR PROPOSALS already cover, among others: multi-article-per-day knob, title slate, deterministic title repair, follow-up mechanism, tag steering, alternatives-guide lane, topic hubs, evergreen refresh, cover images, internal linking, Series, engagement close, comment feedback loop, publish-time rotation, newsletter cadence and steering",
+      "article_daily.published = 1 (the throughput lever is the open multi-article proposal)",
+      "receipt_check coverage 50/96 is observational lag, not a code gap; known_without_footer = 0; payout.live = true"
     ],
-    "money_path": "none (maintenance observation only)",
-    "verify": "Next cycle, read article_rejects recent window and PROMPT FOCUS: if a prompt gate loses more than one draft again, the highest-tally prompt there is the one to redesign; and watch whether any open review branch merges, since publishing nothing here avoids a third duplicate lane on the review pile.",
+    "money_path": "none \u2014 no change shipped; the receive path is verified and the wallet reads $0.00, so the binding work is reach, and the reach levers the evidence names are already drafted and awaiting merge",
+    "verify": "No diff to verify. The check that matters is human: merging the open llm_error-funnel proposal should make article_rejects.counts.llm_error stop growing fastest next cycle; merging the title proposals should keep weak_title in the 14-day window at or near 0.",
     "error": null,
     "branch": null,
-    "proposed_version": "1.41.1"
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [],
@@ -81,32 +71,20 @@
   },
   "suggestions": [
     {
-      "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Still the one cheap channel in the doctrine table undone: one manual edit carries the ask on every profile visit permanently, across all 95 posts, 11,486 lifetime views, and the newsletter \u2014 and it is the only remaining row that needs no account, no processor and no policy change.",
-      "owner_action": "Paste the published receive address into the Bio field at dev.to/settings once.",
+      "title": "Review and merge the open proposal backlog in priority order",
+      "description": "The reach evidence (llm_error=84, weak_title=1/14d, problem-workahead dominance) is already answered by drafted, unmerged branches. Every new cycle that stacks another branch on top dilutes review attention, which \u2014 not idea supply \u2014 is now the bottleneck between the bot and more readers.",
+      "owner_action": "Merge the 2026-12-31 llm_error funnel-leak proposal first (largest measured draft loss), then the title-slate and multi-article-per-day proposals, then re-read status.json after a week of cycles.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the Solana address already published in payout_public, naming the network (Solana) and asset (USDT or USDC).",
-        "Step 3: Save \u2014 no recurring maintenance, no bot change."
+        "Step 1: Open the review branches from 2026-12-31 and later, ordered by the reject counts they claim to fix.",
+        "Step 2: Merge the funnel-leak proposal, run seven hourly cycles, and compare article_rejects.counts before and after.",
+        "Step 3: If the evidence does not move, reject the branch and the next evolution cycle will re-derive a different lever against fresh data."
       ],
-      "discovered_at": "2027-01-01T18:28:39.467621+00:00"
-    },
-    {
-      "title": "Merge or close the 207 open review branches",
-      "description": "Every cycle that produced a coherent reach mechanism is parked unmerged, so later cycles keep re-deriving the same ideas and refusing them as duplicates. One review pass that merges the good lanes (funnel-leak fix, title slate, archetype weights, evergreen refresh) would let the next cycles build on them instead of circling.",
-      "owner_action": "Review the evolve/* branches and merge the strongest few, closing the rest.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: List open branches starting with evolve/ and skim each summary against article_rejects and article_interest.",
-        "Step 2: Merge at most the two or three that serve the problem-workaround archetype and the llm_error leak; close the near-identical title-tweak branches.",
-        "Step 3: No config or secret changes are required for any of them."
-      ],
-      "discovered_at": "2027-01-01T23:28:16.775378+00:00"
+      "discovered_at": "2027-01-01T23:41:39.034156+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 25,
+  "last_cycle_seconds": 35,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2938,7 +2916,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T23:27:52.139312+00:00",
+    "checked_at": "2027-01-01T23:41:05.114466+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3789,40 +3767,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T23:28:16.972791+00:00",
+    "last_run": "2027-01-01T23:41:39.287097+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 5,
+    "with_footer": 5,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T23:28:17.091930+00:00",
+    "last_run": "2027-01-01T23:41:39.571443+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4619528,
-        "at": "2027-01-01T12:24:30.583788+00:00",
-        "ok": true
-      },
-      {
-        "id": 5060054,
-        "at": "2027-01-01T12:24:30.583788+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2027-01-01T13:26:13.865799+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2027-01-01T13:26:13.865799+00:00",
-        "ok": true
-      },
       {
         "id": 4727685,
         "at": "2027-01-01T13:26:13.865799+00:00",
@@ -4034,11 +3992,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T23:28:17.091930+00:00",
-        "ok": true
-      },
-      {
         "id": 4937139,
         "at": "2027-01-01T23:28:17.091930+00:00",
         "ok": true
@@ -4052,6 +4005,31 @@
         "id": 4503417,
         "at": "2027-01-01T23:28:17.091930+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T23:41:39.571443+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2027-01-01T23:41:39.571443+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2027-01-01T23:41:39.571443+00:00",
+        "ok": true
+      },
+      {
+        "id": 4720062,
+        "at": "2027-01-01T23:41:39.571443+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2027-01-01T23:41:39.571443+00:00",
+        "ok": true
       }
     ],
     "published_total": 96,
@@ -4059,7 +4037,7 @@
     "unverified": 46,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 10.3
   },
   "llm_engine": {
     "main_provider": "glm",

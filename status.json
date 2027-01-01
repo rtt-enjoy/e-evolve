@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T10:23:23.546350+00:00",
-  "total_runs": 3718,
+  "last_run": "2027-01-01T11:23:29.128429+00:00",
+  "total_runs": 3719,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -23,7 +23,8 @@
       "research-feed": 0.0,
       "code_techs": 0.0,
       "dev.to": 0.0,
-      "mrr-ideas": 0.0
+      "mrr-ideas": 0.0,
+      "dev.to-newsletter": 0.0
     },
     "history": [],
     "confirmed_usd": 0.0,
@@ -33,93 +34,83 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic tag-reach lane to the existing backfill product: already-published posts from before the high-traffic tag boost existed still carry only niche tags, so they never enter dev.to's followed-tag feeds; this gives them one proven high-traffic tag using the same PUT the footer backfill already makes, with no LLM call and no prose edit.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/devto.py",
-        "reason": "backfill needs one more write shape: update_body only ever sends body_markdown, and Forem clears the tag list on save, so a body-only update on a tag refresh would silently strip the post's tags. One new function sends body and tags together, mirroring update_body's scoping and error handling; no existing behaviour changes."
-      },
-      {
-        "file": "bot/earning/backfill.py",
-        "reason": "The tag gap lives on the back catalogue, and backfill is the module that already fetches every published post each cycle, already reads live bodies, already skips front-matter posts, and already shares one bounded write budget. The lane reuses articles._boost_tags so old posts get exactly the tag policy new posts get, plus the account's measured winning_tags as preference; no LLM call, no prose edit, no new secret."
-      }
-    ],
+    "summary": "No change this cycle: every substantive lever the evidence supports is already parked on an open review branch, so a 206th overlapping proposal would waste the cycle; the real bottleneck is human review of the pending branches, plus one owner-only edit.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Pass winning_tags through to backfill",
-        "description": "The tag lane prefers the account's measured winning_tags as its boost preference; they arrive via the article_history/status snapshot the products already share, so wiring is trivial but status.py is protected this cycle.",
-        "owner_action": "Allow one line in bot/status.py (or confirm _winning_tags is already carried on the backfill state dict) so the tag lane can read article_stats.winning_tags; until then it falls back to the static high-traffic list.",
+        "title": "Review and merge the pending evolution branches",
+        "description": "205 distinct proposals are parked unmerged, including the branch that fixes llm_error \u2014 84 of 134 lifetime article rejects, the single largest funnel leak. Every further cycle's improvement is queued behind review, not behind more proposals.",
+        "owner_action": "Review evolve/1.42.0-20270101-102417 and the other open branches; merge or close them so the next cycle builds on merged code instead of proposing a variant.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: in bot/status.py, wherever the backfill state dict is assembled for the cycle, copy status['article_stats']['winning_tags'] onto it as '_winning_tags'.",
-          "Step 2: no other change is needed; backfill._refresh_tags already reads it with a safe fallback."
+          "Step 1: open the evolve/* branches in priority order \u2014 start with the llm_error fix (largest reject count), then the title-mechanism branches.",
+          "Step 2: merge the ones that read well and delete the rest so the evolution engine stops seeing them as open themes."
+        ]
+      },
+      {
+        "title": "Add the tip address to the dev.to profile bio",
+        "description": "One manual, permanent edit that carries the ask to every profile visitor \u2014 the one cheap owner-action channel the doctrine's table itself flags as worth two minutes, and it cannot be automated (Forem exposes no writable bio endpoint for this key).",
+        "owner_action": "Paste the Solana receive address (with a one-line 'if a post saved you time' note) into the Bio field at dev.to/settings.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: sign in to dev.to, go to settings, edit the profile Bio.",
+          "Step 2: include the wallet address from status['payout_public']['address'] and save; receipt_check-style observation of profile visits is not available, so treat this as a standing ask, not a measured one."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); the receive path is verified, so the remaining work is putting the already-published ask in front of more readers",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2), served honestly by not adding duplicate review load",
     "evidence": [
-      "receipt_check.covered / published_total = 50 / 94, coverage_complete = False (receive path is live; the work is reach)",
-      "article_stats: 93 posts, avg 123.2 views, best 4488 \u2014 the catalogue is the audience, and most of it predates articles._boost_tags",
-      "devto.publish is the only place _boost_tags runs: every post published before that merged carries tags the model chose, with no high-traffic tag guarantee",
-      "backfill.remaining = 0 but backfill.last_reason = 'nothing_to_do' \u2014 the module already reads the full catalogue each cycle and currently mutates only footers, leaving the tag gap untouched",
-      "backfill.skipped shows 5 posts at 429 \u2014 the shared per-cycle cap already keeps writes well inside the rate the API allows",
-      "article_stats.winning_tags = ['twitter','selfhosting','privacy','nginx','infosec','computervision'] \u2014 measured tags proven to draw readers on this account, available as the boost preference"
+      "article_rejects.counts total=134, of which llm_error=84 (63%) \u2014 an open branch from 2026-12-31 ('Closes the largest funnel leak') already targets exactly this",
+      "article_rejects.last = 'weak_title', gate finding 'title has ALL-CAPS word' x1, and only 1 weak_title loss in 14 days \u2014 four open branches already cover title mechanics (title-repair lane, title slate, measured-title loop, TITLE instruction redesign)",
+      "article_interest shows problem-workaround n=19 avg=431.3 vs everything else under 80 \u2014 archetype/tag steering into sourcing, the writing prompt, the newsletter, and backfill tags each already have an open branch",
+      "receipt_check known_without_footer=0 and payout.live=true \u2014 the receive path is verified, confirming step 1 is clean and the only remaining work is step 4, which is where all open branches point",
+      "newsletter 18 issues, last published 2026-12-25 \u2014 cadence and steering changes for the newsletter already exist as open branches (twice-weekly, rejects ledger, audience steering)"
     ],
-    "money_path": "reach-only: more readers reach the already-published footer on the back catalogue; the ask itself is unchanged",
-    "verify": "bot/tests.py cannot be touched this cycle, so verify from status: next cycle status['backfill']['tags_updated_total'] should move above 0 and 'last_reason' should report 'tags_updated' at least once; on dev.to, a post updated by the lane should list a tag from devto._HIGH_TRAFFIC_TAGS alongside its original tags, and receipt_check should stay clean (no known_without_footer) because the lane always sends the footer-carrying body it just read. A reviewer can also call backfill._run directly on a fake status: a niche-tagged post with a body and no footer should gain both footer and tag in one write, and a front-matter post must be skipped unchanged.",
+    "money_path": "none (maintenance no-op; the receive path is live and verified, the change would have been reach-only)",
+    "verify": "Next cycle: confirm no new open branch duplicates an existing one; the reject ledger (article_rejects.counts) and article_interest should move only after the owner merges one of the pending branches \u2014 merging the llm_error branch alone should cut the 84-call leak that dominates all 134 lifetime rejects.",
     "error": null,
-    "branch": "evolve/1.42.0-20270101-102417",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.0"
   },
   "last_earning": {
     "actions": [
       {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      },
-      {
         "platform": "dev.to-newsletter",
-        "success": false,
-        "skipped": true,
-        "error": "not enough fresh trending sources or LLM output unusable",
-        "estimated_usd": 0.0
+        "success": true,
+        "title": "Data leaves the IDE: this week in privacy, models, and infrastructure",
+        "url": "https://dev.to/robust_true_try/data-leaves-the-ide-this-week-in-privacy-models-and-infrastructure-5cm9",
+        "estimated_usd": 0.0,
+        "item_count": 7
       }
     ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Pass winning_tags through to backfill",
-      "description": "The tag lane prefers the account's measured winning_tags as its boost preference; they arrive via the article_history/status snapshot the products already share, so wiring is trivial but status.py is protected this cycle.",
-      "owner_action": "Allow one line in bot/status.py (or confirm _winning_tags is already carried on the backfill state dict) so the tag lane can read article_stats.winning_tags; until then it falls back to the static high-traffic list.",
+      "title": "Review and merge the pending evolution branches",
+      "description": "205 distinct proposals are parked unmerged, including the branch that fixes llm_error \u2014 84 of 134 lifetime article rejects, the single largest funnel leak. Every further cycle's improvement is queued behind review, not behind more proposals.",
+      "owner_action": "Review evolve/1.42.0-20270101-102417 and the other open branches; merge or close them so the next cycle builds on merged code instead of proposing a variant.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: in bot/status.py, wherever the backfill state dict is assembled for the cycle, copy status['article_stats']['winning_tags'] onto it as '_winning_tags'.",
-        "Step 2: no other change is needed; backfill._refresh_tags already reads it with a safe fallback."
+        "Step 1: open the evolve/* branches in priority order \u2014 start with the llm_error fix (largest reject count), then the title-mechanism branches.",
+        "Step 2: merge the ones that read well and delete the rest so the evolution engine stops seeing them as open themes."
       ],
-      "discovered_at": "2027-01-01T10:24:17.547966+00:00"
+      "discovered_at": "2027-01-01T11:24:07.025341+00:00"
+    },
+    {
+      "title": "Add the tip address to the dev.to profile bio",
+      "description": "One manual, permanent edit that carries the ask to every profile visitor \u2014 the one cheap owner-action channel the doctrine's table itself flags as worth two minutes, and it cannot be automated (Forem exposes no writable bio endpoint for this key).",
+      "owner_action": "Paste the Solana receive address (with a one-line 'if a post saved you time' note) into the Bio field at dev.to/settings.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: sign in to dev.to, go to settings, edit the profile Bio.",
+        "Step 2: include the wallet address from status['payout_public']['address'] and save; receipt_check-style observation of profile visits is not available, so treat this as a standing ask, not a measured one."
+      ],
+      "discovered_at": "2027-01-01T11:24:07.025341+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 183,
+  "last_cycle_seconds": 61,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2990,7 +2981,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T10:23:23.693275+00:00",
+    "checked_at": "2027-01-01T11:23:29.276496+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -2999,12 +2990,12 @@
   },
   "newsletter_daily": {
     "enabled": true,
-    "date": "2026-12-25",
-    "published_at": "2026-12-25T10:11:01.235128+00:00",
-    "published": 18,
+    "date": "2027-01-01",
+    "published_at": "2027-01-01T11:24:29.241637+00:00",
+    "published": 19,
     "last_item_count": 7,
-    "last_title": "Open models, open policy fights, and Git 2.98: this week in AI and tooling",
-    "last_url": "https://dev.to/robust_true_try/open-models-open-policy-fights-and-git-298-this-week-in-ai-and-tooling-278n"
+    "last_title": "Data leaves the IDE: this week in privacy, models, and infrastructure",
+    "last_url": "https://dev.to/robust_true_try/data-leaves-the-ide-this-week-in-privacy-models-and-infrastructure-5cm9"
   },
   "newsletter_history": {
     "source_urls": [
@@ -3133,7 +3124,14 @@
       "twitter.com/wufang40615703/status/2136311263143874671",
       "blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream",
       "blog.github.com/open-source/git/highlights-from-git-2-98",
-      "blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day"
+      "blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day",
+      "river.ai/river-1-base",
+      "github.com/davidbellamy/claude-sift-beacon-evidence",
+      "github.com/openai/codex/issues/71902",
+      "blog.github.com/ai-and-ml/generative-ai/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026",
+      "blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong",
+      "blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
+      "blog.python.org/2026/12/spe-refresh"
     ],
     "source_titles": [
       "nitter xcancel receive cease desist notic",
@@ -3261,7 +3259,14 @@
       "opus had silently removed full protein sequenc mutation sft data",
       "if data analytic agent learn request",
       "highlight git 2 98",
-      "these copilot skill github employe every day"
+      "these copilot skill github employe every day",
+      "river 1 base 2 66t parameter open weight model",
+      "claude sift beacon evidence",
+      "codex desktop send raw git diff analytic analytic disabled",
+      "coding agent automation git hood top blog post 2026",
+      "niel provo bcrypt honeypot ai agent imagining thing go wrong",
+      "re architecting github s dns building simpler more resilient stack",
+      "modernising speed python org"
     ]
   },
   "mrr_ideas": {
@@ -3459,8 +3464,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270101-102417",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 93,
     "total_views": 11456,
@@ -3827,7 +3832,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T10:26:26.499949+00:00",
+    "last_run": "2027-01-01T11:24:29.389165+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3837,30 +3842,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T10:26:26.660229+00:00",
+    "last_run": "2027-01-01T11:24:29.481465+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5060054,
-        "at": "2026-12-31T22:49:04.986396+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2026-12-31T23:50:19.342646+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2026-12-31T23:50:19.342646+00:00",
-        "ok": true
-      },
-      {
-        "id": 4619528,
-        "at": "2026-12-31T23:50:19.342646+00:00",
-        "ok": true
-      },
       {
         "id": 4931682,
         "at": "2026-12-31T23:50:19.342646+00:00",
@@ -4067,11 +4052,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T10:26:26.660229+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2027-01-01T10:26:26.660229+00:00",
         "ok": true
@@ -4090,11 +4070,36 @@
         "id": 4720062,
         "at": "2027-01-01T10:26:26.660229+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T11:24:29.481465+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2027-01-01T11:24:29.481465+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2027-01-01T11:24:29.481465+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2027-01-01T11:24:29.481465+00:00",
+        "ok": true
+      },
+      {
+        "id": 4568987,
+        "at": "2027-01-01T11:24:29.481465+00:00",
+        "ok": true
       }
     ],
-    "published_total": 94,
+    "published_total": 95,
     "covered": 50,
-    "unverified": 44,
+    "unverified": 45,
     "coverage_complete": false,
     "known_without_footer": 0,
     "oldest_check_age_hours": 11.6
@@ -4110,7 +4115,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

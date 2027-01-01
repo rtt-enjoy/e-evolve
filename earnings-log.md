@@ -5970,3 +5970,7 @@ Autonomous earnings generated every hourly cycle.
 - [ok] **research-feed** action recorded
 - [ok] **code_techs**: [Code-tech queue refreshed (65 leads, 0 pursued)](docs/code-tech-opportunities.md) (est. $0.00)
 - [fail] **dev.to-newsletter**: not enough fresh trending sources or LLM output unusable
+
+### 2027-01-01 11:24 UTC
+
+- [ok] **dev.to-newsletter**: [Data leaves the IDE: this week in privacy, models, and infra](https://dev.to/robust_true_try/data-leaves-the-ide-this-week-in-privacy-models-and-infrastructure-5cm9) (est. $0.00)

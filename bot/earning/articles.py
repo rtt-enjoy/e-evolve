@@ -541,7 +541,13 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 # publisher and an open tag feed (see trending._AUTHORITY), so interest breaks
 # ties between comparable sources rather than promoting a weak one.
 _ARCHETYPE_BONUS = 12.0
-_ARCHETYPE_BONUS_STEP = 4.0
+# Floor for the weakest preferred archetype, so rank order survives even when
+# its measured engagement is close to the pool's floor.
+_ARCHETYPE_BONUS_MIN = 4.0
+# Sample size an archetype needs before its own average can scale the bonus.
+# Below this the row is riding on the account's sample, not its own evidence
+# (Principle 3j), so it keeps the flat rank bonus instead.
+_ARCHETYPE_MIN_N = 3
 
 _ARCHETYPE_ANGLES = {
 	"problem-workaround": (
@@ -592,11 +598,31 @@ def _audience_guidance(status: dict) -> str:
 		"AUDIENCE EVIDENCE -- measured from this account's own published posts, "
 		"not a guess. Weight it above your instinct about what 'should' do well:",
 	]
+	# Carry the measured magnitude, not just the rank: 'earns 5x the account
+	# average' tells the model more about how hard to lean into a shape than
+	# 'performs well' does. Rows under _ARCHETYPE_MIN_N are labelled as thin so
+	# the model does not treat a 2-post coincidence as law.
+	rows = {
+		str(r.get("archetype", "")): r
+		for r in (report.get("archetypes") or [])
+		if isinstance(r, dict)
+	}
+	best_avg = max(
+		(float(r.get("avg_engagement") or 0.0) for r in rows.values()),
+		default=0.0,
+	)
 	for rank, name in enumerate(preferred):
 		hint = _ARCHETYPE_ANGLES.get(name)
 		if not hint:
 			continue
+		row = rows.get(name) or {}
+		n = int(row.get("count") or 0)
+		avg = float(row.get("avg_engagement") or 0.0)
 		lead = "earns the most engagement here" if rank == 0 else "also performs well here"
+		if n >= _ARCHETYPE_MIN_N and best_avg > 0 and avg > 0:
+			ratio = avg / best_avg
+			lead = f"earns about {ratio:.0%} of the account's best-performing shape" if rank else \
+				f"earns the most engagement here ({n} posts measured)"
 		lines.append(f"- The '{name}' kind {lead}. {hint}")
 
 	weak = str(report.get("worst_archetype", ""))
@@ -849,15 +875,44 @@ def _prefer_proven_archetypes(candidates: list, status: dict) -> list:
 	if not preferred:
 		return candidates
 
-	bonus = {name: _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
-			 for i, name in enumerate(preferred)}
+	# Scale each preferred archetype's bonus by how much engagement it actually
+	# earned, not just by its rank. preferred_archetypes() returns the top-k
+	# names, but the gap between them is real: problem-workaround earns 431
+	# average engagement here against 76 for the next shape. A flat decay
+	# treats a 5.7x difference as one step, so a source that would write the
+	# proven shape outranks one that would write a merely-okay shape by too
+	# little. The ratio is bounded and floored, and a thin row (n <
+	# _ARCHETYPE_MIN_N) keeps the flat rank bonus because its own average is
+	# not yet its own evidence.
+	rows = {
+		str(r.get("archetype", "")): r
+		for r in (report.get("archetypes") or [])
+		if isinstance(r, dict)
+	}
+	best_avg = max(
+		(float(r.get("avg_engagement") or 0.0) for r in rows.values()),
+		default=0.0,
+	)
+	bonus: dict[str, float] = {}
+	for i, name in enumerate(preferred):
+		flat = _ARCHETYPE_BONUS - i * _ARCHETYPE_BONUS_STEP
+		row = rows.get(name) or {}
+		n = int(row.get("count") or 0)
+		avg = float(row.get("avg_engagement") or 0.0)
+		if n >= _ARCHETYPE_MIN_N and best_avg > 0 and avg > 0:
+			flat = max(_ARCHETYPE_BONUS_MIN, _ARCHETYPE_BONUS * (avg / best_avg))
+		bonus[name] = flat
 
 	def key(item):
 		kind = devto_stats.classify(item.get("title", ""))
 		return -(float(item.get("score", 0)) + bonus.get(kind, 0.0))
 
 	ordered = sorted(candidates, key=key)
-	log.info("[articles] source order steered toward %s", ", ".join(preferred))
+	log.info(
+		"[articles] source order steered toward %s (bonus %s)",
+		", ".join(preferred),
+		{name: round(v, 1) for name, v in bonus.items()},
+	)
 	return ordered
 
 

@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
-from ._shared import bounded_append, load_config
+from ._shared import bounded_append, hours_until_due, load_config
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +41,8 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Monthly curated roundup of this account's own proven posts. 0 disables.
+	"roundup_interval_days": 30,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -375,6 +377,13 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
     """
 	if not llm:
 		return _reject("no_llm")
+
+	# A due roundup takes the slot ahead of a cold trending guess: it publishes
+	# into the account's proven winners instead of only a new subject. If it is
+	# not due, or the material is too thin, None falls through to the normal path.
+	roundup = _generate_roundup(llm, status, os.getenv("DEV_TO_API_KEY", "").strip())
+	if roundup:
+		return roundup
 
 	# Prefer following up a post that readers actually showed up for. A proven
 	# subject beats a cold trending guess, and the backlink compounds reach
@@ -888,6 +897,12 @@ def _record_publish(status: dict, article: dict) -> None:
 	if parent_id is not None:
 		bounded_append(hist.setdefault("followed_up_ids", []), parent_id, limit)
 
+	# Stamp the roundup cadence only after a successful publish, so a draft that
+	# failed a gate can never silence the lane for a month.
+	if article.get("_roundup"):
+		status.setdefault("article_roundup", {})["last_published_at"] = (
+			datetime.now(timezone.utc).isoformat())
+
 
 def _record_reject(status: dict, code: str, detail: str = "") -> None:
 	"""Persist why a cycle published nothing, and keep a running tally.
@@ -1168,6 +1183,116 @@ def _revise_format(llm: Any, data: dict, problems: list[str]) -> Optional[dict]:
 		revised.setdefault("tags", data.get("tags", []))
 		return revised
 	return None
+
+
+# A roundup is a different product from a fresh take or a sequel. The view
+# distribution is extremely top-heavy: one old post holds ~40% of every view
+# this account has ever earned, yet no reach mechanism creates a *new* entry
+# point into those winners -- fresh takes compete on new subjects and sequels
+# need a post under the follow-up window. A roundup spends one slot a month
+# publishing a curated guide over the proven posts, so the feed placement of a
+# brand-new article drives readers into the back catalogue that already earns.
+_ROUNDUP_MIN_POSTS = 3
+_ROUNDUP_MIN_VIEWS = 200
+_ROUNDUP_TOP = 4
+
+
+def _roundup_due(cfg: dict, status: dict) -> bool:
+	"""True when the roundup lane may take today's slot."""
+	if bool(status.get("_overrides", {}).get("force_roundup")):
+		return True
+	interval_hours = int(cfg.get("roundup_interval_days", 30) or 0) * 24
+	if interval_hours <= 0:
+		return False
+	return hours_until_due(
+		status.get("article_roundup") or {}, "last_published_at", interval_hours
+	) <= 0
+
+
+def _generate_roundup(llm: Any, status: dict, api_key: str) -> Optional[dict]:
+	"""Publish a curated roundup of this account's own best posts, when due.
+
+	Returns None whenever it is not due, the key is missing, or the material is
+	too thin, so the normal daily path runs instead. Every gate runs here too:
+	a roundup that fails fabrication, title, length, or link checks publishes
+	nothing rather than something weaker.
+	"""
+	cfg = _config()
+	if not api_key or not _roundup_due(cfg, status):
+		return None
+	try:
+		published = devto_stats.fetch_published(api_key)
+	except Exception as exc:
+		log.warning("[articles] roundup stats fetch failed: %s", exc)
+		return None
+	top = sorted(
+		(p for p in published
+		 if int(p.get("page_views") or 0) >= _ROUNDUP_MIN_VIEWS),
+		key=lambda p: int(p.get("page_views") or 0), reverse=True,
+	)[:_ROUNDUP_TOP]
+	if len(top) < _ROUNDUP_MIN_POSTS:
+		return None
+	log.info("[articles] roundup due -- covering %d proven posts", len(top))
+
+	listing = "\n\n".join(
+		f"POST {i}\n"
+		f"TITLE: {p.get('title', '')}\n"
+		f"URL: {p.get('url', '')}\n"
+		f"VIEWS: {p.get('page_views', 0)}\n"
+		f"SUMMARY: {str(p.get('description', '') or '')[:400]}"
+		for i, p in enumerate(top, 1)
+	)
+	prompt = (
+		"Write a curated roundup article that guides a developer reader through "
+		"the posts below, which are my own best-performing writing on dev.to.\n\n"
+		f"{listing}\n\n"
+		"Rules for this roundup:\n"
+		"- One `##` section per post, in the order given, plus a short intro "
+		"before the first section and a `## Key takeaways` section at the end.\n"
+		"- Open each section by naming the concrete problem that post solves, "
+		"then say what the reader gains from it, then link the post inline with "
+		"markdown: [<your own phrasing>](<the exact URL>). Never alter a URL.\n"
+		"- Add one practical tip per section that goes beyond the post's summary.\n"
+		"- The title must read as a curated guide, not a list of the post titles.\n"
+		"Follow the VOICE, TITLE and CONTENT RULES in the system prompt. JSON only."
+		+ _audience_guidance(status)
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
+		else:
+			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+	except Exception as exc:
+		log.warning("[articles] roundup generation failed: %s", exc)
+		return None
+	if not (data.get("title") and data.get("body_markdown")):
+		return None
+
+	article = devto.normalize(data)
+	article["body_markdown"], _ = devto.strip_fabricated_tables(article["body_markdown"])
+	if devto.fabrication_problems(article["body_markdown"]):
+		return _reject("fabricated", "roundup body carried invented figures")
+	problems = _title_problems(article.get("title", ""))
+	if problems:
+		better = _revise_title(llm, article, problems)
+		if not better:
+			return _reject("weak_title", ", ".join(problems))
+		article["title"] = better
+	if len(article["body_markdown"].split()) < int(cfg["min_words"]):
+		log.info("[articles] roundup too short -- skipping")
+		return None
+	missing = [p for p in top if str(p.get("url", "")) not in article["body_markdown"]]
+	if missing:
+		log.info("[articles] roundup dropped %d link(s) -- skipping", len(missing))
+		return None
+	if _duplicate_reason(article, status):
+		return _reject("duplicate", "roundup title already published")
+
+	# No external source: the roundup credits its own posts inline. _publish_once
+	# publishes through devto.publish, which attaches the tip footer after the gates.
+	article["_source"] = {}
+	article["_roundup"] = True
+	return article
 
 
 

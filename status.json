@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T01:39:47.372092+00:00",
-  "total_runs": 3709,
+  "last_run": "2027-01-01T02:39:57.501482+00:00",
+  "total_runs": 3710,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,27 +33,11 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Fixes a mechanism gap no open proposal touches: follow-up articles \u2014 the account's highest-ROI lane \u2014 are written without the parent post's actual content, so the sequel cannot reliably go 'deeper' and risks repeating the parent; this fetches the parent's real outline and takeaways and feeds them into the follow-up prompt.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "Give the follow-up prompt the parent post's real outline and key takeaways via one keyless GET to the live article URL, so 'go deeper' is grounded in what the parent actually covered instead of invented; also records the fetch in status so the reviewer can see it working."
-      }
-    ],
+    "summary": "Evolution skipped [json]: Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a measured-tag mechanism: article tags are chosen against live dev.to follower counts fetched keylessly, replacing the current static high-traffic list with'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the ",
+    "changes_applied": [],
     "suggestions": [],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of what readers measurably prefer. problem-workaround (n=19, avg 431.3) is the dominant archetype and follow-ups to proven posts are its cheapest multiplier; this makes each sequel genuinely deeper instead of a guess built from a title.",
-    "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=431.3 vs next-best myth-correction 76.0 \u2014 the proven-subject follow-up lane is worth 5x anything else",
-      "articles._source_for_followup() passes only title/url/description of the parent: the follow-up prompt contains zero of the parent's sections, so 'go one level deeper' is instructed blind",
-      "backfill comment confirms body_markdown was dropped from the stats fetch, so the parent body is genuinely unavailable on the existing stats path \u2014 the gap is structural, not a prompt wording problem",
-      "PROMPT FOCUS weak_title=1 in 14 days \u2014 the title prompt is no longer the binding leak, so per the directive the lever moves off micro title tweaks",
-      "PRIOR PROPOSALS circle titles, sourcing, cadence and series-linking (204 open branches); none touch the follow-up prompt's missing parent-content input"
-    ],
-    "money_path": "Reach into the live receive path: each deeper follow-up to a proven problem-workaround post draws more readers onto a post that carries the verified footer; no change to the ask itself.",
-    "verify": "Next cycle that fires a follow-up: the log shows the parent outline fetch, and status.json gains article_followup.parent_outline_sections > 0 (0 or absent means the fetch failed and the lane degraded gracefully to today's behaviour). The published sequel's headings should visibly avoid the parent's sections.",
-    "error": null,
-    "branch": "evolve/1.42.0-20270101-014045",
-    "proposed_version": "1.42.0"
+    "error": "Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a measured-tag mechanism: article tags are chosen against live dev.to follower counts fetched keylessly, replacing the current static high-traffic list with'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the ",
+    "error_type": "json"
   },
   "last_earning": {
     "actions": [],
@@ -72,8 +56,10 @@
       "discovered_at": "2027-01-01T00:40:29.215037+00:00"
     }
   ],
-  "errors": [],
-  "last_cycle_seconds": 59,
+  "errors": [
+    "[EVOLUTION] Could not get valid JSON from LLM (role=upgrade): No valid JSON object found in LLM response. First 200 chars: '{\\n  \"version\": \"1.42.0\",\\n  \"summary\": \"Adds a measured-tag mechanism: article tags are chosen against live dev.to follower counts fetched keylessly, replacing the current static high-traffic list with'; then LLM failed on all providers: 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+  ],
+  "last_cycle_seconds": 402,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2953,7 +2939,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T01:39:47.794244+00:00",
+    "checked_at": "2027-01-01T02:39:57.857509+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3422,8 +3408,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270101-014045",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 93,
     "total_views": 11456,
@@ -3790,7 +3776,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T01:40:45.471932+00:00",
+    "last_run": "2027-01-01T02:46:38.705076+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3800,30 +3786,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T01:40:45.710260+00:00",
+    "last_run": "2027-01-01T02:46:38.890865+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5130466,
-        "at": "2026-12-31T14:04:01.476283+00:00",
-        "ok": true
-      },
-      {
-        "id": 5068353,
-        "at": "2026-12-31T15:00:04.498692+00:00",
-        "ok": true
-      },
-      {
-        "id": 4826008,
-        "at": "2026-12-31T15:00:04.498692+00:00",
-        "ok": true
-      },
-      {
-        "id": 5050733,
-        "at": "2026-12-31T15:00:04.498692+00:00",
-        "ok": true
-      },
       {
         "id": 4740283,
         "at": "2026-12-31T15:00:04.498692+00:00",
@@ -4030,11 +3996,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T01:40:45.710260+00:00",
-        "ok": true
-      },
-      {
         "id": 4840835,
         "at": "2027-01-01T01:40:45.710260+00:00",
         "ok": true
@@ -4053,6 +4014,31 @@
         "id": 4780785,
         "at": "2027-01-01T01:40:45.710260+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T02:46:38.890865+00:00",
+        "ok": true
+      },
+      {
+        "id": 5162273,
+        "at": "2027-01-01T02:46:38.890865+00:00",
+        "ok": true
+      },
+      {
+        "id": 4636715,
+        "at": "2027-01-01T02:46:38.890865+00:00",
+        "ok": true
+      },
+      {
+        "id": 4368781,
+        "at": "2027-01-01T02:46:38.890865+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2027-01-01T02:46:38.890865+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4060,7 +4046,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.6
+    "oldest_check_age_hours": 11.8
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4073,7 +4059,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

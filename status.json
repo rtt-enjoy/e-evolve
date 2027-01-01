@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T06:39:51.560887+00:00",
-  "total_runs": 3714,
+  "last_run": "2027-01-01T07:40:07.903206+00:00",
+  "total_runs": 3715,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,81 +33,82 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every lever the reach evidence names is already parked on one of the 204 open review branches, so a 205th branch would add overlap, not reach \u2014 the binding constraint is review bandwidth, not ideas.",
+    "summary": "No change this cycle: every evidence-backed reach lever the numbers point at already exists as an open review branch (203 parked), so a new proposal here would be the 204th overlapping branch and would dilute review capacity instead of adding reach \u2014 the highest-value action is the owner merging the parked branches.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Merge the review backlog in themed batches and stop accepting overlapping proposals meanwhile",
-        "description": "204 proposals are parked and nearly every reach lever this cycle's evidence points at (llm_error salvage, title repair, archetype/tag steering, newsletter cadence, evergreen refresh) already exists as an open branch. Merging the strongest per theme and measuring it with article_rejects and article_interest before the next unlock is the highest-leverage reach action available \u2014 each additional duplicate branch dilutes review capacity instead of adding reach.",
-        "owner_action": "Review open evolve/* branches in four themed batches, merging at most one per theme and closing the losers after a two-week measurement window.",
+        "title": "Merge the parked evolve/* branches one per theme, then measure before the next proposal",
+        "description": "Unblocks the reach work this cycle's evidence already supports: the llm_error salvage (84/134 lifetime rejects), the title-repair cluster (4 open variants), archetype/tag steering, and newsletter cadence are all drafted and none are live. Merging beats re-proposing: each new overlapping branch costs review time the merges need.",
+        "owner_action": "Review evolve/* branches in four themed batches (llm_error salvage, title repair, audience steering, newsletter cadence), merge at most one per theme, close the losers after a two-week measurement window.",
         "secret_needed": null,
         "how_to": [
           "Step 1: git branch --list 'evolve/*' and group branches by touched file and summary theme.",
-          "Step 2: Merge one branch per theme, preferring mechanism changes over prompt-example additions.",
-          "Step 3: Run two weeks of cycles between merges and compare article_rejects.counts and article_interest before merging the next in that theme.",
-          "Step 4: Close the losing branches per theme so the backlog cannot re-accumulate."
+          "Step 2: In each theme merge the mechanism change over the prompt-example addition (mechanism branches are the ones that change a function, not a string).",
+          "Step 3: Run two weeks of hourly cycles between merges and compare article_rejects.counts, article_interest and article_daily against today's snapshot: llm_error 84/134, weak_title 19 lifetime, published 1/day.",
+          "Step 4: Close the losing branches per theme so the backlog cannot re-accumulate, then resume evolution proposals against the merged baseline."
+        ]
+      },
+      {
+        "title": "Put the receive address in the dev.to profile bio (the one cheap owner-only channel)",
+        "description": "The doctrine's channel table records this as the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the same Principle 3c gap the backfill closed for the back catalogue.",
+        "owner_action": "Paste the published Solana address (status.payout_public.address) plus one short line into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: Sign in at dev.to and open https://dev.to/settings-profile.",
+          "Step 2: Paste the address from status.payout_public.address and the existing 'Support this work' note line into the Bio field and save.",
+          "Step 3: Confirm receipt_check stays clean (it verifies articles, not the bio); the bio edit is observed manually once and needs no code."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5), served here by refusing a duplicate proposal and pointing the owner at the merge action that actually unlocks reach",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path, per Principle 5 step 2, and the doctrine's own instruction to record refused rows and why",
     "evidence": [
-      "article_rejects.counts total = 134 with llm_error=84, weak_title=19, empty_draft=25 \u2014 and an open branch already exists for each theme (llm-error salvage 2026-12-31, deterministic title-repair 2026-12-31, title slate 2026-12-31, title prompt redesign 2026-12-30)",
-      "article_interest preferred_archetypes = ['problem-workaround'] with n=19 avg=431.3 \u2014 archetype steering, deterministic tag steering, and measured-evidence-into-prompt branches are all already open (2026-12-30/31)",
-      "article_stats best post = 4488 of 11456 views \u2014 the evergreen-refresh lane (2026-12-31) and the newsletter-routing branch (2026-12-30) already target this",
-      "newsletter last published 2026-12-25 with 18 issues \u2014 cadence doubling, reject ledger, and measured steering for the newsletter each already have open branches (2026-12-31)",
-      "suggestions[0].title = 'Merge the review backlog in themed batches...' \u2014 the system's own top-ranked owner action states that every unmerged lever is currently multiplied by zero",
-      "prompt focus weak_title lost only 1 draft in 14 days \u2014 below any threshold justifying another title-mechanism variant on top of the four already open"
+      "article_rejects.counts total = 134, llm_error = 84 \u2014 but 'Closes the largest funnel leak ... llm_error' is an open branch dated 2026-12-31",
+      "article_rejects.last = 'weak_title' with only 1 loss in the last 14 days \u2014 while open branches already cover title slate, deterministic title repair, title-prompt redesign, and parked-draft rescue (four distinct approaches to the same gate)",
+      "article_interest best_archetype = 'problem-workaround' (n=19, avg 431.3) \u2014 archetype steering already exists in articles._prefer_proven_archetypes and _audience_guidance; 'deterministic winning-tag steering' and 'commit to one named archetype' branches cover the remaining angles",
+      "status.suggestions[0] already names the identical finding: '204 proposals are parked and nearly every reach lever this cycle's evidence points at already exists as an open branch'",
+      "newsletter last published 2026-12-25, 18 issues \u2014 cadence doubling, measured steering, and reject-ledger branches for the newsletter are all already open",
+      "backfill.skipped shows 5 posts stopped on HTTP 429 \u2014 retry/backoff here is a listed dead end, and the next hourly cycle is the retry",
+      "payout.live = true, receipt_check.known_without_footer = 0, wallet.received_total_usd = 0.0 \u2014 the receive path is verified and clean, so the remaining work is purely reach, and the reach work is already drafted and waiting on review"
     ],
-    "money_path": "none this cycle \u2014 no new branch proposed; the merged winners of the open branches are what widen the receive path's reach",
-    "verify": "Owner merges one branch per theme (titles / generation reliability / cadence-and-windows / steering-and-newsletter); next cycles should show article_rejects.counts falling in the merged theme and article_interest / receipt_check fields moving, which grades the winner before any second branch in that theme is accepted",
+    "money_path": "none this cycle. The receive path is live and verified (payout.live = true, known_without_footer = 0); the binding work is reach, and the reach mechanisms are already written on parked branches. Publishing a duplicate proposal moves no reader and no dollar.",
+    "verify": "No status field can move from this cycle because no code changes. The field that should move from the OWNER's action: after merging one branch per theme (llm_error salvage, title repair, archetype steering, newsletter cadence), article_rejects.counts.llm_error rate in the last-14-day window should drop and article_daily.published should become more consistently 1; after two weeks the per-theme loser branches can be closed on the evidence.",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 66,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (66 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Merge the review backlog in themed batches and stop accepting overlapping proposals meanwhile",
-      "description": "204 proposals are parked and nearly every reach lever this cycle's evidence points at (llm_error salvage, title repair, archetype/tag steering, newsletter cadence, evergreen refresh) already exists as an open branch. Merging the strongest per theme and measuring it with article_rejects and article_interest before the next unlock is the highest-leverage reach action available \u2014 each additional duplicate branch dilutes review capacity instead of adding reach.",
-      "owner_action": "Review open evolve/* branches in four themed batches, merging at most one per theme and closing the losers after a two-week measurement window.",
+      "title": "Merge the parked evolve/* branches one per theme, then measure before the next proposal",
+      "description": "Unblocks the reach work this cycle's evidence already supports: the llm_error salvage (84/134 lifetime rejects), the title-repair cluster (4 open variants), archetype/tag steering, and newsletter cadence are all drafted and none are live. Merging beats re-proposing: each new overlapping branch costs review time the merges need.",
+      "owner_action": "Review evolve/* branches in four themed batches (llm_error salvage, title repair, audience steering, newsletter cadence), merge at most one per theme, close the losers after a two-week measurement window.",
       "secret_needed": null,
       "how_to": [
         "Step 1: git branch --list 'evolve/*' and group branches by touched file and summary theme.",
-        "Step 2: Merge one branch per theme, preferring mechanism changes over prompt-example additions.",
-        "Step 3: Run two weeks of cycles between merges and compare article_rejects.counts and article_interest before merging the next in that theme.",
-        "Step 4: Close the losing branches per theme so the backlog cannot re-accumulate."
+        "Step 2: In each theme merge the mechanism change over the prompt-example addition (mechanism branches are the ones that change a function, not a string).",
+        "Step 3: Run two weeks of hourly cycles between merges and compare article_rejects.counts, article_interest and article_daily against today's snapshot: llm_error 84/134, weak_title 19 lifetime, published 1/day.",
+        "Step 4: Close the losing branches per theme so the backlog cannot re-accumulate, then resume evolution proposals against the merged baseline."
       ],
-      "discovered_at": "2027-01-01T05:40:31.136609+00:00"
+      "discovered_at": "2027-01-01T07:40:55.311004+00:00"
+    },
+    {
+      "title": "Put the receive address in the dev.to profile bio (the one cheap owner-only channel)",
+      "description": "The doctrine's channel table records this as the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the same Principle 3c gap the backfill closed for the back catalogue.",
+      "owner_action": "Paste the published Solana address (status.payout_public.address) plus one short line into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: Sign in at dev.to and open https://dev.to/settings-profile.",
+        "Step 2: Paste the address from status.payout_public.address and the existing 'Support this work' note line into the Bio field and save.",
+        "Step 3: Confirm receipt_check stays clean (it verifies articles, not the bio); the bio edit is observed manually once and needs no code."
+      ],
+      "discovered_at": "2027-01-01T07:40:55.311004+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 182,
+  "last_cycle_seconds": 48,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2972,7 +2973,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T06:39:51.808545+00:00",
+    "checked_at": "2027-01-01T07:40:08.234520+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3809,7 +3810,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T06:42:53.620141+00:00",
+    "last_run": "2027-01-01T07:40:55.533038+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3819,30 +3820,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T06:42:53.740306+00:00",
+    "last_run": "2027-01-01T07:40:55.717174+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4908316,
-        "at": "2026-12-31T18:48:41.082453+00:00",
-        "ok": true
-      },
-      {
-        "id": 4391849,
-        "at": "2026-12-31T19:48:27.522807+00:00",
-        "ok": true
-      },
-      {
-        "id": 5217583,
-        "at": "2026-12-31T19:48:27.522807+00:00",
-        "ok": true
-      },
-      {
-        "id": 4633220,
-        "at": "2026-12-31T19:48:27.522807+00:00",
-        "ok": true
-      },
       {
         "id": 5079541,
         "at": "2026-12-31T19:48:27.522807+00:00",
@@ -4049,11 +4030,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T06:42:53.740306+00:00",
-        "ok": true
-      },
-      {
         "id": 4430049,
         "at": "2027-01-01T06:42:53.740306+00:00",
         "ok": true
@@ -4071,6 +4047,31 @@
       {
         "id": 5194050,
         "at": "2027-01-01T06:42:53.740306+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T07:40:55.717174+00:00",
+        "ok": true
+      },
+      {
+        "id": 5025764,
+        "at": "2027-01-01T07:40:55.717174+00:00",
+        "ok": true
+      },
+      {
+        "id": 4853251,
+        "at": "2027-01-01T07:40:55.717174+00:00",
+        "ok": true
+      },
+      {
+        "id": 4562180,
+        "at": "2027-01-01T07:40:55.717174+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2027-01-01T07:40:55.717174+00:00",
         "ok": true
       }
     ],
@@ -4092,7 +4093,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

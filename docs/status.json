@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T20:27:47.163120+00:00",
-  "total_runs": 3729,
+  "last_run": "2027-01-01T21:27:50.681679+00:00",
+  "total_runs": 3730,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,64 +34,70 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a deterministic title-hygiene sweep to the backfill product: the back catalogue was written before devto.fix_title_casing existed, so live posts still carry the acronym-casing defects that module was built to fix, and the title is the one surface that decides whether a feed reader ever reaches the article and its tip footer.",
+    "summary": "Adds a deterministic exploration lane to the article product: every fifth published post ignores the dominant problem-workaround steering and deliberately writes the strongest under-sampled challenger archetype, so the account can learn whether its runner-up shapes are under-published rather than under-performing instead of entrenching one winning shape forever.",
     "changes_applied": [
       {
-        "file": "bot/earning/devto.py",
-        "reason": "Add update_title(): a title-only PUT for an already-published post. Forem leaves absent keys alone, so this touches the title and nothing else \u2014 no body race, no tag wipe, no feed re-promotion (published_at is preserved on update). Mirrors the safety notes already written on update_body."
-      },
-      {
-        "file": "bot/earning/backfill.py",
-        "reason": "This module already owns safe, deterministic mutation of the back catalogue (same key, same skip guards, stop-on-first-failure). Add a title-casing sweep beside the footer sweep: fix_title_casing only, never an LLM rewrite, only when the fix actually changes the title, and front-matter posts skipped exactly as the footer path skips them. Reports titles_fixed / titles_fixed_total in status."
+        "file": "bot/earning/articles.py",
+        "reason": "Owns the steering that writes what readers see. Two edits: (1) a module constant and helper that pick the strongest challenger archetype (highest avg_engagement among rows with count>=3, excluding the leader) on deterministic exploration slots; (2) _audience_guidance returns an exploration instruction instead of leader-steering on every _EXPLORE_EVERY-th post (keyed on article_interest.sample_size, which advances once per published post), and records the decision in status so it is auditable. Deterministic, no LLM call, no gate touched, no new file \u2014 the same mechanism the follow-up prompt already trusts with editorial direction."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the one cheap channel in the doctrine table undone: a single manual edit carries the ask on every profile visit permanently.",
+        "description": "Still the one cheap channel in the doctrine table undone: a single manual edit carries the ask on every profile visit permanently, across all 93 posts and the newsletter.",
         "owner_action": "Paste the published receive address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the Solana address already published in payout_public, with the network named.",
-          "Step 3: Save; no recurring maintenance and no bot change needed."
+          "Step 2: Paste the Solana address already published in payout_public, naming the network.",
+          "Step 3: Save \u2014 no recurring maintenance, no bot change."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into the live receive path (Principle 5): put the account's strongest ask surface (its titles) into the shape the codebase itself already established as correct, on the posts that already hold the readers.",
+    "direction": "Checklist step 4 (reach into a live receive path, Principle 5) and Principle 3j \u2014 the steering signal must not silently self-reinforce a thin sample.",
     "evidence": [
-      "receipt_check.known_without_footer = 0 and payout.live = true, so the receive path itself is clean; the remaining work is reach",
-      "article_stats: 93 posts, 11456 views, best 4488 \u2014 the distribution is extremely top-heavy, so per-post title quality on existing posts is the marginal reach lever, not new publishing",
-      "devto.py fix_title_casing exists because of a real published defect ('The Pdf Parsing Script That Wastes Your Hours') \u2014 the catalogue predates the fix, so live posts still carry it",
-      "articles._finalize applies fix_title_casing only at publish time via devto.publish; no code path ever repairs an already-published title",
-      "devto.update_body's own docstring confirms Forem PUT leaves absent keys untouched, so a title-only update cannot disturb a post's proven body, tags or feed position"
+      "article_interest: problem-workaround n=19 avg_engagement=431.3 is the only row preferred_archetypes() returns, so ~100% of fresh articles are steered into one shape",
+      "article_interest: myth-correction n=6 avg_engagement=76.0 \u2014 the second-best performer on the account earns 3.5x the 'other' average (57.4) but gets no steering share and no path to grow its sample",
+      "article_interest: engineering-culture n=4 and build-tutorial n=5 \u2014 several rows sit near the noise floor, so their averages are untested, exactly the Principle 3j failure the doctrine names",
+      "article_stats.count = 93 with best_views = 4488 on a problem-workaround post \u2014 the account's whole evidence base for 'what readers prefer' is one shape and one hit",
+      "weak_title lost 1 draft in 14 days and every title-mechanism idea already sits on an open branch, so the title prompt is not the binding loss"
     ],
-    "money_path": "reach-only: repaired titles earn more feed clicks on posts that already carry the tip footer; no change to the receive path itself.",
-    "verify": "Next cycle, read status backfill.titles_fixed and backfill.titles_fixed_total: any catalogue title containing a known acronym mis-casing (e.g. 'Pdf', 'Api') should flip to 1 and then rest at 0; the reviewer can also open a repaired post on dev.to and confirm the title casing changed while the body and published_at are untouched.",
+    "money_path": "reach-only \u2014 this changes which shapes get published into the live footer-bearing receive path; it touches no tip, payout or wallet code.",
+    "verify": "A new status field article_exploration {at_post, archetype} appears the next time sample_size hits a multiple of 5 (post #95), and article_interest.myth-correction.count should rise from 6 over the following cycles while problem-workaround's share stops growing on every single post. bot/tests.py is out of this proposal's safe-edit set (file not provided verbatim), so the check is the status field, not a unit test.",
     "error": null,
-    "branch": "evolve/1.42.0-20270101-202848",
+    "branch": "evolve/1.42.0-20270101-212843",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [],
+    "actions": [
+      {
+        "platform": "dev.to",
+        "success": true,
+        "title": "Your LLM Feature Ships Bugs When You Treat It Like an Oracle",
+        "url": "https://dev.to/robust_true_try/your-llm-feature-ships-bugs-when-you-treat-it-like-an-oracle-500m",
+        "estimated_usd": 0.0,
+        "source_url": "https://thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion/",
+        "source_title": "Silicon Valley's obsession with AI looks a lot like religion (2024)"
+      }
+    ],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Still the one cheap channel in the doctrine table undone: a single manual edit carries the ask on every profile visit permanently.",
+      "description": "Still the one cheap channel in the doctrine table undone: a single manual edit carries the ask on every profile visit permanently, across all 93 posts and the newsletter.",
       "owner_action": "Paste the published receive address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the Solana address already published in payout_public, with the network named.",
-        "Step 3: Save; no recurring maintenance and no bot change needed."
+        "Step 2: Paste the Solana address already published in payout_public, naming the network.",
+        "Step 3: Save \u2014 no recurring maintenance, no bot change."
       ],
       "discovered_at": "2027-01-01T18:28:39.467621+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 62,
+  "last_cycle_seconds": 80,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -182,7 +188,7 @@
     }
   },
   "article_daily": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "published": 1,
     "window": "06:00-12:00 UTC+9"
   },
@@ -2538,7 +2544,8 @@
       "blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
       "blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment",
       "jonathanlhuang.com/llms",
-      "mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
+      "mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+      "thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion"
     ],
     "source_titles": [
       "born hobby programming community llm usage",
@@ -2674,7 +2681,8 @@
       "re architecting github s dns building simpler more resilient stack",
       "unauthorized exfiltration testing environment",
       "llms work intuitive visual",
-      "chatgpt desktop upload local code training analytic off"
+      "chatgpt desktop upload local code training analytic off",
+      "silicon valley s obsession ai look lot like religion 2024"
     ],
     "titles": [
       "keeping hobby project human practical adding llms losing community trust",
@@ -2810,7 +2818,8 @@
       "shadow test dns chang dnstap cut",
       "test environment credential real attack path",
       "build bigram language model watch fail",
-      "chatgpt privacy switch stop electron layer"
+      "chatgpt privacy switch stop electron layer",
+      "llm feature ship bugs treat like oracle"
     ],
     "followed_up_ids": [
       4489474,
@@ -2821,6 +2830,8 @@
       5371570
     ],
     "own_urls": [
+      "https://dev.to/robust_true_try/data-leaves-the-ide-this-week-in-privacy-models-and-infrastructure-5cm9",
+      "https://dev.to/robust_true_try/your-chatgpt-privacy-switches-stop-at-the-electron-layer-3h2",
       "https://dev.to/robust_true_try/build-a-bigram-language-model-and-watch-it-fail-3ddm",
       "https://dev.to/robust_true_try/your-test-environment-credentials-are-a-real-attack-path-1778",
       "https://dev.to/robust_true_try/shadow-test-dns-changes-with-dnstap-before-you-cut-over-ff3",
@@ -2924,7 +2935,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T20:27:47.391235+00:00",
+    "checked_at": "2027-01-01T21:27:51.061555+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3407,14 +3418,14 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270101-202848",
+  "last_evolution_branch": "evolve/1.42.0-20270101-212843",
   "evolution_pending_review": true,
   "article_stats": {
-    "count": 93,
-    "total_views": 11456,
-    "avg_views": 123.2,
+    "count": 95,
+    "total_views": 11486,
+    "avg_views": 120.9,
     "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024",
-    "best_views": 4488,
+    "best_views": 4498,
     "best_url": "https://dev.to/robust_true_try/reading-twitter-without-x-a-practical-guide-to-nitter-alternatives-in-2024-1gig",
     "winning_tags": [
       "twitter",
@@ -3429,9 +3440,9 @@
     "archetypes": [
       {
         "archetype": "problem-workaround",
-        "count": 19,
-        "avg_engagement": 431.3,
-        "avg_views": 411.6,
+        "count": 20,
+        "avg_engagement": 410.2,
+        "avg_views": 391.5,
         "best_title": "Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024"
       },
       {
@@ -3443,10 +3454,17 @@
       },
       {
         "archetype": "security-privacy",
-        "count": 14,
-        "avg_engagement": 73.2,
-        "avg_views": 69.6,
+        "count": 15,
+        "avg_engagement": 69.0,
+        "avg_views": 65.7,
         "best_title": "Check Your NGINX HTTP/2 Config Before Attackers Do"
+      },
+      {
+        "archetype": "build-tutorial",
+        "count": 5,
+        "avg_engagement": 63.6,
+        "avg_views": 63.6,
+        "best_title": "Build a Fast, Local LLM Inference Pipeline with DeepSeek Harness"
       },
       {
         "archetype": "surprising-behavior",
@@ -3454,13 +3472,6 @@
         "avg_engagement": 63.5,
         "avg_views": 47.6,
         "best_title": "Your Kimi K3.1 Pro Responses Truncate Silently"
-      },
-      {
-        "archetype": "build-tutorial",
-        "count": 5,
-        "avg_engagement": 61.6,
-        "avg_views": 61.6,
-        "best_title": "Build a Fast, Local LLM Inference Pipeline with DeepSeek Harness"
       },
       {
         "archetype": "other",
@@ -3479,7 +3490,7 @@
     ],
     "best_archetype": "problem-workaround",
     "worst_archetype": "engineering-culture",
-    "sample_size": 93
+    "sample_size": 95
   },
   "article_rejects": {
     "last_reason": "weak_title",
@@ -3775,7 +3786,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T20:28:48.635582+00:00",
+    "last_run": "2027-01-01T21:29:09.720520+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3785,30 +3796,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T20:28:48.777854+00:00",
+    "last_run": "2027-01-01T21:29:09.916690+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5079541,
-        "at": "2027-01-01T09:24:33.968999+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2027-01-01T10:26:26.660229+00:00",
-        "ok": true
-      },
-      {
-        "id": 5361912,
-        "at": "2027-01-01T10:26:26.660229+00:00",
-        "ok": true
-      },
-      {
-        "id": 4985893,
-        "at": "2027-01-01T10:26:26.660229+00:00",
-        "ok": true
-      },
       {
         "id": 4720062,
         "at": "2027-01-01T10:26:26.660229+00:00",
@@ -4015,11 +4006,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T20:28:48.777854+00:00",
-        "ok": true
-      },
-      {
         "id": 4391849,
         "at": "2027-01-01T20:28:48.777854+00:00",
         "ok": true
@@ -4038,14 +4024,39 @@
         "id": 4859277,
         "at": "2027-01-01T20:28:48.777854+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T21:29:09.916690+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2027-01-01T21:29:09.916690+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2027-01-01T21:29:09.916690+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2027-01-01T21:29:09.916690+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2027-01-01T21:29:09.916690+00:00",
+        "ok": true
       }
     ],
-    "published_total": 95,
+    "published_total": 96,
     "covered": 50,
-    "unverified": 45,
+    "unverified": 46,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.1
+    "oldest_check_age_hours": 11.0
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4058,7 +4069,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 1
+      "glm": 2
     },
     "fallback": {
       "provider": "atria",

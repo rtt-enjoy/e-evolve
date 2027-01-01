@@ -25,6 +25,8 @@ _LOG_FILE = Path("earnings-log.md")
 _HTML_FILE = Path("docs/index.html")
 _PUBLIC_STATUS_FILE = Path("docs/status.json")
 _PUBLIC_LOG_FILE = Path("docs/earnings-log.md")
+# Crawlable index of every published post, rendered on GitHub Pages.
+_ARTICLE_INDEX_FILE = Path("docs/articles.md")
 
 
 def write_log(actions: list[dict]) -> None:
@@ -99,6 +101,10 @@ def write_html(status: dict[str, Any]) -> None:
 		encoding="utf-8",
 	)
 
+	# The article index is a pure projection of data already in the public
+	# snapshot, so it is written on the same schedule with no extra fetch.
+	_write_article_index(public_status)
+
 	if _LOG_FILE.exists():
 		_PUBLIC_LOG_FILE.write_text(
 			_LOG_FILE.read_text(encoding="utf-8"),
@@ -109,6 +115,93 @@ def write_html(status: dict[str, Any]) -> None:
 		_HTML_FILE.write_text(_fallback_index(), encoding="utf-8")
 
 	log.info("Dashboard data written -> docs/status.json")
+
+
+def _write_article_index(public_status: dict[str, Any]) -> None:
+	"""Write docs/articles.md: an index of every published post for Pages.
+
+    The account's reach is concentrated in its back catalogue (one post holds
+    most of the lifetime views), but outside dev.to no page links that
+    catalogue, so search engines and repo visitors see only the dashboard.
+    This page is a deterministic sitemap-style index built from fields the
+    dashboard phase already holds: post URLs from the article history, the
+    reach summary, and the archetype table that says which shapes readers
+    actually turned up for.
+
+    Reach-only by construction: it adds no ask that the dashboard tip card
+    does not already publish, never mentions revenue, and is regenerated
+    from the snapshot rather than fetched, so a dev.to outage degrades it to
+    a stats-only page instead of failing the cycle. Never raises.
+    """
+	try:
+		stats = public_status.get("article_stats") or {}
+		interest = public_status.get("article_interest") or {}
+		hist = public_status.get("article_history") or {}
+		urls = [str(u) for u in (hist.get("own_urls") or []) if str(u).strip()]
+		payout = public_status.get("payout_public") or {}
+
+		lines = [
+			"# Published articles",
+			"",
+			"Every technical article this project has published on dev.to, with the measured engagement behind them.",
+			"",
+		]
+
+		count = int(stats.get("count") or 0)
+		if count:
+			lines += [
+				"## Reach so far",
+				"",
+				f"- **{count}** articles, **{int(stats.get('total_views') or 0)}** total views, "
+				f"**{stats.get('avg_views', 0)}** average per post.",
+			]
+			best_url = str(stats.get("best_url") or "")
+			best_title = str(stats.get("best_title") or "")
+			if best_url and best_title:
+				lines.append(
+					f"- Most-read: [{best_title}]({best_url}) "
+					f"({int(stats.get('best_views') or 0)} views)."
+				)
+			lines.append("")
+
+		archetypes = interest.get("archetypes") or []
+		if archetypes:
+			lines += ["## What readers here actually read", ""]
+			lines += ["| Article shape | Posts | Avg views | Most-read example |",
+					  "| --- | --- | --- | --- |"]
+			for row in archetypes:
+				if not isinstance(row, dict):
+					continue
+				name = str(row.get("archetype") or "").replace("|", "")
+				example = str(row.get("best_title") or "").replace("|", "")
+				lines.append(
+					f"| {name} | {int(row.get('count') or 0)} | "
+					f"{row.get('avg_views', 0)} | {example} |"
+				)
+			lines.append("")
+
+		if urls:
+			lines += ["## All articles", ""]
+			lines += [f"- {u}" for u in urls]
+			lines.append("")
+
+		network = str(payout.get("network") or "")
+		if network:
+			lines += [
+				"## Support",
+				"",
+				str(payout.get("note") or "").strip(),
+				"",
+				f"Address ({network}): `{str(payout.get('address') or '').strip()}`",
+				"",
+				f"Asset: {str(payout.get('asset') or '').strip()}",
+				"",
+			]
+
+		_ARTICLE_INDEX_FILE.write_text("\n".join(lines), encoding="utf-8")
+		log.info("docs/articles.md written (%d post links)", len(urls))
+	except Exception as exc:                       # pragma: no cover - defensive
+		log.warning("[dashboard] article index not written: %s", exc)
 
 
 def _fallback_index() -> str:

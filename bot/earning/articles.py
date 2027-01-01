@@ -10,6 +10,8 @@ from __future__ import annotations
 import logging
 import os
 import re
+
+import requests
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -683,6 +685,8 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	"""Write a deeper sequel to a post that earned views. None if unusable."""
 	source = _source_for_followup(status, target)
+	outline = _parent_outline(target)
+	status.setdefault("article_followup", {})["parent_outline_sections"] = outline.count("; ") + 1 if outline else 0
 	prompt = (
 		"Write a follow-up article that goes deeper than my earlier post below.\n\n"
 		f"MY EARLIER POST TITLE: {target.get('title', '')}\n"
@@ -691,7 +695,8 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		f"IT EARNED: {target.get('page_views', 0)} views, "
 		f"{target.get('reactions', 0)} reactions, {target.get('comments', 0)} comments\n"
 		f"TAGS THAT WORKED: {', '.join(target.get('tags', [])) or '(none)'}\n\n"
-		f"ORIGINAL EXTERNAL SOURCE: {source.get('title', '')} — {source.get('url', '')}\n\n"
+		+ (f"{outline}\n\n" if outline else "")
+		+ f"ORIGINAL EXTERNAL SOURCE: {source.get('title', '')} — {source.get('url', '')}\n\n"
 		"Readers showed up for this subject, so do not re-explain the basics. Go "
 		"one level deeper: production edge cases, what is harder than it looks, "
 		"what you would do differently, or the problem a reader hits right after "
@@ -728,6 +733,56 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
 	return article
+
+
+def _parent_outline(target: dict) -> str:
+	"""The parent post's real sections and takeaways, for a grounded sequel.
+
+    The follow-up prompt used to carry only the parent's title and description,
+    so "go one level deeper" was instructed blind: the model could not know what
+    the parent had already covered, and the cheapest failure was a sequel that
+    restated it -- or invented depth to avoid restating it, which is how the
+    fabrication gate loses drafts. One keyless GET to the published URL (the
+    same unauthenticated endpoint receipt_check reads) supplies the actual
+    outline. Empty string on any failure: the lane degrades to today's
+    behaviour, and a dev.to outage never blocks the day's article.
+    """
+	url = str(target.get("url", "")).strip().rstrip("/")
+	if "/dev.to/" not in url:
+		return ""
+	try:
+		resp = requests.get(url, timeout=20, headers={"Accept": "application/json"})
+		if resp.status_code != 200:
+			log.info("[articles] parent body unavailable (%s); writing from title only", resp.status_code)
+			return ""
+		body = str(resp.json().get("body_markdown", ""))
+	except Exception as exc:
+		log.info("[articles] parent body fetch failed (%s); writing from title only", exc)
+		return ""
+	if not body:
+		return ""
+	headings = [h.strip() for h in re.findall(r"^##+ (.+)$", body, re.MULTILINE)][:12]
+	takeaways = ""
+	m = re.search(r"## Key takeaways\n(.*?)(?=\n## |\Z)", body, re.DOTALL)
+	if m:
+		takeaways = m.group(1).strip()
+	lines: list[str] = []
+	if headings:
+		lines.append(
+			"SECTIONS THE PARENT ALREADY HAS: " + "; ".join(headings)
+			+ "\nDo not reuse any of these as one of your section headings, and do "
+			  "not write a section that re-explains one of them."
+		)
+	if takeaways:
+		lines.append(
+			"WHERE THE PARENT ENDED (its key takeaways):\n" + takeaways[:600]
+			+ "\nYour opening section starts after these -- the next problem the "
+			  "reader hits once they have done all of the above."
+		)
+	if not lines:
+		return ""
+	log.info("[articles] parent outline: %d section(s)", len(headings))
+	return "\n\n".join(lines)
 
 
 def _source_for_followup(status: dict, target: dict) -> dict:

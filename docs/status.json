@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T11:23:29.128429+00:00",
-  "total_runs": 3719,
+  "last_run": "2027-01-01T12:23:36.885126+00:00",
+  "total_runs": 3720,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,83 +34,62 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every substantive lever the evidence supports is already parked on an open review branch, so a 206th overlapping proposal would waste the cycle; the real bottleneck is human review of the pending branches, plus one owner-only edit.",
-    "changes_applied": [],
-    "suggestions": [
+    "summary": "Adds a deterministic cover-image lane: every article and newsletter issue now gets an auto-generated SVG cover committed under docs/covers/ and attached to the dev.to payload as main_image, so posts earn clicks in the feed and on social cards instead of shipping with dev.to's default letter tile \u2014 a reach lever no open or merged proposal touches.",
+    "changes_applied": [
       {
-        "title": "Review and merge the pending evolution branches",
-        "description": "205 distinct proposals are parked unmerged, including the branch that fixes llm_error \u2014 84 of 134 lifetime article rejects, the single largest funnel leak. Every further cycle's improvement is queued behind review, not behind more proposals.",
-        "owner_action": "Review evolve/1.42.0-20270101-102417 and the other open branches; merge or close them so the next cycle builds on merged code instead of proposing a variant.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: open the evolve/* branches in priority order \u2014 start with the llm_error fix (largest reject count), then the title-mechanism branches.",
-          "Step 2: merge the ones that read well and delete the rest so the evolution engine stops seeing them as open themes."
-        ]
+        "file": "bot/earning/cover.py",
+        "reason": "New module: generates a deterministic, readable SVG cover (title split over at most three lines, tag chips, palette chosen by hashing the lead tag so the account's cards are varied but stable). No LLM call, no secret, no network. Writes only under docs/covers/, which the repo already publishes via GitHub Pages/raw URLs."
       },
       {
-        "title": "Add the tip address to the dev.to profile bio",
-        "description": "One manual, permanent edit that carries the ask to every profile visitor \u2014 the one cheap owner-action channel the doctrine's table itself flags as worth two minutes, and it cannot be automated (Forem exposes no writable bio endpoint for this key).",
-        "owner_action": "Paste the Solana receive address (with a one-line 'if a post saved you time' note) into the Bio field at dev.to/settings.",
+        "file": "bot/earning/devto.py",
+        "reason": "The one publish call site shared by articles and newsletter. Attaching the cover here guarantees any future third product gets a card too, and it happens after every gate has run \u2014 the same ordering the footer already relies on. Adds the import, generates the cover before the payload, and includes main_image in the Forem payload (a documented field that needs no new endpoint or token)."
+      }
+    ],
+    "suggestions": [
+      {
+        "title": "One-time profile bio edit carrying the wallet ask",
+        "description": "The doctrine already records that dev.to's API cannot write the bio; one manual edit puts the receive address on every profile visit permanently, covering the whole catalogue and the newsletter from one surface.",
+        "owner_action": "Paste the published Solana address (and the asset note) into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: sign in to dev.to, go to settings, edit the profile Bio.",
-          "Step 2: include the wallet address from status['payout_public']['address'] and save; receipt_check-style observation of profile visits is not available, so treat this as a standing ask, not a measured one."
+          "Step 1: Open https://dev.to/settings and edit the profile Bio.",
+          "Step 2: Paste the address already published in status['payout_public'] \u2014 no new account or identity step is involved."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5, step 2), served honestly by not adding duplicate review load",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5): the receive path is verified (payout.live=true, known_without_footer=0), so the remaining work is getting more readers onto it.",
     "evidence": [
-      "article_rejects.counts total=134, of which llm_error=84 (63%) \u2014 an open branch from 2026-12-31 ('Closes the largest funnel leak') already targets exactly this",
-      "article_rejects.last = 'weak_title', gate finding 'title has ALL-CAPS word' x1, and only 1 weak_title loss in 14 days \u2014 four open branches already cover title mechanics (title-repair lane, title slate, measured-title loop, TITLE instruction redesign)",
-      "article_interest shows problem-workaround n=19 avg=431.3 vs everything else under 80 \u2014 archetype/tag steering into sourcing, the writing prompt, the newsletter, and backfill tags each already have an open branch",
-      "receipt_check known_without_footer=0 and payout.live=true \u2014 the receive path is verified, confirming step 1 is clean and the only remaining work is step 4, which is where all open branches point",
-      "newsletter 18 issues, last published 2026-12-25 \u2014 cadence and steering changes for the newsletter already exist as open branches (twice-weekly, rejects ledger, audience steering)"
+      "payout.live = true and receipt_check.known_without_footer = 0 \u2014 the receive path is live, so reach is the binding work",
+      "article_stats: 93 posts, 11456 views, best 4488 \u2014 distribution is top-heavy and click-through, not publishing volume, is what separates winners",
+      "PROMPT FOCUS weak_title lost only 1 draft in 14 days, and PRIOR PROPOSALS already hold six title-themed branches (title slate, title-repair lane, TITLE instruction redesign, measurement\u2192title loop, etc.) \u2014 the title lever is exhausted and the prompt is not where the next reach comes from",
+      "devto.publish sends only title/body/description/tags; no main_image field exists anywhere in the codebase \u2014 every post ships with the default dev.to placeholder card on the feed and on social shares",
+      "os.getenv('GITHUB_REPO') is already read by bot/dashboard.py, so the public URL a cover needs is available with no new secret"
     ],
-    "money_path": "none (maintenance no-op; the receive path is live and verified, the change would have been reach-only)",
-    "verify": "Next cycle: confirm no new open branch duplicates an existing one; the reject ledger (article_rejects.counts) and article_interest should move only after the owner merges one of the pending branches \u2014 merging the llm_error branch alone should cut the 84-call leak that dominates all 134 lifetime rejects.",
+    "money_path": "Reach-only: the cover raises click-through in the dev.to feed and on social cards, and every additional reader lands on a page whose footer is verified live (receipt_check covered 50/95). No new money mechanism is claimed.",
+    "verify": "Cover generation is deterministic and unit-checkable without bot/tests.py (which is outside this proposal's budget): reviewer can confirm (1) bot/earning/cover.py parses and ensure_cover() produces valid SVG plus the raw.githubusercontent URL for a sample title, and (2) next cycle, status['article_daily'] / the devto result for the day's post should carry a main_image, and a file appears under docs/covers/ in the committed tree \u2014 the same push publishes it to the URL the API payload references.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20270101-122430",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "dev.to-newsletter",
-        "success": true,
-        "title": "Data leaves the IDE: this week in privacy, models, and infrastructure",
-        "url": "https://dev.to/robust_true_try/data-leaves-the-ide-this-week-in-privacy-models-and-infrastructure-5cm9",
-        "estimated_usd": 0.0,
-        "item_count": 7
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Review and merge the pending evolution branches",
-      "description": "205 distinct proposals are parked unmerged, including the branch that fixes llm_error \u2014 84 of 134 lifetime article rejects, the single largest funnel leak. Every further cycle's improvement is queued behind review, not behind more proposals.",
-      "owner_action": "Review evolve/1.42.0-20270101-102417 and the other open branches; merge or close them so the next cycle builds on merged code instead of proposing a variant.",
+      "title": "One-time profile bio edit carrying the wallet ask",
+      "description": "The doctrine already records that dev.to's API cannot write the bio; one manual edit puts the receive address on every profile visit permanently, covering the whole catalogue and the newsletter from one surface.",
+      "owner_action": "Paste the published Solana address (and the asset note) into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: open the evolve/* branches in priority order \u2014 start with the llm_error fix (largest reject count), then the title-mechanism branches.",
-        "Step 2: merge the ones that read well and delete the rest so the evolution engine stops seeing them as open themes."
+        "Step 1: Open https://dev.to/settings and edit the profile Bio.",
+        "Step 2: Paste the address already published in status['payout_public'] \u2014 no new account or identity step is involved."
       ],
-      "discovered_at": "2027-01-01T11:24:07.025341+00:00"
-    },
-    {
-      "title": "Add the tip address to the dev.to profile bio",
-      "description": "One manual, permanent edit that carries the ask to every profile visitor \u2014 the one cheap owner-action channel the doctrine's table itself flags as worth two minutes, and it cannot be automated (Forem exposes no writable bio endpoint for this key).",
-      "owner_action": "Paste the Solana receive address (with a one-line 'if a post saved you time' note) into the Bio field at dev.to/settings.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: sign in to dev.to, go to settings, edit the profile Bio.",
-        "Step 2: include the wallet address from status['payout_public']['address'] and save; receipt_check-style observation of profile visits is not available, so treat this as a standing ask, not a measured one."
-      ],
-      "discovered_at": "2027-01-01T11:24:07.025341+00:00"
+      "discovered_at": "2027-01-01T12:24:30.053837+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 61,
+  "last_cycle_seconds": 54,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2981,7 +2960,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T11:23:29.276496+00:00",
+    "checked_at": "2027-01-01T12:23:37.236005+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3464,8 +3443,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20270101-122430",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
     "total_views": 11456,
@@ -3832,7 +3811,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T11:24:29.389165+00:00",
+    "last_run": "2027-01-01T12:24:30.352299+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3842,30 +3821,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T11:24:29.481465+00:00",
+    "last_run": "2027-01-01T12:24:30.583788+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4931682,
-        "at": "2026-12-31T23:50:19.342646+00:00",
-        "ok": true
-      },
-      {
-        "id": 4971614,
-        "at": "2027-01-01T00:40:44.483151+00:00",
-        "ok": true
-      },
-      {
-        "id": 4729472,
-        "at": "2027-01-01T00:40:44.483151+00:00",
-        "ok": true
-      },
-      {
-        "id": 4727685,
-        "at": "2027-01-01T00:40:44.483151+00:00",
-        "ok": true
-      },
       {
         "id": 5332163,
         "at": "2027-01-01T00:40:44.483151+00:00",
@@ -4072,11 +4031,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T11:24:29.481465+00:00",
-        "ok": true
-      },
-      {
         "id": 4937139,
         "at": "2027-01-01T11:24:29.481465+00:00",
         "ok": true
@@ -4095,6 +4049,31 @@
         "id": 4568987,
         "at": "2027-01-01T11:24:29.481465+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T12:24:30.583788+00:00",
+        "ok": true
+      },
+      {
+        "id": 5027243,
+        "at": "2027-01-01T12:24:30.583788+00:00",
+        "ok": true
+      },
+      {
+        "id": 5200499,
+        "at": "2027-01-01T12:24:30.583788+00:00",
+        "ok": true
+      },
+      {
+        "id": 4619528,
+        "at": "2027-01-01T12:24:30.583788+00:00",
+        "ok": true
+      },
+      {
+        "id": 5060054,
+        "at": "2027-01-01T12:24:30.583788+00:00",
+        "ok": true
       }
     ],
     "published_total": 95,
@@ -4102,7 +4081,7 @@
     "unverified": 45,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.6
+    "oldest_check_age_hours": 11.7
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4115,7 +4094,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

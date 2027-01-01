@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T16:23:39.512264+00:00",
-  "total_runs": 3724,
+  "last_run": "2027-01-01T17:23:45.069411+00:00",
+  "total_runs": 3725,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,17 +34,17 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a quarterly topic-hub lane to the existing article product: a deterministic, LLM-free 'start here' reading guide published on dev.to that links the account's own strongest walkthroughs under its proven problem-workaround shape, giving search and profile visitors one high-intent surface that funnels them into posts that already carry the ask.",
+    "summary": "Replaces the flat rank-based archetype bonus in article sourcing with weights proportional to each archetype's measured average engagement, and tells the writing prompt the size of each gap \u2014 so sourcing steers toward problem-workaround (431 avg, 7.5x the next shape) by magnitude instead of treating all preferred shapes alike.",
     "changes_applied": [
       {
         "file": "bot/earning/articles.py",
-        "reason": "Hosts the hub lane inside the article product (the only callable path is products' run(), which cannot be edited elsewhere). Three edits: config defaults, the hook in run() after the publish-window check, and the deterministic hub functions."
+        "reason": "This module owns the archetype steering mechanism (_ARCHETYPE_BONUS / _prefer_proven_archetypes / _audience_guidance). Today the bonus is a flat arithmetic decay over preferred_archetypes() top-k, which collapses a measured 5.7x engagement gap (problem-workaround 431 vs myth-correction 76 vs other 57) into one indistinguishable nudge. Weighting the bonus by each archetype's own avg_engagement, relative to the best, and telling the writing prompt the size of each gap, makes both source ranking and the angle/title instruction proportional to what this audience actually reads."
       }
     ],
     "suggestions": [
       {
         "title": "Put the receive address in the dev.to profile bio",
-        "description": "The one channel-table row that is cheap and still unbuilt: a single settings edit carries the ask on every profile visit permanently, and profile visits are exactly the traffic the new topic hub sends to the profile surface.",
+        "description": "Still the one cheap channel-table row that is unbuilt. Every reach gain this cycle sends more readers toward the profile surface; one manual edit carries the ask there permanently.",
         "owner_action": "Open dev.to/settings and paste the published Solana address into the Bio field once.",
         "secret_needed": null,
         "how_to": [
@@ -53,51 +53,28 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path (Principle 5, step 2); Principle 3c logic applied forward: not just the back catalogue, but a curated front door for readers who arrive cold",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more into the shapes readers measurably prefer (Principle 5, step 2); receive path verified, so reach is the remaining work.",
     "evidence": [
-      "article_stats.count = 93, total_views = 11456, best_views = 4488 \u2014 39% of all lifetime views sit on one problem-workaround post, so the distribution is top-heavy and a hub linking the proven posts captures search intent the per-post feed misses",
-      "article_interest.preferred archetype problem-workaround n=19 avg=431.3 \u2014 the shape readers turn up for is measurable and is exactly what a reading guide serves",
-      "devto_stats winning_tags = [twitter, selfhosting, privacy, nginx, infosec, computervision] \u2014 real topic clusters exist to organise a hub around",
-      "article_rejects: weak_title only 1 in the last 14 days \u2014 the title prompts are no longer the binding loss, so reach (not gate tuning) is where the next cycle's work belongs",
-      "payout.live = true \u2014 every surface the hub sends readers to already has a footer, so this multiplies an existing receive path rather than a zero"
+      "article_interest: problem-workaround n=19 avg_engagement=431.3 vs next-best myth-correction n=6 avg=76.0 \u2014 a 5.7x gap the current mechanism cannot express",
+      "preferred_archetypes() returns only ['problem-workaround'], so the current code gives a single flat bonus and zero distinction between myth-correction (76), security-privacy (73) and other (57)",
+      "article_stats.avg_views=123.2 while best_views=4488 \u2014 the top-heavy distribution means source choice is the largest reach lever available",
+      "article_rejects counts show weak_title lost only 1 draft in 14 days, while dozens of prior proposals circle titles \u2014 a title edit is not where the evidence points",
+      "'other' n=34 avg_engagement=57.4 \u2014 a third of the catalogue is off-preference shape earning well below the proven one"
     ],
-    "money_path": "The hub is published through devto.publish, which attaches the tip footer after gates like every post, so search and profile visitors get one page that routes them into the highest-reading walkthroughs, each carrying the ask. Reach into the live receive path, not a new rail.",
-    "verify": "status.article_hub appears next cycle: on its first due run (no prior timestamp, so immediately in the next morning window) last_published_at, last_title and last_url should be set, and 'force articles' also triggers it for an immediate check. The lane is pure Python with no LLM call; the reviewer can read _maybe_publish_hub/_build_hub in articles.py and confirm the hub body is deterministic markdown linking only real fetched post URLs (a hub is skipped, never invented, when the post list is short).",
+    "money_path": "reach-only: the receive path is verified live on the catalogue (receipt_check.known_without_footer=0); this widens the audience that ever reaches the footer.",
+    "verify": "Next cycle, articles run() should log 'source order steered toward problem-workaround' with the new magnitude-weighted ordering, and the module stores the weights used; a later cycle can confirm via article_interest that the share of posts classified 'other' falls while problem-workaround's share rises. The change is pure ranking (no filter), so sourcing cannot starve on a quiet day.",
     "error": null,
-    "branch": "evolve/1.42.0-20270101-162518",
+    "branch": "evolve/1.42.0-20270101-172429",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the receive address in the dev.to profile bio",
-      "description": "The one channel-table row that is cheap and still unbuilt: a single settings edit carries the ask on every profile visit permanently, and profile visits are exactly the traffic the new topic hub sends to the profile surface.",
+      "description": "Still the one cheap channel-table row that is unbuilt. Every reach gain this cycle sends more readers toward the profile surface; one manual edit carries the ask there permanently.",
       "owner_action": "Open dev.to/settings and paste the published Solana address into the Bio field once.",
       "secret_needed": null,
       "how_to": [
@@ -108,7 +85,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 203,
+  "last_cycle_seconds": 45,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2949,7 +2926,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T16:23:39.770286+00:00",
+    "checked_at": "2027-01-01T17:23:45.363286+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3432,7 +3409,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270101-162518",
+  "last_evolution_branch": "evolve/1.42.0-20270101-172429",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
@@ -3800,7 +3777,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T16:27:02.063556+00:00",
+    "last_run": "2027-01-01T17:24:29.552349+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3810,30 +3787,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T16:27:02.297818+00:00",
+    "last_run": "2027-01-01T17:24:29.753464+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4356423,
-        "at": "2027-01-01T04:40:20.275721+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2027-01-01T05:40:31.538016+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2027-01-01T05:40:31.538016+00:00",
-        "ok": true
-      },
-      {
-        "id": 4671278,
-        "at": "2027-01-01T05:40:31.538016+00:00",
-        "ok": true
-      },
       {
         "id": 5314829,
         "at": "2027-01-01T05:40:31.538016+00:00",
@@ -4040,11 +3997,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T16:27:02.297818+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2027-01-01T16:27:02.297818+00:00",
         "ok": true
@@ -4063,6 +4015,31 @@
         "id": 5296935,
         "at": "2027-01-01T16:27:02.297818+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T17:24:29.753464+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2027-01-01T17:24:29.753464+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2027-01-01T17:24:29.753464+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2027-01-01T17:24:29.753464+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2027-01-01T17:24:29.753464+00:00",
+        "ok": true
       }
     ],
     "published_total": 95,
@@ -4070,7 +4047,7 @@
     "unverified": 45,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.8
+    "oldest_check_age_hours": 11.7
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4083,7 +4060,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

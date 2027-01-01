@@ -43,6 +43,12 @@ _DEFAULTS = {
 	"followup_min_views": 40,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
+	# Topic-hub lane: a quarterly, LLM-free reading guide that links this
+	# account's own strongest walkthroughs. It costs one daily slot per
+	# interval and needs no new secret, no owner action and no LLM call.
+	"hub_enabled": True,
+	"hub_interval_days": 90,
+	"hub_max_posts": 12,
 }
 
 
@@ -291,6 +297,14 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		log.info("[articles] outside the morning window (%s) — waiting", state["window"])
 		return []
 
+	# Quarterly topic hub. Runs in place of the daily article on its due
+	# cycle: it is the reach work for that day, and keeping it exclusive
+	# means one clear action result per cycle. 'force articles' also runs
+	# it, so the owner can trigger the next hub immediately.
+	hub_results = _maybe_publish_hub(status, devto_api_key)
+	if hub_results:
+		return hub_results
+
 	# `force articles N` is documented as "publish N articles now". commands.py
 	# already parses and clamps N to 1-5 and logs it, but this only ever
 	# published one: `forced` was read as a truthy cap-bypass and the count was
@@ -310,6 +324,137 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 			break
 
 	return results
+
+
+def _maybe_publish_hub(status: dict, api_key: str) -> list[dict]:
+	"""Publish the quarterly topic hub when it is due. Returns [] when not.
+
+    A hub is a deterministic reading guide over this account's own posts,
+    not an essay, so it needs no LLM and passes no writing gates -- the
+    same reasoning as the footer template. It exists because the view
+    distribution is top-heavy and readers who arrive via search or the
+    profile have no single page that routes them into the walkthroughs
+    that already earn reads. Every post it links carries the footer, so
+    this widens the live receive path, it does not add a new rail.
+
+    Skipped, never invented: too few posts, a failing stats fetch, or a
+    title that fails _title_problems all defer the hub to a later cycle.
+    """
+	cfg = _config()
+	if not cfg.get("hub_enabled", True) or not api_key:
+		return []
+	hub_state = status.setdefault("article_hub", {})
+	interval = max(7, int(cfg.get("hub_interval_days", 90)))
+	last = str(hub_state.get("last_published_at") or "")
+	if last:
+		try:
+			then = datetime.fromisoformat(last)
+			if then.tzinfo is None:
+				then = then.replace(tzinfo=timezone.utc)
+			if (datetime.now(timezone.utc) - then).days < interval:
+				return []
+		except ValueError:
+			log.warning("[articles] hub timestamp unreadable; publishing a new hub")
+
+	published = _refresh_stats(status, api_key)
+	if len(published) < 5:
+		log.info("[articles] not enough published posts for a topic hub; skipping")
+		return []
+
+	article = _build_hub(published, status)
+	if not article:
+		return []
+
+	result = devto.publish(article, api_key)
+	if result.get("success"):
+		now = datetime.now(timezone.utc)
+		hub_state["last_published_at"] = now.isoformat()
+		hub_state["last_title"] = article["title"]
+		hub_state["last_url"] = result.get("url", "")
+		hub_state["published"] = int(hub_state.get("published", 0)) + 1
+		log.info("[articles] topic hub published: %s", article["title"])
+	return [result]
+
+
+def _hub_topic(picked: list) -> str:
+	"""Human topic name from the strongest post's primary tag."""
+	for p in picked:
+		tags = [str(t) for t in (p.get("tags") or []) if str(t).strip()]
+		if tags:
+			return tags[0].replace("-", " ").title()
+	return "Practical Developer Tooling"
+
+
+def _build_hub(published: list, status: dict) -> Optional[dict]:
+	"""Build the deterministic hub article from real post data. None if unusable.
+
+    Only fields fetched from the dev.to API are used -- real titles, real
+    URLs. View counts order the links but are never shown: an article may
+    not mention the account's statistics. The title passes the same
+    _title_problems gate a generated draft would.
+    """
+	ranked = sorted(
+		(p for p in published if str(p.get("url") or "") and str(p.get("title") or "")),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)
+	if not ranked:
+		return None
+	picked = ranked[:max(3, int(_config()["hub_max_posts"]))]
+	topic = _hub_topic(picked)
+	title = (
+		f"Where to Start with {topic}, "
+		f"{datetime.now(timezone.utc).strftime('%B %Y')}"
+	)
+	if _title_problems(title):
+		log.info("[articles] hub title %r failed the title gate; deferring", title)
+		return None
+
+	groups: dict[str, list] = {}
+	for p in picked:
+		tags = [str(t) for t in (p.get("tags") or []) if str(t).strip()]
+		groups.setdefault(tags[0] if tags else "general", []).append(p)
+
+	lines = [
+		f"If you are getting into {topic.lower()} and want working walkthroughs "
+		"instead of theory, this page collects the guides worth your time. "
+		"Start with the first section; every post is written to be read standalone.",
+		"",
+	]
+	for tag, posts in sorted(groups.items()):
+		lines.append(f"## {tag.replace('-', ' ').title()}")
+		lines.append("")
+		for p in posts:
+			entry = f"- [{str(p['title']).strip()}]({str(p['url']).strip()})"
+			desc = str(p.get("description") or "").strip().rstrip(".")
+			if desc:
+				entry += f" -- {desc}."
+			lines.append(entry)
+		lines.append("")
+	lines.append("## Where to go next")
+	lines.append("")
+	lines.append(
+		"Pick the post that names the problem you are hitting today. Each one "
+		"covers a concrete failure and a working fix, and they build on each "
+		"other loosely rather than in a strict order."
+	)
+
+	tags: list[str] = []
+	for p in picked:
+		for t in (p.get("tags") or []):
+			slug = re.sub(r"[^a-z0-9]", "", str(t).lower())
+			if slug in _HIGH_TRAFFIC_TAGS and slug not in tags:
+				tags.append(slug)
+	winning = list(status.get("article_stats", {}).get("winning_tags", []))
+	return {
+		"title": title,
+		"description": (
+			f"A reading path through the published walkthroughs on "
+			f"{topic.lower()}: start with the first section and read in order."
+		)[:150],
+		"body_markdown": "\n".join(lines).strip() + "\n",
+		"tags": _boost_tags(tags, winning),
+	}
 
 
 def _publish_once(

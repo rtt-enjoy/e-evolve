@@ -18,7 +18,7 @@ from typing import Any
 
 import requests
 
-from . import payout
+from . import cover, payout
 
 log = logging.getLogger(__name__)
 
@@ -321,10 +321,20 @@ def publish(article: dict, api_key: str) -> dict:
 		"api-key": api_key,
 		"Content-Type": "application/json",
 	}
+	# Cover image, decided after the gates for the same reason the footer is:
+	# it is presentation on the approved post, never something the gates judge.
+	# A deterministic SVG card is what earns the click in the feed and on
+	# social shares; the default letter tile is the weakest card on the page.
+	# Reach-only: no revenue is claimed for it (estimated_usd stays 0.0).
+	cover_url = cover.ensure_cover(article)
+	if cover_url:
+		article["main_image"] = cover_url
+
 	payload = {
 		"article": {
 			"title": article.get("title", "Untitled")[:80],
 			"body_markdown": article.get("body_markdown", ""),
+			"main_image": article.get("main_image"),
 			"description": article.get("description", "")[:150] or article.get("title", "")[:150],
 			"published": True,
 			"tags": article.get("tags", ["python", "automation"])[:4],

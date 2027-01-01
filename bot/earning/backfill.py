@@ -216,6 +216,35 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 				# Stop on the first failure rather than hammering a failing API.
 				break
 
+		# Title hygiene on the back catalogue. Titles decide the feed, and
+		# this catalogue was written before ``devto.fix_title_casing``
+		# existed -- that function records a real published defect ("The Pdf
+		# Parsing Script..."). Deterministic only: acronym casing is
+		# restored, the title is never rewritten, and a post is touched only
+		# when the fix changes something. Same guards as the footer sweep:
+		# front matter is skipped, and the loop stops on the first API
+		# failure rather than hammering a throttling endpoint.
+		title_fixed = 0
+		for post in posts:
+			if post.get("id") is None:
+				continue
+			title = str(post.get("title") or "").strip()
+			if not title or devto.has_front_matter(str(post.get("body_markdown") or "")):
+				continue
+			fixed = devto.fix_title_casing(title)
+			if fixed == title:
+				continue
+			result = devto.update_title(int(post["id"]), fixed, key)
+			if result.get("success"):
+				title_fixed += 1
+				log.info("[backfill] title casing repaired: %r -> %r", title, fixed)
+			else:
+				state.setdefault("skipped", {})[f"title-{post['id']}"] = result.get("error", "")
+				break
+		state["titles_fixed"] = title_fixed
+		if title_fixed:
+			state["titles_fixed_total"] = int(state.get("titles_fixed_total", 0)) + title_fixed
+
 		limit = int(cfg.get("history_limit", 200))
 		# done_ids is a set in spirit; dedupe before trimming so a post cannot
 		# consume several slots of the bounded history.

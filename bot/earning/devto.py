@@ -424,3 +424,32 @@ def update_body(article_id: int, body_markdown: str, api_key: str) -> dict:
 	except Exception as exc:
 		log.warning("[devto] update %s failed: %s", article_id, exc)
 		return {"success": False, "error": str(exc)[:200]}
+
+
+def update_title(article_id: int, title: str, api_key: str) -> dict:
+	"""Replace only the title of one already-published article.
+
+    Same endpoint and key as ``update_body``, but sends only ``title``:
+    Forem leaves absent keys alone, so the body, tags, description and
+    canonical URL of a post that already earns its traffic are never
+    re-asserted from local data. Editing does not change ``published_at``,
+    so this repairs the feed surface without re-promoting the post. The
+    caller is responsible for having checked ``has_front_matter`` first.
+    """
+	url = f"https://dev.to/api/articles/{int(article_id)}"
+	try:
+		resp = requests.put(
+			url,
+			headers={
+				"api-key": api_key,
+				"Content-Type": "application/json",
+				"Accept": "application/vnd.forem.api-v1+json",
+			},
+			json={"article": {"title": str(title)[:80]}},
+			timeout=30,
+		)
+		resp.raise_for_status()
+		return {"success": True}
+	except Exception as exc:
+		log.warning("[devto] title update %s failed: %s", article_id, exc)
+		return {"success": False, "error": str(exc)[:200]}

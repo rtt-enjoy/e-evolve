@@ -365,6 +365,37 @@ def publish(article: dict, api_key: str) -> dict:
 		}
 
 
+def update_article(article_id: int, body_markdown: str, tags: list[str], api_key: str) -> dict:
+	"""Replace the body AND tags of one already-published article.
+
+    ``update_body`` deliberately sends only ``body_markdown``. This variant
+    exists because Forem's article update clears the tag list whenever tags are
+    not re-sent, so any write that also intends to change tags must send both
+    in one call. Same key, same scoping, same never-raises contract.
+    """
+	url = f"https://dev.to/api/articles/{int(article_id)}"
+	try:
+		resp = requests.put(
+			url,
+			headers={
+				"api-key": api_key,
+				"Content-Type": "application/json",
+				"Accept": "application/vnd.forem.api-v1+json",
+			},
+			json={"article": {"body_markdown": body_markdown, "tags": list(tags or [])[:4]}},
+			timeout=30,
+		)
+		resp.raise_for_status()
+		try:
+			data = resp.json() if resp.content else {}
+		except Exception:
+			data = {}
+		return {"success": True, "url": str(data.get("url") or "")}
+	except Exception as exc:
+		log.warning("[devto] article update %s failed: %s", article_id, exc)
+		return {"success": False, "error": str(exc)[:200]}
+
+
 # A dev.to body may open with a YAML front-matter block, and when it does the
 # front matter wins over the JSON params on the way in: Forem re-reads title,
 # tags and canonical_url from it, and its tag handling starts by clearing the

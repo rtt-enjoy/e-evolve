@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -62,6 +63,10 @@ DEFAULTS: dict[str, Any] = {
 	# stays well clear of Forem's article-update rate limit.
 	"max_per_cycle": 3,
 	"history_limit": 200,
+	# Tag-reach lane: give pre-boost posts one high-traffic tag so they enter
+	# dev.to's followed-tag feeds. Shares the write budget with the footer.
+	"tag_refresh_enabled": True,
+	"max_tag_updates_per_cycle": 2,
 }
 
 
@@ -78,6 +83,62 @@ def _state(status: dict) -> dict:
 		"last_run": None,
 		"last_reason": None,
 	})
+
+
+# Reuses the exact tag policy a fresh publish gets, so the back catalogue and
+# the daily post cannot drift apart on distribution. Importing articles here is
+# safe: articles never imports backfill.
+def _refresh_tags(
+	posts: list, state: dict, cfg: dict, payout_cfg: dict, api_key: str, skip: set
+) -> int:
+	"""Give old niche-tagged posts one high-traffic tag. Returns count updated.
+
+    dev.to distributes almost entirely by tag. ``articles._boost_tags`` now
+    guarantees every NEW post a high-traffic tag, but every post published
+    before that merged carries only whatever the model chose -- most of the
+    catalogue is invisible in the tag feeds readers follow. Tags are metadata,
+    not prose, so the never-edit-prose rule is respected; the body sent back is
+    exactly the live body just read, footer included. Front-matter posts are
+    skipped for the same reason they are skipped in the footer lane.
+    """
+	from . import articles
+
+	if not cfg.get("tag_refresh_enabled", True):
+		return 0
+	preferred = list((state.get("_winning_tags") or []))
+	candidates = []
+	for post in posts:
+		pid = post.get("id")
+		if pid is None or int(pid) in skip:
+			continue
+		body = str(post.get("body_markdown") or "")
+		if not body.strip() or devto.has_front_matter(body):
+			continue
+		tags = [re.sub(r"[^a-z0-9]", "", str(t).lower()) for t in (post.get("tags") or [])]
+		if any(t in articles._HIGH_TRAFFIC_TAGS for t in tags):
+			continue
+		if not payout.has_footer(body, payout_cfg):
+			continue
+		candidates.append((post, body, tags))
+	if not candidates:
+		return 0
+	# Highest-traffic first, same reasoning as the footer lane.
+	candidates.sort(key=lambda pc: int(pc[0].get("page_views") or 0), reverse=True)
+	count = 0
+	for post, body, tags in candidates[:max(0, int(cfg.get("max_tag_updates_per_cycle", 2)))]:
+		boosted = articles._boost_tags(tags, preferred)
+		if boosted == tags:
+			continue
+		result = devto.update_article(int(post["id"]), body, boosted, api_key)
+		if result.get("success"):
+			count += 1
+			state["tags_updated_total"] = int(state.get("tags_updated_total", 0)) + 1
+			log.info("[backfill] tags refreshed on %s (%s views): %s",
+					 str(post.get("title", ""))[:60], post.get("page_views"), boosted)
+		else:
+			state.setdefault("skipped", {})[str(post["id"])] = result.get("error", "")
+			break
+	return count
 
 
 def needs_footer(post: dict, cfg: dict[str, Any] | None = None) -> bool:
@@ -236,10 +297,15 @@ def _run(status: dict, api_key: str = "", published: list | None = None) -> dict
 		state["remaining"] = max(len(candidates) - updated, 0)
 		state["last_reason"] = "updated" if updated else "update_failed"
 
-		action["success"] = updated > 0
+		tagged = _refresh_tags(posts, state, cfg, payout_cfg, key,
+							   skip={int(p["id"]) for p in candidates[:int(cfg.get("max_per_cycle", 3))]})
+		if tagged:
+			state["last_reason"] = "tags_updated" if not updated else "updated_and_tags"
+		action["success"] = updated > 0 or tagged > 0
 		action["updated"] = updated
+		action["tags_updated"] = tagged
 		action["remaining"] = state["remaining"]
-		if not updated:
+		if not updated and not tagged:
 			action["error"] = "no post could be updated"
 		return action
 	except Exception as exc:                       # pragma: no cover - defensive

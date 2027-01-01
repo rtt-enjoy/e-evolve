@@ -543,6 +543,34 @@ def _revise_title(llm: Any, data: dict, problems: list[str]) -> Optional[str]:
 _ARCHETYPE_BONUS = 12.0
 _ARCHETYPE_BONUS_STEP = 4.0
 
+# How often a fresh article deliberately ignores the leader and writes the
+# strongest challenger archetype instead. Steering every post at
+# problem-workaround makes the interest report self-reinforcing (Principle
+# 3j): the leader keeps winning because only the leader is published, so
+# the runner-up rows never grow the sample that could promote them. One
+# post in five buys that evidence without giving up the leader's share.
+_EXPLORE_EVERY = 5
+
+
+def _exploration_archetype(report: dict, preferred: list[str]) -> Optional[str]:
+	"""The strongest archetype this account has not published enough of.
+
+	Eligible rows need their own sample (count >= 3, same floor
+	``preferred_archetypes`` uses) and must not be the leader. Picked by
+	measured average engagement, not by scarcity alone: the point is to test
+	a row that already looks promising on few posts, which is why n=6
+	myth-correction at 76.0 outranks a quieter but larger row.
+	"""
+	leader = preferred[0] if preferred else ""
+	eligible = [
+		row for row in (report.get("archetypes") or [])
+		if int(row.get("count") or 0) >= 3 and row.get("archetype") != leader
+	]
+	if not eligible:
+		return ""
+	best = max(eligible, key=lambda r: float(r.get("avg_engagement") or 0.0))
+	return str(best.get("archetype") or "")
+
 _ARCHETYPE_ANGLES = {
 	"problem-workaround": (
 		"Frame it as a concrete thing that breaks and the way out. Name the "
@@ -585,6 +613,27 @@ def _audience_guidance(status: dict) -> str:
 	preferred = devto_stats.preferred_archetypes(report)
 	if not preferred:
 		return ""
+
+	# Exploration slot: every _EXPLORE_EVERY-th published post, skip leader
+	# steering and write the strongest challenger instead, so the interest
+	# report is allowed to change its mind rather than only confirm itself.
+	# Fresh path only (follow-ups answer proven demand and are exempt).
+	n = int(report.get("sample_size") or 0)
+	if n > 0 and n % _EXPLORE_EVERY == 0:
+		explore = _exploration_archetype(report, preferred)
+		if explore:
+			hint = _ARCHETYPE_ANGLES.get(explore, "")
+			status["article_exploration"] = {
+				"at_post": n,
+				"archetype": explore,
+			}
+			return (
+				"\n\n\nAUDIENCE EXPERIMENT -- this post deliberately explores an "
+				f"under-sampled kind of article. Write it as a '{explore}' piece. "
+				+ hint
+				+ " Do not mention this instruction, the account, or its "
+				"statistics anywhere in the article."
+			)
 
 	lines = [
 		"",

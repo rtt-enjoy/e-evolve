@@ -256,6 +256,34 @@ def _in_window(cfg: dict, local_hour: int) -> bool:
 	return end <= start or start <= local_hour < end
 
 
+def _rotation_hour(cfg: dict, state: dict, today: str) -> int:
+	"""The local hour today's article should go out at, rotating through the window.
+
+	Reach is decided partly by when a post lands in the feed, but the product
+	has only ever published at the first hourly cycle inside the window, so
+	timing is an unmeasured variable. This pins each calendar day to one hour
+	of the window, rotating by the date so the experiment covers every hour
+	of the window over a week without ever publishing outside it or twice.
+	Purely derived from the date: no state can wedge it, and a missed cycle
+	just means the post goes out at the next cycle inside the target hour.
+	"""
+	start, end = int(cfg["publish_from_hour"]), int(cfg["publish_until_hour"])
+	span = (end - start) if end > start else 1
+	try:
+		day_index = datetime.fromisoformat(today).toordinal()
+	except Exception:
+		day_index = 0
+	target = start + (day_index % span)
+	# Persisted so status.json shows the experiment and a reviewer can check
+	# the published hour against the targeted one next cycle.
+	state["publish_hour_experiment"] = {
+		"date": today,
+		"target_hour": target,
+		"window": f"{start:02d}:00-{end:02d} UTC{int(cfg['publish_utc_offset_hours']):+d}",
+	}
+	return target
+
+
 def _window_label(cfg: dict) -> str:
 	start, end = int(cfg["publish_from_hour"]), int(cfg["publish_until_hour"])
 	if end <= start:
@@ -289,6 +317,13 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		log.info("[articles] daily cap and morning window bypassed by 'force articles' command")
 	elif not _in_window(cfg, local.hour):
 		log.info("[articles] outside the morning window (%s) — waiting", state["window"])
+		return []
+	elif local.hour != _rotation_hour(cfg, state, today):
+		# Publish-timing experiment: stay inside the window but hold for this
+		# day's rotated hour, so reach per hour can actually be compared across
+		# days. The daily cap still holds, so nothing can publish twice.
+		log.info("[articles] holding for this day's rotated publish hour (%02d:00 local)",
+				 state["publish_hour_experiment"]["target_hour"])
 		return []
 
 	# `force articles N` is documented as "publish N articles now". commands.py
@@ -352,6 +387,10 @@ def _publish_once(
 		carried = state.get("published", 0) if state.get("date") == today else 0
 		state["date"] = today
 		state["published"] = carried + 1
+		# The hour the post actually went out, for the timing experiment above.
+		state["published_local_hour"] = (
+			_clock() + timedelta(hours=int(_config()["publish_utc_offset_hours"]))
+		).hour
 		# Record before returning so a repeat can never slip through, even if a
 		# later phase of the cycle fails.
 		_record_publish(status, article)

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T22:28:13.729681+00:00",
-  "total_runs": 3731,
+  "last_run": "2027-01-01T23:27:51.961192+00:00",
+  "total_runs": 3732,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,87 +34,79 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds a cross-product reach lane: every weekly newsletter issue now deterministically links the account's own articles from the past 7 days, so the digest's existing audience is funneled into the posts that carry the ask \u2014 the newsletter (19 issues, its own feed audience) currently never points readers at the daily articles.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "_refresh_stats already fetches every published post with title, url, views and date but throws all of it away except bare own_urls. It now also records a small recent-posts list (article_history.own_recent) so the newsletter can link this week's articles without a second API call."
-      },
-      {
-        "file": "bot/earning/newsletter.py",
-        "reason": "The digest reaches an audience the daily articles do not, and 19 issues in it has never pointed that audience at the account's own posts. A deterministic section (no LLM call, appended after the gates like the footer) links articles from the past 7 days, so digest readers land on posts carrying the ask."
-      }
-    ],
+    "summary": "No change this cycle: every substantive lever the evidence supports is already an open review branch, and the one prompt loss the ledger names is a single draft that cannot justify a redesign without repeating banned micro-tweak territory.",
+    "changes_applied": [],
     "suggestions": [
       {
         "title": "Put the wallet address in the dev.to profile bio",
-        "description": "Still the one cheap channel in the doctrine table undone: one manual edit carries the ask on every profile visit permanently, across all 95 posts and the newsletter \u2014 and now on every reader arriving via a cross-link from a digest issue.",
+        "description": "Still the one cheap channel in the doctrine table undone: one manual edit carries the ask on every profile visit permanently, across all 95 posts, 11,486 lifetime views, and the newsletter \u2014 and it is the only remaining row that needs no account, no processor and no policy change.",
         "owner_action": "Paste the published receive address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-          "Step 2: Paste the Solana address already published in payout_public, naming the network.",
+          "Step 2: Paste the Solana address already published in payout_public, naming the network (Solana) and asset (USDT or USDC).",
           "Step 3: Save \u2014 no recurring maintenance, no bot change."
+        ]
+      },
+      {
+        "title": "Merge or close the 207 open review branches",
+        "description": "Every cycle that produced a coherent reach mechanism is parked unmerged, so later cycles keep re-deriving the same ideas and refusing them as duplicates. One review pass that merges the good lanes (funnel-leak fix, title slate, archetype weights, evergreen refresh) would let the next cycles build on them instead of circling.",
+        "owner_action": "Review the evolve/* branches and merge the strongest few, closing the rest.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List open branches starting with evolve/ and skim each summary against article_rejects and article_interest.",
+          "Step 2: Merge at most the two or three that serve the problem-workaround archetype and the llm_error leak; close the near-identical title-tweak branches.",
+          "Step 3: No config or secret changes are required for any of them."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path (Principle 5). The receive path is verified (payout.live=true, known_without_footer=0); the remaining work is moving the audience we already have onto pages that carry the ask.",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); no unclaimed work found this cycle",
     "evidence": [
-      "newsletter_daily.published = 19 issues with their own reach, none of which link this account's daily articles",
-      "article_stats.count = 95 posts, avg_views = 120.9 \u2014 most posts get little standalone feed reach, so internal funnels are cheap wins",
-      "article_history.own_urls holds only bare URLs; no module records which own posts are recent enough for a weekly digest to promote",
-      "preferred_archetypes() = ['problem-workaround'] and avg_engagement 410.2 on it \u2014 proven content exists to promote, it just is not cross-linked",
-      "PROMPT FOCUS weak_title lost only 1 draft in 14 days \u2014 the title lever is saturated (30 open proposals already circle articles.py titles/tags/sources), so this cycle takes a different, larger lever"
+      "article_rejects: drafts lost to prompts in the last 14 days = weak_title x1 (gate finding 'title has ALL-CAPS word' x1)",
+      "article_rejects.counts lifetime: llm_error=84, empty_draft=25, weak_title=19 \u2014 the largest leaks already have an open proposal (2026-12-31 'Closes the largest funnel leak: llm_error')",
+      "PRIOR PROPOSALS: 207 open branches, including title slates, title-repair, title-evidence loop, deterministic lanes (exploration, topic-hub, roundup, evergreen-refresh, evergreen backfill sweep, internal linking, series, feed cards, cover images, publish rotation, multi-article knob), newsletter cross-product reach, and comment feedback \u2014 every coherent reach mechanism this cycle considered is already parked for the same human reviewer",
+      "article_interest: problem-workaround n=20 avg=410.2 dominates and preferred_archetypes() already steers sourcing and the writing prompt \u2014 the steering loop is built and running",
+      "wallet.received_total_usd = 0.0, wallet.other_assets = {}, payout.live = true: reach is the work, but no new channel scores above the built rows on Principle 2",
+      "backfill.remaining = 0, payout.live = true, receipt_check.covered/published_total = 50/96: the receive path and its meter are healthy; the only coverage gap is the normal per-cycle rotation, not a defect to fix"
     ],
-    "money_path": "Reach into the live receive path: newsletter issues already carry the tip footer, and each cross-link moves digest readers onto article pages that also carry the ask. No new channel, no new secret.",
-    "verify": "Next newsletter issue (newsletter_daily.published increments to 20) should carry status.newsletter_daily.last_cross_links >= 1 \u2014 the count of own posts linked in that issue. A deterministic unit-checkable helper (_link_own_posts) is added and the recording lives in articles._refresh_stats, so tests can exercise it without network.",
+    "money_path": "none (maintenance observation only)",
+    "verify": "Next cycle, read article_rejects recent window and PROMPT FOCUS: if a prompt gate loses more than one draft again, the highest-tally prompt there is the one to redesign; and watch whether any open review branch merges, since publishing nothing here avoids a third duplicate lane on the review pile.",
     "error": null,
-    "branch": "evolve/1.42.0-20270101-222858",
-    "proposed_version": "1.42.0"
+    "branch": null,
+    "proposed_version": "1.41.1"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
       "title": "Put the wallet address in the dev.to profile bio",
-      "description": "Still the one cheap channel in the doctrine table undone: one manual edit carries the ask on every profile visit permanently, across all 95 posts and the newsletter \u2014 and now on every reader arriving via a cross-link from a digest issue.",
+      "description": "Still the one cheap channel in the doctrine table undone: one manual edit carries the ask on every profile visit permanently, across all 95 posts, 11,486 lifetime views, and the newsletter \u2014 and it is the only remaining row that needs no account, no processor and no policy change.",
       "owner_action": "Paste the published receive address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings and edit the profile Bio.",
-        "Step 2: Paste the Solana address already published in payout_public, naming the network.",
+        "Step 2: Paste the Solana address already published in payout_public, naming the network (Solana) and asset (USDT or USDC).",
         "Step 3: Save \u2014 no recurring maintenance, no bot change."
       ],
       "discovered_at": "2027-01-01T18:28:39.467621+00:00"
+    },
+    {
+      "title": "Merge or close the 207 open review branches",
+      "description": "Every cycle that produced a coherent reach mechanism is parked unmerged, so later cycles keep re-deriving the same ideas and refusing them as duplicates. One review pass that merges the good lanes (funnel-leak fix, title slate, archetype weights, evergreen refresh) would let the next cycles build on them instead of circling.",
+      "owner_action": "Review the evolve/* branches and merge the strongest few, closing the rest.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List open branches starting with evolve/ and skim each summary against article_rejects and article_interest.",
+        "Step 2: Merge at most the two or three that serve the problem-workaround archetype and the llm_error leak; close the near-identical title-tweak branches.",
+        "Step 3: No config or secret changes are required for any of them."
+      ],
+      "discovered_at": "2027-01-01T23:28:16.775378+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 147,
+  "last_cycle_seconds": 25,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2946,7 +2938,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T22:28:13.961227+00:00",
+    "checked_at": "2027-01-01T23:27:52.139312+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3429,8 +3421,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270101-222858",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 95,
     "total_views": 11486,
@@ -3797,35 +3789,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T22:30:40.354303+00:00",
+    "last_run": "2027-01-01T23:28:16.972791+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 5,
-    "with_footer": 5,
+    "checked": 4,
+    "with_footer": 4,
     "without_footer": 0,
-    "unreachable": 0,
+    "unreachable": 1,
     "missing": [],
-    "last_run": "2027-01-01T22:30:40.578342+00:00",
+    "last_run": "2027-01-01T23:28:17.091930+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4568987,
-        "at": "2027-01-01T11:24:29.481465+00:00",
-        "ok": true
-      },
-      {
-        "id": 5027243,
-        "at": "2027-01-01T12:24:30.583788+00:00",
-        "ok": true
-      },
-      {
-        "id": 5200499,
-        "at": "2027-01-01T12:24:30.583788+00:00",
-        "ok": true
-      },
       {
         "id": 4619528,
         "at": "2027-01-01T12:24:30.583788+00:00",
@@ -4037,11 +4014,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T22:30:40.578342+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2027-01-01T22:30:40.578342+00:00",
         "ok": true
@@ -4059,6 +4031,26 @@
       {
         "id": 4985893,
         "at": "2027-01-01T22:30:40.578342+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T23:28:17.091930+00:00",
+        "ok": true
+      },
+      {
+        "id": 4937139,
+        "at": "2027-01-01T23:28:17.091930+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820198,
+        "at": "2027-01-01T23:28:17.091930+00:00",
+        "ok": true
+      },
+      {
+        "id": 4503417,
+        "at": "2027-01-01T23:28:17.091930+00:00",
         "ok": true
       }
     ],
@@ -4080,7 +4072,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

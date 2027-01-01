@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T07:40:07.903206+00:00",
-  "total_runs": 3715,
+  "last_run": "2027-01-01T08:23:23.907636+00:00",
+  "total_runs": 3716,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -33,48 +33,41 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every evidence-backed reach lever the numbers point at already exists as an open review branch (203 parked), so a new proposal here would be the 204th overlapping branch and would dilute review capacity instead of adding reach \u2014 the highest-value action is the owner merging the parked branches.",
-    "changes_applied": [],
-    "suggestions": [
+    "summary": "Adds a reader-comment feedback loop: the bot now reads the comments readers leave on its own posts, records the real questions they ask in status['reader_feedback'], and feeds those questions into the follow-up draft prompt \u2014 turning the account's own comment section, which today nothing reads, into a measured source of what depth readers want next.",
+    "changes_applied": [
       {
-        "title": "Merge the parked evolve/* branches one per theme, then measure before the next proposal",
-        "description": "Unblocks the reach work this cycle's evidence already supports: the llm_error salvage (84/134 lifetime rejects), the title-repair cluster (4 open variants), archetype/tag steering, and newsletter cadence are all drafted and none are live. Merging beats re-proposing: each new overlapping branch costs review time the merges need.",
-        "owner_action": "Review evolve/* branches in four themed batches (llm_error salvage, title repair, audience steering, newsletter cadence), merge at most one per theme, close the losers after a two-week measurement window.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: git branch --list 'evolve/*' and group branches by touched file and summary theme.",
-          "Step 2: In each theme merge the mechanism change over the prompt-example addition (mechanism branches are the ones that change a function, not a string).",
-          "Step 3: Run two weeks of hourly cycles between merges and compare article_rejects.counts, article_interest and article_daily against today's snapshot: llm_error 84/134, weak_title 19 lifetime, published 1/day.",
-          "Step 4: Close the losing branches per theme so the backlog cannot re-accumulate, then resume evolution proposals against the merged baseline."
-        ]
+        "file": "bot/earning/feedback.py",
+        "reason": "New editable module that articles.py imports and calls. Reads the comments on this account's own published posts through the public keyless dev.to comments endpoint, extracts real reader questions deterministically (no LLM), and writes bounded status['reader_feedback']. Nothing in the inventory duplicates this: devto_stats reads numeric stats only, receipt_check reads bodies for footers, attribution correlates on-chain receipts. Reading comments is not commenting \u2014 policy untouched."
       },
       {
-        "title": "Put the receive address in the dev.to profile bio (the one cheap owner-only channel)",
-        "description": "The doctrine's channel table records this as the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the same Principle 3c gap the backfill closed for the back catalogue.",
-        "owner_action": "Paste the published Solana address (status.payout_public.address) plus one short line into the Bio field at dev.to/settings \u2014 about two minutes, once.",
+        "file": "bot/earning/articles.py",
+        "reason": "Import the new module so its work actually runs, harvest reader comments on the same stats refresh the follow-up path already performs (no extra authenticated API call), and surface the harvested questions inside the follow-up prompt so sequels answer what readers actually asked. The fabrication gate still polices the answers; no gate is touched."
+      }
+    ],
+    "suggestions": [
+      {
+        "title": "Put the receive address in the dev.to profile bio",
+        "description": "The doctrine's own cheapest exception: one manual edit carries the ask on every profile visit permanently, covering readers who arrive via the comment sections this proposal now reads.",
+        "owner_action": "Edit the Bio field once at dev.to/settings to include the Solana address already published in payout_public.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Sign in at dev.to and open https://dev.to/settings-profile.",
-          "Step 2: Paste the address from status.payout_public.address and the existing 'Support this work' note line into the Bio field and save.",
-          "Step 3: Confirm receipt_check stays clean (it verifies articles, not the bio); the bio edit is observed manually once and needs no code."
+          "Step 1: open https://dev.to/settings, paste the address [redacted] (labelled Solana/USDT) into the Bio field, save. No API route can do this (users is show-only in Forem)."
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path, per Principle 5 step 2, and the doctrine's own instruction to record refused rows and why",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more of what readers measurably prefer (Principle 5, step 2). This adds a new measurement signal (comments) alongside article_interest and closes it into the follow-up lane, the account's highest-ROI reach mechanism.",
     "evidence": [
-      "article_rejects.counts total = 134, llm_error = 84 \u2014 but 'Closes the largest funnel leak ... llm_error' is an open branch dated 2026-12-31",
-      "article_rejects.last = 'weak_title' with only 1 loss in the last 14 days \u2014 while open branches already cover title slate, deterministic title repair, title-prompt redesign, and parked-draft rescue (four distinct approaches to the same gate)",
-      "article_interest best_archetype = 'problem-workaround' (n=19, avg 431.3) \u2014 archetype steering already exists in articles._prefer_proven_archetypes and _audience_guidance; 'deterministic winning-tag steering' and 'commit to one named archetype' branches cover the remaining angles",
-      "status.suggestions[0] already names the identical finding: '204 proposals are parked and nearly every reach lever this cycle's evidence points at already exists as an open branch'",
-      "newsletter last published 2026-12-25, 18 issues \u2014 cadence doubling, measured steering, and reject-ledger branches for the newsletter are all already open",
-      "backfill.skipped shows 5 posts stopped on HTTP 429 \u2014 retry/backoff here is a listed dead end, and the next hourly cycle is the retry",
-      "payout.live = true, receipt_check.known_without_footer = 0, wallet.received_total_usd = 0.0 \u2014 the receive path is verified and clean, so the remaining work is purely reach, and the reach work is already drafted and waiting on review"
+      "article_interest.best_archetype = 'problem-workaround' with avg_engagement 431.3 (n=19) vs next-best 76.0 \u2014 readers strongly prefer depth on proven subjects",
+      "article_stats.best_views = 4488 on a problem-workaround post, yet follow-up sourcing uses only page_views/reactions/comments counts \u2014 the comment TEXT is fetched nowhere in the codebase",
+      "follow-up prompt (_generate_followup) sends IT EARNED counts but no reader words; nothing under bot/ calls any comments endpoint",
+      "receipt_check.covered/published_total = 50/94 and coverage_complete = False, so reach expansion on new material is the remaining honest work while verification completes on its own rotation",
+      "PROMPT FOCUS weak_title lost only 1 draft in 14 days \u2014 prompt micro-fixes are not the strongest lever; a new evidence channel is"
     ],
-    "money_path": "none this cycle. The receive path is live and verified (payout.live = true, known_without_footer = 0); the binding work is reach, and the reach mechanisms are already written on parked branches. Publishing a duplicate proposal moves no reader and no dollar.",
-    "verify": "No status field can move from this cycle because no code changes. The field that should move from the OWNER's action: after merging one branch per theme (llm_error salvage, title repair, archetype steering, newsletter cadence), article_rejects.counts.llm_error rate in the last-14-day window should drop and article_daily.published should become more consistently 1; after two weeks the per-theme loser branches can be closed on the evidence.",
+    "money_path": "reach-only: it widens what readers get asked for next (better-targeted follow-ups on proven subjects), while the receive path itself (footer + wallet) is unchanged and already verified live.",
+    "verify": "New status field next cycle: status['reader_feedback'] with checked_at, posts_checked, comments_seen, and open_questions populated from the dev.to comments API. When a follow-up then fires, its prompt carries up to 4 reader questions (visible in workflow logs as the READR QUESTIONS block). No gate is touched; the fabrication gate still polices the answers. The module is pure read-side (public /api/comments, keyless), stops at the first 429 like backfill does, and degrades to no-op so a dev.to outage cannot block the daily article.",
     "error": null,
-    "branch": null,
-    "proposed_version": "1.41.0"
+    "branch": "evolve/1.42.0-20270101-082431",
+    "proposed_version": "1.42.0"
   },
   "last_earning": {
     "actions": [],
@@ -82,33 +75,18 @@
   },
   "suggestions": [
     {
-      "title": "Merge the parked evolve/* branches one per theme, then measure before the next proposal",
-      "description": "Unblocks the reach work this cycle's evidence already supports: the llm_error salvage (84/134 lifetime rejects), the title-repair cluster (4 open variants), archetype/tag steering, and newsletter cadence are all drafted and none are live. Merging beats re-proposing: each new overlapping branch costs review time the merges need.",
-      "owner_action": "Review evolve/* branches in four themed batches (llm_error salvage, title repair, audience steering, newsletter cadence), merge at most one per theme, close the losers after a two-week measurement window.",
+      "title": "Put the receive address in the dev.to profile bio",
+      "description": "The doctrine's own cheapest exception: one manual edit carries the ask on every profile visit permanently, covering readers who arrive via the comment sections this proposal now reads.",
+      "owner_action": "Edit the Bio field once at dev.to/settings to include the Solana address already published in payout_public.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: git branch --list 'evolve/*' and group branches by touched file and summary theme.",
-        "Step 2: In each theme merge the mechanism change over the prompt-example addition (mechanism branches are the ones that change a function, not a string).",
-        "Step 3: Run two weeks of hourly cycles between merges and compare article_rejects.counts, article_interest and article_daily against today's snapshot: llm_error 84/134, weak_title 19 lifetime, published 1/day.",
-        "Step 4: Close the losing branches per theme so the backlog cannot re-accumulate, then resume evolution proposals against the merged baseline."
+        "Step 1: open https://dev.to/settings, paste the address [redacted] (labelled Solana/USDT) into the Bio field, save. No API route can do this (users is show-only in Forem)."
       ],
-      "discovered_at": "2027-01-01T07:40:55.311004+00:00"
-    },
-    {
-      "title": "Put the receive address in the dev.to profile bio (the one cheap owner-only channel)",
-      "description": "The doctrine's channel table records this as the single deferred row needing no account, no processor and no policy change: one manual edit carries the ask on every profile visit permanently, covering readers who arrive via the byline rather than a post \u2014 the same Principle 3c gap the backfill closed for the back catalogue.",
-      "owner_action": "Paste the published Solana address (status.payout_public.address) plus one short line into the Bio field at dev.to/settings \u2014 about two minutes, once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Sign in at dev.to and open https://dev.to/settings-profile.",
-        "Step 2: Paste the address from status.payout_public.address and the existing 'Support this work' note line into the Bio field and save.",
-        "Step 3: Confirm receipt_check stays clean (it verifies articles, not the bio); the bio edit is observed manually once and needs no code."
-      ],
-      "discovered_at": "2027-01-01T07:40:55.311004+00:00"
+      "discovered_at": "2027-01-01T08:24:31.033427+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 48,
+  "last_cycle_seconds": 68,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2973,7 +2951,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T07:40:08.234520+00:00",
+    "checked_at": "2027-01-01T08:23:24.164366+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3442,8 +3420,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20270101-082431",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 93,
     "total_views": 11456,
@@ -3810,7 +3788,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T07:40:55.533038+00:00",
+    "last_run": "2027-01-01T08:24:31.379629+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3820,30 +3798,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T07:40:55.717174+00:00",
+    "last_run": "2027-01-01T08:24:31.602532+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5079541,
-        "at": "2026-12-31T19:48:27.522807+00:00",
-        "ok": true
-      },
-      {
-        "id": 4848276,
-        "at": "2026-12-31T20:50:17.144443+00:00",
-        "ok": true
-      },
-      {
-        "id": 4800078,
-        "at": "2026-12-31T20:50:17.144443+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2026-12-31T20:50:17.144443+00:00",
-        "ok": true
-      },
       {
         "id": 4985893,
         "at": "2026-12-31T20:50:17.144443+00:00",
@@ -4050,11 +4008,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T07:40:55.717174+00:00",
-        "ok": true
-      },
-      {
         "id": 5025764,
         "at": "2027-01-01T07:40:55.717174+00:00",
         "ok": true
@@ -4073,6 +4026,31 @@
         "id": 4859277,
         "at": "2027-01-01T07:40:55.717174+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T08:24:31.602532+00:00",
+        "ok": true
+      },
+      {
+        "id": 4391849,
+        "at": "2027-01-01T08:24:31.602532+00:00",
+        "ok": true
+      },
+      {
+        "id": 4908316,
+        "at": "2027-01-01T08:24:31.602532+00:00",
+        "ok": true
+      },
+      {
+        "id": 5217583,
+        "at": "2027-01-01T08:24:31.602532+00:00",
+        "ok": true
+      },
+      {
+        "id": 4633220,
+        "at": "2027-01-01T08:24:31.602532+00:00",
+        "ok": true
       }
     ],
     "published_total": 94,
@@ -4080,7 +4058,7 @@
     "unverified": 44,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.9
+    "oldest_check_age_hours": 11.6
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-01T17:23:45.069411+00:00",
-  "total_runs": 3725,
+  "last_run": "2027-01-01T17:27:40.321299+00:00",
+  "total_runs": 3726,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,18 +34,24 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Replaces the flat rank-based archetype bonus in article sourcing with weights proportional to each archetype's measured average engagement, and tells the writing prompt the size of each gap \u2014 so sourcing steers toward problem-workaround (431 avg, 7.5x the next shape) by magnitude instead of treating all preferred shapes alike.",
-    "changes_applied": [
-      {
-        "file": "bot/earning/articles.py",
-        "reason": "This module owns the archetype steering mechanism (_ARCHETYPE_BONUS / _prefer_proven_archetypes / _audience_guidance). Today the bonus is a flat arithmetic decay over preferred_archetypes() top-k, which collapses a measured 5.7x engagement gap (problem-workaround 431 vs myth-correction 76 vs other 57) into one indistinguishable nudge. Weighting the bonus by each archetype's own avg_engagement, relative to the best, and telling the writing prompt the size of each gap, makes both source ranking and the angle/title instruction proportional to what this audience actually reads."
-      }
-    ],
+    "summary": "No change this cycle: every substantive lever the evidence supports inside the files I can safely edit is already parked on one of the 203 open review branches, and the one untouched receive surface (the repo README) cannot be edited safely because its current content was not provided for exact-match edits \u2014 so the highest-value action is owner review of the backlog, not a 204th near-duplicate branch.",
+    "changes_applied": [],
     "suggestions": [
       {
-        "title": "Put the receive address in the dev.to profile bio",
-        "description": "Still the one cheap channel-table row that is unbuilt. Every reach gain this cycle sends more readers toward the profile surface; one manual edit carries the ask there permanently.",
-        "owner_action": "Open dev.to/settings and paste the published Solana address into the Bio field once.",
+        "title": "Triage and merge the parked evolution branches, starting with the llm_error leak fix",
+        "description": "203 distinct proposals sit unmerged, including the fix for 63% of all lifetime article rejects (84 of 134 llm_error losses). Until branches merge, every cycle re-derives the same ideas and the reach work they encode never ships. Reviewing the backlog is the single highest-leverage action for the reach step.",
+        "owner_action": "Review the open evolve/* branches and merge or close them, prioritising the funnel-leak fix over new prompt edits.",
+        "secret_needed": null,
+        "how_to": [
+          "Step 1: List the evolve/* branches on the repo and dismiss those that duplicate a merged or refused theme.",
+          "Step 2: Merge the proposal titled 'Closes the largest funnel leak' first \u2014 it targets llm_error = 84 of 134 lifetime rejects.",
+          "Step 3: Merge at most one title-mechanism proposal (the strongest of the eight) and close the rest as duplicates."
+        ]
+      },
+      {
+        "title": "Two-minute profile bio edit (already researched, still unbuilt)",
+        "description": "Every reach gain routes readers toward the profile surface; one manual edit carries the ask there permanently with no account beyond the existing dev.to login.",
+        "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Sign in at dev.to and open Settings > Profile.",
@@ -53,18 +59,18 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path: publish more into the shapes readers measurably prefer (Principle 5, step 2); receive path verified, so reach is the remaining work.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel, not the last stage)",
     "evidence": [
-      "article_interest: problem-workaround n=19 avg_engagement=431.3 vs next-best myth-correction n=6 avg=76.0 \u2014 a 5.7x gap the current mechanism cannot express",
-      "preferred_archetypes() returns only ['problem-workaround'], so the current code gives a single flat bonus and zero distinction between myth-correction (76), security-privacy (73) and other (57)",
-      "article_stats.avg_views=123.2 while best_views=4488 \u2014 the top-heavy distribution means source choice is the largest reach lever available",
-      "article_rejects counts show weak_title lost only 1 draft in 14 days, while dozens of prior proposals circle titles \u2014 a title edit is not where the evidence points",
-      "'other' n=34 avg_engagement=57.4 \u2014 a third of the catalogue is off-preference shape earning well below the proven one"
+      "article_rejects.counts total = 134 with llm_error = 84 (63%) and a matching open proposal ('Closes the largest funnel leak') unmerged",
+      "PROMPT FOCUS weak_title = 1 draft lost in 14 days, and at least 8 open proposals already circle the title mechanism (title slate, title-repair lane, measured-title loop, deterministic title repair, parked-draft rescue, salvage-retry, weak_title prompt edits)",
+      "article_interest best row problem-workaround n=19 avg_engagement=431.3 vs worst engineering-culture n=4 avg=48.8 \u2014 already served by open archetype-weighting, topic-hub, tag-steering, alternatives-guide, roundup, evergreen-refresh and series proposals",
+      "receive path verified: payout.live = true, backfill.remaining = 0, receipt_check.known_without_footer = 0; wallet.received_total_usd = 0.0 confirms reach is the remaining work",
+      "channel table states every no-secret, no-owner-action row is built; remaining rows need an owner account (profile bio) or a policy change"
     ],
-    "money_path": "reach-only: the receive path is verified live on the catalogue (receipt_check.known_without_footer=0); this widens the audience that ever reaches the footer.",
-    "verify": "Next cycle, articles run() should log 'source order steered toward problem-workaround' with the new magnitude-weighted ordering, and the module stores the weights used; a later cycle can confirm via article_interest that the share of posts classified 'other' falls while problem-workaround's share rises. The change is pure ranking (no filter), so sourcing cannot starve on a quiet day.",
+    "money_path": "none \u2014 no change proposed; the current receive path (footer on every post, backfill complete, verified by receipt_check) is already live and coverage-complete builds in background",
+    "verify": "Next cycle: merge of the open llm_error proposal should move article_rejects.counts llm_error growth toward 0 in the 14-day window; article_daily.published should stay 1 with a lower reject total",
     "error": null,
-    "branch": "evolve/1.42.0-20270101-172429",
+    "branch": null,
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -73,15 +79,27 @@
   },
   "suggestions": [
     {
-      "title": "Put the receive address in the dev.to profile bio",
-      "description": "Still the one cheap channel-table row that is unbuilt. Every reach gain this cycle sends more readers toward the profile surface; one manual edit carries the ask there permanently.",
-      "owner_action": "Open dev.to/settings and paste the published Solana address into the Bio field once.",
+      "title": "Triage and merge the parked evolution branches, starting with the llm_error leak fix",
+      "description": "203 distinct proposals sit unmerged, including the fix for 63% of all lifetime article rejects (84 of 134 llm_error losses). Until branches merge, every cycle re-derives the same ideas and the reach work they encode never ships. Reviewing the backlog is the single highest-leverage action for the reach step.",
+      "owner_action": "Review the open evolve/* branches and merge or close them, prioritising the funnel-leak fix over new prompt edits.",
+      "secret_needed": null,
+      "how_to": [
+        "Step 1: List the evolve/* branches on the repo and dismiss those that duplicate a merged or refused theme.",
+        "Step 2: Merge the proposal titled 'Closes the largest funnel leak' first \u2014 it targets llm_error = 84 of 134 lifetime rejects.",
+        "Step 3: Merge at most one title-mechanism proposal (the strongest of the eight) and close the rest as duplicates."
+      ],
+      "discovered_at": "2027-01-01T17:28:25.112964+00:00"
+    },
+    {
+      "title": "Two-minute profile bio edit (already researched, still unbuilt)",
+      "description": "Every reach gain routes readers toward the profile surface; one manual edit carries the ask there permanently with no account beyond the existing dev.to login.",
+      "owner_action": "Paste the published Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Sign in at dev.to and open Settings > Profile.",
         "Step 2: Append the receive address (same text as payout_public.note) to the Bio and save."
       ],
-      "discovered_at": "2027-01-01T16:25:18.067064+00:00"
+      "discovered_at": "2027-01-01T17:28:25.112964+00:00"
     }
   ],
   "errors": [],
@@ -2926,7 +2944,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-01T17:23:45.363286+00:00",
+    "checked_at": "2027-01-01T17:27:40.665789+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3409,8 +3427,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270101-172429",
-  "evolution_pending_review": true,
+  "last_evolution_branch": null,
+  "evolution_pending_review": false,
   "article_stats": {
     "count": 93,
     "total_views": 11456,
@@ -3777,7 +3795,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-01T17:24:29.552349+00:00",
+    "last_run": "2027-01-01T17:28:25.301997+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3787,30 +3805,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-01T17:24:29.753464+00:00",
+    "last_run": "2027-01-01T17:28:25.526133+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5314829,
-        "at": "2027-01-01T05:40:31.538016+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2027-01-01T06:42:53.740306+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2027-01-01T06:42:53.740306+00:00",
-        "ok": true
-      },
-      {
-        "id": 4662663,
-        "at": "2027-01-01T06:42:53.740306+00:00",
-        "ok": true
-      },
       {
         "id": 5194050,
         "at": "2027-01-01T06:42:53.740306+00:00",
@@ -4017,11 +4015,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-01T17:24:29.753464+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2027-01-01T17:24:29.753464+00:00",
         "ok": true
@@ -4040,6 +4033,31 @@
         "id": 4740283,
         "at": "2027-01-01T17:24:29.753464+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-01T17:28:25.526133+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2027-01-01T17:28:25.526133+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2027-01-01T17:28:25.526133+00:00",
+        "ok": true
+      },
+      {
+        "id": 4671278,
+        "at": "2027-01-01T17:28:25.526133+00:00",
+        "ok": true
+      },
+      {
+        "id": 4356423,
+        "at": "2027-01-01T17:28:25.526133+00:00",
+        "ok": true
       }
     ],
     "published_total": 95,
@@ -4047,7 +4065,7 @@
     "unverified": 45,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.7
+    "oldest_check_age_hours": 10.8
   },
   "llm_engine": {
     "main_provider": "glm",

@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from . import devto, devto_stats, trending
+from . import devto, devto_stats, feedback, trending
 from ._shared import bounded_append, load_config
 
 log = logging.getLogger(__name__)
@@ -653,6 +653,12 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 	# the writing prompt on the fresh path too.
 	published = _refresh_stats(status, api_key)
 
+	# Reader comments are fetched on this same refresh: the questions readers
+	# asked under our own posts are the sharpest evidence of what depth is
+	# missing, and the follow-up prompt below is the consumer. Read-only and
+	# non-blocking: a failure here must never cost the day's article.
+	feedback.harvest(status, published)
+
 	if overrides.get("skip_followup"):
 		log.info("[articles] follow-up skipped by owner command")
 		return None
@@ -698,6 +704,22 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 		"the first post. Link my earlier post once, inline. Follow every rule in "
 		"the system prompt, including the TITLE rules. JSON only."
 	)
+
+	# Real questions readers left in the comments are the sharpest evidence of
+	# what the first post lacked -- exactly what a sequel is for. Deterministic
+	# harvest, no invented intent; the fabrication gate still checks the body.
+	questions = [
+		str(q.get("question", "")).strip() for q in
+		((status.get("reader_feedback") or {}).get("open_questions") or [])
+	]
+	questions = [q for q in questions if q][:4]
+	if questions:
+		prompt += (
+			"\n\nREADER QUESTIONS -- actual questions readers left in the comments "
+			"on my posts. If one fits this subject, answer it properly in the "
+			"body; never invent an answer you cannot support:\n"
+			+ "\n".join(f"- {q}" for q in questions)
+		)
 
 	try:
 		if hasattr(llm, "complete_json_for_role"):

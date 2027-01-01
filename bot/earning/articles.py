@@ -175,6 +175,12 @@ know the whole story:
 - Keep list items short and parallel in form, at most 7 per list.
 - Bold at most a few key terms per article. Never bold a whole sentence.
 - End with `## Key takeaways`: 3-5 bullets, each a complete, specific sentence.
+- After the takeaways, close with one short `## Over to you` section: a single
+  genuine question about the reader's own experience with this exact problem --
+  their workaround, their setup, or the tradeoff they would choose. Name the
+  specific decision, never a filler question like "What do you think?". Reader
+  replies are what keep a post circulating on dev.to, so every post ends with
+  something worth answering.
 
 CODE AND TABLES:
 - Include at least two fenced code blocks with an explicit language tag

@@ -81,6 +81,9 @@ STRUCTURE -- a digest, not an essay:
   `Source: [<source title>](<source url>)`
   Use the exact URL given to you. Never invent, shorten, or alter a URL.
 - Close with a `## What I'd watch next` section of 2-4 bullets.
+- End the issue by asking readers one specific question about how a story
+  touches their own work -- which tool they run, which tradeoff they chose.
+  A specific question earns replies; replies keep the issue circulating.
 
 """ + devto.VOICE + """
 - You are reporting, not selling.

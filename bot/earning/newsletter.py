@@ -138,6 +138,7 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		}]
 
 	items = issue.pop("_items", [])
+	issue["_own_recent"] = ((status.get("article_history") or {}).get("own_recent")) or []
 	result = devto.publish(issue, api_key)
 	result["platform"] = _PLATFORM
 	result["item_count"] = len(items)
@@ -150,6 +151,11 @@ def run(llm: Any, status: dict[str, Any]) -> list[dict]:
 		state["last_item_count"] = len(items)
 		state["last_title"] = issue.get("title", "")
 		state["last_url"] = result.get("url", "")
+		# Reader-visible evidence the cross-link lane ran: how many of this
+		# account's own articles the shipped issue links. 0 is honest -- it
+			# means nothing was fresh enough, not that the section was skipped
+		# silently.
+		state["last_cross_links"] = int(issue.pop("_own_links", 0) or 0)
 		# Record before returning so a story can never be featured twice, even if
 		# a later phase of the cycle fails.
 		_record_issue(status, items, int(cfg["history_limit"]))
@@ -215,6 +221,11 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	issue["body_markdown"] = _ensure_sources(issue["body_markdown"], items)
 
+	# Cross-promote this account's own recent articles. Deterministic, no LLM
+	# call, appended after the content gates -- the same layering as the tip
+	# footer, so the gates judge what the model wrote.
+	issue["_own_links"] = _link_own_posts(issue)
+
 	problems = _digest_problems(issue["body_markdown"], items, cfg)
 	if problems:
 		log.warning("[newsletter] %s — publishing nothing", "; ".join(problems))
@@ -222,6 +233,53 @@ def _generate_issue(llm: Any, status: dict, cfg: dict) -> Optional[dict]:
 
 	issue["_items"] = items
 	return issue
+
+
+# How far back a post stays eligible for the weekly cross-link section.
+_OWN_LINK_WINDOW_HOURS = 24 * 7
+
+
+def _link_own_posts(issue: dict) -> int:
+	"""Append a section linking this account's own articles from the past week.
+
+	The digest has its own feed audience; until now it never sent that audience
+	to the daily articles, which are the pages carrying the ask. Reads the
+	recent-posts record ``articles._refresh_stats`` already fetched this cycle,
+	so it costs no API call and degrades silently to nothing when the record
+	is missing or holds nothing fresh. Titles only -- no view counts or any
+	other account statistic appears in the published issue.
+	"""
+	from ._shared import parse_dt
+
+	now = datetime.now(timezone.utc)
+	links: list[str] = []
+	for post in (status_article_recent(issue) or []):
+		url = str(post.get("url") or "").strip()
+		title = str(post.get("title") or "").strip()
+		if not url or not title:
+			continue
+		if url in issue.get("body_markdown", ""):
+			continue
+		stamp = parse_dt(post.get("published_at"))
+		if stamp and now - stamp > timedelta(hours=_OWN_LINK_WINDOW_HOURS):
+			continue
+		links.append(f"- [{title}]({url})")
+	if not links:
+		return 0
+	issue["body_markdown"] = (
+		issue["body_markdown"].rstrip()
+		+ "\n\n## From this account this week\n\n" + "\n".join(links) + "\n"
+	)
+	return len(links)
+
+
+def status_article_recent(issue: dict) -> list:
+	"""The recent-own-posts record, injected by run() before this helper runs.
+
+	Kept as a function so the data source has one name and tests can stub it
+	without touching module globals.
+	"""
+	return issue.get("_own_recent") or []
 
 
 def _format_item(index: int, item: dict) -> str:

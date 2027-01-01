@@ -634,6 +634,24 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	own = devto_stats.account_urls(published)
 	if own:
 		_history(status)["own_urls"] = own[:int(_config()["history_limit"])]
+	# Recent own posts with their metadata, for cross-promotion by other
+	# products on this byline (the newsletter links the week's articles).
+	# Bare own_urls cannot serve that: it holds URLs only, with no title or
+	# date to build a reader-facing link from.
+	recent = sorted(
+		(p for p in published if p.get("url")),
+		key=lambda p: str(p.get("published_at") or ""),
+		reverse=True,
+	)[:10]
+	_history(status)["own_recent"] = [
+		{
+			"url": str(p.get("url") or ""),
+			"title": str(p.get("title") or ""),
+			"published_at": str(p.get("published_at") or ""),
+			"page_views": int(p.get("page_views") or 0),
+		}
+		for p in recent
+	]
 	return published
 
 

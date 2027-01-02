@@ -330,6 +330,13 @@ def publish(article: dict, api_key: str) -> dict:
 			"tags": article.get("tags", ["python", "automation"])[:4],
 		}
 	}
+	# Forem's series field groups related posts on one dev.to series page with
+	# prev/next navigation. Only a follow-up sets it (see articles), so a fresh
+	# article's request is unchanged. Absent or empty series must not be sent:
+	# an empty string can clear an existing grouping on the platform side.
+	series = str(article.get("_series") or "").strip()
+	if series:
+		payload["article"]["series"] = series[:60]
 	
 	try:
 		resp = requests.post(url, headers=headers, json=payload, timeout=30)

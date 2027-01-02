@@ -727,7 +727,28 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	article["_followup_title"] = target.get("title", "")
 	# Guarantee the inline backlink even if the model dropped it.
 	article = _ensure_backlink(article, target)
+	# Put the sequel on the same dev.to series page as the post it builds on.
+	# The parent earned its readers, so a reader who lands on the parent should
+	# find the deeper piece without depending on the feed or one inline link.
+	# Deterministic from the parent title: no LLM call, and the same parent
+	# always yields the same series name, so sequels accumulate instead of
+	# forking a new series each cycle. Fresh articles get no series.
+	article["_series"] = _series_name(target.get("title", ""))
 	return article
+
+
+def _series_name(parent_title: str) -> str:
+	"""A stable series name from the proven post's title (Title Cased words)."""
+	key = trending.normalize_title(parent_title)
+	stop = {
+		"the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with",
+		"your", "my", "our", "is", "are", "was", "how", "why", "what", "i",
+		"it", "that", "this", "from", "at", "by", "be", "do", "you",
+	}
+	words = [w for w in key.split() if w not in stop][:4]
+	if not words:
+		words = key.split()[:4] or ["series"]
+	return " ".join(w.capitalize() for w in words)
 
 
 def _source_for_followup(status: dict, target: dict) -> dict:

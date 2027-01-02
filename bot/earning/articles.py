@@ -41,6 +41,13 @@ _DEFAULTS = {
 	"followup_enabled": True,
 	"followup_window_hours": 48,
 	"followup_min_views": 40,
+	# Evergreen-sequel lane. Every `evergreen_followup_every`-th attempt with
+	# no recent post worth following up, mine the best performer inside a much
+	# wider window above a high view bar. 4498 of this account's 11486 views
+	# sit on one months-old post the 48h window can never reach.
+	"evergreen_followup_every": 5,
+	"evergreen_window_hours": 8760,
+	"evergreen_min_views": 500,
 	"title_min_chars": 25,
 	"title_max_chars": 70,
 }
@@ -385,6 +392,11 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 				 target.get("title", "")[:60], target.get("page_views", 0))
 		followup = _generate_followup(llm, status, target)
 		if followup:
+			if target.get("_evergreen"):
+				# Counted only on success, so a failed generation retries the
+				# same slot next cycle instead of skipping it.
+				hist = _history(status)
+				hist["evergreen_seq"] = int(hist.get("evergreen_seq", 0)) + 1
 			return followup
 		# A failed follow-up must not cost the day's article.
 		log.info("[articles] follow-up unusable -- falling back to a fresh source")
@@ -673,10 +685,35 @@ def _followup_target(status: dict, api_key: str) -> Optional[dict]:
 		min_views=1 if forced else int(cfg["followup_min_views"]),
 		exclude_ids=done,
 	)
-	if not best:
-		log.info("[articles] no post cleared %d views in %dh -- writing a fresh take",
+	if best:
+		return best
+
+	# Evergreen fallback. This account's traffic is top-heavy and mostly
+	# search-driven: its best post earned most of its views long after the
+	# 48h window closed, so a proven subject could never earn a sequel. Every
+	# `evergreen_followup_every`-th attempt, look across a much wider window
+	# at a high view bar. The already-followed-up guard still applies, so no
+	# subject is ever sequelled twice. Deterministic -- no new decision
+	# surface, no extra API call: `published` was already fetched above.
+	seq = int(hist.get("evergreen_seq", 0))
+	every = max(1, int(cfg["evergreen_followup_every"]))
+	if seq % every != every - 1:
+		log.info("[articles] no post cleared %d views in %dh; evergreen sequel not due",
 				 cfg["followup_min_views"], cfg["followup_window_hours"])
 		return None
+	best = devto_stats.top_performer(
+		published,
+		within_hours=int(cfg["evergreen_window_hours"]),
+		min_views=int(cfg["evergreen_min_views"]),
+		exclude_ids=done,
+	)
+	if not best:
+		log.info("[articles] evergreen lane: no post above %d views to sequel",
+				 int(cfg["evergreen_min_views"]))
+		return None
+	best["_evergreen"] = True
+	log.info("[articles] evergreen sequel due: %r (%d views)",
+			 best.get("title", "")[:60], best.get("page_views", 0))
 	return best
 
 

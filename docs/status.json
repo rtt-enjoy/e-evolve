@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-02T10:23:11.499506+00:00",
-  "total_runs": 3744,
+  "last_run": "2027-01-02T11:23:13.233323+00:00",
+  "total_runs": 3745,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,32 +34,36 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Adds an evergreen-refresh lane to the proven follow-up path: when the account's highest-traffic post carries a stale year in its title (today that is the 4,498-view 'Nitter Alternatives in 2024', 39% of all lifetime views), the daily follow-up slot writes an updated-for-2027 successor in the measured problem-workaround shape instead of a generic sequel, converting proven search traffic the account already owns into a fresh, correctly-dated post with a footer.",
-    "changes_applied": [],
+    "summary": "Makes the problem-workaround shape the mandatory default structure of every daily article: a third of lifetime output (34 of 95 posts) carries no recognisable archetype and averages 57 views, while the shape readers demonstrably show up for averages 410 \u2014 so the structural template itself is upgraded, not another sourcing nudge.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "_SYSTEM owns the article's shape for every path (fresh and follow-up inherit it). Today the problem-workaround preference only reaches a draft as a conditional hint (_audience_guidance) or a source-order bonus; a third of drafts ship with no archetype at all. A mandatory ANGLE section makes the proven shape the structural default without touching any gate or inventing failures."
+      }
+    ],
     "suggestions": [
       {
         "title": "Add the receive address to the dev.to profile bio",
-        "description": "Covers every profile visitor permanently \u2014 the one cheap owner-only channel the doctrine already researches and endorses; the bot cannot write the Bio field via the API.",
-        "owner_action": "Paste the Solana address (or a short 'Tips: pay Eo6iMN\u2026Kmfg on Solana' line) into the Bio at dev.to/settings once.",
+        "description": "Still the one cheap owner-only channel: every profile visitor sees the ask permanently, with no code or config change.",
+        "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open https://dev.to/settings, edit the Bio field to include the address shown in status['payout_public']['address'].",
-          "Step 2: Save; no code or config change needed \u2014 the dashboard and receipt_check are unaffected."
+          "Step 1: Open https://dev.to/settings and edit the Bio to include the address shown in status['payout_public']['address'].",
+          "Step 2: Save. Nothing downstream changes; receipt_check and the dashboard are unaffected."
         ]
       }
     ],
-    "direction": "Binding step 4 \u2014 reach into a live receive path: publish into the shapes readers measurably prefer (problem-workaround n=20 avg=410.2); Principle 5, step 2.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path: upgrade the prompts that write what readers see, steered by preferred_archetypes(); doctrine Principle 5 (measure the funnel, publish into proven shapes).",
     "evidence": [
-      "article_stats.best_views = 4498 for 'Reading Twitter Without X: A Practical Guide to Nitter Alternatives in 2024' \u2014 a stale-year title holding ~39% of total_views (11486)",
-      "article_interest: problem-workaround n=20 avg_engagement=410.2 vs account avg 120.9 \u2014 the refresh lane writes exactly this shape",
-      "article_stats.winning_tags = ['twitter','selfhosting','privacy',...] \u2014 same subject cluster the refresh inherits",
-      "followup_min_views=40 already makes the top performer the follow-up target; today it would write a generic sequel instead of harvesting the stale-year search intent",
-      "_TITLE_VAGUE rejects 'in 2024/2025/2026' in new titles, so the account can never itself publish the correctly-dated successor readers are searching for"
+      "article_interest: problem-workaround n=20 avg_engagement=410.2 vs 'other' n=34 avg_engagement=57.4 and surprising-behavior n=11 avg=63.5 \u2014 the preferred shape earns ~7x the unshaped output",
+      "preferred_archetypes() = ['problem-workaround'], but steering today only reorders trending sources (_prefer_proven_archetypes, bonus capped at 12 points) and appends a hint when guidance is present \u2014 it does not change how a draft is structured",
+      "article_stats: 95 posts, avg_views 120.9 \u2014 most output is in shapes the audience has repeatedly not turned up for",
+      "article_rejects: weak_title lost only 1 draft in 14 days, so the prompt ledger's weakest signal is not the lever; the archetype mix is"
     ],
-    "money_path": "reach-only: new successor posts inherit search traffic from the account's biggest post, and every published post carries the live footer; no change to the receive path itself.",
-    "verify": "Next cycle's logs show '[articles] following up' the 2024 post with refresh mode on, and the published successor's title contains 2027 while remaining 25-70 chars; deterministically, `_stale_title_years()` can be exercised directly, and `article_daily`/`article_history` record the refresh publish. Watch `article_stats.total_views` and the successor's own view count over the following week.",
+    "money_path": "Reach into the live receive path: every new article carries the footer, so shifting the daily output mix toward the shape that earns ~7x engagement multiplies the readers each tip ask reaches. The receive path itself is untouched.",
+    "verify": "Next cycles read status['article_interest']: the 'other' archetype's share of new posts should fall and problem-workaround's count should rise above n=20; article_stats.avg_views (120.9) should drift up. No gate tallies should move \u2014 this changes the default angle, not any threshold.",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20270102-112401",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -69,18 +73,18 @@
   "suggestions": [
     {
       "title": "Add the receive address to the dev.to profile bio",
-      "description": "Covers every profile visitor permanently \u2014 the one cheap owner-only channel the doctrine already researches and endorses; the bot cannot write the Bio field via the API.",
-      "owner_action": "Paste the Solana address (or a short 'Tips: pay Eo6iMN\u2026Kmfg on Solana' line) into the Bio at dev.to/settings once.",
+      "description": "Still the one cheap owner-only channel: every profile visitor sees the ask permanently, with no code or config change.",
+      "owner_action": "Paste the Solana address into the Bio field at dev.to/settings once.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open https://dev.to/settings, edit the Bio field to include the address shown in status['payout_public']['address'].",
-        "Step 2: Save; no code or config change needed \u2014 the dashboard and receipt_check are unaffected."
+        "Step 1: Open https://dev.to/settings and edit the Bio to include the address shown in status['payout_public']['address'].",
+        "Step 2: Save. Nothing downstream changes; receipt_check and the dashboard are unaffected."
       ],
       "discovered_at": "2027-01-02T10:24:00.278856+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 50,
+  "last_cycle_seconds": 49,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2956,7 +2960,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-02T10:23:11.718324+00:00",
+    "checked_at": "2027-01-02T11:23:13.459509+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3439,8 +3443,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20270102-112401",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 95,
     "total_views": 11486,
@@ -3807,7 +3811,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-02T10:24:00.456401+00:00",
+    "last_run": "2027-01-02T11:24:01.507458+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3817,25 +3821,10 @@
     "without_footer": 0,
     "unreachable": 1,
     "missing": [],
-    "last_run": "2027-01-02T10:24:00.593298+00:00",
+    "last_run": "2027-01-02T11:24:01.638364+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4633220,
-        "at": "2027-01-01T21:29:09.916690+00:00",
-        "ok": true
-      },
-      {
-        "id": 5012890,
-        "at": "2027-01-01T21:29:09.916690+00:00",
-        "ok": true
-      },
-      {
-        "id": 4579420,
-        "at": "2027-01-01T22:30:40.578342+00:00",
-        "ok": true
-      },
       {
         "id": 5361912,
         "at": "2027-01-01T22:30:40.578342+00:00",
@@ -4052,11 +4041,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-02T10:24:00.593298+00:00",
-        "ok": true
-      },
-      {
         "id": 4562180,
         "at": "2027-01-02T10:24:00.593298+00:00",
         "ok": true
@@ -4069,6 +4053,26 @@
       {
         "id": 5194050,
         "at": "2027-01-02T10:24:00.593298+00:00",
+        "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-02T11:24:01.638364+00:00",
+        "ok": true
+      },
+      {
+        "id": 4848276,
+        "at": "2027-01-02T11:24:01.638364+00:00",
+        "ok": true
+      },
+      {
+        "id": 4800078,
+        "at": "2027-01-02T11:24:01.638364+00:00",
+        "ok": true
+      },
+      {
+        "id": 4859277,
+        "at": "2027-01-02T11:24:01.638364+00:00",
         "ok": true
       }
     ],

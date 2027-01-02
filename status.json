@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-02T12:23:14.088970+00:00",
-  "total_runs": 3746,
+  "last_run": "2027-01-02T13:23:13.287736+00:00",
+  "total_runs": 3747,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,119 +34,74 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: the evidence shows the prompt layer is no longer losing drafts (weak_title=1 in 14 days, ALL-CAPS x1 total), while 109 of 134 lifetime rejects are llm_error and empty_draft \u2014 infrastructure losses the editable prompt modules cannot fix \u2014 and every substantial reach mechanism this cycle could build already exists as an open review branch (209 of them, including series, salvage lanes, internal linking, steering rewrites, and title slates), so a new proposal would be a duplicate competing for the same human review.",
+    "summary": "No change this cycle: the only fresh prompt signal is weak_title=1 in 14 days (one ALL-CAPS title, below any noise bar), the dominant reject llm_error=84 is an LLM-availability problem already covered by an open proposal and the live provider fallback, and every reach lever the evidence points at already has an open review branch.",
     "changes_applied": [],
     "suggestions": [
       {
-        "title": "Work the review backlog: merge or close the 209 open evolve branches",
-        "description": "The strongest reach improvements of the last two weeks (series, salvage lanes, internal linking, archetype steering) are all parked unmerged. Each unmerged branch is a mechanism already designed that reaches zero readers; review throughput is now the binding constraint on reach, not idea supply.",
-        "owner_action": "Review the oldest open evolve/* branches and merge the ones that still apply, or close them so future cycles stop circling the same themes.",
+        "title": "Add the wallet ask to the dev.to profile bio",
+        "description": "Covers every profile visitor permanently with the receive path, including readers who arrive via a post's author card; the one cheap channel row that needs no account, no processor and no policy change",
+        "owner_action": "One manual edit of the Bio field at dev.to/settings",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Run `git branch --list 'evolve/*'` and sort by date; the 2026-12-31 and 2027-01-01 proposals touch the live weak_title and steering paths most directly.",
-          "Step 2: For each branch, diff against the current articles.py \u2014 discard ones whose anchor text no longer matches, merge the rest."
+          "Step 1: Open https://dev.to/settings and paste the payout_public address with the existing 'Support this work' phrasing into the Bio field",
+          "Step 2: Save; the address then appears on every profile visit with no bot involvement"
         ]
       },
       {
-        "title": "Set a newsletter niche_focus in strategy.json",
-        "description": "The digest is deliberately general ('Choosing the niche is the owner's call') while the account's proven audience is problem-workaround/selfhosting/privacy readers (best post: Nitter alternatives, 4498 views; winning_tags include selfhosting, privacy, nginx). One config line angles every future issue at that reader with no code change.",
-        "owner_action": "Add \"newsletter\": {\"niche_focus\": \"developers who self-host and care about privacy\"} to config/strategy.json.",
+        "title": "Merge from the open review queue instead of generating more variants",
+        "description": "The reach levers with the strongest evidence (llm_error structural rescue, problem-workaround default, archetype-weight proportionalization) are already written and parked on branches; each unmerged cycle publishes without them and keeps losing ~84 drafts to LLM errors that the rescue branch addresses",
+        "owner_action": "Review and merge the highest-value open evolve/* branches, starting with the structural draft-loss rescue",
         "secret_needed": null,
         "how_to": [
-          "Step 1: Open config/strategy.json and add the newsletter section with a niche_focus string matching the account's winning tags.",
-          "Step 2: The next issue (19 published so far, weekly cadence) picks it up automatically; verify via newsletter_daily.last_title."
-        ]
-      },
-      {
-        "title": "Investigate the 84 llm_error rejects with the GLM provider",
-        "description": "63% of all lost drafts died on the LLM call itself, not a gate. If these are quota, timeout, or model-name errors on glm-5.3-flash, fixing the provider recovers roughly one lost draft per published post \u2014 far more reach than any prompt edit.",
-        "owner_action": "Check the GLM account's quota and recent error patterns, or confirm whether the fallback to Atria fires on the post role.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open a recent workflow log and grep '[articles] rejected (llm_error)' \u2014 the detail string carries the provider's error message.",
-          "Step 2: If the errors are 429/quota on GLM, consider whether the fallback_provider (atria, key_set=true, live=true) should serve the post role instead."
+          "Step 1: Open the open evolve/* branches listed in the prior-proposal ledger",
+          "Step 2: Merge the draft-rescue branch first, then the archetype steering branches, one per cycle so each effect is measurable in article_rejects and article_interest"
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path, Principle 5: publish into shapes readers prefer",
+    "direction": "Step 4 \u2014 reach into a live receive path (Principle 5); refused honestly because nothing meaningful clears the bar without duplicating an open branch",
     "evidence": [
-      "article_rejects.total = 134 with llm_error=84 and empty_draft=25 \u2014 81% of all lost drafts are LLM-call failures, not gate failures, and bot/llm.py is owner-protected",
-      "article_rejects.last = 'weak_title' with PROMPT FOCUS showing only 1 weak_title loss in 14 days \u2014 the prompt fixes from prior cycles are working",
-      "article_rejects.counts.weak_title = 19 lifetime vs 1 in the last 14 days \u2014 the title gate is essentially quiet now",
-      "evolution_pending_review = true and 209 prior proposals are open with none merged \u2014 the bottleneck is human review throughput, not proposal output",
-      "preferred_archetypes() = ['problem-workaround'] with n=20 avg=410.2 \u2014 the steering signal is already healthy and correctly sampled",
-      "newsletter_daily.niche_focus is empty (module default '') \u2014 the one remaining product lever is explicitly marked 'the owner's call'"
+      "article_rejects last 14 days: weak_title=1 (single 'title has ALL-CAPS word' firing) \u2014 one lost draft, statistical noise, not a failing prompt",
+      "article_rejects.counts llm_error=84 of 134 total \u2014 the real draft loss is LLM availability, not any prompt in the ledger",
+      "article_interest: problem-workaround n=20 avg=410.2 vs all other rows under 80 \u2014 already served by the open 'problem-workaround default' and 'proportional archetype weights' branches",
+      "PRIOR PROPOSALS: 208 open branches, including series, internal linking, tag steering, title slates, title-repair lanes, salvage-retry, structural draft-loss rescue, publish rotation, cover images, roundup/hub/exploration lanes, newsletter steering and cadence \u2014 the reach surface the brief names is fully claimed",
+      "receipt_check coverage 50/96 with coverage_complete False is bounded by dev.to 429 throttling of the shared IP, where the standing rule forbids retry loops; the next hourly cycle is the retry"
     ],
-    "money_path": "none \u2014 no change merged this cycle; the receive path stays live and verified (payout.live = true, known_without_footer = 0)",
-    "verify": "No branch to verify. Next cycle, article_rejects.counts.weak_title should stay flat and llm_error/empty_draft should dominate; if the owner merges any of the open reach branches, article_stats.avg_views is the field that should move.",
+    "money_path": "none this cycle \u2014 a tiny title tweak would change one headline; the mechanisms that actually move drafts-shipped (llm_error salvage, archetype steering) are already sitting in open review branches awaiting merge, and stacking another variation would waste the review budget",
+    "verify": "Next cycle: article_rejects in the 14-day window should stay at or near zero for weak_title; when the owner merges one of the open structural branches, the field to watch is article_rejects.counts.llm_error slope and published_total growth",
     "error": null,
     "branch": null,
     "proposed_version": "1.41.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 65,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (65 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Work the review backlog: merge or close the 209 open evolve branches",
-      "description": "The strongest reach improvements of the last two weeks (series, salvage lanes, internal linking, archetype steering) are all parked unmerged. Each unmerged branch is a mechanism already designed that reaches zero readers; review throughput is now the binding constraint on reach, not idea supply.",
-      "owner_action": "Review the oldest open evolve/* branches and merge the ones that still apply, or close them so future cycles stop circling the same themes.",
+      "title": "Add the wallet ask to the dev.to profile bio",
+      "description": "Covers every profile visitor permanently with the receive path, including readers who arrive via a post's author card; the one cheap channel row that needs no account, no processor and no policy change",
+      "owner_action": "One manual edit of the Bio field at dev.to/settings",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Run `git branch --list 'evolve/*'` and sort by date; the 2026-12-31 and 2027-01-01 proposals touch the live weak_title and steering paths most directly.",
-        "Step 2: For each branch, diff against the current articles.py \u2014 discard ones whose anchor text no longer matches, merge the rest."
+        "Step 1: Open https://dev.to/settings and paste the payout_public address with the existing 'Support this work' phrasing into the Bio field",
+        "Step 2: Save; the address then appears on every profile visit with no bot involvement"
       ],
-      "discovered_at": "2027-01-02T12:23:53.992620+00:00"
+      "discovered_at": "2027-01-02T13:24:02.450575+00:00"
     },
     {
-      "title": "Set a newsletter niche_focus in strategy.json",
-      "description": "The digest is deliberately general ('Choosing the niche is the owner's call') while the account's proven audience is problem-workaround/selfhosting/privacy readers (best post: Nitter alternatives, 4498 views; winning_tags include selfhosting, privacy, nginx). One config line angles every future issue at that reader with no code change.",
-      "owner_action": "Add \"newsletter\": {\"niche_focus\": \"developers who self-host and care about privacy\"} to config/strategy.json.",
+      "title": "Merge from the open review queue instead of generating more variants",
+      "description": "The reach levers with the strongest evidence (llm_error structural rescue, problem-workaround default, archetype-weight proportionalization) are already written and parked on branches; each unmerged cycle publishes without them and keeps losing ~84 drafts to LLM errors that the rescue branch addresses",
+      "owner_action": "Review and merge the highest-value open evolve/* branches, starting with the structural draft-loss rescue",
       "secret_needed": null,
       "how_to": [
-        "Step 1: Open config/strategy.json and add the newsletter section with a niche_focus string matching the account's winning tags.",
-        "Step 2: The next issue (19 published so far, weekly cadence) picks it up automatically; verify via newsletter_daily.last_title."
+        "Step 1: Open the open evolve/* branches listed in the prior-proposal ledger",
+        "Step 2: Merge the draft-rescue branch first, then the archetype steering branches, one per cycle so each effect is measurable in article_rejects and article_interest"
       ],
-      "discovered_at": "2027-01-02T12:23:53.992620+00:00"
-    },
-    {
-      "title": "Investigate the 84 llm_error rejects with the GLM provider",
-      "description": "63% of all lost drafts died on the LLM call itself, not a gate. If these are quota, timeout, or model-name errors on glm-5.3-flash, fixing the provider recovers roughly one lost draft per published post \u2014 far more reach than any prompt edit.",
-      "owner_action": "Check the GLM account's quota and recent error patterns, or confirm whether the fallback to Atria fires on the post role.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open a recent workflow log and grep '[articles] rejected (llm_error)' \u2014 the detail string carries the provider's error message.",
-        "Step 2: If the errors are 429/quota on GLM, consider whether the fallback_provider (atria, key_set=true, live=true) should serve the post role instead."
-      ],
-      "discovered_at": "2027-01-02T12:23:53.992620+00:00"
+      "discovered_at": "2027-01-02T13:24:02.450575+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 142,
+  "last_cycle_seconds": 50,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -3022,7 +2977,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-02T12:23:14.309519+00:00",
+    "checked_at": "2027-01-02T13:23:13.512659+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3873,30 +3828,20 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-02T12:25:35.986623+00:00",
+    "last_run": "2027-01-02T13:24:02.702293+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
   "receipt_check": {
-    "checked": 4,
-    "with_footer": 4,
+    "checked": 3,
+    "with_footer": 3,
     "without_footer": 0,
-    "unreachable": 1,
+    "unreachable": 2,
     "missing": [],
-    "last_run": "2027-01-02T12:25:36.081138+00:00",
+    "last_run": "2027-01-02T13:24:02.931141+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4937139,
-        "at": "2027-01-01T23:28:17.091930+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820198,
-        "at": "2027-01-01T23:28:17.091930+00:00",
-        "ok": true
-      },
       {
         "id": 4503417,
         "at": "2027-01-01T23:28:17.091930+00:00",
@@ -4118,11 +4063,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-02T12:25:36.081138+00:00",
-        "ok": true
-      },
-      {
         "id": 4579420,
         "at": "2027-01-02T12:25:36.081138+00:00",
         "ok": true
@@ -4136,6 +4076,21 @@
         "id": 4633220,
         "at": "2027-01-02T12:25:36.081138+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-02T13:24:02.931141+00:00",
+        "ok": true
+      },
+      {
+        "id": 5012890,
+        "at": "2027-01-02T13:24:02.931141+00:00",
+        "ok": true
+      },
+      {
+        "id": 5361912,
+        "at": "2027-01-02T13:24:02.931141+00:00",
+        "ok": true
       }
     ],
     "published_total": 96,
@@ -4143,7 +4098,7 @@
     "unverified": 46,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 13.0
+    "oldest_check_age_hours": 13.9
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4156,7 +4111,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 2
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

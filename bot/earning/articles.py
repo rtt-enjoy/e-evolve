@@ -145,6 +145,19 @@ TITLE -- this decides whether anyone reads the article at all. Spend real effort
 - No colon-subtitle padding. "Retries: A Practical Guide to Backoff in Python"
   wastes the scannable half of the line. Pick the sharper half and stop.
 
+ANGLE -- build every article around one concrete practitioner problem. This is the
+default, not an option, because problem-driven pieces are what this readership
+turns up for:
+- Before writing, name the specific thing that breaks, wastes time, or costs
+  money for the reader. If you cannot name it, find the sharpest real tradeoff
+  or documented pitfall on the subject and make THAT the problem.
+- The title names that problem. The opening states it within two sentences.
+- At least one section is the working fix or escape route, with code.
+- At least one section covers what still goes wrong after the fix, or when it
+  does not apply.
+- Never manufacture a failure to fit this shape. If the source describes no
+  real problem, the tradeoff or pitfall above replaces it.
+
 TAGS -- tags are how dev.to distributes the post, so treat them as reach, not labels:
 - Exactly 4 tags. Fewer costs you feed placement.
 - Include at least two large, high-traffic tags a reader actually follows
@@ -401,8 +414,9 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 		f"SOURCE URL: {source.get('url', '')}\n"
 		f"SOURCE PUBLISHER: {source.get('source', '')}\n"
 		f"SOURCE SUMMARY: {source.get('summary', '') or '(no summary provided; rely on the title)'}\n\n"
-		"Pick a specific practitioner angle on this subject. Add working code, "
-		"tradeoffs, and failure modes the source does not cover. Do not reword the "
+		"Pick a specific practitioner angle on this subject: name the concrete problem "
+		"the reader hits and the working way out of it, per the ANGLE rules. Add working "
+		"code, tradeoffs, and failure modes the source does not cover. Do not reword the "
 		"source. Your title must differ from the source title. Follow every "
 		"formatting and source-handling rule in the system prompt, including the "
 		"TITLE and TAGS rules. JSON only."

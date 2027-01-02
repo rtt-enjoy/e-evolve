@@ -460,12 +460,20 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 	# retry of its own. Retitling is one cheap call and does not touch the body.
 	title_issues = _title_problems(article.get("title", ""))
 	if title_issues:
-		log.info("[articles] title issues %s -- requesting a better title", title_issues)
-		better = _revise_title(llm, article, title_issues)
-		if better:
-			article["title"] = better
+		# A shouted word is a mechanical fault the gate can name and code can
+		# fix. Repairing it locally first means an otherwise strong draft is
+		# never lost to an LLM rewrite that fails on the same casing rule.
+		repaired = _de_shout(article.get("title", ""))
+		if repaired != article.get("title", "") and not _title_problems(repaired):
+			log.info("[articles] title repaired locally: %r", repaired)
+			article["title"] = repaired
 		else:
-			return _reject("weak_title", ", ".join(title_issues))
+			log.info("[articles] title issues %s -- requesting a better title", title_issues)
+			better = _revise_title(llm, article, title_issues)
+			if better:
+				article["title"] = better
+			else:
+				return _reject("weak_title", ", ".join(title_issues))
 
 	problems = _format_problems(article["body_markdown"])
 	if problems:
@@ -715,12 +723,27 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 
 	article = _finalize(llm, data, source, status)
 	if not article:
+		# The shared gates already recorded why. Re-record with the follow-up
+		# context so the prompt ledger's 14-day window sees losses from BOTH
+		# products -- until now a lost follow-up was invisible to prompt grading.
+		if _LAST_REJECT:
+			_record_reject(status, _LAST_REJECT,
+				f"followup of {str(target.get('title', ''))[:60]}: {_LAST_DETAIL}")
 		return None
 
-	# A sequel that repeats the parent's title is worthless for reach.
+	# A sequel that repeats the parent's title is worthless for reach -- but the
+	# body already passed every gate, so retitle rather than discard it. A
+	# follow-up into a proven subject is the most valuable draft this module
+	# produces; throwing away 6000 tokens of gated body over a headline is the
+	# most expensive reject in the ledger.
 	if _titles_overlap(article.get("title", ""), target.get("title", "")):
-		log.warning("[articles] follow-up title too close to the original -- discarding")
-		return None
+		log.warning("[articles] follow-up title too close to the original -- retitling")
+		reshaped = _reshaped_sequel_title(llm, article.get("title", ""), target.get("title", ""))
+		if not reshaped:
+			_record_reject(status, "duplicate",
+				"followup title overlapped the original and the retitle failed")
+			return None
+		article["title"] = reshaped
 
 	article["_source"] = source
 	article["_followup_of"] = target.get("id")
@@ -743,6 +766,39 @@ def _source_for_followup(status: dict, target: dict) -> dict:
 		"source": "dev.to",
 		"summary": target.get("description", ""),
 	}
+
+
+def _reshaped_sequel_title(llm: Any, new_title: str, parent_title: str) -> Optional[str]:
+	"""Ask for a title that keeps the subject without echoing the parent post.
+
+    Salvage path for an otherwise-approved follow-up. Same gates as
+    ``_revise_title``: the candidate must clear ``_title_problems`` and must
+    not overlap the parent either, or it is refused and the draft is lost.
+    """
+	prompt = (
+		"Rewrite ONLY the title of this follow-up article.\n\n"
+		f"Current title: {new_title}\n"
+		f"It must clearly differ from the earlier post's title: {parent_title}\n\n"
+		"Keep the same subject so a returning reader recognises it, but a new "
+		"reader must still understand it standalone. Follow the TITLE rules in "
+		"the system prompt exactly, including no ALL-CAPS words.\n\n"
+		'Respond with ONLY this JSON: {"title": "..."}'
+	)
+	try:
+		if hasattr(llm, "complete_json_for_role"):
+			out = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=300)
+		else:
+			out = llm.complete_json(prompt, system=_SYSTEM, max_tokens=300)
+	except Exception as exc:
+		log.warning("[articles] sequel retitle failed: %s", exc)
+		return None
+	candidate = str((out or {}).get("title", "")).strip()
+	if not candidate or _title_problems(candidate):
+		return None
+	if _titles_overlap(candidate, parent_title):
+		return None
+	log.info("[articles] sequel retitled: %r", candidate)
+	return candidate
 
 
 def _titles_overlap(new_title: str, old_title: str, threshold: float = 0.7) -> bool:
@@ -1016,6 +1072,23 @@ def _shouted_words(text: str) -> list[str]:
 		word for word in re.findall(r"\b[A-Z]{2,}\b", text)
 		if word.upper() not in _KNOWN_ACRONYMS
 	]
+
+
+def _de_shout(title: str) -> str:
+	"""Title-case shouted words so the draft survives without an LLM call.
+
+    The rewrite path exists for titles that are conceptually weak. A single
+    ALL-CAPS word is a casing fault: the gate names it, code fixes it, and
+    spending a revision call — and risking a second failing title — on it is
+    waste. Returns the title unchanged when nothing needed fixing.
+    """
+	shouted = _shouted_words(title)
+	if not shouted:
+		return title
+	out = title
+	for word in shouted:
+		out = re.sub(r"\b%s\b" % re.escape(word), word.capitalize(), out)
+	return out
 
 
 def _title_problems(title: str, cfg: dict | None = None) -> list[str]:

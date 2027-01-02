@@ -245,6 +245,29 @@ actually turned up for. The subject is proven; do not re-explain it.
 _FOLLOWUP_SYSTEM = _SYSTEM + _FOLLOWUP_EXTRA
 
 
+def _post_call(llm: Any, prompt: str, system: str, max_tokens: int) -> Any:
+	"""One post-role LLM call, retried once on a thrown exception.
+
+    llm_error is by far this product's largest reject bucket (84 of 134
+    lifetime rejects): a single transient provider failure used to cost the
+    whole day's article, even though the client already carries a provider
+    fallback internally. This retries exactly once and only on an exception
+    -- never on a gate rejection, which is a verdict about the draft, not a
+    transport fault. No loop, no backoff: the next hourly cycle remains the
+    retry of last resort.
+    """
+	last: Exception | None = None
+	for attempt in (1, 2):
+		try:
+			if hasattr(llm, "complete_json_for_role"):
+				return llm.complete_json_for_role("post", prompt, system=system, max_tokens=max_tokens)
+			return llm.complete_json(prompt, system=system, max_tokens=max_tokens)
+		except Exception as exc:
+			last = exc
+			log.warning("[articles] post LLM call failed (attempt %d/2): %s", attempt, exc)
+	raise last
+
+
 def _clock() -> datetime:
 	"""Current UTC time. A seam so tests can pin the hour the window sees."""
 	return datetime.now(timezone.utc)
@@ -410,10 +433,7 @@ def _generate_article(llm: Any, status: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role("post", prompt, system=_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_SYSTEM, max_tokens=6000)
+		data = _post_call(llm, prompt, _SYSTEM, 6000)
 	except Exception as exc:
 		return _reject("llm_error", str(exc))
 
@@ -700,11 +720,7 @@ def _generate_followup(llm: Any, status: dict, target: dict) -> Optional[dict]:
 	)
 
 	try:
-		if hasattr(llm, "complete_json_for_role"):
-			data = llm.complete_json_for_role(
-				"post", prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
-		else:
-			data = llm.complete_json(prompt, system=_FOLLOWUP_SYSTEM, max_tokens=6000)
+		data = _post_call(llm, prompt, _FOLLOWUP_SYSTEM, 6000)
 	except Exception as exc:
 		log.warning("[articles] follow-up generation failed: %s", exc)
 		return None

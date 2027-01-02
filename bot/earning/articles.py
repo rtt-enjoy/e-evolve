@@ -10,7 +10,11 @@ from __future__ import annotations
 import logging
 import os
 import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from urllib.parse import quote_plus
+
+import requests
 from typing import Any, Optional
 
 from . import devto, devto_stats, trending
@@ -780,8 +784,101 @@ def _ensure_backlink(article: dict, target: dict) -> dict:
 	return article
 
 
+# Keyless RSS feed of the newest questions on one Stack Overflow tag. Reader
+# questions are the raw material of the problem-workaround shape, which this
+# account's own history ranks far above every other kind of post (measured,
+# not assumed -- see status["article_interest"]). The lane never fires unless
+# that measurement says problem-workaround is the proven archetype, so it is
+# steered by evidence rather than by a constant.
+_QUESTION_FEED = "https://stackoverflow.com/feeds/tag/{tag}"
+
+
+def _question_source(status: dict) -> Optional[dict]:
+	"""Best live reader question for this account's proven subjects, or None.
+
+    Trending news feeds only surface what publishers posted in the last day,
+    but the account's single best article is an evergreen problem-workaround
+    guide that no news cycle would ever have supplied. This lane reads the
+    newest Stack Overflow questions in the tags that already earn views here
+    and hands one to the same drafting prompt, so the daily article is written
+    about a problem a reader is asking right now rather than a story that
+    happened to be published this morning.
+
+    Strictly additive and never raises: it runs only when the interest report
+    proves the problem-workaround archetype, returns None on any feed failure
+    or when every candidate is already used, and the ordinary trending path
+    continues exactly as before. Prohibited-content screening uses the shared
+    owner rule, so a question feed cannot smuggle a row the rest of the system
+    would refuse.
+	"""
+	from . import _shared as shared
+
+	cfg = _config()
+	if not cfg.get("question_lane_enabled", True):
+		return None
+	preferred = devto_stats.preferred_archetypes(status.get("article_interest") or {})
+	if "problem-workaround" not in preferred:
+		return None
+	tags = [str(t) for t in (status.get("article_stats", {}) or {}).get("winning_tags", [])][:3]
+	tags = [t for t in tags if t]
+	if not tags:
+		return None
+
+	hist = _history(status)
+	used_urls = set(hist.get("source_urls", []))
+	used_titles = set(hist.get("source_titles", []))
+
+	for tag in tags:
+		try:
+			resp = requests.get(
+				_QUESTION_FEED.format(tag=quote_plus(tag)),
+				headers={"User-Agent": "e-evolve-articles/1.0 read-only source research"},
+				timeout=15,
+			)
+			resp.raise_for_status()
+			root = ET.fromstring(resp.text)
+		except Exception as exc:
+			log.info("[articles] question feed for %s failed: %s", tag, exc)
+			continue
+		for entry in root.iter("entry"):
+			title = (entry.findtext("{*}title") or "").strip()
+			link = ""
+			for l in entry.findall("{*}link"):
+				href = str(l.attrib.get("href", "")).strip()
+				if href and "/questions/" in href:
+					link = href.split("?")[0]
+					break
+			if not title or not link:
+				continue
+			url_key = trending._canonical_url(link)
+			title_key = trending.normalize_title(title)
+			if (url_key and url_key in used_urls) or (title_key and title_key in used_titles):
+				continue
+			if shared.prohibited_category(title, link):
+				continue
+			summary = shared.strip_html(entry.findtext("{*}summary") or "")
+			log.info("[articles] question lane: %s (%s)", title[:70], tag)
+			return {
+				"title": title,
+				"url": link,
+				"source": "stack-overflow",
+				"summary": summary,
+				"labels": ["reader-question", tag],
+			}
+	return None
+
+
 def _pick_source(status: dict) -> Optional[dict]:
-	"""Return the best trending candidate that has not been used before."""
+	"""Return the best trending candidate that has not been used before.
+
+    Reader questions are tried first (see ``_question_source``) whenever the
+    account's measured best archetype is problem-workaround; they fall through
+    to the trending pool when the lane is off, empty, or failing, so a dev.to
+    outage or a quiet feed never costs the day's article.
+	"""
+	question = _question_source(status)
+	if question:
+		return question
 	try:
 		candidates = trending.fetch_candidates(
 			max_age_hours=int(_config()["source_max_age_hours"]),

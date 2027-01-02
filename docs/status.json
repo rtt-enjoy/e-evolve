@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-02T04:41:13.910579+00:00",
-  "total_runs": 3738,
+  "last_run": "2027-01-02T05:41:15.504886+00:00",
+  "total_runs": 3739,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,98 +34,58 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "No change this cycle: every meaningful lever the evidence names is already drafted on an open review branch (208 of them), the current prompt-loss signal is trivial (1 weak_title reject in 14 days), and adding a 209th variation only buries the branches a human has not reviewed yet.",
-    "changes_applied": [],
+    "summary": "Stops two structural draft losses the prompt ledger cannot even see: a draft whose only title fault is one ALL-CAPS word is now repaired deterministically (no LLM call, no reject), a follow-up that passed every gate but echoed its parent's title is retitled instead of having its whole gated body thrown away, and follow-up-path losses are recorded to article_rejects so the prompt ledger measures both products' losses rather than only the fresh take's.",
+    "changes_applied": [
+      {
+        "file": "bot/earning/articles.py",
+        "reason": "Three coordinated fixes to the draft-loss mechanism: (1) a deterministic de-shout repair ahead of the LLM title rewrite \u2014 the gate's own finding ('title has ALL-CAPS word') is a casing fault, and _revise_title failing on it cost a whole gated body; (2) a follow-up whose body passed every gate but overlaps its parent's title is retitled by a cheap call instead of discarded; (3) follow-up-path losses are routed through _record_reject so the prompt ledger's 14-day grading sees both products."
+      }
+    ],
     "suggestions": [
       {
-        "title": "Review and merge the parked evolution branches, starting with the llm_error funnel-leak fix",
-        "description": "84 of 134 lifetime article drafts (and their tip asks) were lost to LLM call failures, and a merged fix for that plus the archetype-weighting branch converts the existing analysis into reach; no new code from this cycle is needed until those are evaluated.",
-        "owner_action": "Open the evolve/* branches, merge the 2026-12-31 llm_error fix and the 2026-12-31 archetype-weights proposal, then let two cycles of article_rejects and article_interest measure them.",
+        "title": "Put the wallet ask in the dev.to profile bio",
+        "description": "Covers every profile visit permanently; the one deferred channel row needing no account, no processor and no policy change. Already researched and recorded in the doctrine's channel table.",
+        "owner_action": "Paste the receive address (and the 'Support this work' line from payout_public) into the Bio field at dev.to/settings \u2014 a two-minute edit the API cannot perform.",
         "secret_needed": null,
         "how_to": [
-          "Step 1: List open evolve/* branches and review the 2026-12-31 funnel-leak and archetype-weights diffs first.",
-          "Step 2: Merge, then compare article_rejects.counts and article_interest in status.json across the next two cycles before approving further proposals."
-        ]
-      },
-      {
-        "title": "Paste the tip address into the dev.to profile bio",
-        "description": "The one zero-cost receive surface the bot cannot write: it carries the ask on every profile visit forever and is already recorded as the cheapest exception in the channel table.",
-        "owner_action": "Append the Solana address (or dashboard tip-card URL) to the Bio at dev.to/settings/profile once.",
-        "secret_needed": null,
-        "how_to": [
-          "Step 1: Open https://dev.to/settings/profile.",
-          "Step 2: Append the wallet address to the Bio and save; the Forem API has no user-write endpoint, so the bot cannot do this step."
+          "Step 1: Open https://dev.to/settings-profile.",
+          "Step 2: Paste the address from status.payout_public.address plus its network into the Bio field and save."
         ]
       }
     ],
-    "direction": "Step 4 \u2014 reach into a live receive path, Principle 5; plus the evolution doctrine that a proposal duplicating an open branch is a wasted cycle",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel, not the last stage). Every draft a gate refuses is one post and one tip ask that never ships.",
     "evidence": [
-      "evolution_pending_review = true and last_evolution_branch = 'evolve/1.42.0-20270102-034202' \u2014 the bottleneck is human review, not idea supply",
-      "PRIOR PROPOSALS count = 208 distinct open branches, covering archetype steering, title slates, llm_error salvage, multi-article cadence, series, cover images, internal linking, evergreen refresh, and the newsletter",
-      "Drafts lost to a prompt (last 14 days): weak_title = 1 \u2014 the current prompt-focus signal is a single ALL-CAPS-word reject, far below the bar for another title redesign",
-      "llm_error = 84 of 134 lifetime rejects, already addressed by the open 2026-12-31 funnel-leak proposal",
-      "article_interest: problem-workaround n=20 avg_engagement=410.2 vs 'other' n=34 avg=57.4 \u2014 already steered via _prefer_proven_archetypes and _audience_guidance, with a weights-from-evidence upgrade parked in an open proposal",
-      "receipt_check coverage incomplete (50/96) and backfill 429 skips are throttling/verification states the doctrine says the next hourly cycle and rotation handle, not code defects"
+      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
+      "PROMPT FOCUS: weak_title lost 1 draft(s); gate finding 'title has ALL-CAPS word' x1 \u2014 the LLM rewrite failed on a fault code can fix mechanically",
+      "PROMPT LEDGER: follow-up path graded by 'no gate tally' \u2014 _generate_followup discards gated bodies on _titles_overlap and never calls _record_reject, so the ledger is blind to half the lost drafts",
+      "article_interest.problem-workaround n=20 avg=410.2 \u2014 follow-ups into proven subjects are the highest-value drafts, and they are exactly the ones discarded invisibly",
+      "receipt_check.covered / published_total = 50 / 96, wallet.received_total_usd = 0.0 \u2014 receive path is live, so reach is the binding work"
     ],
-    "money_path": "none \u2014 the receive path is live and verified; the reach improvements that would widen it are already drafted on open branches awaiting review",
-    "verify": "After the owner merges the strongest open branches (the llm_error funnel-leak fix first), article_rejects.counts.llm_error should stop growing and article_daily.published should move; article_interest archetype shares confirm whether steering works",
+    "money_path": "Reach-only: fewer lost drafts means more posts published, each carrying the footer ask on the live receive path.",
+    "verify": "bot/tests.py can pin _de_shout('Why Your DOCKER Build Is Slow') -> no _title_problems; next cycle, status.article_rejects.recent entries carry a 'followup of ...' detail when a follow-up draft is lost, and weak_title rejects whose detail is only 'title has ALL-CAPS word' stop appearing (the deterministic repair clears them before the LLM retry).",
     "error": null,
-    "branch": null,
+    "branch": "evolve/1.42.0-20270102-054208",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
-    "actions": [
-      {
-        "platform": "ctf-bounty",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 15
-      },
-      {
-        "platform": "research-feed",
-        "success": true,
-        "estimated_usd": 0.0,
-        "listed": 118
-      },
-      {
-        "platform": "code_techs",
-        "success": true,
-        "opportunity_count": 63,
-        "pursued_count": 0,
-        "estimated_usd": 0.0,
-        "target_usd_per_day": 10.0,
-        "title": "Code-tech queue refreshed (63 leads, 0 pursued)",
-        "url": "docs/code-tech-opportunities.md"
-      }
-    ],
+    "actions": [],
     "total_usd": 0.0
   },
   "suggestions": [
     {
-      "title": "Review and merge the parked evolution branches, starting with the llm_error funnel-leak fix",
-      "description": "84 of 134 lifetime article drafts (and their tip asks) were lost to LLM call failures, and a merged fix for that plus the archetype-weighting branch converts the existing analysis into reach; no new code from this cycle is needed until those are evaluated.",
-      "owner_action": "Open the evolve/* branches, merge the 2026-12-31 llm_error fix and the 2026-12-31 archetype-weights proposal, then let two cycles of article_rejects and article_interest measure them.",
+      "title": "Put the wallet ask in the dev.to profile bio",
+      "description": "Covers every profile visit permanently; the one deferred channel row needing no account, no processor and no policy change. Already researched and recorded in the doctrine's channel table.",
+      "owner_action": "Paste the receive address (and the 'Support this work' line from payout_public) into the Bio field at dev.to/settings \u2014 a two-minute edit the API cannot perform.",
       "secret_needed": null,
       "how_to": [
-        "Step 1: List open evolve/* branches and review the 2026-12-31 funnel-leak and archetype-weights diffs first.",
-        "Step 2: Merge, then compare article_rejects.counts and article_interest in status.json across the next two cycles before approving further proposals."
+        "Step 1: Open https://dev.to/settings-profile.",
+        "Step 2: Paste the address from status.payout_public.address plus its network into the Bio field and save."
       ],
-      "discovered_at": "2027-01-02T04:42:52.201372+00:00"
-    },
-    {
-      "title": "Paste the tip address into the dev.to profile bio",
-      "description": "The one zero-cost receive surface the bot cannot write: it carries the ask on every profile visit forever and is already recorded as the cheapest exception in the channel table.",
-      "owner_action": "Append the Solana address (or dashboard tip-card URL) to the Bio at dev.to/settings/profile once.",
-      "secret_needed": null,
-      "how_to": [
-        "Step 1: Open https://dev.to/settings/profile.",
-        "Step 2: Append the wallet address to the Bio and save; the Forem API has no user-write endpoint, so the bot cannot do this step."
-      ],
-      "discovered_at": "2027-01-02T04:42:52.201372+00:00"
+      "discovered_at": "2027-01-02T05:42:08.410484+00:00"
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 202,
+  "last_cycle_seconds": 54,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2971,7 +2931,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-02T04:41:14.241613+00:00",
+    "checked_at": "2027-01-02T05:41:15.767397+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3454,8 +3414,8 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": null,
-  "evolution_pending_review": false,
+  "last_evolution_branch": "evolve/1.42.0-20270102-054208",
+  "evolution_pending_review": true,
   "article_stats": {
     "count": 95,
     "total_views": 11486,
@@ -3822,7 +3782,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-02T04:44:35.553239+00:00",
+    "last_run": "2027-01-02T05:42:08.607144+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3832,30 +3792,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-02T04:44:35.735132+00:00",
+    "last_run": "2027-01-02T05:42:08.827791+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 5130466,
-        "at": "2027-01-01T17:24:29.753464+00:00",
-        "ok": true
-      },
-      {
-        "id": 4740283,
-        "at": "2027-01-01T17:24:29.753464+00:00",
-        "ok": true
-      },
-      {
-        "id": 4545446,
-        "at": "2027-01-01T17:28:25.526133+00:00",
-        "ok": true
-      },
-      {
-        "id": 4820684,
-        "at": "2027-01-01T17:28:25.526133+00:00",
-        "ok": true
-      },
       {
         "id": 4671278,
         "at": "2027-01-01T17:28:25.526133+00:00",
@@ -4062,11 +4002,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-02T04:44:35.735132+00:00",
-        "ok": true
-      },
-      {
         "id": 5068353,
         "at": "2027-01-02T04:44:35.735132+00:00",
         "ok": true
@@ -4085,6 +4020,31 @@
         "id": 5332163,
         "at": "2027-01-02T04:44:35.735132+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-02T05:42:08.827791+00:00",
+        "ok": true
+      },
+      {
+        "id": 4421693,
+        "at": "2027-01-02T05:42:08.827791+00:00",
+        "ok": true
+      },
+      {
+        "id": 5050733,
+        "at": "2027-01-02T05:42:08.827791+00:00",
+        "ok": true
+      },
+      {
+        "id": 4959304,
+        "at": "2027-01-02T05:42:08.827791+00:00",
+        "ok": true
+      },
+      {
+        "id": 5296935,
+        "at": "2027-01-02T05:42:08.827791+00:00",
+        "ok": true
       }
     ],
     "published_total": 96,
@@ -4092,7 +4052,7 @@
     "unverified": 46,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 11.3
+    "oldest_check_age_hours": 12.2
   },
   "llm_engine": {
     "main_provider": "glm",
@@ -4105,7 +4065,7 @@
     "serving": "glm",
     "disabled_reason": null,
     "calls": {
-      "glm": 3
+      "glm": 1
     },
     "fallback": {
       "provider": "atria",

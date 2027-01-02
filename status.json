@@ -1,7 +1,7 @@
 {
   "version": "1.41.0",
-  "last_run": "2027-01-02T05:41:15.504886+00:00",
-  "total_runs": 3739,
+  "last_run": "2027-01-02T06:22:59.470764+00:00",
+  "total_runs": 3740,
   "active_features": [
     "llm_glm",
     "llm_atria",
@@ -34,18 +34,22 @@
   },
   "last_evolution": {
     "version_bumped_to": "1.41.0",
-    "summary": "Stops two structural draft losses the prompt ledger cannot even see: a draft whose only title fault is one ALL-CAPS word is now repaired deterministically (no LLM call, no reject), a follow-up that passed every gate but echoed its parent's title is retitled instead of having its whole gated body thrown away, and follow-up-path losses are recorded to article_rejects so the prompt ledger measures both products' losses rather than only the fresh take's.",
+    "summary": "Adds a deterministic internal-linking lane: every new article and the existing publish path now append a 'Read next' section linking the account's highest-traffic own posts, so each new post actively funnels its readers into the proven back catalogue instead of ending at its own footer.",
     "changes_applied": [
       {
+        "file": "bot/earning/devto.py",
+        "reason": "Owns everything shared by both dev.to products. Gains append_related(): a deterministic, no-LLM 'Read next' block built from the account's measured top posts, appended after the gates like the footer so neither gate judges it. Lives here rather than in articles so the newsletter path can adopt it later without duplication."
+      },
+      {
         "file": "bot/earning/articles.py",
-        "reason": "Three coordinated fixes to the draft-loss mechanism: (1) a deterministic de-shout repair ahead of the LLM title rewrite \u2014 the gate's own finding ('title has ALL-CAPS word') is a casing fault, and _revise_title failing on it cost a whole gated body; (2) a follow-up whose body passed every gate but overlaps its parent's title is retitled by a cheap call instead of discarded; (3) follow-up-path losses are routed through _record_reject so the prompt ledger's 14-day grading sees both products."
+        "reason": "Two coordinated edits: _refresh_stats already fetches every published post with view counts each cycle, so it records the top-5 as article_stats.top_posts (the data the linker reads); _publish_once calls devto.append_related on the approved article just before devto.publish, so the block lands after the gates and before the footer."
       }
     ],
     "suggestions": [
       {
         "title": "Put the wallet ask in the dev.to profile bio",
-        "description": "Covers every profile visit permanently; the one deferred channel row needing no account, no processor and no policy change. Already researched and recorded in the doctrine's channel table.",
-        "owner_action": "Paste the receive address (and the 'Support this work' line from payout_public) into the Bio field at dev.to/settings \u2014 a two-minute edit the API cannot perform.",
+        "description": "Still the one deferred channel row needing no account, no processor and no policy change; covers every profile visit permanently. Now worth slightly more, since internal links raise profile and catalogue traffic.",
+        "owner_action": "Paste the receive address into the Bio field at dev.to/settings \u2014 a two-minute edit the API cannot perform.",
         "secret_needed": null,
         "how_to": [
           "Step 1: Open https://dev.to/settings-profile.",
@@ -53,18 +57,17 @@
         ]
       }
     ],
-    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 5 (measure the funnel, not the last stage). Every draft a gate refuses is one post and one tip ask that never ships.",
+    "direction": "Checklist step 4 \u2014 reach into a live receive path; Principle 3c (the back catalogue is the audience you already have) and Principle 5 (measure the funnel).",
     "evidence": [
-      "article_rejects.last = 'weak_title': 'title too weak to earn a click, and the rewrite failed'",
-      "PROMPT FOCUS: weak_title lost 1 draft(s); gate finding 'title has ALL-CAPS word' x1 \u2014 the LLM rewrite failed on a fault code can fix mechanically",
-      "PROMPT LEDGER: follow-up path graded by 'no gate tally' \u2014 _generate_followup discards gated bodies on _titles_overlap and never calls _record_reject, so the ledger is blind to half the lost drafts",
-      "article_interest.problem-workaround n=20 avg=410.2 \u2014 follow-ups into proven subjects are the highest-value drafts, and they are exactly the ones discarded invisibly",
-      "receipt_check.covered / published_total = 50 / 96, wallet.received_total_usd = 0.0 \u2014 receive path is live, so reach is the binding work"
+      "article_stats: 95 posts, 11486 views, avg 120.9, best 4498 \u2014 the distribution is extremely top-heavy; one post holds ~39% of all views while the average post holds ~0.1%",
+      "article_daily.published = 1 \u2014 one new post per day enters the feed while 94 older posts earn nothing from it",
+      "preferred_archetypes() = ['problem-workaround'] with avg_engagement 410.2 (n=20) vs 57.4 for 'other' \u2014 proven winners exist but new posts never point readers at them",
+      "receipt_check.known_without_footer = 0 and payout.live = true \u2014 the receive path on the catalogue is verified, so the binding work is purely routing more readers onto it"
     ],
-    "money_path": "Reach-only: fewer lost drafts means more posts published, each carrying the footer ask on the live receive path.",
-    "verify": "bot/tests.py can pin _de_shout('Why Your DOCKER Build Is Slow') -> no _title_problems; next cycle, status.article_rejects.recent entries carry a 'followup of ...' detail when a follow-up draft is lost, and weak_title rejects whose detail is only 'title has ALL-CAPS word' stop appearing (the deterministic repair clears them before the LLM retry).",
+    "money_path": "reach-only: this routes feed traffic onto already-verified receive-path posts (footer present on 100% of observed posts); no new ask is added and no gate is touched.",
+    "verify": "Next cycle, the newly published post's body should contain a '## Read next' section listing up to 3 of the account's top-viewed own posts (checkable via the dev.to post or article_history), and status.article_stats gains a 'top_posts' list; over following cycles the view counts of the linked catalogue posts (visible in article_stats) should stop being flat while the daily post keeps its ~120-view average.",
     "error": null,
-    "branch": "evolve/1.42.0-20270102-054208",
+    "branch": "evolve/1.42.0-20270102-062340",
     "proposed_version": "1.42.0"
   },
   "last_earning": {
@@ -74,8 +77,8 @@
   "suggestions": [
     {
       "title": "Put the wallet ask in the dev.to profile bio",
-      "description": "Covers every profile visit permanently; the one deferred channel row needing no account, no processor and no policy change. Already researched and recorded in the doctrine's channel table.",
-      "owner_action": "Paste the receive address (and the 'Support this work' line from payout_public) into the Bio field at dev.to/settings \u2014 a two-minute edit the API cannot perform.",
+      "description": "Still the one deferred channel row needing no account, no processor and no policy change; covers every profile visit permanently. Now worth slightly more, since internal links raise profile and catalogue traffic.",
+      "owner_action": "Paste the receive address into the Bio field at dev.to/settings \u2014 a two-minute edit the API cannot perform.",
       "secret_needed": null,
       "how_to": [
         "Step 1: Open https://dev.to/settings-profile.",
@@ -85,7 +88,7 @@
     }
   ],
   "errors": [],
-  "last_cycle_seconds": 54,
+  "last_cycle_seconds": 42,
   "llm_roles": {
     "upgrade": "glm",
     "research": "glm",
@@ -2931,7 +2934,7 @@
     "received_total_usd": 0.0,
     "last_received_usd": 0.0,
     "last_received_at": null,
-    "checked_at": "2027-01-02T05:41:15.767397+00:00",
+    "checked_at": "2027-01-02T06:22:59.801488+00:00",
     "stale": false,
     "error": null,
     "balance_high_water_usd": 0.0,
@@ -3414,7 +3417,7 @@
       "Notion / digital template store"
     ]
   },
-  "last_evolution_branch": "evolve/1.42.0-20270102-054208",
+  "last_evolution_branch": "evolve/1.42.0-20270102-062340",
   "evolution_pending_review": true,
   "article_stats": {
     "count": 95,
@@ -3782,7 +3785,7 @@
       "4562180": "429 Client Error: Too Many Requests for url: https://dev.to/api/articles/4562180"
     },
     "updated_total": 11,
-    "last_run": "2027-01-02T05:42:08.607144+00:00",
+    "last_run": "2027-01-02T06:23:40.333750+00:00",
     "last_reason": "nothing_to_do",
     "remaining": 0
   },
@@ -3792,30 +3795,10 @@
     "without_footer": 0,
     "unreachable": 0,
     "missing": [],
-    "last_run": "2027-01-02T05:42:08.827791+00:00",
+    "last_run": "2027-01-02T06:23:40.514605+00:00",
     "last_reason": "partially_verified",
     "agrees_with_backfill": null,
     "verified_ids": [
-      {
-        "id": 4671278,
-        "at": "2027-01-01T17:28:25.526133+00:00",
-        "ok": true
-      },
-      {
-        "id": 4356423,
-        "at": "2027-01-01T17:28:25.526133+00:00",
-        "ok": true
-      },
-      {
-        "id": 4430049,
-        "at": "2027-01-01T18:28:39.952214+00:00",
-        "ok": true
-      },
-      {
-        "id": 5178663,
-        "at": "2027-01-01T18:28:39.952214+00:00",
-        "ok": true
-      },
       {
         "id": 4662663,
         "at": "2027-01-01T18:28:39.952214+00:00",
@@ -4022,11 +4005,6 @@
         "ok": true
       },
       {
-        "id": 4489474,
-        "at": "2027-01-02T05:42:08.827791+00:00",
-        "ok": true
-      },
-      {
         "id": 4421693,
         "at": "2027-01-02T05:42:08.827791+00:00",
         "ok": true
@@ -4045,6 +4023,31 @@
         "id": 5296935,
         "at": "2027-01-02T05:42:08.827791+00:00",
         "ok": true
+      },
+      {
+        "id": 4489474,
+        "at": "2027-01-02T06:23:40.514605+00:00",
+        "ok": true
+      },
+      {
+        "id": 4545446,
+        "at": "2027-01-02T06:23:40.514605+00:00",
+        "ok": true
+      },
+      {
+        "id": 4820684,
+        "at": "2027-01-02T06:23:40.514605+00:00",
+        "ok": true
+      },
+      {
+        "id": 5130466,
+        "at": "2027-01-02T06:23:40.514605+00:00",
+        "ok": true
+      },
+      {
+        "id": 4740283,
+        "at": "2027-01-02T06:23:40.514605+00:00",
+        "ok": true
       }
     ],
     "published_total": 96,
@@ -4052,7 +4055,7 @@
     "unverified": 46,
     "coverage_complete": false,
     "known_without_footer": 0,
-    "oldest_check_age_hours": 12.2
+    "oldest_check_age_hours": 11.9
   },
   "llm_engine": {
     "main_provider": "glm",

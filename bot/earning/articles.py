@@ -153,6 +153,18 @@ TAGS -- tags are how dev.to distributes the post, so treat them as reach, not la
 - Then one or two specific tags matching the real subject.
 - Lowercase, letters and digits only, no spaces, no punctuation.
 
+SEARCH -- most of this account's readers arrive from a search result, not the
+feed, and search engines show a snippet plus the on-page headings:
+- Immediately after the opening paragraph, add a `## At a glance` section:
+  three bullets, each one specific sentence saying what problem the article
+  solves and for whom. These are what the search result and a skim reader see.
+- End the article with a `## Common questions` section: 2-3 questions in the
+  exact words a reader would type into a search box, each answered in 1-2
+  sentences. Every question MUST be one the article body already answers with
+  facts it contains -- never introduce a new claim, number, or tool here.
+- Keep both sections short. They exist for the searcher and the skimmer, not
+  to pad the word count.
+
 """ + devto.VOICE + """
 
 STRUCTURE -- clean and predictable. A reader who skims only the headings should
@@ -481,6 +493,7 @@ def _finalize(llm: Any, data: dict, source: dict, status: dict) -> Optional[dict
 				return _reject("revision_fabricated")
 
 	article = _ensure_attribution(article, source)
+	article = _ensure_at_a_glance(article)
 
 	# Tags are dev.to's distribution mechanism, so this runs on every path.
 	preferred = list(status.get("article_stats", {}).get("winning_tags", []))
@@ -966,6 +979,33 @@ def _ensure_attribution(article: dict, source: dict) -> dict:
 		"and tradeoffs for practitioners.\n"
 	)
 	article["body_markdown"] = body
+	return article
+
+
+def _ensure_at_a_glance(article: dict) -> dict:
+	"""Guarantee the `## At a glance` TL;DR section the search rules ask for.
+
+	Most of this account's readers arrive from search (the 4,498-view post is
+	an evergreen search result), and search engines show what sits right under
+	the title. When the model wrote the section, this is a no-op. When it
+	skipped it, the already-gate-approved description is rendered as the
+	summary -- deterministic, no LLM call, and no new claims invented. The
+	FAQ is left to the prompt alone: a question-and-answer pair cannot be
+	fabricated safely from metadata.
+	"""
+	body = str(article.get("body_markdown", ""))
+	if re.search(r"^## at a glance", body, re.IGNORECASE | re.MULTILINE):
+		return article
+	summary = str(article.get("description", "")).strip()
+	if not summary:
+		return article
+	block = "\n\n## At a glance\n\n" + summary + "\n"
+	marker = "\n\n## "
+	idx = body.find(marker)
+	if idx == -1:
+		article["body_markdown"] = body.rstrip() + block
+	else:
+		article["body_markdown"] = body[:idx] + block + body[idx:]
 	return article
 
 

@@ -338,6 +338,11 @@ def _publish_once(
 
 	results = []
 
+	# Internal links go on after the gates, alongside the footer: the gates
+	# judge the draft, not what the shop appends to it. No-op when there is
+	# nothing proven to link yet.
+	article = devto.append_related(article, status)
+
 	# Publish to dev.to
 	devto_result = devto.publish(article, devto_api_key)
 	results.append(devto_result)
@@ -628,6 +633,22 @@ def _refresh_stats(status: dict, api_key: str) -> list:
 	# Which *kinds* of article this audience reads, not just which tags. Tags
 	# label a post; the archetype is the editorial decision that produced it.
 	status["article_interest"] = devto_stats.interest_report(published)
+	# Internal links are reach: new posts point readers at these proven
+	# winners (see devto.append_related). Sorted by measured views, capped
+	# at 5 so the block stays short enough to be read.
+	top = sorted(
+		(p for p in published if p.get("url")),
+		key=lambda p: int(p.get("page_views") or 0),
+		reverse=True,
+	)
+	status["article_stats"]["top_posts"] = [
+		{
+			"url": str(p.get("url") or ""),
+			"title": str(p.get("title") or ""),
+			"views": int(p.get("page_views") or 0),
+		}
+		for p in top[:5]
+	]
 	# Remember our own posts so trending sourcing can exclude them. Stored in
 	# status rather than re-fetched, so the newsletter gets the same exclusion
 	# without a second API call and it survives a cycle where dev.to is down.

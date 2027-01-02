@@ -301,6 +301,43 @@ def fix_title_casing(title: str) -> str:
 	return re.sub(r"[A-Za-z]+", fix, str(title or ""))
 
 
+def append_related(article: dict, status: dict | None = None) -> dict:
+	"""Append a 'Read next' block linking this account's proven posts.
+
+	One post per day enters the feed while the top-heavy back catalogue —
+	one post holds ~39% of all lifetime views here — earns nothing from it.
+	Internal links are the cheapest reach lever left: deterministic, no LLM
+	call, no gate touched, and every link points at a post receipt_check has
+	already confirmed carries the receive path.
+
+	Called after every quality gate has run, for the same reason the footer
+	is: the gates judge what the model wrote, not what the shop adds. Reads
+	``article_stats.top_posts`` (written by ``articles._refresh_stats`` from
+	the dev.to API each cycle), skips the source article and anything the
+	body already links, and is a no-op when there is nothing to point at.
+	"""
+	status = status or {}
+	rows = (status.get("article_stats") or {}).get("top_posts") or []
+	own_url = str((article.get("_source") or {}).get("url") or "")
+	body = str(article.get("body_markdown") or "")
+	picked: list[tuple[str, str]] = []
+	for row in rows if isinstance(rows, list) else []:
+		if not isinstance(row, dict):
+			continue
+		link = str(row.get("url") or "").strip()
+		title = str(row.get("title") or "").strip()
+		if not link or not title or link == own_url or link in body:
+			continue
+		picked.append((link, title))
+		if len(picked) >= 3:
+			break
+	if not picked:
+		return article
+	lines = "\n".join(f"- [{title}]({url})" for url, title in picked)
+	article["body_markdown"] = body.rstrip() + "\n\n## Read next\n\n" + lines + "\n"
+	return article
+
+
 def publish(article: dict, api_key: str) -> dict:
 	"""Publish article to dev.to and return action result.
 
